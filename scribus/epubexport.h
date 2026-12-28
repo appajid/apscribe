@@ -1265,6 +1265,10 @@ struct FixedText
 	TextDirection direction {TextDirection::Ltr};
 	QString language; // Empty inherits the publication, never script-inferred.
 	double advance {0}; // Zero: natural shaping; positive: declared laid-out advance.
+	// The declared SVG length stretches letters as well as spaces. These keep
+	// justified space and suppressed line-end spaces out of the letter widths.
+	double wordSpacing {0}; // Extra advance per space, before horizontal glyph scaling.
+	double trailingAdvance {0}; // Natural advance of final spaces that native layout suppressed.
 	QMap<QString, quint32> fontFeatures; // Bounded, explicit per-run OpenType overrides.
 	std::optional<FixedTabLeader> tabLeader;
 	int continuityGroup {-1}; // Explicit page-local native line identity; -1 keeps an independent text object.

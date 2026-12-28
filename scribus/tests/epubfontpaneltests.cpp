@@ -407,6 +407,9 @@ void EpubFontPanelTests::responsive()
 	QTest::keyClick(QApplication::focusWidget(), Qt::Key_Tab);
 	auto* confirm = panel.findChild<QCheckBox*>("epubFontLicence");
 	QCOMPARE(QApplication::focusWidget(), confirm);
+	QVERIFY(!confirm->text().contains(QLatin1Char('\n'))); // Wrapping is visual only.
+	QVERIFY(confirm->height() >= confirm->heightForWidth(confirm->width()));
+	QVERIFY(confirm->heightForWidth(confirm->minimumSizeHint().width()) > confirm->sizeHint().height());
 	QVERIFY(!confirm->isChecked());
 	QTest::keyClick(confirm, Qt::Key_Space);
 	QVERIFY(confirm->isChecked());

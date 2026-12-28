@@ -108,6 +108,8 @@ private slots:
 	void fixedLayoutContinuity();
 	void fixedLayoutLinkAnchors_data();
 	void fixedLayoutLinkAnchors();
+	void fixedLayoutTextSpacing_data();
+	void fixedLayoutTextSpacing();
 	void fixedLayoutTabs_data();
 	void fixedLayoutTabs();
 	void fixedLayoutTabLeaders_data();
@@ -5075,6 +5077,54 @@ void EpubExportTests::fixedLayoutFontFeatures_data()
 {
 	QTest::addColumn<int>("scenario");
 	for (int i = 0; i < 10; ++i) QTest::newRow(qPrintable(QStringLiteral("feature-%1").arg(i))) << i;
+}
+
+void EpubExportTests::fixedLayoutTextSpacing_data()
+{
+	QTest::addColumn<QString>("text"); QTest::addColumn<double>("advance"); QTest::addColumn<double>("word"); QTest::addColumn<double>("trailing"); QTest::addColumn<bool>("valid");
+	const double nan = std::numeric_limits<double>::quiet_NaN(), infinity = std::numeric_limits<double>::infinity();
+	QTest::newRow("plain") << "Two words" << 80.0 << 0.0 << 0.0 << true;
+	QTest::newRow("wider") << "Two words" << 80.0 << 6.25 << 0.0 << true;
+	QTest::newRow("narrower") << "Two words" << 80.0 << -0.5 << 0.0 << true;
+	QTest::newRow("trailing") << "Two words " << 80.0 << 0.0 << 3.5 << true;
+	QTest::newRow("both") << "Two words " << 80.0 << 6.25 << 9.75 << true;
+	QTest::newRow("word-nan") << "Two words" << 80.0 << nan << 0.0 << false;
+	QTest::newRow("word-infinite") << "Two words" << 80.0 << infinity << 0.0 << false;
+	QTest::newRow("trailing-nan") << "Two words " << 80.0 << 0.0 << nan << false;
+	QTest::newRow("trailing-negative") << "Two words " << 80.0 << 0.0 << -1.0 << false;
+	QTest::newRow("trailing-without-space") << "Two words" << 80.0 << 0.0 << 3.5 << false;
+	QTest::newRow("trailing-without-advance") << "Two words " << 0.0 << 0.0 << 3.5 << false;
+}
+
+void EpubExportTests::fixedLayoutTextSpacing()
+{
+	using namespace EpubExport;
+	QFETCH(QString, text); QFETCH(double, advance); QFETCH(double, word); QFETCH(double, trailing); QFETCH(bool, valid);
+	auto book = fixedSampleBook();
+	auto& run = std::get<FixedText>(book.pages[0].elements[0].content);
+	run.text = text; run.advance = advance; run.wordSpacing = word; run.trailingAdvance = trailing;
+	const auto key = QStringLiteral("fxl-") + book.pages[0].elements[0].key;
+	QTemporaryDir directory; QVERIFY(directory.isValid());
+	const auto path = directory.filePath("spacing.epub");
+	const auto result = writeFixedLayoutBook(book, path);
+	QCOMPARE(result.exported(), valid); QCOMPARE(QFileInfo::exists(path), valid);
+	if (!valid) return;
+	UnZip zip; QCOMPARE(zip.openArchive(path), UnZip::Ok);
+	QXmlStreamReader xml(archiveEntry(zip, "OEBPS/page-1.xhtml"));
+	bool inside = false, found = false;
+	while (!xml.atEnd())
+	{
+		if (!xml.readNextStartElement()) continue;
+		if (xml.attributes().value("id") == key) inside = true;
+		if (!inside || found || xml.name() != QLatin1String("text")) continue;
+		found = true;
+		QCOMPARE(xml.attributes().value("textLength").toDouble(), advance + trailing);
+		const auto style = xml.attributes().value("style").toString();
+		QCOMPARE(style.contains("word-spacing:"), word != 0);
+		if (word != 0) QVERIFY(style.contains(QStringLiteral("word-spacing:%1px;").arg(word)));
+		QCOMPARE(xml.readElementText(), text); // Original spaces stay selectable.
+	}
+	QVERIFY(!xml.hasError()); QVERIFY(found);
 }
 
 void EpubExportTests::fixedLayoutFontFeatures()

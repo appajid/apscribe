@@ -29,6 +29,8 @@ private slots:
 	void fixedFontFeatureGuards();
 	void fixedTabs_data();
 	void fixedTabs();
+	void fixedLineSpacing_data();
+	void fixedLineSpacing();
 	void fixedTabGuards_data();
 	void fixedTabGuards();
 	void fixedDropCaps_data();

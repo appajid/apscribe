@@ -6382,7 +6382,35 @@ public:
 	QVector<FixedReadingEvent> readingOrder;
 	struct ObjectFragment { int position; QVector<EpubExport::FixedElement> elements; QVector<FixedReadingEvent> reading; };
 	QVector<ObjectFragment> objectFragments;
-	struct Fragment { int first, last, line, stamp; double left, right; EpubExport::FixedText text; QTransform matrix; bool dropCap {false}; QString nativeCasing; bool smallCaps {false}; };
+	// Native layout widens or narrows spaces separately from letters and gives
+	// suppressed line-end spaces no advance. Collect both per merged run.
+	struct Spacing
+	{
+		double letterScale {0}, spaceScale {0}; // Horizontal glyph scale; zero until one is seen.
+		double width {0}, natural {0}; // Laid-out and unscaled reader advances of counted spaces.
+		double expected {0}; // Counted spaces at their own scale, without justification.
+		double tail {0}; // Unscaled reader advance of suppressed final spaces.
+		int count {0}, tailCount {0};
+		void append(const Spacing& next)
+		{
+			if (letterScale == 0) letterScale = next.letterScale;
+			if (spaceScale == 0) spaceScale = next.spaceScale;
+			if (next.letterScale != 0 || next.count) { tail = 0; tailCount = 0; }
+			width += next.width; natural += next.natural; expected += next.expected; count += next.count;
+			tail += next.tail; tailCount += next.tailCount;
+		}
+		void apply(EpubExport::FixedText& run) const
+		{
+			if (run.advance <= 0) return;
+			const double scale = letterScale > 0 ? letterScale : spaceScale;
+			if (!std::isfinite(scale) || scale <= 0) return;
+			// A run of only spaces is already described by its total advance.
+			if (letterScale > 0 && count && (std::abs(width-expected) > 1e-6 || std::abs(letterScale-spaceScale) > 1e-9))
+				run.wordSpacing = (width/scale-natural)/count;
+			if (tailCount) run.trailingAdvance = std::max(0.0,scale*(tail+tailCount*run.wordSpacing));
+		}
+	};
+	struct Fragment { int first, last, line, stamp; double left, right; EpubExport::FixedText text; QTransform matrix; bool dropCap {false}; QString nativeCasing; bool smallCaps {false}; Spacing spacing; };
 	QVector<Fragment> fragments;
 
 	void drawGlyph(const GlyphCluster& gc) override
@@ -6547,7 +6575,33 @@ public:
 			fragments.last().line == line && fragments.last().matrix == matrix() && fragments.last().text.baseline.y() == text.baseline.y() &&
 			fragments.last().text.appearance == text.appearance && fragments.last().text.language == text.language && fragments.last().text.direction == text.direction && fragments.last().text.fontFeatures == text.fontFeatures;
 		if (!continuing) glyphStamp = z++;
-		fragments.append({gc.firstChar(), gc.lastChar(), line, glyphStamp, left, right, text, matrix(), dropCap, text.appearance.allCaps ? gc.getText() : QString(), bool(style.effects() & ScStyle_SmallCaps)});
+		Spacing spacing;
+		if (!dropCap && !tab)
+		{
+			if (text.text == QString(SpecialChars::BLANK) || text.text == QString(SpecialChars::NBSPACE))
+			{
+				const double tracking = text.appearance.tracking*text.appearance.size;
+				double natural = 0;
+				for (const auto& glyph : gc.glyphs()) natural += glyph.xadvance;
+				if (gc.hasFlag(ScLayout_SuppressSpace))
+				{
+					for (const auto& glyph : gc.glyphs()) natural += style.font().glyphWidth(glyph.glyph, fontSize());
+					spacing.tail = natural+tracking; spacing.tailCount = 1;
+				}
+				else
+				{
+					// Word tracking changes the native space glyph itself, but a
+					// reader starts from the unmodified font advance.
+					if (gc.hasFlag(ScLayout_ExpandingSpace) && style.wordTracking() > 0) natural /= style.wordTracking();
+					spacing.width = gc.width(); spacing.natural = natural+tracking;
+					spacing.expected = natural*gc.scaleH()+tracking; spacing.count = 1;
+				}
+				spacing.spaceScale = gc.scaleH();
+			}
+			else
+				spacing.letterScale = gc.scaleH();
+		}
+		fragments.append({gc.firstChar(), gc.lastChar(), line, glyphStamp, left, right, text, matrix(), dropCap, text.appearance.allCaps ? gc.getText() : QString(), bool(style.effects() & ScStyle_SmallCaps), spacing});
 	}
 	void drawGlyphOutline(const GlyphCluster&, bool) override { problem = QStringLiteral("Outlined text needs a live-text fixed-layout mapping; it is not converted to paths."); }
 	void drawObject(PageItem* item) override
@@ -6608,6 +6662,7 @@ public:
 					last.text.text += part.text.text; last.last = part.last;
 					last.nativeCasing += part.nativeCasing;
 					last.smallCaps |= part.smallCaps;
+					last.spacing.append(part.spacing);
 					last.left = std::min(last.left, part.left); last.right = std::max(last.right, part.right);
 					continue;
 				}
@@ -6658,6 +6713,7 @@ public:
 			}
 			run.text.baseline.setX(run.text.direction == EpubExport::TextDirection::Rtl ? run.right : run.left);
 			run.text.advance = run.right - run.left;
+			run.spacing.apply(run.text);
 			if (!run.dropCap && run.text.text!=QString(SpecialChars::TAB)) run.text.continuityGroup=continuousLines.value(run.line,-1);
 			EpubExport::FixedElement element;
 			element.key = QStringLiteral("text-%1").arg(run.stamp);

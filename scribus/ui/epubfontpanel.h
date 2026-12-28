@@ -19,6 +19,9 @@ to the COPYING file provided with the program.
 #include <QMap>
 #include <QPushButton>
 #include <QSignalBlocker>
+#include <QStyle>
+#include <QStyleOptionButton>
+#include <QTextLayout>
 #include <QToolButton>
 #include <QTextEdit>
 #include <QTextDocument>
@@ -68,6 +71,57 @@ private:
 		const int required = qCeil(document()->documentLayout()->documentSize().height()) + qMax(0, height() - viewport()->height());
 		if (minimumHeight() != required || maximumHeight() != required)
 			setFixedHeight(required); // All text fits; the containing page owns scrolling.
+	}
+};
+
+// QCheckBox never wraps, so large text or a long translation would force the
+// whole panel to scroll sideways. text() keeps the unbroken label.
+class EpubWrappingCheckBox final : public QCheckBox
+{
+public:
+	explicit EpubWrappingCheckBox(const QString& text, QWidget* parent) : QCheckBox(text, parent)
+	{
+		auto policy = sizePolicy();
+		policy.setHorizontalPolicy(QSizePolicy::Preferred);
+		policy.setHeightForWidth(true);
+		setSizePolicy(policy);
+	}
+	bool hasHeightForWidth() const override { return true; }
+	int heightForWidth(int width) const override { return sizeFor(wrapped(width - indicatorWidth())).height(); }
+	QSize minimumSizeHint() const override { return sizeFor(wrapped(1)); }
+protected:
+	void initStyleOption(QStyleOptionButton* option) const override
+	{
+		QCheckBox::initStyleOption(option);
+		option->text = wrapped(width() - indicatorWidth());
+	}
+private:
+	int indicatorWidth() const { return sizeFor(text()).width() - textSize(text()).width(); }
+	QSize textSize(const QString& lines) const { return style()->itemTextRect(fontMetrics(), QRect(), Qt::TextShowMnemonic, false, lines).size(); }
+	QSize sizeFor(const QString& lines) const
+	{
+		ensurePolished();
+		// QCheckBox::sizeHint() would call back into the wrapped style option.
+		QStyleOptionButton option;
+		QCheckBox::initStyleOption(&option);
+		option.text = lines;
+		return style()->sizeFromContents(QStyle::CT_CheckBox, &option, textSize(lines), this);
+	}
+	QString wrapped(int width) const
+	{
+		QTextLayout layout(text(), font(), this);
+		QTextOption option;
+		option.setWrapMode(QTextOption::WordWrap);
+		layout.setTextOption(option);
+		QStringList lines;
+		layout.beginLayout();
+		for (auto line = layout.createLine(); line.isValid(); line = layout.createLine())
+		{
+			line.setLineWidth(qMax(1, width));
+			lines.append(text().mid(line.textStart(), line.textLength()).trimmed());
+		}
+		layout.endLayout();
+		return lines.join(QLatin1Char('\n'));
 	}
 };
 
@@ -126,7 +180,7 @@ public:
 		auto* permission = new QLabel(tr("Review the font vendor's licence and any required notices before embedding. Check below only if it permits including this entire font file in the EPUB you intend to distribute. Technical embedding flags alone do not grant permission; incompatible flags are still rejected."), this);
 		permission->setWordWrap(true);
 		layout->addWidget(permission);
-		m_confirm = new QCheckBox(tr("Licence permits this distribution"), this);
+		m_confirm = new EpubWrappingCheckBox(tr("Licence permits this distribution"), this);
 		m_confirm->setObjectName(QStringLiteral("epubFontLicence"));
 		layout->addWidget(m_confirm);
 		m_add = button(tr("Add Font Snapshot"), "epubFontAdd", layout);

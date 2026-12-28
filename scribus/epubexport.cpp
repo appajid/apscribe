@@ -2843,10 +2843,11 @@ void writeFixedTextAttributes(QXmlStreamWriter& xml,const FixedText& text)
 		for (auto it=text.fontFeatures.cbegin();it!=text.fontFeatures.cend();++it) features.append(QStringLiteral("'%1' %2").arg(it.key()).arg(it.value()));
 		style+=QStringLiteral(" font-feature-settings:")+features.join(QStringLiteral(", "))+QLatin1Char(';');
 	}
+	if (text.wordSpacing!=0) style+=QStringLiteral(" word-spacing:%1px;").arg(fixedNumber(text.wordSpacing));
 	xml.writeAttribute(QStringLiteral("style"),style);
 	if (text.advance>0)
 	{
-		xml.writeAttribute(QStringLiteral("textLength"),fixedNumber(text.advance));
+		xml.writeAttribute(QStringLiteral("textLength"),fixedNumber(text.advance+text.trailingAdvance));
 		xml.writeAttribute(QStringLiteral("lengthAdjust"),QStringLiteral("spacingAndGlyphs"));
 	}
 }
@@ -3220,8 +3221,10 @@ QString fixedLayoutValidationError(const FixedLayoutBook& book)
 					text->text.contains(QRegularExpression(QStringLiteral("[\\r\\n\\x{2028}\\x{2029}]"))) || (text->text.contains(QChar(9)) && !positionedTab) ||
 					!fixedCoordinate(text->baseline.x()) || !fixedCoordinate(text->baseline.y()) || !validTextAppearance(text->appearance) ||
 					text->appearance.family.trimmed().isEmpty() || text->appearance.size <= 0 || !validTextLanguage(text->language) || !validFixedFontFeatures(text->fontFeatures) ||
-					(text->direction != TextDirection::Ltr && text->direction != TextDirection::Rtl) || !fixedCoordinate(text->advance) || text->advance < 0 || text->continuityGroup < -1 || text->continuityGroup > 100000)
-					return located(QStringLiteral("Live text needs a complete Unicode line, explicit font/size, valid language/direction, bounded four-letter-or-digit OpenType tags with values 0–65535 and finite baseline/advance. Split laid-out lines/tabs into positioned runs; never flatten text."));
+					(text->direction != TextDirection::Ltr && text->direction != TextDirection::Rtl) || !fixedCoordinate(text->advance) || text->advance < 0 ||
+					!fixedCoordinate(text->wordSpacing) || !fixedCoordinate(text->trailingAdvance) || text->trailingAdvance < 0 ||
+					(text->trailingAdvance > 0 && (text->advance <= 0 || !text->text.back().isSpace())) || text->continuityGroup < -1 || text->continuityGroup > 100000)
+					return located(QStringLiteral("Live text needs a complete Unicode line, explicit font/size, valid language/direction, bounded four-letter-or-digit OpenType tags with values 0–65535 and finite baseline/advance/spacing. Split laid-out lines/tabs into positioned runs; never flatten text."));
 				usedFonts.insert(fixedFontKey(text->appearance.family, text->appearance.bold, text->appearance.italic));
 				if (text->tabLeader)
 				{

@@ -416,6 +416,9 @@ void TestEpubRealWorkflow::fixedCapGuards(bool small)
 	ParagraphStyle paragraph;paragraph.charStyle().setFontSize(180);paragraph.charStyle().setFeatures({fault==2?CharStyle::SHADOWED:small?CharStyle::SMALLCAPS:CharStyle::ALLCAPS});paragraph.charStyle().setLanguage(fault==3?QString():fault==7||fault==8||fault==12?QStringLiteral("el"):QStringLiteral("en"));
 	QString text=fault==0?QStringLiteral("e\u0301lan sample"):fault==1?QStringLiteral("stra\u00dfe sample"):fault==4?QStringLiteral("\u0390 sample"):fault==5?QStringLiteral("\u0561 sample"):fault==6?QStringLiteral("\u2605 sample"):fault==7?QStringLiteral("\u03ac\u03b9 sample"):fault==8?QStringLiteral("\u03ae\u03c4\u03b1\u03bd sample"):fault==9?QStringLiteral("\u212b sample"):QStringLiteral("mini identity sample");
 	if(fault==12)text=QStringLiteral("\u0389\u03c4\u03b1\u03bd sample");
+	// ICU uppercases an isolated Greek eta with tonos to two code points, while
+	// other platform casing keeps one. Both must block, each at its own guard.
+	const bool eta=fault==8||fault==12,expands=eta&&QLocale(QStringLiteral("el")).toUpper(text.left(1)).size()!=1,contextual=eta&&!expands;
 	frame->itemText.setDefaultStyle(paragraph);frame->itemText.insertChars(0,text);frame->itemText.setStyle(0,paragraph);
 	if(table)source->asTable()->layout();else frame->asTextFrame()->layout();QVERIFY(!frame->frameOverflows());
 	doc->setMasterPageMode(false);doc->setCurrentPage(doc->DocPages[0]);if(master)QVERIFY(doc->applyMasterPage(page->pageName(),0));
@@ -423,7 +426,7 @@ void TestEpubRealWorkflow::fixedCapGuards(bool small)
 	const auto sax=frame->getItemTextSaxed(0,frame->itemText.length());const auto* box=frame->textLayout.box();frame->itemText.select(0,3);frame->itemText.setCursorPosition(1);const auto* undo=UndoManager::instance()->getLastUndo();doc->setModified(false);
 	EpubExport::FixedLayoutBook metadata;metadata.identifier="urn:apscribe:allcaps-guard";metadata.title="Guarded all caps";metadata.language=QLocale().toUpper("i")==QStringLiteral("I")?"tr":"en";metadata.allowReaderFonts=true;
 	const auto result=EpubDocument::extractFixedLayout(*doc,metadata);QVERIFY(!result.ready());
-	QVERIFY(std::any_of(result.issues.cbegin(),result.issues.cend(),[source,fault](const auto& issue){return issue.code=="fixed-text-unsupported"&&issue.severity==EpubDocument::PreflightSeverity::Error&&issue.location.item==source&&issue.detail.contains(fault==10||fault==11?"small-caps scaling":fault==2?"font effects":fault==7||fault==8||fault==12?"Contextual all-caps":"all-caps",Qt::CaseInsensitive);}));
+	QVERIFY(std::any_of(result.issues.cbegin(),result.issues.cend(),[source,fault,contextual,expands](const auto& issue){return issue.code=="fixed-text-unsupported"&&issue.severity==EpubDocument::PreflightSeverity::Error&&issue.location.item==source&&issue.detail.contains(fault==10||fault==11?"small-caps scaling":fault==2?"font effects":fault==7||contextual?"Contextual all-caps":expands?"one-to-one":"all-caps",Qt::CaseInsensitive);}));
 	QCOMPARE(frame->textLayout.box(),box);QCOMPARE(frame->itemText.selectionLength(),3);QCOMPARE(frame->itemText.cursorPosition(),1);QCOMPARE(frame->getItemTextSaxed(0,frame->itemText.length()),sax);QCOMPARE(UndoManager::instance()->getLastUndo(),undo);QVERIFY(!doc->isModified());
 }
 
@@ -532,6 +535,92 @@ void TestEpubRealWorkflow::fixedDropCapGuards()
 	const auto result=EpubDocument::extractFixedLayout(*doc,metadata);QVERIFY(!result.ready());
 	QVERIFY(std::any_of(result.issues.cbegin(),result.issues.cend(),[source](const auto& issue){return issue.severity==EpubDocument::PreflightSeverity::Error&&issue.location.item==source&&issue.detail.contains("drop cap",Qt::CaseInsensitive);}));
 	QCOMPARE(frame->textLayout.box(),box);QCOMPARE(frame->itemText.selectionLength(),3);QCOMPARE(frame->itemText.cursorPosition(),1);QCOMPARE(frame->getItemTextSaxed(0,frame->itemText.length()),sax);QCOMPARE(UndoManager::instance()->getLastUndo(),undo);QVERIFY(!doc->isModified());
+}
+
+void TestEpubRealWorkflow::fixedLineSpacing_data()
+{
+	QTest::addColumn<int>("alignment"); QTest::addColumn<int>("variant");
+	const QStringList alignments {"left","right","centred","justified","forced"};
+	const QStringList variants {"plain","tracking","word-tracking","glyph-scale","glyph-extension","double-spaces","rtl"};
+	for (int alignment=0;alignment<alignments.size();++alignment) for (int variant=0;variant<variants.size();++variant)
+		QTest::newRow(qPrintable(alignments[alignment]+"-"+variants[variant])) << alignment << variant;
+}
+
+void TestEpubRealWorkflow::fixedLineSpacing()
+{
+	QFETCH(int,alignment); QFETCH(int,variant);
+	auto* window=ScCore->primaryMainWindow(); QVERIFY(window);
+	auto& fonts=PrefsManager::instance().appPrefs.fontPrefs.AvailFonts;
+	const auto face=fonts.loadScalableFont(QDir(qEnvironmentVariable("APSCRIBE_EPUB_REAL_FONT_DIR")).filePath("TTF/SourceSerif4-Regular.ttf")); QVERIFY(face.usable());
+	const bool had=fonts.contains(face.scName()); const auto previous=fonts.value(face.scName()); fonts.insert(face.scName(),face);
+	const auto restore=qScopeGuard([&]{if(had)fonts.insert(face.scName(),previous);else fonts.remove(face.scName());});
+	auto* doc=window->doFileNew(595,842,20,20,20,20,0,1,false,0,0,0,0,1,QSizeF(),true); QVERIFY(doc);
+	const auto close=qScopeGuard([&]{window->doc->setModified(false);window->slotFileClose();});
+	auto* page=doc->DocPages[0];
+	QVERIFY(doc->itemAdd(PageItem::TextFrame,PageItem::Rectangle,page->xOffset()+40,page->yOffset()+60,190,500,0,CommonStrings::None,CommonStrings::None)>=0);
+	auto* frame=doc->Items->last()->asTextFrame();
+	QString text=QStringLiteral("The quick brown fox jumps over a lazy dog in the old garden and then it runs home to its den by a wide river.");
+	if(variant==5)text.replace(QStringLiteral(" "),QStringLiteral("  "));
+	ParagraphStyle paragraph; paragraph.charStyle().setFont(face); paragraph.charStyle().setFontSize(160); paragraph.charStyle().setLanguage("en");
+	paragraph.setAlignment(QVector<ParagraphStyle::AlignmentType>{ParagraphStyle::LeftAligned,ParagraphStyle::RightAligned,ParagraphStyle::Centered,ParagraphStyle::Justified,ParagraphStyle::Extended}[alignment]);
+	if(variant==1)paragraph.charStyle().setTracking(40);
+	if(variant==2)paragraph.charStyle().setWordTracking(1.5);
+	if(variant==3)paragraph.charStyle().setScaleH(800);
+	if(variant==4){paragraph.setMinGlyphExtension(0.95);paragraph.setMaxGlyphExtension(1.05);}
+	if(variant==6){paragraph.setDirection(ParagraphStyle::RTL);text.chop(1);} // A final stop would be a separate bidi run.
+	frame->itemText.setDefaultStyle(paragraph); frame->itemText.insertChars(0,text); frame->itemText.setStyle(0,paragraph); frame->layout(); QVERIFY(!frame->frameOverflows());
+
+	// Predict what a reader does with a declared SVG length: it lays the run
+	// out with the font's own advances, letter-spacing and word-spacing, then
+	// stretches everything by one factor. That factor must be the horizontal
+	// scale native layout gave the letters, whatever happened to the spaces.
+	struct Line { QString text; double letters {0}, scale {0}, right {0}, left {1e9}; int characters {0}; };
+	struct Probe final : TextLayoutPainter
+	{
+		const PageItem* frame; QMap<int,Line> lines;
+		void drawGlyph(const GlyphCluster& gc) override
+		{
+			if (gc.isEmpty() || gc.isControlGlyphs()) return;
+			auto& line=lines[frame->textLayout.startOfLine(gc.firstChar())];
+			line.text+=gc.getText(); line.characters+=gc.getText().size();
+			if (gc.getText().trimmed().isEmpty()) return;
+			for (const auto& glyph : gc.glyphs()) line.letters+=glyph.xadvance;
+			line.scale=gc.scaleH(); line.left=std::min(line.left,x()); line.right=std::max(line.right,x()+gc.width());
+		}
+		void drawGlyphOutline(const GlyphCluster&,bool) override {}
+		void drawRect(const QRectF&) override {}
+		void drawLine(const QPointF&,const QPointF&) override {}
+		void drawObject(PageItem*) override {}
+		void drawObjectDecoration(PageItem*) override {}
+	} probe;
+	probe.frame=frame; frame->textLayout.render(&probe); QVERIFY(probe.lines.size()>3);
+
+	EpubExport::FixedLayoutBook metadata; metadata.identifier="urn:apscribe:fixed-line-spacing"; metadata.title=QString::fromLatin1(QTest::currentDataTag()); metadata.language="en"; metadata.allowReaderFonts=true;
+	const auto result=EpubDocument::extractFixedLayout(*doc,metadata); QVERIFY(result.ready());
+	QVector<const EpubExport::FixedText*> runs; QString exported;
+	for (const auto& element : result.book.pages[0].elements) if (const auto* run=std::get_if<EpubExport::FixedText>(&element.content)) { runs.append(run); exported+=run->text; }
+	QCOMPARE(exported,text); QCOMPARE(runs.size(),probe.lines.size());
+	const double size=16, space=face.glyphWidth(face.char2CMap(QChar(' ').unicode()),size), tracking=variant==1?size*0.04:0;
+	int index=0, widened=0, trailing=0;
+	for (const auto& line : std::as_const(probe.lines))
+	{
+		const auto& run=*runs[index++]; QCOMPARE(run.text,line.text);
+		const int spaces=line.text.count(QLatin1Char(' '));
+		const double natural=line.letters+line.characters*tracking+spaces*(space+run.wordSpacing);
+		const double factor=(run.advance+run.trailingAdvance)/natural;
+		QVERIFY2(std::abs(factor/line.scale-1)<0.004,qPrintable(QStringLiteral("'%1' letters stretched %2, native %3").arg(line.text).arg(factor).arg(line.scale)));
+		QVERIFY2(std::abs(run.advance-(line.right-line.left))<tracking+1e-6,qPrintable(line.text)); // Visible ink keeps its native extent.
+		QCOMPARE(run.trailingAdvance>0,line.text.endsWith(QLatin1Char(' ')));
+		if (run.trailingAdvance>0) ++trailing;
+		if (std::abs(run.wordSpacing)>1e-3) ++widened;
+	}
+	QVERIFY(trailing>=2);
+	if (alignment>=3 || variant==2) QVERIFY(widened>=2);
+	else if (variant!=4) QCOMPARE(widened,0); // Glyph extension may fit one more word on a line.
+	QTemporaryDir directory; QVERIFY(directory.isValid());
+	const auto output=directory.filePath("spacing.epub"); QVERIFY(EpubExport::writeFixedLayoutBook(result.book,output).exported());
+	const auto proofs=qEnvironmentVariable("APSCRIBE_EPUB_FIXED_LINE_SPACING_PROOFS");
+	if(!proofs.isEmpty())QVERIFY(QFile::copy(output,QDir(proofs).filePath(QString::fromLatin1(QTest::currentDataTag())+".epub")));
 }
 
 void TestEpubRealWorkflow::fixedTabs()

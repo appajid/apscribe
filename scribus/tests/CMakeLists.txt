@@ -120,7 +120,7 @@ target_link_libraries(epubexporttests Qt6::Test Qt6::Core Qt6::Gui scribus_zip_l
 add_test(NAME epubexporttests COMMAND epubexporttests)
 set_tests_properties(epubexporttests PROPERTIES LABELS "phase-7;epub-export")
 add_test(NAME epub_fixed_layout
-	COMMAND epubexporttests fixedLayoutPackage fixedLayoutGuards fixedLayoutFontFeatures fixedLayoutTabs fixedLayoutTabLeaders fixedLayoutOutputSafety fixedLayoutFontConsent fixedLayoutIdentifierNamespaces fixedLayoutAffineMath fixedLayoutClips fixedLayoutContinuity fixedLayoutLinkAnchors)
+	COMMAND epubexporttests fixedLayoutPackage fixedLayoutGuards fixedLayoutFontFeatures fixedLayoutTextSpacing fixedLayoutTabs fixedLayoutTabLeaders fixedLayoutOutputSafety fixedLayoutFontConsent fixedLayoutIdentifierNamespaces fixedLayoutAffineMath fixedLayoutClips fixedLayoutContinuity fixedLayoutLinkAnchors)
 set_tests_properties(epub_fixed_layout PROPERTIES LABELS "phase-7;epub-export;fixed-layout" TIMEOUT 120)
 
 # Explicit, opt-in real-font acceptance. No download, font installation or
@@ -331,6 +331,13 @@ if(APSCRIBE_EPUB_REAL_FONT_DIR)
 	set_tests_properties(epub_fixed_font_features PROPERTIES
 		ENVIRONMENT "QT_QPA_PLATFORM=offscreen;APSCRIBE_EPUB_REAL_FONT_DIR=${APSCRIBE_EPUB_REAL_FONT_DIR}"
 		FIXTURES_REQUIRED runningheader_test_app LABELS "integration;epub-export;fixed-layout;fonts;features;persistence;phase-7"
+		RUN_SERIAL TRUE TIMEOUT 180)
+	file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/prefs-epub_fixed_line_spacing")
+	add_test(NAME epub_fixed_line_spacing COMMAND "${SCRIBUS_SCRIPT_TEST_EXECUTABLE}" --no-splash
+		--prefs "${CMAKE_CURRENT_BINARY_DIR}/prefs-epub_fixed_line_spacing" --document-tests --suite=epub-real-fonts fixedLineSpacing)
+	set_tests_properties(epub_fixed_line_spacing PROPERTIES
+		ENVIRONMENT "QT_QPA_PLATFORM=offscreen;APSCRIBE_EPUB_REAL_FONT_DIR=${APSCRIBE_EPUB_REAL_FONT_DIR}"
+		FIXTURES_REQUIRED runningheader_test_app LABELS "integration;epub-export;fixed-layout;fonts;typography;phase-7"
 		RUN_SERIAL TRUE TIMEOUT 180)
 	file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/prefs-epub_fixed_tabs")
 	add_test(NAME epub_fixed_tabs COMMAND "${SCRIBUS_SCRIPT_TEST_EXECUTABLE}" --no-splash
