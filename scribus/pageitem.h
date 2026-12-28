@@ -505,6 +505,9 @@ public: // Start public functions
 	bool canBeLinkedTo(const PageItem* nextFrame) const;
 	void unlink(bool createUndo = true);
 	void link(PageItem* nextFrame, bool addPARSEP = true);
+	// Internal export graph assembly: share an already copied story without
+	// appending text, source writes or undo. Both frames must be snapshot-owned.
+	bool linkExportSnapshot(PageItem* nextFrame);
 	void dropLinks();
 	void unlinkWithText();
 
@@ -1565,6 +1568,9 @@ public:	// Start public variables
 
 protected: // Start protected functions
 	PageItem(const PageItem & other);
+	// Isolated export clone: deep story, destination-owned identity, no source
+	// selection reset, unweld transaction or borrowed temporary-file ownership.
+	PageItem(const PageItem & other, ScribusDoc* snapshotDocument);
 	void DrawObj_ImageFrame(ScPainter *p, double sc);
 	void DrawObj_Polygon(ScPainter *p);
 	void DrawObj_PolyLine(ScPainter *p);

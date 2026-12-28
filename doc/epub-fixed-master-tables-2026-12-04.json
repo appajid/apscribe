@@ -1,0 +1,280 @@
+{
+  "schema": 1,
+  "id": "E98",
+  "date": "2026-12-04",
+  "status": "master-table-subcheck-verified",
+  "qaRoot": "/private/tmp/apscribe-fxl-master-tables-2026-12-04-iavSv5",
+  "scope": "Applied master tables in fixed-layout EPUB: live positioned cells and native solid paint, not rasterization or certified semantic table/header navigation. All changes local; broader fixed-layout and Phase 7 gates remain open.",
+  "implemented": [
+    "Bounded export-only deep table copies preserve native rows/columns, merged-cell aliasing, independent owned cell frames/stories, named and conditional style contexts, saved content geometry and independent selection. Reject application/same-document destinations and invalid/shared/linked/excessive cell graphs; never use ordinary table editing constructors or toggle source undo.",
+    "Copy table/cell styles into the isolated master document. Register canonical cells in the master snapshot map and let only their table own/delete them, including early-failure cleanup. Resolve supported variables and section folios/counts against each physical page, never stale source caches; bound aggregate expanded field text.",
+    "Lay out isolated anchored graphs and grouped captions before their native owner frames. Reuse native direct/group/ObjectBox transforms, rectangular clips, collapsed solid/compound borders and live per-cell text; master cell cache validity is checked in the resolved snapshot, while original ownership/geometry/style guards remain strict.",
+    "Include master tables/cell stories in bounded context discovery. Preserve native effective-direction DOM order independently of paint order, inherited fills and padding, zero-padded section folios and per-page running headers.",
+    "Keep cell objects, normal-page cell fields/marks, generated lists/drop caps, non-solid border styles and additional typography explicit preflight blockers. Update fixed-layout help and preserve the table/header semantics and reader-font substitution warnings.",
+    "Add one serial native CTest suite with independent ordinary-page literal table oracles, 92 positive source topologies and 26 guard/API controls. Verify world baselines/advances, fill/border/clip corners and complete persisted resources, plus source graph/stories/styles/selections/layout/marks/undo/resources/dirty-state safety."
+  ],
+  "modifiedFiles": {
+    "production": [
+      "scribus/epubdocument.cpp",
+      "scribus/pageitem_table.cpp",
+      "scribus/pageitem_table.h",
+      "scribus/scribusdoc.h",
+      "scribus/scribus.cpp"
+    ],
+    "tests": [
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/testWorkspaceVerification.h",
+      "scribus/tests/CMakeLists.txt"
+    ],
+    "documentation": [
+      "doc/epub-fixed-master-tables-2026-12-04.json",
+      "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.html",
+      "doc/PHASE_7_EPUB_CHECKLIST.md",
+      "doc/phase7-epub.md"
+    ]
+  },
+  "matrix": {
+    "positiveRows": 92,
+    "guardAndApiRows": 26,
+    "physicalPagesPerPositive": 3,
+    "reopenPasses": 2,
+    "masters": "A/B/A on physical pages with section folios 009/010/011",
+    "topologies": [
+      "Direct master table",
+      "Two-level grouped master table",
+      "Direct table anchored in master text",
+      "Anchored table/caption group",
+      "Table anchored in grouped master text"
+    ],
+    "anchorModes": [
+      "Inline",
+      "Above-line",
+      "Custom page-relative with bounding-box wrap"
+    ],
+    "coverage": "88 static/user-field combinations across five topologies, applicable modes, plain/transformed and effective LTR/RTL order; four additional transformed direct/custom-group running-header cases. Transformed rows use interleaved merges, compound solid borders, conditional header style, inherited named cell style, rotation, nonuniform scale, reflections and character scale/baseline shift. Full-width rows use 360-point grids; the transformed custom-group positives use 300-point table/caption footprints and y=120 to remain valid in native source layout. The separate native overset guards remain strict."
+  },
+  "testRuns": {
+    "build": {
+      "status": "passed",
+      "log": "wrap-fit-build.log",
+      "installLog": "wrap-fit-install.log",
+      "scope": "Final all-target Mac build after all production and test-source changes. Temporary stage binary only; no later production/test-source edit."
+    },
+    "native": {
+      "passed": 120,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 44.075,
+      "log": "accepted-native.log",
+      "scope": "92 positives,26 guard/API controls and two Qt lifecycle results. Every positive writes three pages before/after SLA reopening."
+    },
+    "customNativeControl": {
+      "passed": 3,
+      "failed": 0,
+      "seconds": 0.567,
+      "log": "wrap-fit-control.log"
+    },
+    "earlierRelatedRegression": {
+      "passed": 5,
+      "failed": 0,
+      "log": "style-native.log",
+      "scope": "Normal tables55,nested tables92,master-wrap60,linked masters50 and page-context55 Qt results pass after final production logic. The new master-table fixture still had six native overset failures then; the final full-suite gate is separate."
+    },
+    "fullMac": {
+      "status": "passed",
+      "passed": 159,
+      "failed": 0,
+      "notRun": 0,
+      "seconds": 1351.56,
+      "log": "full-mac.log",
+      "scope": "Complete local Mac CTest run after final production/test source and all-target build. No later production/test-source edit. Includes reflowable/native tables,images,masters,anchors/wrap,workspace/source safety,undo,Scripter,IDML/SLA,styles,shaping and data-publishing regressions. Not native Windows/Linux or older-macOS qualification."
+    },
+    "writer": {
+      "passed": 415,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.058,
+      "log": "writer.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 3.16,
+      "log": "portable.log",
+      "scope": "Local Mac portable contracts, not Windows/Linux runtime qualification."
+    },
+    "epubcheck": {
+      "passed": true,
+      "packages": 184,
+      "failed": 0,
+      "fatal": 0,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0,
+      "usage": 0,
+      "validator": "Official EPUBCheck5.4.0 API/default rules; batch reports EPUB3.4 validation rules",
+      "logs": [
+        "epubcheck.json",
+        "epubcheck.log"
+      ]
+    },
+    "independent": {
+      "passed": true,
+      "packages": 184,
+      "physicalPages": 552,
+      "liveTextElements": 6192,
+      "clipPaths": 35052,
+      "completeReopenPairs": 92,
+      "timestampOnlyExactPairs": 38,
+      "numericGeometryRoundedPairs": 54,
+      "maxNumericDelta": 0.000452980017939808,
+      "rasterImages": 0,
+      "maxTransformDelta": 2.0463630789890885e-12,
+      "script": "inspect_master_tables.py",
+      "report": "independent-master-tables.json",
+      "details": "reopen-geometry-differences.json",
+      "proofHashes": "proof-sha256.json",
+      "proofManifestSha256": "a8622078366d7a19e06302a58f88bda60358daa8bd34022b37c6957b25e3841b",
+      "scope": "Manifest/spine/stored mimetype/unique IDs/local clip references, exact effective-direction cell/prose/caption/page text, no image resources and full archive resource equality through SLA reopening after timestamp normalization. Only clipPath rectangle dimensions rounded to exactly six significant digits (<0.001) and affine representation differences (<1e-9) are allowed. Native geometry is separately compared on each side of reopening."
+    },
+    "checklist": {
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "log": "checklist.log",
+      "scope": "Regenerated HTML/Markdown are consistent; all checklist contract tests pass. X02-12 alone is newly ticked; broad fixed-layout and Phase 7 gates remain open."
+    }
+  },
+  "readers": {
+    "date": "2026-12-04",
+    "status": "declared-samples-verified",
+    "thorium": "3.5.1, existing approved temporary official app",
+    "books": "9.0 (6655)",
+    "samples": [
+      {
+        "file": "scope0-mode0-content1-turn0-rtl0-pass1.epub",
+        "sha256": "34d397e8d82c5f9e3a91f45352381e011c5fea4db153139a0e7da11d2adde663",
+        "scope": "Direct master table with user field and section folios",
+        "thorium": {
+          "physicalPages": [
+            1,
+            2,
+            3
+          ],
+          "bodyRendered": true,
+          "liveTextSelection": "Actual triple-click selected A cell 1-2; no clipboard or annotation."
+        },
+        "books": {
+          "physicalPages": [
+            1,
+            2,
+            3
+          ],
+          "bodyRendered": true,
+          "selection": "Not tested or claimed. Generated-cover/loading view not counted as content; verified actual body resources with Left/Right navigation."
+        }
+      },
+      {
+        "file": "scope3-mode0-content1-turn0-rtl0-pass1.epub",
+        "sha256": "f3bb7bf58d854b9c82232c594c232d9083547b1e60706cb6516f961ca0dddbca",
+        "scope": "Inline table/caption group anchored in master text",
+        "thorium": {
+          "physicalPages": [
+            1,
+            2,
+            3
+          ],
+          "bodyRendered": true,
+          "liveTextSelection": "Actual triple-click selected A cell 1-2; no clipboard or annotation."
+        },
+        "books": {
+          "physicalPages": [
+            1,
+            2,
+            3
+          ],
+          "bodyRendered": true,
+          "selection": "Not tested or claimed. Generated-cover/loading view not counted as content; verified actual body resources with Left/Right navigation."
+        }
+      },
+      {
+        "file": "scope3-mode2-content2-turn1-rtl1-pass1.epub",
+        "sha256": "231d908f77bea070ed9cbecb90a27df3f8e107a4448d1751c59db0fd9e7e13b1",
+        "scope": "Transformed RTL custom/page-relative table group with merged cells,conditional fill,compound borders and running header",
+        "thorium": {
+          "physicalPages": [
+            1,
+            2,
+            3
+          ],
+          "bodyRendered": true,
+          "liveTextSelection": "Actual triple-click selected A cell 1-2; no clipboard or annotation."
+        },
+        "books": {
+          "physicalPages": [
+            1,
+            2,
+            3
+          ],
+          "bodyRendered": true,
+          "selection": "Not tested or claimed. Generated-cover/loading view not counted as content; verified actual body resources with Left/Right navigation."
+        }
+      }
+    ],
+    "observations": "A/B/A application,009/010/011 folios and Edition A or Chapter0/1/2 values follow the physical page. Retain authored crop/rotation/reflections,including intentionally mirrored surrounding Before/After prose in the transformed owner. Both readers returned to libraries.",
+    "unchanged": "No VoiceOver,TTS,settings,clipboard,annotations,bookmarks or existing user books modified. Three authorized synthetic imports per reader; Books may sync them through iCloud."
+  },
+  "failuresAndCorrections": [
+    "Initial snapshot build failed because existing tableStyles/cellStyles accessors lacked const method qualifiers; make those read-only accessors const.",
+    "Build/install logging was interrupted twice by a full disk. Remove only an already-incomplete obsolete temporary Thorium app remnant and accumulated regenerable test-output directories in the temporary build; preserve sources,current logs and user documents. Disk space remains a system concern.",
+    "First native matrix exposed missing cell/caption layout for anchored master object graphs; recursively prepare only isolated graphs before owner layout.",
+    "Initial immutability probe used legacy getItemTextSaxed,which itself clears source selection. Replace it with nonmutating raw-text plus per-character/paragraph/default-style snapshots; source selection and mark data must remain identical.",
+    "Six transformed custom-group fixtures genuinely overset in native layout. Width-only changes were insufficient; measured visual group height plus its lower wrap exclusion left no room for the native object line. Match a smaller authored table/caption footprint and raise the custom object to y=120,retaining wrap/affine/clipping coverage. Dedicated overset controls still reject incomplete output. Failed runs retained in initial-native/anchor-native/style-native/final-native/custom-control logs.",
+    "Existing macOS deployment warnings: linked Homebrew Qt components require newer systems than declared macOS11. This local test is not older-macOS release certification."
+  ],
+  "sourceSha256": {
+    "scribus/epubdocument.cpp": "e928f6301cfa2968e9e33b456797dc612d1a6bd7110d7de0512a8f42bf975818",
+    "scribus/pageitem_table.cpp": "83759e7793778c06720952203818ba2af87440031a99c358467feeb23538f81a",
+    "scribus/pageitem_table.h": "ddb39aab5ead8787dabbc4fc40fdce1a557bd8f70590efca353278af21a88531",
+    "scribus/scribusdoc.h": "24f05a2d1089d2bc64f48b2b9e9feecb3bfe75a560992686580417b58ad40e94",
+    "scribus/scribus.cpp": "eb1c46be92bddc0add472002485b90feeeca2a47cb02290f50ff106a25ac292d",
+    "scribus/tests/testWorkspaceVerification.cpp": "5000f0d38771e813f69eea1c5d72787892acc637c7e14d98beb204652eb4ac5a",
+    "scribus/tests/testWorkspaceVerification.h": "6f151a35c4c44ed61fcb20bf7f11b770224b4a9ad99ae883d79ab2cac3c9e7f2",
+    "scribus/tests/CMakeLists.txt": "703acc7035533f6809e0e8f5cd88c67d62b442321903b8798e45a2008bba745f"
+  },
+  "binarySha256": "2dfeb42a7f3d5f5e5e556425ccbd81251885625ffe67d915fad62f6cc5113228",
+  "remaining": [
+    "Fixed cells remain live positioned SVG text,not semantic table/header navigation.",
+    "Cell objects,normal-page cell fields/marks,generated lists/drop caps and non-solid borders need separate mapping.",
+    "Authoritative font/complex-script fidelity and broader reader,platform,workflow and release gates remain open."
+  ],
+  "suggestedCommits": [
+    "Add bounded export-only deep table/cell snapshots without source ownership or undo sharing",
+    "Resolve and lay out applied-master table cells and anchored graphs per physical EPUB page",
+    "Verify master table canvas geometry,persistence,source safety and current reader output"
+  ],
+  "review": {
+    "status": "passed",
+    "scopedDiffWhitespace": "CRLF-aware git diff --check passes for touched source/tests/checklist/journal files.",
+    "sourceHashesMatchFinalBuild": true,
+    "scope": "Reviewed current-turn changes against pre-edit backups: bounded cell graph copying and table-owned teardown, destination-only layout/style/mark contexts, native transform/paint reuse and strict unsupported-content guards. GPL notices and unrelated dirty-tree changes are preserved. No Git commits,pushes,CI,release or version/dependency changes."
+  },
+  "localOnly": true,
+  "checklist": {
+    "fixedCases": {
+      "complete": 13,
+      "total": 22
+    },
+    "fixedGates": {
+      "complete": 1,
+      "total": 5
+    },
+    "phaseGates": {
+      "complete": 26,
+      "total": 44
+    },
+    "phaseComplete": false
+  }
+}

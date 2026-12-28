@@ -3,15 +3,15 @@
 set -euo pipefail
 
 if [[ $# -lt 2 || $# -gt 3 ]]; then
-  echo "Usage: $0 /path/to/Apscribe.app /path/to/output-directory [2.0.0-rc2]" >&2
+  echo "Usage: $0 /path/to/Apscribe.app /path/to/output-directory [2.0.1-rc1]" >&2
   exit 2
 fi
 
 source_app=$1
 output_dir=$2
-release_version=${3:-2.0.0-rc2}
+release_version=${3:-2.0.1-rc1}
 [[ "$release_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc[0-9]+$ ]] || {
-  echo 'Expected a release-candidate version, e.g. 2.0.0-rc2' >&2
+  echo 'Expected a release-candidate version, e.g. 2.0.1-rc1' >&2
   exit 2
 }
 staged_app="$output_dir/Apscribe.app"
@@ -137,7 +137,7 @@ codesign --verify --deep --strict "$staged_app"
 
 export QT_QPA_PLATFORM=offscreen
 export PYTHONDONTWRITEBYTECODE=1
-"$contents/MacOS/Apscribe" --version | grep -F 'Apscribe Version 2.0.0'
+"$contents/MacOS/Apscribe" --version | grep -Fx "Apscribe Version ${release_version%%-*}"
 smoke_result="$(mktemp /private/tmp/apscribe-scripter-smoke.XXXXXX)"
 export APSCRIBE_EXPECTED_PYTHON_PREFIX="$python_home"
 export APSCRIBE_SMOKE_RESULT="$smoke_result"

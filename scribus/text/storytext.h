@@ -111,6 +111,7 @@ public:
 
 	void clear();
 	StoryText copy() const;
+	StoryText copy(ScribusDoc* targetDocument) const;
 
 	// Find text in story
 	int indexOf(const QString &str, int from = 0, Qt::CaseSensitivity cs = Qt::CaseSensitive, int* pLen = nullptr) const;

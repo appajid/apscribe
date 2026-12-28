@@ -6,6 +6,7 @@
 #include "epubreadingorderdialog.h"
 #include "iconmanager.h"
 #include "pageitem.h"
+#include "pageitem_table.h"
 #include "scraction.h"
 #include "scribus.h"
 #include "scribusapp.h"
@@ -34,16 +35,28 @@ PropertiesPalette_Attributes::PropertiesPalette_Attributes(QWidget *parent) :
 	connect(epubOrderSpin, SIGNAL(valueChanged(int)), this, SLOT(handleEpubOrder(int)));
 	connect(epubOrderManageButton, SIGNAL(clicked()), this, SLOT(handleManageEpubOrder()));
 	connect(epubImageAltEdit, SIGNAL(editingFinished()), this, SLOT(handleEpubImageAltText()));
+	connect(epubImageLanguageEdit, SIGNAL(editingFinished()), this, SLOT(handleEpubImageAltLanguage()));
 	connect(epubImageDecorativeCheck, SIGNAL(clicked(bool)), this, SLOT(handleEpubImageDecorative(bool)));
 	connect(epubImageCaptionEdit, SIGNAL(editingFinished()), this, SLOT(handleEpubImageCaption()));
 	connect(epubImageCaptionAlignmentCombo, SIGNAL(currentIndexChanged(int)), this, SLOT(handleEpubImageCaptionAlignment(int)));
 	connect(epubImageCaptionSizeSpin, SIGNAL(valueChanged(int)), this, SLOT(handleEpubImageCaptionSize(int)));
 	connect(epubImageWidthSpin, SIGNAL(valueChanged(int)), this, SLOT(handleEpubImageWidth(int)));
 	connect(epubImageFrameCropCheck, SIGNAL(clicked(bool)), this, SLOT(handleEpubImageFrameCrop(bool)));
+	connect(epubArtworkCheck, &QCheckBox::clicked, this, &PropertiesPalette_Attributes::handleEpubArtwork);
+	connect(epubArtworkDecorativeCheck, &QCheckBox::clicked, this, &PropertiesPalette_Attributes::handleEpubArtwork);
+	connect(epubArtworkAltEdit, &QLineEdit::editingFinished, this, &PropertiesPalette_Attributes::handleEpubArtwork);
+	connect(epubArtworkLanguageEdit, &QLineEdit::editingFinished, this, &PropertiesPalette_Attributes::handleEpubArtwork);
+	connect(epubArtworkDpiSpin, &QSpinBox::editingFinished, this, &PropertiesPalette_Attributes::handleEpubArtwork);
+	connect(epubArtworkWidthSpin, &QSpinBox::editingFinished, this, &PropertiesPalette_Attributes::handleEpubArtwork);
+	epubArtworkGroup->hide();
+	epubTableGroup->hide();
+	connect(epubHeaderColumnsSpin, &QSpinBox::valueChanged, this, &PropertiesPalette_Attributes::handleEpubTableHeaders);
 	epubOrderSpin->setEnabled(false);
 	epubOrderManageButton->setEnabled(false);
 	epubImageAltLabel->setVisible(false);
 	epubImageAltEdit->setVisible(false);
+	epubImageLanguageLabel->setVisible(false);
+	epubImageLanguageEdit->setVisible(false);
 	epubImageDecorativeCheck->setVisible(false);
 	epubImageCaptionLabel->setVisible(false);
 	epubImageCaptionEdit->setVisible(false);
@@ -98,9 +111,14 @@ void PropertiesPalette_Attributes::unsetDoc()
 	m_doc   = nullptr;
 	m_item  = nullptr;
 	nameEdit->clear();
+	epubArtworkGroup->hide();
+	epubTableGroup->hide();
 	epubOrderSpin->setEnabled(false);
 	epubOrderManageButton->setEnabled(false);
 	epubImageAltEdit->clear();
+	epubImageLanguageEdit->clear();
+	epubImageLanguageLabel->setVisible(false);
+	epubImageLanguageEdit->setVisible(false);
 	epubImageAltLabel->setVisible(false);
 	epubImageAltEdit->setVisible(false);
 	epubImageDecorativeCheck->setVisible(false);
@@ -153,16 +171,24 @@ void PropertiesPalette_Attributes::setCurrentItem(PageItem *item)
 	QSignalBlocker sigPDFBookmark(buttonPDFBookmark);
 	QSignalBlocker sigPDFAnnotation(buttonPDFAnnotation);
 	QSignalBlocker sigEpubOrder(epubOrderSpin);
+	QSignalBlocker sigEpubTable(epubHeaderColumnsSpin);
 	QSignalBlocker sigEpubImageAlt(epubImageAltEdit);
+	QSignalBlocker sigEpubImageLanguage(epubImageLanguageEdit);
 	QSignalBlocker sigEpubImageDecorative(epubImageDecorativeCheck);
 	QSignalBlocker sigEpubImageCaption(epubImageCaptionEdit);
 	QSignalBlocker sigEpubImageCaptionAlignment(epubImageCaptionAlignmentCombo);
 	QSignalBlocker sigEpubImageCaptionSize(epubImageCaptionSizeSpin);
 	QSignalBlocker sigEpubImageWidth(epubImageWidthSpin);
 	QSignalBlocker sigEpubImageFrameCrop(epubImageFrameCropCheck);
+	QSignalBlocker artCheck(epubArtworkCheck), artAlt(epubArtworkAltEdit), artLanguage(epubArtworkLanguageEdit),
+		artDecorative(epubArtworkDecorativeCheck), artDpi(epubArtworkDpiSpin), artWidth(epubArtworkWidthSpin);
 
 	m_haveItem = false;
 	m_item = item;
+	const bool tableEligible = m_doc->m_Selection->count() == 1 && item->isTable() && !item->isMasterItem();
+	epubTableGroup->setVisible(tableEligible);
+	epubHeaderColumnsSpin->setMaximum(tableEligible ? qBound(0, item->asTable()->columns(), 100) : 0);
+	epubHeaderColumnsSpin->setValue(tableEligible ? qMax(0, EpubDocument::savedTableHeaderColumns(item)) : 0);
 
 	nameEdit->setText(m_item->itemName());
 	noPrint->setChecked(!item->printEnabled());
@@ -170,16 +196,31 @@ void PropertiesPalette_Attributes::setCurrentItem(PageItem *item)
 	buttonPDFBookmark->setChecked(m_item->isPDFBookmark());
 	buttonPDFAnnotation->setChecked(m_item->isAnnotation());
 	buttonPDFAnnotationSettings->setEnabled(buttonPDFAnnotation->isChecked());
+	const auto* epubGroup = EpubDocument::anchoredGroupFor(item);
 	const bool epubEligible = m_doc->m_Selection->count() == 1 &&
-		(EpubDocument::canRankStoryRoot(item) || EpubDocument::canRankImageFrame(item));
+		(EpubDocument::canRankStoryRoot(item) || EpubDocument::canRankImageFrame(item) || EpubDocument::canRankRectangleFrame(item) || EpubDocument::canRankArtwork(item) ||
+		 (epubGroup && EpubDocument::anchoredGroupItems(epubGroup).contains(item)));
 	epubOrderSpin->setEnabled(epubEligible);
 	const int order = EpubDocument::savedOrder(item);
 	epubOrderSpin->setValue(qMax(0, order));
 	epubOrderSpin->setToolTip(order == -2
 		? tr("The saved EPUB reading order is invalid. Assign a positive rank to repair it.")
+		: epubGroup ? tr("Order within this anchored group, not the document. Give every included member a unique rank starting at 1, or use Manage to restore natural order.")
 		: item->isImageFrame()
 			? tr("Set this image's position among text stories and images. Give every item a unique number starting at 1.")
 			: tr("Set this text story's position in a reflowable EPUB. Give every story a unique number starting at 1."));
+	const bool artworkEligible = m_doc->m_Selection->count() == 1 && EpubDocument::canConvertArtwork(item);
+	epubArtworkGroup->setVisible(artworkEligible);
+	const auto artwork = EpubDocument::savedArtworkOptions(item).value_or(EpubDocument::ArtworkOptions());
+	epubArtworkCheck->setChecked(artwork.enabled);
+	epubArtworkFields->setEnabled(artworkEligible && artwork.enabled);
+	epubArtworkAltEdit->setText(artwork.description);
+	epubArtworkLanguageEdit->setText(artwork.language);
+	epubArtworkDecorativeCheck->setChecked(artwork.decorative);
+	epubArtworkAltEdit->setEnabled(!artwork.decorative);
+	epubArtworkLanguageEdit->setEnabled(!artwork.decorative);
+	epubArtworkDpiSpin->setValue(artwork.resolution);
+	epubArtworkWidthSpin->setValue(artwork.widthPercent);
 	const bool imageEligible = m_doc->m_Selection->count() == 1 &&
 		item->isImageFrame() && !item->isMasterItem();
 	const bool decorative = imageEligible && EpubDocument::savedImageDecorative(item);
@@ -187,6 +228,10 @@ void PropertiesPalette_Attributes::setCurrentItem(PageItem *item)
 	epubImageAltEdit->setVisible(imageEligible);
 	epubImageAltEdit->setEnabled(imageEligible && !decorative);
 	epubImageAltEdit->setText(imageEligible ? EpubDocument::savedImageAltText(item) : QString());
+	epubImageLanguageLabel->setVisible(imageEligible);
+	epubImageLanguageEdit->setVisible(imageEligible);
+	epubImageLanguageEdit->setEnabled(imageEligible && !decorative);
+	epubImageLanguageEdit->setText(imageEligible ? EpubDocument::savedImageAltLanguage(item) : QString());
 	epubImageDecorativeCheck->setVisible(imageEligible);
 	epubImageDecorativeCheck->setEnabled(imageEligible);
 	epubImageDecorativeCheck->setChecked(decorative);
@@ -245,9 +290,13 @@ void PropertiesPalette_Attributes::handleSelectionChanged()
 	}
 	else
 	{
+		epubArtworkGroup->hide();
+		epubTableGroup->hide();
 		epubOrderSpin->setEnabled(false);
 		epubImageAltLabel->setVisible(false);
 		epubImageAltEdit->setVisible(false);
+		epubImageLanguageLabel->setVisible(false);
+		epubImageLanguageEdit->setVisible(false);
 		epubImageDecorativeCheck->setVisible(false);
 		epubImageCaptionLabel->setVisible(false);
 		epubImageCaptionEdit->setVisible(false);
@@ -344,6 +393,19 @@ void PropertiesPalette_Attributes::handlePDFAnnotationSettings()
 	m_ScMW->ModifyAnnot();
 }
 
+void PropertiesPalette_Attributes::handleEpubTableHeaders(int columns)
+{
+	if (!m_haveDoc || !m_haveItem || !m_item || !m_ScMW || m_ScMW->scriptIsRunning() ||
+		m_doc->m_Selection->count() != 1) return;
+	if (!EpubDocument::setSavedTableHeaderColumns(m_item, columns))
+	{
+		ScMessageBox::warning(this, CommonStrings::trWarning,
+			tr("Merged cells cannot cross the row-header/data boundary. Choose another header count or split the cell."));
+		QSignalBlocker blocker(epubHeaderColumnsSpin);
+		epubHeaderColumnsSpin->setValue(qMax(0, EpubDocument::savedTableHeaderColumns(m_item)));
+	}
+}
+
 void PropertiesPalette_Attributes::handleEpubOrder(int rank)
 {
 	if (!m_haveDoc || !m_haveItem || !m_item || !m_ScMW || m_ScMW->scriptIsRunning() ||
@@ -356,23 +418,30 @@ void PropertiesPalette_Attributes::handleManageEpubOrder()
 {
 	if (!m_haveDoc || !m_doc || !m_ScMW || m_ScMW->scriptIsRunning())
 		return;
-	const QVector<PageItem*> items = EpubDocument::rankableItems(*m_doc);
+	PageItem* group = m_haveItem ? EpubDocument::anchoredGroupFor(m_item) : nullptr;
+	const QVector<PageItem*> items = group ? EpubDocument::anchoredGroupItems(group) : EpubDocument::rankableItems(*m_doc);
+	if (group && items.isEmpty())
+	{
+		ScMessageBox::warning(this, CommonStrings::trWarning, tr("This anchored group's members cannot be ordered yet. Resolve its EPUB preflight errors first."));
+		return;
+	}
 	QVector<EpubStoryEntry> stories;
 	for (const PageItem* item : items)
 	{
 		const bool isImage = item->isImageFrame();
-		const QString preview = isImage ? EpubDocument::savedImageAltText(item)
-			: item->itemText.plainText().simplified();
+		const QString preview = isImage ? EpubDocument::effectiveImageAltText(item)
+			: item->isTextFrame() ? item->itemText.plainText().simplified() : QString();
 		stories.append({ item->itemName(), preview.left(60), item->OwnPage,
-			EpubDocument::savedOrder(item), isImage });
+			EpubDocument::savedOrder(item), isImage, true, true, item->isPolygon(), item->xPos(), item->yPos(), item->isTable() });
 	}
-	EpubReadingOrderDialog dialog(stories, this);
+	EpubReadingOrderDialog dialog(stories, this, group != nullptr);
 	if (dialog.exec() != QDialog::Accepted)
 		return;
 	QVector<PageItem*> orderedItems;
 	for (int index : dialog.orderedIndices())
 		orderedItems.append(items.at(index));
-	if (!EpubDocument::assignMixedSavedOrder(*m_doc, orderedItems))
+	if (!(group ? EpubDocument::assignAnchoredGroupOrder(group, dialog.useNaturalGroupOrder() ? QVector<PageItem*>() : orderedItems)
+		: EpubDocument::assignMixedSavedOrder(*m_doc, orderedItems)))
 		ScMessageBox::warning(this, CommonStrings::trWarning,
 			tr("The EPUB reading order could not be saved because the text stories or images changed."));
 }
@@ -390,6 +459,19 @@ void PropertiesPalette_Attributes::handleEpubImageAltText()
 	}
 }
 
+void PropertiesPalette_Attributes::handleEpubImageAltLanguage()
+{
+	if (!m_haveDoc || !m_haveItem || !m_item || !m_ScMW || m_ScMW->scriptIsRunning() ||
+		m_doc->m_Selection->count() != 1)
+		return;
+	if (!EpubDocument::setSavedImageAltLanguage(m_item, epubImageLanguageEdit->text()))
+	{
+		ScMessageBox::warning(this, CommonStrings::trWarning,
+			tr("Use a valid language tag such as te, ar or en-US, or leave empty to inherit the publication language."));
+		epubImageLanguageEdit->setText(EpubDocument::savedImageAltLanguage(m_item));
+	}
+}
+
 void PropertiesPalette_Attributes::handleEpubImageDecorative(bool decorative)
 {
 	if (!m_haveDoc || !m_haveItem || !m_item || !m_ScMW || m_ScMW->scriptIsRunning() ||
@@ -404,6 +486,7 @@ void PropertiesPalette_Attributes::handleEpubImageDecorative(bool decorative)
 	}
 	const bool saved = EpubDocument::savedImageDecorative(m_item);
 	epubImageAltEdit->setEnabled(!saved);
+	epubImageLanguageEdit->setEnabled(!saved);
 	epubImageCaptionEdit->setEnabled(!saved);
 	epubImageCaptionAlignmentCombo->setEnabled(!saved && !EpubDocument::savedImageCaption(m_item).isEmpty());
 	epubImageCaptionSizeSpin->setEnabled(!saved && !EpubDocument::savedImageCaption(m_item).isEmpty());
@@ -486,6 +569,18 @@ void PropertiesPalette_Attributes::handleEpubImageFrameCrop(bool enabled)
 	}
 }
 
+void PropertiesPalette_Attributes::handleEpubArtwork()
+{
+	if (!m_haveDoc || !m_haveItem || !m_item || !m_ScMW || m_ScMW->scriptIsRunning() ||
+		m_doc->m_Selection->count() != 1) return;
+	EpubDocument::ArtworkOptions options {epubArtworkCheck->isChecked(), epubArtworkAltEdit->text(),
+		epubArtworkDecorativeCheck->isChecked(), epubArtworkLanguageEdit->text(), epubArtworkDpiSpin->value(), epubArtworkWidthSpin->value()};
+	if (!EpubDocument::setSavedArtworkOptions(m_item, options))
+		ScMessageBox::warning(this, CommonStrings::trWarning,
+			tr("Choose closed-shape artwork, a valid description/language and 72–600 DPI. Clear the description and language before choosing Decorative. Text, tables and whole groups cannot be converted."));
+	setCurrentItem(m_item);
+}
+
 void PropertiesPalette_Attributes::changeEvent(QEvent *e)
 {
 	if (e->type() == QEvent::LanguageChange)
@@ -520,6 +615,7 @@ void PropertiesPalette_Attributes::languageChange()
 		const int order = EpubDocument::savedOrder(m_item);
 		epubOrderSpin->setToolTip(order == -2
 			? tr("The saved EPUB reading order is invalid. Assign a positive rank to repair it.")
+			: EpubDocument::anchoredGroupFor(m_item) ? tr("Order within this anchored group, not the document. Give every included member a unique rank starting at 1, or use Manage to restore natural order.")
 			: m_item->isImageFrame()
 				? tr("Set this image's position among text stories and images. Give every item a unique number starting at 1.")
 				: tr("Set this text story's position in a reflowable EPUB. Give every story a unique number starting at 1."));

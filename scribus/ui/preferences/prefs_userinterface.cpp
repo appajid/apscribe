@@ -8,6 +8,8 @@ for which a new license (GPL+exception) is in place.
 #include <QColorDialog>
 #include <QFontDialog>
 #include <QPixmap>
+#include <QScrollArea>
+#include <QLayout>
 #include <QStyleFactory>
 #include <QStyleHints>
 
@@ -24,6 +26,24 @@ Prefs_UserInterface::Prefs_UserInterface(QWidget* parent, ScribusDoc* /*doc*/)
 	: Prefs_Pane(parent)
 {
 	setupUi(this);
+	// Keep each form at its layout minimum rather than squeezing rows on small
+	// screens or with larger UI fonts. Existing controls and tab indexes remain
+	// unchanged; only the viewport scrolls when the contents do not fit.
+	for (int i = 0; i < tabWidget->count(); ++i)
+	{
+		auto* page = tabWidget->widget(i);
+		const QString title = tabWidget->tabText(i);
+		tabWidget->removeTab(i);
+		auto* scroll = new QScrollArea(tabWidget);
+		scroll->setObjectName(page->objectName() + QStringLiteral("ScrollArea"));
+		scroll->setAccessibleName(title);
+		scroll->setFrameShape(QFrame::NoFrame);
+		scroll->setWidgetResizable(true);
+		page->layout()->setSizeConstraint(QLayout::SetMinimumSize);
+		scroll->setWidget(page);
+		tabWidget->insertTab(i, scroll, title);
+	}
+	tabWidget->setCurrentIndex(0);
 	languageChange();
 	m_caption = tr("User Interface");
 	m_icon = "pref-ui";

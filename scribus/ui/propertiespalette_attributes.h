@@ -47,12 +47,15 @@ private slots:
 	void handleEpubOrder(int rank);
 	void handleManageEpubOrder();
 	void handleEpubImageAltText();
+	void handleEpubImageAltLanguage();
 	void handleEpubImageDecorative(bool decorative);
 	void handleEpubImageCaption();
 	void handleEpubImageCaptionAlignment(int alignment);
 	void handleEpubImageCaptionSize(int sizePercent);
 	void handleEpubImageWidth(int widthPercent);
 	void handleEpubImageFrameCrop(bool enabled);
+	void handleEpubArtwork();
+	void handleEpubTableHeaders(int columns);
 
 protected:
 	bool m_haveDoc {false};

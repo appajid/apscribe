@@ -19,6 +19,7 @@ for which a new license (GPL+exception) is in place.
 #include <QList>
 #include <QMimeData>
 #include <QScopedPointer>
+#include <QSet>
 #include <QStack>
 #include <QUrl>
 
@@ -618,6 +619,7 @@ bool IdmlPlug::convert(const QString& fn)
 	storyMap.clear();
 	styleTranslate.clear();
 	charStyleTranslate.clear();
+	masterSpreads.clear();
 	ObjectStyles.clear();
 	if (progressDialog)
 	{
@@ -1030,45 +1032,67 @@ bool IdmlPlug::parseStylesXML(const QDomElement& sElem)
 
 void IdmlPlug::parseStylesXMLNode(const QDomElement& sNode)
 {
+	// Register every source reference before reading definitions. This preserves
+	// deep groups, duplicate leaf names and BasedOn references to later styles.
+	auto importTextStyles = [&](const QDomElement& group, bool character) {
+		const QString tag = character ? QStringLiteral("CharacterStyle") : QStringLiteral("ParagraphStyle");
+		auto& names = character ? charStyleTranslate : styleTranslate;
+		QMap<QString, QDomElement> definitions;
+		QStringList pending;
+		const QDomNodeList styles = group.elementsByTagName(tag);
+		for (int index = 0; index < styles.count(); ++index)
+		{
+			const QDomElement style = styles.at(index).toElement();
+			const QString id = QString(style.attribute("Self")).remove("$ID/");
+			if (id.isEmpty() || definitions.contains(id))
+				continue;
+			QString baseName = QString(style.attribute("Name")).remove("$ID/");
+			if (baseName.isEmpty())
+				baseName = character ? tr("Imported Character Style") : tr("Imported Paragraph Style");
+			QString name = baseName;
+			for (int suffix = 2; names.values().contains(name)
+				|| (character ? m_Doc->charStyleExists(name) : m_Doc->styleExists(name)); ++suffix)
+				name = QStringLiteral("%1 (%2)").arg(baseName).arg(suffix);
+			names.insert(id, name);
+			definitions.insert(id, style);
+			pending.append(id);
+		}
+		QSet<QString> imported;
+		while (!pending.isEmpty())
+		{
+			int ready = -1;
+			for (int index = 0; index < pending.count(); ++index)
+			{
+				const QString parent = getNodeValue(definitions.value(pending[index]), "Properties/BasedOn").remove("$ID/");
+				if (!definitions.contains(parent) || imported.contains(parent))
+				{
+					ready = index;
+					break;
+				}
+			}
+			// A malformed cycle must not hang import or create a style-parent cycle.
+			// Its first definition falls back to the native default, then dependents
+			// can resolve normally. Valid source chains retain their BasedOn links.
+			if (ready < 0)
+			{
+				qWarning() << "IDML: cyclic text-style inheritance; using default for" << pending.first();
+				ready = 0;
+			}
+			const QString id = pending.takeAt(ready);
+			if (character)
+				parseCharacterStyle(definitions.value(id));
+			else
+				parseParagraphStyle(definitions.value(id));
+			imported.insert(id);
+		}
+	};
 	for (QDomNode n = sNode.firstChild(); !n.isNull(); n = n.nextSibling() )
 	{
 		QDomElement e = n.toElement();
 		if (e.tagName() == "RootCharacterStyleGroup")
-		{
-			for (QDomNode it = e.firstChild(); !it.isNull(); it = it.nextSibling())
-			{
-				QDomElement itpg = it.toElement();
-				if (itpg.tagName() == "CharacterStyle")
-					parseCharacterStyle(itpg);
-				else if (itpg.tagName() == "CharacterStyleGroup")
-				{
-					for (QDomNode its = itpg.firstChild(); !its.isNull(); its = its.nextSibling())
-					{
-						QDomElement itp = its.toElement();
-						if (itp.tagName() == "CharacterStyle")
-							parseCharacterStyle(itp);
-					}
-				}
-			}
-		}
+			importTextStyles(e, true);
 		if (e.tagName() == "RootParagraphStyleGroup")
-		{
-			for (QDomNode it = e.firstChild(); !it.isNull(); it = it.nextSibling())
-			{
-				QDomElement itpg = it.toElement();
-				if (itpg.tagName() == "ParagraphStyle")
-					parseParagraphStyle(itpg);
-				else if (itpg.tagName() == "ParagraphStyleGroup")
-				{
-					for (QDomNode its = itpg.firstChild(); !its.isNull(); its = its.nextSibling())
-					{
-						QDomElement itp = its.toElement();
-						if (itp.tagName() == "ParagraphStyle")
-							parseParagraphStyle(itp);
-					}
-				}
-			}
-		}
+			importTextStyles(e, false);
 		if (e.tagName() == "RootObjectStyleGroup")
 		{
 			for (QDomNode it = e.firstChild(); !it.isNull(); it = it.nextSibling())
@@ -1265,7 +1289,8 @@ void IdmlPlug::parseCharacterStyle(const QDomElement& styleElem)
 {
 	CharStyle newStyle;
 	newStyle.setDefaultStyle(false);
-	newStyle.setName(styleElem.attribute("Name").remove("$ID/"));
+	newStyle.setName(charStyleTranslate.value(QString(styleElem.attribute("Self")).remove("$ID/"),
+		QString(styleElem.attribute("Name")).remove("$ID/")));
 	newStyle.setParent(CommonStrings::DefaultCharacterStyle);
 	QString fontName = m_Doc->itemToolPrefs().textFont;
 	QString fontBaseName;
@@ -1285,20 +1310,24 @@ void IdmlPlug::parseCharacterStyle(const QDomElement& styleElem)
 					QString parentStyle = i.text().remove("$ID/");
 					if (charStyleTranslate.contains(parentStyle))
 						parentStyle = charStyleTranslate[parentStyle];
-					if (m_Doc->styleExists(parentStyle))
+					if (m_Doc->charStyleExists(parentStyle))
 						newStyle.setParent(parentStyle);
 				}
 			}
 		}
 	}
+	if (fontBaseName.isEmpty() && !fontStyle.isEmpty() && m_Doc->charStyleExists(newStyle.parent()))
+		fontBaseName = m_Doc->charStyle(newStyle.parent()).font().family();
 	if (!fontBaseName.isEmpty())
+	{
 		fontName = constructFontName(fontBaseName, fontStyle.isEmpty() ? QStringLiteral("Regular") : fontStyle);
-	newStyle.setFont((*m_Doc->AllFonts)[fontName]);
+		newStyle.setFont((*m_Doc->AllFonts)[fontName]);
+	}
 	readCharStyleAttributes(newStyle, styleElem);
 	StyleSet<CharStyle> temp;
 	temp.create(newStyle);
 	m_Doc->redefineCharStyles(temp, false);
-	charStyleTranslate.insert(styleElem.attribute("Self").remove("$ID/"), styleElem.attribute("Name").remove("$ID/"));
+	charStyleTranslate.insert(styleElem.attribute("Self").remove("$ID/"), newStyle.name());
 }
 
 void IdmlPlug::parseParagraphStyle(const QDomElement& styleElem)
@@ -1309,12 +1338,12 @@ void IdmlPlug::parseParagraphStyle(const QDomElement& styleElem)
 	ParagraphStyle newStyle;
 	newStyle.erase();
 	newStyle.setDefaultStyle(false);
-	newStyle.setName(styleElem.attribute("Name").remove("$ID/"));
+	newStyle.setName(styleTranslate.value(QString(styleElem.attribute("Self")).remove("$ID/"),
+		QString(styleElem.attribute("Name")).remove("$ID/")));
 	newStyle.setParent(CommonStrings::DefaultParagraphStyle);
 	QString fontName = m_Doc->itemToolPrefs().textFont;
 	QString fontBaseName;
 	QString fontStyle = styleElem.attribute("FontStyle", "");
-	newStyle.setLineSpacingMode(ParagraphStyle::AutomaticLineSpacing);
 	for (QDomNode itp = styleElem.firstChild(); !itp.isNull(); itp = itp.nextSibling())
 	{
 		QDomElement itpr = itp.toElement();
@@ -1407,15 +1436,21 @@ void IdmlPlug::parseParagraphStyle(const QDomElement& styleElem)
 			}
 		}
 	}
+	if (fontBaseName.isEmpty() && !fontStyle.isEmpty() && m_Doc->styleExists(newStyle.parent()))
+		fontBaseName = m_Doc->paragraphStyle(newStyle.parent()).charStyle().font().family();
 	if (!fontBaseName.isEmpty())
+	{
 		fontName = constructFontName(fontBaseName, fontStyle.isEmpty() ? QStringLiteral("Regular") : fontStyle);
-	newStyle.charStyle().setFont((*m_Doc->AllFonts)[fontName]);
+		newStyle.charStyle().setFont((*m_Doc->AllFonts)[fontName]);
+	}
+	if (newStyle.parent() == CommonStrings::DefaultParagraphStyle && newStyle.isInhLineSpacingMode())
+		newStyle.setLineSpacingMode(ParagraphStyle::AutomaticLineSpacing);
 	readCharStyleAttributes(newStyle.charStyle(), styleElem);
 	readParagraphStyleAttributes(newStyle, styleElem);
 	StyleSet<ParagraphStyle>tmp;
 	tmp.create(newStyle);
 	m_Doc->redefineStyles(tmp, false);
-	styleTranslate.insert(styleElem.attribute("Self").remove("$ID/"), styleElem.attribute("Name").remove("$ID/"));
+	styleTranslate.insert(styleElem.attribute("Self").remove("$ID/"), newStyle.name());
 	if (styleParents.contains(newStyle.name()))
 	{
 		QStringList desList = styleParents[newStyle.name()];
@@ -1692,21 +1727,19 @@ void IdmlPlug::parseSpreadXMLNode(const QDomElement& spNode)
 					if ((importerFlags & LoadSavePlugin::lfCreateDoc) && spe.hasAttribute("AppliedMaster"))
 					{
 						QString mSpr = spe.attribute("AppliedMaster");
-						if (masterSpreads.contains(mSpr))
+						if (masterSpreads.contains(mSpr) && !masterSpreads[mSpr].isEmpty())
 						{
-							QString mp = CommonStrings::trMasterPageNormal;
-							if (facingPages)
+							const QStringList& masters = masterSpreads[mSpr];
+							QString mp = masters.first();
+							if (facingPages && masters.count() == 2)
 							{
-								if ((pagecount % 2 == 0) && (masterSpreads[mSpr].count() > 0))
-									mp = mSpr + "_" + masterSpreads[mSpr][0];
-								if ((pagecount % 2 == 1) && (masterSpreads[mSpr].count() > 1))
-									mp = mSpr + "_" + masterSpreads[mSpr][1];
+								const int side = m_Doc->locationOfPage(m_Doc->currentPageNumber()) == LeftPage ? 1 : 0;
+								for (const QString& name : masters)
+									if (m_Doc->MasterPages.at(m_Doc->MasterNames.value(name))->LeftPg == side)
+										mp = name;
 							}
-							else
-							{
-								if (!masterSpreads[mSpr].isEmpty())
-									mp = mSpr + "_" + masterSpreads[mSpr][0];
-							}
+							else if (facingPages && masters.count() > 2 && pagecount % 2 == 1)
+								mp = masters[1]; // Preserve the existing multi-page-spread policy.
 							m_Doc->applyMasterPage(mp, m_Doc->currentPageNumber());
 						}
 					}
@@ -1756,6 +1789,29 @@ void IdmlPlug::parseSpreadXMLNode(const QDomElement& spNode)
 		{
 			m_Doc->setMasterPageMode(true);
 			QString pageNam = e.attribute("Self");
+			// IDML Self values are references, not user-facing master names.
+			QString spreadName = e.attribute("Name").trimmed();
+			if (spreadName.isEmpty())
+			{
+				const QString prefix = e.attribute("NamePrefix").trimmed();
+				const QString baseName = e.attribute("BaseName").trimmed();
+				spreadName = prefix.isEmpty() ? baseName : (baseName.isEmpty() ? prefix : prefix + "-" + baseName);
+			}
+			if (spreadName.isEmpty())
+				spreadName = tr("Imported Master");
+			QList<QTransform> pageTransforms;
+			for (QDomElement page = e.firstChildElement("Page"); !page.isNull(); page = page.nextSiblingElement("Page"))
+			{
+				QString transformText = page.attribute("ItemTransform", "1 0 0 1 0 0");
+				ScTextStream transformStream(&transformText, QIODevice::ReadOnly);
+				double a = 1, b = 0, c = 0, d = 1, x = 0, y = 0;
+				transformStream >> a >> b >> c >> d >> x >> y;
+				pageTransforms.append(QTransform(a, b, c, d, x, y));
+			}
+			const bool facingPair = facingPages && pageTransforms.count() == 2;
+			// Normally XML order is L/R. Geometry also handles a reversed pair.
+			const int leftIndex = facingPair && pageTransforms[1].dx() < pageTransforms[0].dx() ? 1 : 0;
+			int masterIndex = 0;
 			QStringList pages;
 			ScPage *oldCur = m_Doc->currentPage();
 			for (QDomNode sp = e.firstChild(); !sp.isNull(); sp = sp.nextSibling())
@@ -1763,15 +1819,20 @@ void IdmlPlug::parseSpreadXMLNode(const QDomElement& spNode)
 				QDomElement spe = sp.toElement();
 				if (spe.tagName() == "Page")
 				{
-					QString itemTrans = spe.attribute("ItemTransform");
-					ScTextStream list(&itemTrans, QIODevice::ReadOnly);
-					double a, b, c, d, e1, f;
-					list >> a >> b >> c >> d >> e1 >> f;
-					/* Adding the values directly */
-					QTransform transformation(a, b, c, d, e1, f);
-					ScPage *addedPage = m_Doc->addMasterPage(mpagecount, pageNam + "_" + spe.attribute("Self"));
+					const QTransform transformation = pageTransforms.at(masterIndex);
+					const int side = facingPair ? (masterIndex == leftIndex ? 1 : 0) : -1;
+					QString displayName = spreadName;
+					if (facingPair)
+						displayName += side == 1 ? QStringLiteral(" — L") : QStringLiteral(" — R");
+					else if (pageTransforms.count() > 1)
+						displayName += QStringLiteral(" — %1").arg(masterIndex + 1);
+					QString uniqueName = displayName;
+					for (int suffix = 2; m_Doc->MasterNames.contains(uniqueName); ++suffix)
+						uniqueName = QStringLiteral("%1 (%2)").arg(displayName).arg(suffix);
+					ScPage *addedPage = m_Doc->addMasterPage(mpagecount, uniqueName, side);
 					m_Doc->setCurrentPage(addedPage);
-					pages.append(spe.attribute("Self"));
+					pages.append(uniqueName);
+					++masterIndex;
 					addedPage->clearMasterPageName();
 					m_Doc->view()->addPage(mpagecount, true);
 					baseX = addedPage->xOffset();
@@ -2847,6 +2908,14 @@ QList<PageItem*> IdmlPlug::parseItemXML(const QDomElement& itElem, const QTransf
 			m_Doc->GroupOnPage(item);
 		}
 	}
+	// Geometry is assigned while loading, so setters do not update the undo
+	// baseline. The first image-scale edit must not also record an import-time
+	// resize from the constructor's 10-point placeholder frame.
+	{
+		UndoBlocker blocker;
+		for (PageItem* imported : std::as_const(GElements))
+			imported->checkChanges(true);
+	}
 	return GElements;
 }
 
@@ -2940,7 +3009,6 @@ bool IdmlPlug::parseParagraphStyleRange(QDomElement &ste, PageItem* item)
 	}
 	ParagraphStyle newStyle;
 	newStyle.setParent(pStyle);
-	newStyle.setLineSpacingMode(ParagraphStyle::AutomaticLineSpacing);
 	// Apply possible override of paragraph style
 	readParagraphStyleAttributes(newStyle, ste);
 	ParagraphStyle ttx = m_Doc->paragraphStyle(pStyle);
@@ -3078,10 +3146,8 @@ void IdmlPlug::parseCharacterStyleRange(QDomElement &stt, PageItem* item, QStrin
 		{
 			if (charStyleTranslate.contains(cStyle))
 			{
-				QString pst = nstyle.name();
 				cStyle = charStyleTranslate[cStyle];
-				nstyle = m_Doc->charStyle(cStyle);
-				nstyle.setParent(pst);
+				nstyle.setParent(cStyle); // Keep a live named-style link, not a flattened copy.
 			}
 		}
 	}
@@ -3323,6 +3389,8 @@ void IdmlPlug::readCharStyleAttributes(CharStyle &newStyle, const QDomElement &s
 		if (pointSize > 0)
 			newStyle.setFontSize(pointSize);
 	}
+	if (styleElem.hasAttribute("Tracking"))
+		newStyle.setTracking(styleElem.attribute("Tracking").toDouble());
 	if (styleElem.hasAttribute("FillColor"))
 	{
 		QString fillColor = styleElem.attribute("FillColor");
@@ -3335,28 +3403,38 @@ void IdmlPlug::readCharStyleAttributes(CharStyle &newStyle, const QDomElement &s
 		if (fillTint != -1)
 			newStyle.setFillShade(fillTint);
 	}
-	StyleFlag styleEffects = newStyle.effects();
+	const bool hasEffects = styleElem.hasAttribute("Underline") || styleElem.hasAttribute("StrikeThru")
+		|| styleElem.hasAttribute("Capitalization") || styleElem.hasAttribute("Position");
+	if (!hasEffects)
+		return; // Preserve BasedOn feature inheritance when no effect is overridden.
+	QStringList features = newStyle.isInhFeatures() ? QStringList{CharStyle::INHERIT} : newStyle.features();
 	if (styleElem.attribute("Underline") == "true")
-		styleEffects |= ScStyle_Underline;
+		features << CharStyle::UNDERLINE;
+	else if (styleElem.attribute("Underline") == "false")
+		features << "-" + CharStyle::UNDERLINE;
 	if (styleElem.attribute("StrikeThru") == "true")
-		styleEffects |= ScStyle_Strikethrough;
+		features << CharStyle::STRIKETHROUGH;
+	else if (styleElem.attribute("StrikeThru") == "false")
+		features << "-" + CharStyle::STRIKETHROUGH;
 	if (styleElem.hasAttribute("Capitalization"))
 	{
 		QString ca = styleElem.attribute("Capitalization");
+		features << "-" + CharStyle::ALLCAPS << "-" + CharStyle::SMALLCAPS;
 		if (ca == "AllCaps")
-			styleEffects |= ScStyle_AllCaps;
+			features << CharStyle::ALLCAPS;
 		else if (ca == "SmallCaps")
-			styleEffects |= ScStyle_SmallCaps;
+			features << CharStyle::SMALLCAPS;
 	}
 	if (styleElem.hasAttribute("Position"))
 	{
 		QString pa = styleElem.attribute("Position");
+		features << "-" + CharStyle::SUPERSCRIPT << "-" + CharStyle::SUBSCRIPT;
 		if ((pa == "Superscript") || (pa == "OTSuperscript"))
-			styleEffects |= ScStyle_Superscript;
+			features << CharStyle::SUPERSCRIPT;
 		else if ((pa == "Subscript") || (pa == "OTSubscript"))
-			styleEffects |= ScStyle_Subscript;
+			features << CharStyle::SUBSCRIPT;
 	}
-	newStyle.setFeatures(styleEffects.featureList());
+	newStyle.setFeatures(features);
 }
 
 void IdmlPlug::readParagraphStyleAttributes(ParagraphStyle &newStyle, const QDomElement &styleElem)

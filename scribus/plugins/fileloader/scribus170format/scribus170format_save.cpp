@@ -1811,6 +1811,8 @@ void Scribus170Format::WritePages(ScribusDoc *doc, ScXmlStreamWriter& docu, QPro
 			page = doc->DocPages.at(i);
 		}
 		docu.writeAttribute("PAGEXPOS",page->xOffset());
+		if(!master)docu.writeAttribute("EPUBORDERID",page->epubOrderId());
+		if(!master&&!page->epubStoryOrder().isEmpty())docu.writeAttribute("EPUBSTORYORDER",page->epubStoryOrder());
 		docu.writeAttribute("PAGEYPOS",page->yOffset());
 		docu.writeAttribute("PAGEWIDTH",page->width());
 		docu.writeAttribute("PAGEHEIGHT",page->height());
@@ -2292,6 +2294,7 @@ void Scribus170Format::WriteObjects(ScribusDoc *doc, ScXmlStreamWriter& docu, co
 				while (prevTopParent && prevTopParent->Parent)
 					prevTopParent = prevTopParent->Parent;
 				prevTopParentCheck = items->contains(prevTopParent);
+				if(!some_items)prevTopParentCheck|=doc->DocItems.contains(prevTopParent)||doc->MasterItems.contains(prevTopParent)||doc->FrameItems.values().contains(prevTopParent);
 			}
 
 			if (item->prevInChain() != nullptr && prevTopParentCheck)
@@ -2622,6 +2625,8 @@ void Scribus170Format::WriteObjects(ScribusDoc *doc, ScXmlStreamWriter& docu, co
 					docu.writeStartElement("Cell");
 					docu.writeAttribute("Row", cell.row());
 					docu.writeAttribute("Column", cell.column());
+					docu.writeAttribute("TextFrameID",qHash(textFrame)&0x7FFFFFFF);
+					if(textFrame->nextInChain())docu.writeAttribute("NextItem",qHash(textFrame->nextInChain())&0x7FFFFFFF);
 					docu.writeAttribute("Style", cell.styleName());
 					docu.writeAttribute("TextColumns", textFrame->columns());
 					docu.writeAttribute("TextColGap", textFrame->columnGap());
@@ -2714,7 +2719,9 @@ void Scribus170Format::WriteObjects(ScribusDoc *doc, ScXmlStreamWriter& docu, co
 					}
 					//End Cell
 					
-					writeStoryText(doc, docu, cell.textFrame()->itemText);
+					const auto* previous=textFrame->prevInChain();const auto* previousRoot=previous;while(previousRoot&&previousRoot->Parent)previousRoot=previousRoot->Parent;
+					const bool previousSaved=previous&&(master==ItemSelectionGroup||items->contains(const_cast<PageItem*>(previousRoot))||(!some_items&&(doc->DocItems.contains(const_cast<PageItem*>(previousRoot))||doc->MasterItems.contains(const_cast<PageItem*>(previousRoot))||doc->FrameItems.values().contains(const_cast<PageItem*>(previousRoot)))));
+					if(!previousSaved)writeStoryText(doc, docu, cell.textFrame()->itemText);
 					docu.writeEndElement();
 				}
 			}

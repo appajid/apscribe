@@ -10,7 +10,7 @@ Layout
       assemble.ps1                      <- run this on the Windows machine
       Sketch.txt                        <- target layout reference (this README's sibling)
       dist\                            <- created on build; NOT committed
-          Apscribe-2.0.0-win64\         <- the portable app folder
+          Apscribe-2.0.1-win64\         <- the portable app folder
               Apscribe.exe
               *.dll                     Qt6 + 3rd-party runtime DLLs
               qtplugins\                Qt platform/plugin DLLs (from windeployqt)
@@ -19,10 +19,10 @@ Layout
               libs\                     scribus support dlls/lib
               share\                    resources, icons, translations, fonts,
                                         colour profiles, templates
-          Apscribe-2.0.0-win64.zip      (only with -MakeZip)
+          Apscribe-2.0.1-win64.zip      (only with -MakeZip)
 
 The namespace folders (qtplugins\, plugins\, libs\, share\) under
-Apscribe-2.0.0-win64\ contain only placeholder files in the repository;
+Apscribe-2.0.1-win64\ contain only placeholder files in the repository;
 assemble.ps1 rebuilds the real tree from the MSVC build output on Windows.
 
 Requirements (Windows machine)
@@ -44,7 +44,7 @@ Build
 
 Result
 ------
-  dist\Apscribe-2.0.0-win64\  (or the matching .zip) - copy it verbatim to any
+  dist\Apscribe-2.0.1-win64\  (or the matching .zip) - copy it verbatim to any
   64-bit Windows PC and run Apscribe.exe. A test on the build machine is
   recommended before shipping.
 

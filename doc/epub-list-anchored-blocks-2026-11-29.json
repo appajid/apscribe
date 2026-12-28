@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "applicationVersion": "2.0.1",
+  "status": "verified-bounded-local-slice-not-whole-gates",
+  "scope": "Semantic UL/OL/LI flow for images, tables and groups anchored in list paragraphs; keep text and tables semantic, no print-coordinate promise.",
+  "qaRoot": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm",
+  "sourceSnapshotRoot": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/list-flow-final-source",
+  "sourceSha256": {
+    "CMakeLists.txt": "db4c40cfb5986e8cbbd9cb5bfb685417ff9ec4bde3ff79b430b91e292109ce07",
+    "epubdocument.cpp": "3abc9034e35c3f2e5cce8328bde518595f241d8420b59cff654da083c8adb34a",
+    "epubexport.cpp": "2144f0d6d31bb6a4729923d35e7b4dfb6ec480fabee080eb29d17698dd44de06",
+    "epubexport.h": "d6f9242ba036b50e4f9fc456e5f19c6a4dcadad75391ff8f5ccf169b4de4777d",
+    "epubexporttests.cpp": "ac35fc3acf51c51f47219da0711ac442a4b2376ded27517edbed9ef366038875",
+    "epubreadingorder.cpp": "4efc37943e8380695dd0f5dc5f88b77692acba757367e2291ad47b0a1f8ee497",
+    "epubreadingordertests.cpp": "f57cfce0ff6cf11b519b07537e2bf78378e0578c084d57f6e3c4c308d54095d0",
+    "testWorkspaceVerification.cpp": "d5dd2f6fafdbe7a1c8e0d82d2839afc09cc9972198290db359719de0792abaf1",
+    "testWorkspaceVerification.h": "289bc165faf9fc7d8e47a3a545ac1317844c2077023e866f104fad152dad361d"
+  },
+  "validationSha256": "977dac835bcb7bb990d245d3b4b6d6e2c2fa458ddddaa31fd7bb6f8f6034d5ff",
+  "validatorSha256": "b4993c2b496c536264302b6fe4e8855dd1b3e1652251337c0ef047ce22fe054f",
+  "readerProofs": [
+    {
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-list-native-final/kind1-mode2-ordered1-nested1-rtl0-pass1-css1.epub",
+      "sha256": "3a0388b62e5a7f8a627c38e3d70127596527f941570c98274f3cb0e18420feeb"
+    },
+    {
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-list-native-final/kind2-mode1-ordered0-nested1-rtl1-pass1-css1.epub",
+      "sha256": "8fb92fd752b4ed989ccce7816cfd2b7df1a848a337c3462b3f7853551421041c"
+    },
+    {
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-list-native-final/kind0-mode1-ordered1-nested0-rtl0-pass1-css1.epub",
+      "sha256": "0fb70f5f91674e07ecde579976c322b4bc0f12f55f99a331252409f24f91cde9"
+    }
+  ],
+  "implementation": [
+    "Use bounded semantic list/item containers only for stories with promoted list-hosted blocks; keep other lists on their established path.",
+    "Preserve authored/native labels, bounded decimal/Roman/alphabetic values, eight-level nesting, directions, relative physical indents and shared paragraph spacing/shading. Only the first text fragment retains its first-line indent.",
+    "Promoted image/table/group content remains inside the original list item; following siblings resume the correct counter. Group member headings do not split their owning item across chapters.",
+    "Provide source-located list-anchor-reflow warnings. Internal keys are never written into the EPUB. No new SLA fields or source document transformations."
+  ],
+  "tests": {
+    "build": {
+      "passed": true,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/list-flow-bdi-build.log"
+    },
+    "native": {
+      "passed": 74,
+      "failed": 0,
+      "contexts": 72,
+      "seconds": 8.144,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/list-flow-bdi-native.log",
+      "covers": "Three object types x three native anchor modes x ordered/bulleted x flat/nested x LTR/RTL; initial/reopened x CSS on/off, source SAX/number marks/geometry/anchor/modified state/no-overwrite."
+    },
+    "neutral": {
+      "passed": 163,
+      "failed": 0,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/list-flow-final-neutral.log",
+      "covers": "96 leading/middle/trailing/object-only placements, bounds/hierarchy/metadata/style-token negatives and maximum eight-level promotion."
+    },
+    "writer": {
+      "passed": 68,
+      "failed": 0,
+      "seconds": 0.856,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/list-flow-bdi-writer.log",
+      "covers": "Actual parent chains, member heading chapter ownership, private-key absence, bounded labels and depth-eight fallback; malformed/no-overwrite controls."
+    },
+    "fullMac": {
+      "passed": 130,
+      "failed": 0,
+      "seconds": 480.87,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/full-mac-list-flow-final.log",
+      "scope": "Final E51 staged application and snapshot. Subsequent E52 multi-tone work is not included in this result."
+    },
+    "portable": {
+      "passed": 26,
+      "failed": 0,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/portable-list-flow.log",
+      "scope": "Local Mac portable test configuration; not native Windows/Linux acceptance."
+    }
+  },
+  "validation": {
+    "validator": "EPUBCheck 5.4.0",
+    "passed": 292,
+    "failed": 0,
+    "nativePackages": 288,
+    "writerPackages": 4,
+    "saveReopenComparisons": 144,
+    "report": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/validation-list-flow-final.json",
+    "validatorScript": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/validate-list-flow.py",
+    "covers": "Stored-first mimetype; valid XHTML/list/table/figure parentage and owning LI; nested labels/values; strong text, group words and image payloads; exact reopened chapter/CSS comparisons; zero fatal/error/warning/info EPUBCheck results."
+  },
+  "reader": {
+    "name": "Thorium Reader 3.5.1 official ARM64 temporary copy",
+    "status": "three stated samples passed",
+    "observations": [
+      "Nested ordered table: 1.,1.1.,1.2. appear once; before/table/after remain aligned after the marker fix. Real table/row/cell AX structure and exact 'Semantic cell తెలుగు' native drag selection.",
+      "RTL nested bullet group: right-side markers and blue image/group/continuation order visible; exact 'Selectable group words' drag selection.",
+      "Above-line image in a flat ordered item: 1.,2.,3. with blue image between Before/After inside item2; exact After selection."
+    ],
+    "unchanged": "No font/size/theme/VoiceOver/TTS preference changes; no Books/iCloud import or external links. Returned to bookshelf. Reader IDs differ from diagnostic pre-fix proof to avoid cached-content acceptance.",
+    "limits": "Visual/selection observations only; no speech, copy, keyboard accessibility, all-reader or native-platform approval."
+  },
+  "failedAttemptsRetained": [
+    "Initial test fixture compile ambiguity was corrected without changing product semantics.",
+    "A fresh missing preferences directory aborted startup before testing; created the dedicated test directory and reran.",
+    "Initial CSS had forbidden unicode-bidi/direction, and reader continuation alignment shifted. Replaced with bdi dir=ltr and outside-marker CSS; all 292 final packages regenerated. Earlier proof folders are excluded from acceptance."
+  ],
+  "remaining": [
+    "Heading-hosted block semantics",
+    "Other unsupported note forms and group-level appearance",
+    "Advanced marker/drop-cap/tab/leader fidelity",
+    "Broader real-document/reader/accessibility/native-platform matrices",
+    "P7-R01 through P7-R06 remain partial; Phase7 is not complete"
+  ],
+  "localOnly": true
+}

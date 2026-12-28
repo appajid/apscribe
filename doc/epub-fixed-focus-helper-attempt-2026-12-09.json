@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "id": "E123",
+  "date": "2026-12-09",
+  "status": "attempted-fix-not-verified-prototype-not-shipped",
+  "requestedFixComplete": false,
+  "readerTaskComplete": false,
+  "qaRoot": "/private/tmp/apscribe-epub-focus-fix-2026-12-09-shhFdV",
+  "priorEvidence": [
+    "doc/epub-fixed-books-focus-return-2026-12-09.json",
+    "doc/epub-fixed-link-keyboard-checks-2026-12-09.json"
+  ],
+  "summary": "E123 records an attempted focus fix, not a completed fix. A diagnostic-only self-contained scripted EPUB uses standard load/pageshow/hashchange focus calls and visible active-element/key-event telemetry. It does not intercept keys, access reader internals, use network/storage or change production output. Books9.0 runs the helper and reports focus=call1/dest1, but the tested Tab/Return routes still expose no usable link focus; its document key counter stays0. One Option-Tab/Return transition from destination to source did not repeat and is not a reliability pass. Pointer activation of link5 and its matching return restores physical pages but helper telemetry still reports the first links, not call5/dest5; this does not establish the cause or prove that Books globally drops fragments. The user then explicitly approved a temporary macOS Full Keyboard Access test, distinct from Keyboard Navigation and VoiceOver. Its switch was observed Off, enabled and verified On. A reopened unchanged native basic proof reaches page2 after Tab/Control-Tab/Space, but this is ambiguous with ordinary forward page navigation. An unchanged reverse-master control was imported: from page2 its link targets page1, yet Tab/Control-Tab/Space did not navigate or expose link focus. No supported keyboard route or exact-source return was verified. Full Keyboard Access was restored and verified Off; ordinary Keyboard Navigation was rechecked Off and Settings returned to General. The helper was rejected for production: adding scripted EPUB dependence without a verified keyboard/focus improvement would not fulfill the request. Apscribe source, staged binary and all four native EPUB archive hashes still match prior pins. The prototype passes EPUBCheck5.4.0 with zero findings and structural/safety checks for five XML documents,ten unique reciprocal fragments,manifest script declarations and no network/storage/key-trapping APIs. No app rebuild or CTest rerun is claimed. Books host behavior and automation/event delivery remain unresolved; a manual supported-keyboard trace is needed before diagnosing an exporter remedy. Both focus acceptance checks remain unticked; X03-02/P7-X03 stay partial with27/44 phase checkpoints,112/133 technical entries,14/22 fixed cases and2/5 fixed gates unchanged. Personal-review storage and stable IDs are preserved. No VoiceOver/TTS, external target activation, real user document, GitHub, commit, release or installed-main-app changes.",
+  "scope": "Test a standards-based document focus helper and an explicitly approved Full Keyboard Access route before changing the exporter. Negative/inconclusive results do not certify a fix or an exporter/reader defect.",
+  "prototype": {
+    "file": "prototype.epub",
+    "title": "Apscribe Focus Helper Prototype shhFdV",
+    "appOutput": false,
+    "sha256": "0b5bcecd295162ab5d16393676fbc6efd109268f8738dc10df5eab0e2a1ce46f",
+    "generator": "make_prototype.py",
+    "generatorSha256": "72ccd26d55c5c34a46e39e77f0ef8ef8489870587a62a9b1fe0de2c7877cf71b",
+    "mechanism": "Local focus.js listens for load, pageshow and hashchange, resolves the fragment or first anchor, calls focus(), and displays document.activeElement plus a document keydown counter.",
+    "noNetworkStorageOrKeyTrappingAPIs": true,
+    "productionDecision": "Rejected: no verified repeatable Books keyboard activation or exact-source focus improvement. No generated script shipped or source EPUB patched."
+  },
+  "observations": {
+    "books": {
+      "version": "9.0",
+      "platform": "macOS",
+      "helperRuns": "Visible Script active; focus=call1/dest1; keys=0 confirms the helper executes and changes the in-document active element.",
+      "keyboard": "Tab, Return and Option-Tab do not supply a verified focus/activation route; visible key-event counter remains0. Clicking visible document status exposed a native focused reading container but subsequent Tab did not establish link focus.",
+      "retainedInconclusive": [
+        "One Option-Tab/Return transition went from destination page2 to source page1, but subsequent Return and Option-Tab/Return did not repeat it. Not certified as reliable activation.",
+        "A blank-area coordinate click returned AXError.noValue; no key sequence after the failed click is counted.",
+        "Pointer link5 and matching return reach physical destination/source pages, while helper telemetry reports dest1/call1. The probe did not expose location.hash directly, so fragment stripping is a hypothesis, not an observed fact."
+      ],
+      "limits": "A DOM active element is not proof of OS/reader keyboard focus or actual key delivery. This test cannot distinguish Books-host restrictions from automation delivery limitations."
+    },
+    "fullKeyboardAccess": {
+      "approval": "User explicitly approved temporary Full Keyboard Access with restoration in this turn; VoiceOver remains prohibited.",
+      "original": "Off",
+      "enabledVerified": "On",
+      "activationCommandFromSettings": "Space; traversal Tab/Shift-Tab and Control-Tab; arrow keys move inside groups",
+      "basicNative": "Reopened unchanged basic proof: Tab and Control-Tab show no usable link outline/focus. Space reaches page2/TARGET; this is ambiguous with ordinary forward page navigation and not counted as link activation.",
+      "reverseNative": "Imported unchanged reverse-master.epub, title Native link link3-context1-master1-format1. Right reaches page2 with CAPTION/TARGET. Its links point to page1. Tab/Control-Tab/Space leave page2 visible with no observed link focus, so the basic forward movement is not accepted as a keyboard-link pass.",
+      "originalRestoredAndVerified": "Off",
+      "ordinaryKeyboardNavigationRechecked": "Off",
+      "settingsViewRestored": "General",
+      "voiceOverUsed": false
+    },
+    "sourceBoundary": "The current native basic proof targets page tops and contains no authored backlink. EPUB content cannot by itself guarantee the focus behavior of an external reader host. No unsupported reader-specific protocol or aggressive key trap was added."
+  },
+  "checks": {
+    "prototypeValidator": {
+      "version": "EPUBCheck5.4.0",
+      "findings": 0,
+      "report": "prototype.epubcheck.json"
+    },
+    "structural": {
+      "passed": true,
+      "xmlDocuments": 5,
+      "uniqueSourceAndDestinationFragments": 10,
+      "scriptManifestProperties": true,
+      "visibleFocusTelemetry": true,
+      "noNetworkStorageOrKeyTrappingAPIs": true,
+      "script": "verify_prototype.py"
+    },
+    "sourceAndBinary": "E119 source/binary pins unchanged",
+    "originalNativeArchivesUnchanged": 4,
+    "checklist": {
+      "status": "passed",
+      "tests": 24,
+      "failed": 0,
+      "stableChecklistEntries": 143,
+      "stableFixedEntries": 27,
+      "priorEvidenceAndHistoryPreserved": true,
+      "personalBrowserStorageReadOrWritten": false,
+      "report": "verified-checklist.json"
+    },
+    "build": "No app code changed; no app rebuild or new CTest result is claimed."
+  },
+  "nextRequiredEvidence": [
+    "A manual supported Books keyboard test must distinguish real reader behavior from automation limitations, including visible focus and a reverse/non-first-link target.",
+    "Only a repeatable native-output focus improvement with reader and non-scripted fallback regressions can justify changing the production exporter.",
+    "Automatic exact source-link return remains separate from page history, fragment targeting and DOM activeElement."
+  ],
+  "references": [
+    {
+      "url": "https://www.w3.org/TR/epub-33/#sec-scripted-content",
+      "use": "Progressive enhancement and fallbacks matter; scripting is not a universal keyboard-delivery guarantee."
+    },
+    {
+      "url": "https://www.w3.org/TR/epub-rs-33/#sec-epubReadingSystem",
+      "use": "Reading-system keyboard-events capability is separate from script execution."
+    },
+    {
+      "url": "https://help.apple.com/itc/booksassetguide/en.lproj/static.html",
+      "use": "Official guidance consulted for local self-contained EPUB interactivity; documentation is not runtime proof."
+    }
+  ],
+  "safety": {
+    "voiceOverUsed": false,
+    "ttsUsed": false,
+    "fullKeyboardAccessTemporarilyChanged": true,
+    "fullKeyboardAccessRestored": true,
+    "ordinaryKeyboardNavigationChanged": false,
+    "readerPreferencesChanged": false,
+    "sourceEpubsChanged": false,
+    "appSourceChanged": false,
+    "externalTargetsOpened": false,
+    "realDocumentsOpened": false,
+    "gitHubUpdated": false,
+    "commitsCreated": false,
+    "readerData": "One diagnostic helper book and one exact native reverse-master proof added to Books with reading progress. Existing library/settings retained; Books may sync synthetic books under unchanged settings.",
+    "leftOpen": "Books native reverse-master proof on page2; Settings General. Thorium left untouched this turn."
+  },
+  "evidenceMethod": "Native CUA states/screenshots, visible telemetry emitted by the diagnostic EPUB itself, source/proof hashing and offline validation. No browser DOM injection, reader internal protocol, app patching, security bypass or non-CUA UI automation.",
+  "modifiedDocumentationFiles": [
+    "doc/epub-fixed-focus-helper-attempt-2026-12-09.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/phase7-epub.md"
+  ]
+}

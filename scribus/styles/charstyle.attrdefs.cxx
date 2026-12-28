@@ -42,3 +42,5 @@ ATTRDEF(ScFace, font, Font, ScFace::none(), true)
 ATTRDEF(QStringList, features, Features, QStringList(CharStyle::INHERIT), false)
 ATTRDEF(int, hyphenWordMin, HyphenWordMin, 3, false)
 ATTRDEF(char32_t, hyphenChar, HyphenChar, 0x2010, false)
+// Export-only semantics: -1 unmapped, 1 emphasis, 2 strong. Never breaks shaping.
+ATTRDEF(int, epubSemantic, EpubSemantic, -1, false)

@@ -12,12 +12,19 @@
 #include "testSLALoadValidation.h"
 #include "testWorkspaceVerification.h"
 #include "testScriptShaping.h"
+#include "workspacepartition.h"
+#include "testEpubRealWorkflow.h"
 
 int RunTests::runDocumentTests(const QStringList& arguments)
 {
 	// Leave QtTest's function/output options intact; select the initialized
 	// document suite separately from those options.
 	QStringList testArguments = arguments;
+	if (testArguments.removeAll("--suite=epub-real-fonts") > 0)
+	{
+		TestEpubRealWorkflow tests;
+		return QTest::qExec(&tests, testArguments);
+	}
 	if (testArguments.removeAll("--suite=script-shaping") > 0)
 	{
 		TestScriptShaping tests;
@@ -26,6 +33,37 @@ int RunTests::runDocumentTests(const QStringList& arguments)
 	if (testArguments.removeAll("--suite=workspace") > 0)
 	{
 		TestWorkspaceVerification tests;
+		QString part;
+		for (qsizetype index = testArguments.size() - 1; index >= 1; --index)
+		{
+			if (!testArguments.at(index).startsWith(QLatin1String("--workspace-part=")))
+				continue;
+			if (!part.isEmpty())
+			{
+				qCritical("Only one workspace partition may be selected");
+				return 2;
+			}
+			part = testArguments.takeAt(index).mid(QStringLiteral("--workspace-part=").size());
+			if (part.isEmpty())
+			{
+				qCritical("Workspace partition must be core, core-a, core-b, epub, epub-a, epub-b or epub-c");
+				return 2;
+			}
+		}
+		if (!part.isEmpty())
+		{
+			// Partition mode owns the case list. The existing unpartitioned command
+			// remains available for arbitrary QtTest functions, data tags and options.
+			const auto selected = WorkspacePartition::functions(tests.staticMetaObject, part);
+			if (!WorkspacePartition::validPart(part) || part == QLatin1String("all") || selected.isEmpty() || testArguments.size() != 1)
+			{
+				qCritical("Use --workspace-part=core, core-a, core-b, epub, epub-a, epub-b or epub-c without additional QtTest arguments; use unpartitioned --suite=workspace for individual functions/options");
+				return 2;
+			}
+			qInfo() << "Workspace partition" << part << "selects" << selected.size() << "of"
+				<< WorkspacePartition::functions(tests.staticMetaObject, "all").size() << "test functions (data rows and lifecycle retained)";
+			testArguments.append(selected);
+		}
 		return QTest::qExec(&tests, testArguments);
 	}
 	if (testArguments.removeAll("--suite=zoom") > 0)

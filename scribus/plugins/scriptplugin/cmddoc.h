@@ -535,4 +535,8 @@ PyDoc_STRVAR(scribus_setrunningheadervariable__doc__,
 QT_TR_NOOP("setRunningHeaderVariable(variable, name, paragraphStyle, mode, [textCase, removeTrailingPunctuation, fallback])\n\nUpdates a running-header variable identified by name or stable ID. Omitted formatting and fallback options retain their current values. For page and spread modes, fallback may be 'none', 'section', or 'document'."));
 PyObject *scribus_setrunningheadervariable(PyObject *self, PyObject* args);
 
+PyDoc_STRVAR(scribus_updatedocument__doc__,
+QT_TR_NOOP("updateDocument() -> None\n\nRefreshes numbering, marks and the document display. Requires an open document.\n"));
+PyObject* scribus_updatedocument(PyObject*, PyObject*);
+
 #endif

@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "date": "2026-12-01",
+  "applicationVersion": "2.0.1",
+  "evidence": "E73",
+  "slice": "RFL-51",
+  "parent": "P7-R04",
+  "scope": "Bounded ICCv4 DToB1 mpet cvst/curf segmented curves with formula0–2 and sampled interiors,alongside existing matrix/CLUT elements. Not general ICC conformance,complete IEEE32 domains,measured colour/press,all PSD/readers/platforms or phase completion.",
+  "implementation": [
+    "Parse three-channel cvst positions relative to the element,aligned bounded exact curf payloads,zero reserved fields,1–32 segments with finite strictly increasing breakpoints. Exact curve-data sharing is accepted;partial overlap or unequal-size aliasing is rejected. First and last segments must be formulas;interior segments may be parf or samf. Unknown signatures/functions,truncation,padding-as-payload and oversized counts fail explicitly.",
+    "Validate all three formula families analytically over each complete closed finite segment,including unreachable tails and the colour engine’s construction-time0–1 evaluations. Reject negative nonlinear power bases where the CMM would clamp,undefined power/log domains,non-finite intermediates/results and float-output overflow. Formula gamma magnitude<=32 and parameter/breakpoint magnitudes<=1e10 are conservative export policy,NOT ICC domain limits. Excluded-left-endpoint singularities may also be conservatively rejected;no curve is silently changed.",
+    "For sampled interiors,1–4096 stored values plus the implicit previous-segment endpoint define linear interpolation. Include the implicit value and every interior extremum in the conservative full-segment envelope,not just endpoints or actual pixels. Subnormal-width sampled intervals are rejected to avoid platform-dependent flush-to-zero division. Strict breakpoints do not claim support for legal zero-width/repeated-breakpoint ICC variants.",
+    "Propagate reachable envelopes through the existing matrix/CLUT/curve pipeline under the1e10 engineering bound without output clipping/normalization. Keep DToB1 priority and existing selected-pipeline/native-class/white-point/CMM checks,relative intent,noBPC,noOptimization. Source ICC/planes,preview,text,attributes,geometry,dirty state and no-overwrite behavior unchanged.",
+    "Runtime-authored synthetic linear,power,log,exp,non-monotonic sampled,single-sample and mixed-channel models;shared curves and4096-sample boundaries included. Independent equations/linear interpolation feed standard Lab-double/RGB16 and compare within1code/channel. Raw CMM pipeline tests isolate exact/adjacent breakpoints and discontinuity ownership from Lab8 quantization and RGB gamut. Same final sRGB CMM,not measured colour science;device-class header derivatives are forward-plumbing controls,not conformance certificates."
+  ],
+  "bounds": {
+    "maxInputBytes": 134217728,
+    "maxPixels": 16000000,
+    "maxSide": 30000,
+    "totalResourceBytes": 4194304,
+    "labIccBytes": 1048576,
+    "profileTags": 4096,
+    "source": "PSD v1,mode9,three channels,8bit,empty colour-mode/layer data under existing policy,raw or bounded PackBits only",
+    "native": "Bounded selected v4 DToB1 matrix/CLUT/segmented curves,or existing AToB1/A2B0;no selected-transform substitution or intermediate output clipping",
+    "otherBounds": "Previous RGB/indexed/Gray1MiB andCMYK2MiB bounds unchanged",
+    "floatElements": 32,
+    "floatChannels": 3,
+    "floatClutGrid": "2–33 per axis",
+    "intermediateAbsoluteWork": 10000000000,
+    "curveSegments": 32,
+    "storedSamplesPerInteriorSegment": "1–4096 plus implicit origin",
+    "formulaTypes": [
+      0,
+      1,
+      2
+    ],
+    "absoluteGamma": 32,
+    "absoluteCurveParameterOrBreakpoint": 10000000000,
+    "minSampledSegmentWidth": 1.1754943508222875e-38,
+    "domains": "Whole closed finite formula segments must be defined/float-finite;reachable formula or full sampled segment envelopes remain within1e10. Conservative policy,not full ICC numeric-domain coverage."
+  },
+  "verification": {
+    "build": {
+      "status": "passed",
+      "scope": "Final all-target Mac rebuild and temporary stage install;6source/test files changed,11-file tested snapshot. Main installed app untouched.",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-12-01-ZiJBou/app-build-verified.log"
+    },
+    "decoder": {
+      "passed": 906,
+      "failed": 0,
+      "milliseconds": 671,
+      "scope": "Prior883 plus22curve variant/sample-count/raw-RLE rows and1negative method.40curve faults xraw/RLE,8position/alias/storage faults,prefixes,implicit/interior extrema,whole-tail domains,normal-width denominator guard,32segment and4096sample limits.72000deterministic mutations total,6000new curve-policy mutations. Structural scaffold is not a valid CMM transform.",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-12-01-ZiJBou/decoder-tests.log"
+    },
+    "sanitizers": {
+      "passed": 906,
+      "failed": 0,
+      "milliseconds": 2371,
+      "scope": "Clang ASan/UBSan standalone decoder/policy suite,72000deterministic mutations,no diagnostics. Qt/CMM internals uninstrumented,leaks off;not exhaustive fuzzing/security certification.",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-12-01-ZiJBou/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 439,
+      "failed": 0,
+      "milliseconds": 61532,
+      "contexts": 432,
+      "newCurveContexts": 24,
+      "priorContexts": 408,
+      "directCurveCases": 64,
+      "rawBoundaryInputs": 72,
+      "discontinuousBoundaryInputs": 6,
+      "invalidCurveCases": 12,
+      "scope": "All prior coverage retained. New24mixed power/log/exp contexts span raw/RLE,linked/embedded,standalone/inline/group,full/crop before/after SLA reopen.64direct linear/formula/sample/mixed cases cover four class headers,raw/RLE,single/4096sample and shared curves.72raw input cases plus6discontinuity cases each check3channels.12invalid selected curve profiles block with located preflight errors despite valid alternate integer tables;source/cache/dirty safety retained.",
+      "oracle": "Independent authored equations and interpolation positions,including implicit endpoints,into standard Lab-double/RGB16 agree within1code/channel with production Lab8/RGB8. Pixel comparisons exclude ignored-profile/integer alternatives. Raw engine breakpoint controls preserve first-segment endpoint ownership. Main/direct colour proofs use Lab PCS;PCSXYZ/real/measured corpus remains pending.",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-12-01-ZiJBou/native-verified.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 1,
+      "scope": "Existing Qt-only portable targets rebuilt/run on Mac;no native Windows/Linux runtime certification.",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-12-01-ZiJBou/portable-tests.log"
+    },
+    "fullMac": {
+      "passed": 139,
+      "failed": 0,
+      "seconds": 704.18,
+      "shardTimes": {
+        "workspace_verification_epub": 134.25,
+        "workspace_verification_epub_b": 41.81
+      },
+      "scope": "All139 existing CTest targets pass,with complete disjoint EPUB coverage and original180second per-partition limits retained. Java validation finished first.",
+      "coverage": "/private/tmp/apscribe-epub-lab-curves-2026-12-01-ZiJBou/shard-coverage.json",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-12-01-ZiJBou/full-mac.log"
+    },
+    "packages": {
+      "checked": 864,
+      "failed": 0,
+      "currentEpubcheckRuns": 48,
+      "unchangedPreviouslyValidatedPayloads": 816,
+      "validator": "EPUBCheck5.4.0",
+      "jarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93",
+      "completePayloadReopenPairs": 432,
+      "scope": "48new mixed-curve Lab EPUBs have no current validator messages;816prior normalized complete payloads unchanged with recursive baseline archive/report/provenance checks. NOT864fresh EPUBCheck executions. All archives check unique names,physical-first stored mimetype,XML,current UTC time;only OPF modification time normalized.",
+      "ledger": "/private/tmp/apscribe-epub-lab-curves-2026-12-01-ZiJBou/proofs/validation.json",
+      "baselineLedger": "/private/tmp/apscribe-epub-lab-float-2026-12-01-C4PW9k/proofs/validation.json"
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "50/51",
+      "phase": "19/44",
+      "books": "7/10",
+      "scope": "Tick RFL-51 only;prior evidence/slices/gates/readers preserved. All six P7-R01–R06/RFL-23 remain partial;declaredComplete=false.",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-12-01-ZiJBou/checklist-final.log"
+    }
+  },
+  "reader": {
+    "name": "Thorium 3.5.1 temporary official app",
+    "proofRoot": "/private/tmp/apscribe-epub-lab-curves-2026-12-01-ZiJBou/proofs",
+    "settings": "DEFAULT font 100%, neutral paginated, TTS inactive, unchanged. Returned to bookshelf. No VoiceOver, clipboard, annotations, user books or preferences used/changed.",
+    "samples": [
+      {
+        "file": "lab-curves-rle0-embedded0-scope0-profile1-crop0-pass1.epub",
+        "verified": true,
+        "observed": "Linked raw mixed power/log/exp curve-set Lab pattern, caption and Before/image/After flow render; exact After selection verified."
+      },
+      {
+        "file": "lab-curves-rle1-embedded1-scope1-profile1-crop1-pass1.epub",
+        "verified": true,
+        "observed": "Embedded RLE mixed-curve Lab cropped pattern, caption and inline order render; exact After selection verified."
+      },
+      {
+        "file": "lab-curves-rle1-embedded1-scope2-profile1-crop0-pass1.epub",
+        "verified": true,
+        "observed": "Embedded RLE mixed-curve Lab group pattern/caption/group prose render; exact selectable text and next-page After selection verified."
+      }
+    ],
+    "limits": "Three synthetic mixed power/log/exp Lab-PCS proofs, not measured colour, general profile/curve or Books/accessibility/native Windows/Linux acceptance. First background import click did not open chooser; re-observed state and retried. One Open button needed a fresh state after path selection. No settings or security changes."
+  },
+  "sourceUse": {
+    "icc": "https://archive.color.org/specifications/ICC.1-2022-05.pdf",
+    "iccSections": "10.16.2.2/Table57–61:curve positions,segmented formulas,sampled implicit endpoint,boundary ownership. Facts/equations only;no implementation copied.",
+    "cmm": "https://raw.githubusercontent.com/mm2/Little-CMS/master/src/cmstypes.c",
+    "gamma": "https://raw.githubusercontent.com/mm2/Little-CMS/master/src/cmsgamma.c",
+    "cmmScope": "Confirmed parser/implicit endpoint and actual formula-domain/boundary behavior against official source. Implemented independent bounded validation from ICC facts;existing installed CMM retained."
+  },
+  "profiles": [
+    {
+      "file": "resources/profiles/ISOcoated_v2_300_bas.icc",
+      "bytes": 1052612,
+      "sha256": "b424c77f40c3423c925536f8ae08634985ccd0fe80eb253d5d229197ded7e886",
+      "notice": "resources/profiles/ISOcoated_v2_300_bas.txt",
+      "noticeSha256": "5fb00845e419b9a456d8febbb3977a369e01959f56e62004b3b95307384e2452",
+      "credit": "Copyright 2007–2010 basICColor GmbH; bundled zlib/libpng notice preserved."
+    },
+    {
+      "file": "resources/profiles/GenericCMYK.icm",
+      "bytes": 225824,
+      "sha256": "110f20b80a4b04614a1f340c2134770bfe9e70dc5287d8d8195c4308850c023d",
+      "notice": "resources/profiles/GenericCMYK.txt",
+      "noticeSha256": "d2bdd1cbe5ae4d83e0b7461fdac0e7486a137f71212a69ac7aec45550f70a7ab",
+      "credit": "Graeme Gill/Argyll CMS; repository documents public domain and generic/not exacting colour precision."
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp"
+  ],
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "837fcc1a2b8504bd126059e65f339ab5e6076cd8da7decb53ab77e84b83cf84c",
+    "scribus/epubdocument.h": "495ca690db813ba447252fc3b24ba9c707be924b22e7007508873cc5c7783b42",
+    "scribus/epubpsd.h": "bd9f3f2a3b1e458fe59395c7cbb176ab4fa3f42c5b3384874f888be67dc1f0c4",
+    "scribus/tests/epubpsdfixture.h": "ba848becacf80cc88e905c48520f734029bc25603e30f313adc7370409dc3fb7",
+    "scribus/tests/epubpsdtests.cpp": "ad502cff770a0a296c9fc462beac75b7ae62763abc5a985fda3c307f8884d562",
+    "scribus/tests/testWorkspaceVerification.cpp": "6fb2c716bd681979c31dbaed8a601ec15da7436b86543a2329a4e8ce21f5591b",
+    "scribus/tests/testWorkspaceVerification.h": "a295f6e89155536eca44824f0672accbe34997bd0f723d7180c76622b618c0de",
+    "scribus/tests/CMakeLists.txt": "5a407a6fb3044be560bc3290a4d0f62aa098765cb87629885416a068db0e603a",
+    "scribus/tests/workspacepartition.h": "e8d18bdfa9566182d6eff39e9b19b208dd240506ebf5838ce1a35e62c7d93938",
+    "scribus/tests/workspacepartitiontests.cpp": "a3a50baa84d2bb8281b9d603dfe1f162f506a1e331371cff50107952e3f49cdb",
+    "scribus/tests/runtests.cpp": "bc22b043bdd2b7da918eb965be84e4ec742a34a35698e92da29fbae5c9e6fc14"
+  },
+  "sourceSnapshot": "/private/tmp/apscribe-epub-lab-curves-2026-12-01-ZiJBou/verified-source",
+  "warnings": "Development corrected a mixed-auto test declaration and missing direct decoder-header include before final builds/matrix/packages/full run. A source-review guard additionally rejects subnormal sampled denominators. Existing Qt range-loop/deprecation/deployment,offscreen/font and denied character-palette cache writes remain. No final failed assertion/timeout retry,permission/dependency/settings expansion or VoiceOver use.",
+  "remaining": "Repeated/zero-width breakpoints,broader parameter/reachable numeric domains,other processing elements and profiles above1MiB remain explicit unsupported cases. Broader real/measured/PCSXYZ/press/monitor/Books/reader/native-platform corpus and other P7-R01–R06/PSD gaps remain. Non-embeddable classes intentionally rejected.",
+  "localOnly": "GPL/unrelated dirty work preserved; no commit/push/GitHub/CI/release/version/dependency/system-font or installed-main-app replacement.",
+  "suggestedCommitsOnly": [
+    "EPUB: validate and support bounded floating Lab segmented curve sets",
+    "Tests: verify formula/sample domains,boundaries,pixels and SLA persistence",
+    "Docs: record E73 and tick RFL-51 locally"
+  ]
+}

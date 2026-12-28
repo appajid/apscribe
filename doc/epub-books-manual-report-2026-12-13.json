@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "E124",
+  "date": "2026-12-13",
+  "status": "user-reported-native-reverse-activation-b-content-unreachable",
+  "source": "User manual test report and follow-up clarification in this chat",
+  "qaRoot": "/private/tmp/apscribe-manual-books-2026-12-13-2aj20o",
+  "readerTaskComplete": false,
+  "requestedFixComplete": false,
+  "summary": "E124 records user-reported manual Books results, not a new automated run or shipped fix. For Native link link3-context1-master1-format1 the user says Tab and Control-Tab work and Space returns physical page2 to page1, while explicitly answering No to specific link focus and describing the outline only as surrounding Text. This supplies manual reverse-destination activation evidence beyond the prior automated no-effect attempts; it does not establish a specific link focus ring, exact source-link return, a measured three-pass activation rate or an exporter/reader root cause. For Apscribe Books Focus Controls cp75BM the user cannot reach source link5 or its return and clarifies that keyboard navigation did not get past the menu. The exact menu/toolbar is unspecified. TestB therefore stops before EPUB content; return/fragment/focus restoration was not executed, not observed to fail after activation. The reported repeated result is retained as repeated inability to reach the content, not three successful return cycles. Books/macOS versions, original/restored Full Keyboard Access state, immediate return focus and next Tab stop were not supplied. Do not copy the earlier automated setting-restoration or version data into this manual session. Prior negative automated observations remain historical and do not prove global Books incapability; manual evidence now supports a narrower keyboard activation path for the native sample. Both focus acceptance checks remain open, X03-02/P7-X03 stay partial and all stable IDs, statuses and personal-review storage remain unchanged. No app code, reader/system setting, document, GitHub, commit or release was changed by this recording step.",
+  "priorEvidence": [
+    "doc/epub-fixed-focus-helper-attempt-2026-12-09.json",
+    "doc/epub-fixed-books-focus-return-2026-12-09.json"
+  ],
+  "manual": {
+    "booksVersion": null,
+    "macOSVersion": null,
+    "fullKeyboardAccess": {
+      "original": null,
+      "restored": null,
+      "restorationConfirmationNeeded": true
+    },
+    "testA": {
+      "title": "Native link link3-context1-master1-format1",
+      "specificLinkFocusReported": false,
+      "outlineVerbatim": "Text in Native link link3-context1-master1-format1",
+      "keySequenceVerbatim": "Tab and Control Tab are working",
+      "spaceReturnedPage2ToPage1Reported": true,
+      "successfulAttempts": null,
+      "totalAttempts": null,
+      "interpretation": "User-reported reverse-destination keyboard activation and working traversal; specific link focus remains unverified because the user explicitly reported No and the outline description does not distinguish link focus from a text/container highlight."
+    },
+    "testB": {
+      "title": "Apscribe Books Focus Controls cp75BM",
+      "sourceLink5AndReturnReached": false,
+      "followUpVerbatim": "this didn’t cross menu..",
+      "barrier": "Keyboard navigation remains in an unspecified menu/toolbar area; EPUB content not reached.",
+      "returnTestExecuted": false,
+      "immediateReturnFocus": null,
+      "nextTabTarget": null,
+      "threeAttemptsSameResultReported": true,
+      "interpretation": "Repeated inability to reach content. Do not count three successful return cycles or diagnose exact-source focus failure after navigation; that stage was not reached."
+    },
+    "screenshotSupplied": false,
+    "voiceOverUseConfirmed": null
+  },
+  "implications": [
+    "The manual native activation result differs from E123 automated no-effect attempts; preserve both with distinct provenance. Do not label Books globally incapable or ship an unverified focus helper.",
+    "Locate whether TestB is stuck in the macOS menu bar or Books reader toolbar before proposing another keyboard route.",
+    "Confirm Full Keyboard Access restoration, and collect missing versions if needed. Neither a restored Off state nor the prior Books version is inferred."
+  ],
+  "checks": {
+    "checklist": {
+      "status": "passed",
+      "tests": 24,
+      "failed": 0,
+      "stableChecklistEntries": 143,
+      "stableFixedEntries": 27,
+      "priorEvidenceAndHistoryPreserved": true,
+      "personalBrowserStorageReadOrWritten": false
+    },
+    "runtime": "No application/reader runtime test, EPUBCheck, app build or CTest was rerun for this user-report-only update."
+  },
+  "safety": {
+    "appCodeChanged": false,
+    "readerOrSystemSettingsChanged": false,
+    "voiceOverInvokedByAssistant": false,
+    "personalBrowserStorageReadOrWritten": false,
+    "gitHubUpdated": false,
+    "commitsCreated": false,
+    "realDocumentsOpened": false
+  },
+  "modifiedDocumentationFiles": [
+    "doc/epub-books-manual-report-2026-12-13.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/phase7-epub.md",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md"
+  ]
+}

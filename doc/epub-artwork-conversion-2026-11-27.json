@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "date": "2026-11-27",
+  "applicationVersion": "2.0.1",
+  "status": "bounded-artwork-conversion-verified-locally",
+  "scope": "Explicit export-only conversion of supported non-text closed-shape artwork. Text frames, tables, whole groups and shapes containing StoryText are never eligible. This is a bounded implementation slice, not all artwork/effects, all six reflowable gates or Phase 7 completion.",
+  "authoring": {
+    "inspector": "Select a closed shape, then Attributes > EPUB artwork > Convert this artwork to an image. Description, optional description-language tag, decorative role, 72-600 DPI (default 144) and Auto/1-100% reader width are explicit per-object choices. Source geometry and print/PDF artwork are not changed.",
+    "python": ["setEpubArtworkOptions(itemName, options)", "epubArtworkPreflight(itemName)"],
+    "pythonContract": "Typed dict edits validate completely before writing. Omitted fields retain saved settings. No automatic fallback. Per-object preflight is read-only and writes no PNG/EPUB. Grouped/anchored name lookup walks normal/frame/group items once, rejects ambiguous names and is limited to 64 levels/200000 objects; existing scripting lookup behavior is not changed.",
+    "persistence": "One versioned String object attribute, scribus:epub-artwork-image, in existing SLA persistence. Strict known-field/type/range/duplicate-attribute validation; description up to 16384 UTF-16 units, bounded JSON and explicit language validation. Undo/redo stores only this metadata delta, preserving unrelated attributes. Repeated identical edits do not dirty the document or create undo entries.",
+    "accessibility": "Author description and lang/xml:lang follow the resulting image. Decorative requires empty description/language and exports empty alt plus presentation role. Missing meaningful descriptions produce a warning, not a mandatory-export error. Disabling conversion retains settings and alternatives; a supported plain rectangle can still export as SVG with its retained description/decorative role.",
+    "discovery": "Preflight for an unsupported but eligible closed shape points to the Attributes conversion control. Content/Reading Order lists use Artwork rather than incorrectly labelling all shapes Rectangle; converted artwork is rankable in the normal export workflow."
+  },
+  "renderer": {
+    "design": "Validate and copy a value-only paint snapshot, then render it through ScPainter into an export-local image. Never invoke PageItem::DrawObj or copy/modify a PageItem/document during production conversion. Native DrawObj is used only on synthetic fixtures as a test oracle, after nonmutation assertions.",
+    "supported": ["Polygon/ellipse/custom closed paths", "Regular polygon and arc item paths", "Rotation", "Effective solid fills/shades and separate fill/stroke opacity", "Linear/radial fill and stroke gradients, including supported legacy fill types and named resources", "Linear/radial alpha/luminance masks", "Single solid/dashed/dotted/dash-dot strokes and bounded custom dash arrays", "Bounded named compound strokes", "Zero-width borders explicitly absent"],
+    "bounds": "At most 8192 path points, 256 gradient stops, 32 compound components and 64 positive dash lengths. Finite geometry/opacity/colour/style/gradient resources required. Per converted shape: 8192 pixels per side, 16 million pixels total and 64 MiB encoded PNG. Invalid/excessive requests are located preflight failures, not partial output or guessed repairs.",
+    "geometry": "Rotated path/stroke extents determine transparent output bounds with one antialias padding pixel. Near-integral raster bounds are snapped within 1e-7 pixel before floor/ceil to avoid floating-point extra columns at resolutions such as 300 DPI. Width refers to the reader area, not print coordinates.",
+    "colour": "Export-local 8-bit sRGB PNG, using the existing bounded palette shade-to-RGB conversion and RGB/ARGB normalization. No document print proof, display outline mode or source cache is used as the rendering policy. Not colourimetric certification of CMYK/spot/print-profile equivalence.",
+    "notSupported": ["Whole-group compositing, including groups with text", "Text frames, tables or shapes carrying StoryText", "Linked-image conversion through this control (existing image workflow remains separate)", "Pattern/mesh/hatch artwork and pattern masks", "Shadows and non-normal blend modes", "Annotations", "Arbitrary print placement, overlap, group clipping or wrap fidelity"],
+    "failurePolicy": "Unsupported source paint remains an actionable error even when conversion is explicitly selected. No source text/table is flattened, omitted or silently substituted. The author can select an eligible shape inside a mixed group without converting its neighboring story/table."
+  },
+  "tests": {
+    "nativePaintRows": 22,
+    "nativePositivePaintCases": ["solid-ellipse", "rotated", "linear", "radial", "alpha-mask", "luminance-mask", "gradient-stroke", "custom-dash", "compound", "zero-border", "opacity", "named-gradient", "regular-polygon", "arc"],
+    "nativeNegativePaintCases": ["missing-gradient", "pattern", "shadow", "mesh", "invalid-path", "invalid-width", "invalid-stop", "excessive-output"],
+    "nativeAssertions": "Native path/gradient/metadata, item count and modified state are unchanged by conversion. Supported results compare native/export alpha exactly and composited RGB on both black/white within one 8-bit level. Zero-border case independently checks absence of the native hairline. Inspector toggle/description, undo/redo, no-op/invalid-edit safety, maximum escaped description, decorative output, disabled-conversion SVG alternatives and hidden StoryText refusal pass. 72/300/600 DPI dimensions are checked.",
+    "productionContexts": ["standalone", "grouped", "inline", "above-line", "floating", "anchored-group"],
+    "productionAssertions": "Actual installed Scripter exports, source subtree snapshots, SLA reopen, invalid typed API edits and no overwrite. Exactly two shape PNGs retain meaningful Telugu alt/language and decorative role; neighboring English/Telugu/Arabic prose stays XHTML and a real anchored table retains semantic cells. Text/table/whole-group conversion requests are rejected. Damaged saved metadata and unsupported pattern requests fail without creating output.",
+    "focused": {"passed": 4, "failed": 0, "seconds": 38.55},
+    "strengthenedSemanticTableAndSetup": {"passed": 2, "failed": 0, "seconds": 4.39},
+    "portableOnMac": {"passed": 26, "failed": 0, "seconds": 1.19},
+    "finalFullMac": {"passed":119,"failed":0,"summedTestSeconds":326.14,"timingNote":"Sum of individual CTest elapsed times from completed LastTest.log, not a captured wall-clock total.","log":"/private/tmp/apscribe-epub-2026-11-20-build/Testing/Temporary/LastTest.log","workspaceEpubRows":{"passed":200,"failed":0,"skipped":0},"command":"ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build --output-on-failure"},
+    "regressionHistory":"Initial full run had 118/119 pass: the new artwork diagnostic path duplicated an ordinary-image message. After restricting the extra diagnostic to artwork, targeted image-order/artwork setup tests and the final full 119/119 run pass. No application/test source changed after the final run began.",
+    "checklist":{"passed":7,"failed":0,"generatedDocumentsConsistent":true,"phaseGatesComplete":19,"phaseGatesTotal":44,"implementationSlicesComplete":10,"completedSlice":"RFL-10","parentGate":"P7-R02 remains partial","phaseComplete":false}
+  },
+  "proofs": {
+    "root": "/private/tmp/apscribe-artwork-verified-2026-11-27-GftNa5",
+    "expectedPackages": 20,
+    "contexts": "Six exact SLA-reopened native document exports plus fourteen native paint/production-writer proofs. The latter add explicitly authored selectable synthetic reader text around the extracted artwork asset; they are not whole native-document text extraction acceptance.",
+    "finalSourceRelationship": "These exact packages follow the final renderer/grid correction and strengthened semantic-table fixture. The subsequent final source fix only restricts an extra failure diagnostic to requested artwork; no successful export resource, writer or paint path changed. All twenty recorded hashes and empty validator messages were independently rechecked after that fix.",
+    "inspector": "artwork-inspector.png is an offscreen native component capture at 340 px, not a normal macOS desktop or Dark/Light theme walkthrough.",
+    "validator": "All twenty exact retained EPUBs pass EPUBCheck 5.4.0 with zero messages/fatals/errors/warnings/infos. Adjacent JSON reports independently checked for count=20 and empty messages.",
+    "sha256": {
+      "above-line.epub": "dc4e84ba837815faed31ba214b25126245bddda5747178471242e167fad9a448",
+      "anchored-group.epub": "02b15a8e26809c78700b6a505a3acf7e1b552e2332b895623b575a398a4566cb",
+      "floating.epub": "b61b2c71d4a107bb7c901b9082188ab85563d3ddd049bbd48a23c270ec32e33c",
+      "grouped.epub": "b5542be772e7ae42b0bbf7cc257bed673902321a48390c0a5930a0019c2a7a6f",
+      "inline.epub": "779043698629728cf5ad3f8eb7e7b4aff85cc44c8ed847309e62f919a3794255",
+      "standalone.epub": "694ad4aa39992fab859258a573cc3e36c3413ba215b2a5729727612f3d886d1a",
+      "paint-alpha-mask.epub": "bde8cb6b8964915cba60767d6c4731319901f74dce08c4c24a3a24053a9b4307",
+      "paint-arc.epub": "673e873c4431ffa97906ced872f8544c1a4c8b6bdc237bc7e2a6d195694dfdd3",
+      "paint-compound.epub": "e20068b95f79a46feb56117546a1177ecc57d2f0c6b8018fa1a6143c6208218f",
+      "paint-custom-dash.epub": "04b6c7703468e662999b4e90a060b9e04cd9cf66d07f0b916456cb77a5c68f80",
+      "paint-gradient-stroke.epub": "b58f61d4cc34ac3392bd2a63ce65a0325943fe3c026a341022621d1cc436477c",
+      "paint-linear.epub": "221d02d204e4e043128571cf8b553bd2928d62df203c6cee62d7c8cc82bb046c",
+      "paint-luminance-mask.epub": "a9af6aa07bae420f5090dde90147777c86defd86ae587da21b76a1021287ba00",
+      "paint-named-gradient.epub": "6fa3c6c3cf9dc348fe28d6d456029da6755c2385838407b057c0bcfc433383d0",
+      "paint-opacity.epub": "fc0585c1c04ab6ae670e04a493a2ddeed9a7eb333034d0a8af81b97da22a7dd1",
+      "paint-radial.epub": "a561c84ac6aee989e3b63aff5ab257fef68ae2451dddc824d148804290c48f21",
+      "paint-regular-polygon.epub": "479dc5f3778ac7cf09d60294a9c6189e6cb4832c25d72cb82fd2bfe0490ee536",
+      "paint-rotated.epub": "eae978285390a4335cc3437ed34cc4e709a07495a2870c1254ff9c104e2b75a6",
+      "paint-solid-ellipse.epub": "175f5c3cb0e1516bbad194d4879c0e571a3d9766e7e031524601f16ebcb626c8",
+      "paint-zero-border.epub": "ca0d019ad2460c72625b4d344cc6ec905f48eb561324e571874cfcf1df064f71"
+    }
+  },
+  "readerReview": {
+    "thorium": "Temporary official Thorium 3.5.1: exact anchored-group proof visibly retains before/group prose, semantic table, gradient ellipse, decorative blue ellipse and After group continuation. Actual mouse drag selects 'Before artwork — selectable తెలుగు.' and independently 'Still editable table', with exact selected text returned. The meaningful Telugu image description is in AX while the visible decorative image has no image AX stop. Exact alpha-mask paint proof visibly shows the transparent fill fade with its unaffected stroke and separate selectable prose. These are scoped visual/selection/AX checks, not new VoiceOver speech, specialist language or all-reader certification.",
+    "settings": "No reader/system preference, TTS or VoiceOver change. Two new synthetic proofs imported into temporary Thorium; no existing user books/documents edited or deleted. Books was not changed. The initial Go To path entry was incomplete; native setValue selected the exact verified path without changing keyboard settings.",
+    "books": "The separate E30 blank captured-page ambiguity remains open; this work does not establish a new Books visual pass or resolve that issue."
+  },
+  "developmentFindings": [
+    "A top-level-only scripting lookup failed on reopened grouped artwork. Fixed in the two new commands with a bounded, duplicate-aware group/frame lookup; existing unrelated commands were not refactored.",
+    "Pixel comparison initially used straight RGB at partially transparent edges. Native/export alpha matched; testing now compares actual composited appearance on both black and white, within one 8-bit level rather than amplifying rounding through unpremultiplication.",
+    "Native zero-width stroke can become a hairline. Explicit conversion intentionally omits zero-width borders and tests this directly, without changing native print drawing.",
+    "A 300-DPI dimensional test found 120*(300/72) represented slightly above 500 and creating a spurious output column. Bounded grid snapping corrects that without losing genuine antialias padding.",
+    "Independent and inline images place reader-width CSS on different semantic wrapper levels. Production tests inspect the image's ancestry instead of assuming width must be on img itself.",
+    "Full regression found an ordinary-image preflight message duplicated by the new located artwork-error path. Restricted the additional diagnostic to explicitly requested artwork; the unchanged ordinary-image count regression passes again."
+  ],
+  "modifiedFileGroups": {
+    "metadataAndRenderer": ["scribus/epubdocument.h", "scribus/epubdocument.cpp"],
+    "authoringAndOrder": ["scribus/ui/propertiespalette_attributes.h", "scribus/ui/propertiespalette_attributes.cpp", "scribus/ui/propertiespalette_attributes.ui", "scribus/ui/epubreadingorderdialog.cpp", "scribus/scribus.cpp"],
+    "python": ["scribus/plugins/scriptplugin/cmdepub.h", "scribus/plugins/scriptplugin/cmdepub.cpp", "scribus/plugins/scriptplugin/scriptplugin.cpp"],
+    "tests": ["scribus/tests/testWorkspaceVerification.h", "scribus/tests/testWorkspaceVerification.cpp", "scribus/tests/epubreadingorderdialogtests.cpp", "scribus/tests/scripts/test_epub_artwork.py", "scribus/tests/CMakeLists.txt"],
+    "documentation": ["doc/phase7-epub.md", "doc/epub-artwork-conversion-2026-11-27.json", "doc/PHASE_7_EPUB_CHECKLIST.json", "doc/PHASE_7_EPUB_CHECKLIST.html", "doc/PHASE_7_EPUB_CHECKLIST.md"]
+  },
+  "review": "Reviewed the new metadata, immutable renderer/bounds, production/preflight routing, UI/API and test changes without staging the large pre-existing dirty tree. Scoped git diff --check passes. Whole-tree diff --check reports pre-existing Windows CRLF whitespace in unrelated dirty project/version files; preserved, not broadly reformatted. Offscreen propagateSizeHints/font messages and sandbox-denied existing charpalette.ucp writes are visible test warnings, not silently hidden or new desktop/platform certification.",
+  "remaining": "Advanced unsupported artwork/effects and broader source/platform/reader acceptance remain P7-R02 work. Other reflowable gates, Books ambiguity, fixed-layout, Windows/Linux runtime and final release acceptance stay separate and open. No whole-phase completion claim.",
+  "publication": "All source/tests/docs local. No commit, push, CI, release, version/dependency change, installed-app replacement or user-document modification. GPL notices and unrelated dirty work preserved."
+}

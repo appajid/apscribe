@@ -370,6 +370,7 @@ set(SCRIBUS_SOURCES
 	ui/editor.cpp
 	ui/effectsdialog.cpp
 	ui/epubreadingorderdialog.cpp
+	ui/epubexportresultdialog.cpp
 	ui/extimageprops.cpp
 	ui/filedialogeventcatcher.cpp
 	ui/flopwidget.cpp

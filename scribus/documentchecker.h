@@ -42,6 +42,8 @@ class SCRIBUS_API DocumentChecker
 		//! Check the passed document for errors, return true on error found
 		static bool checkDocument(ScribusDoc *currDoc);
 		static bool checkDocument(ScribusDoc *currDoc, const QString& checkerProfile);
+		// Live checks refresh diagnostic caches without updating document marks.
+		static bool checkDocument(ScribusDoc *currDoc, const QString& checkerProfile, bool updateDocumentMarks);
 		static void checkPages(ScribusDoc *currDoc, const CheckerPrefs& checkerSettings);
 		static void checkLayers(ScribusDoc *currDoc, const CheckerPrefs& checkerSettings);
 		static void checkItems(ScribusDoc *currDoc, const CheckerPrefs& checkerSettings);

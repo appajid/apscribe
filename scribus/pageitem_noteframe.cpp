@@ -304,6 +304,9 @@ void PageItem_NoteFrame::updateNotes(const QList<TextNote*>& nList, bool clear)
 			}
 		}
 	}
+	// Generated local number marks are omitted from the cached SAX body. Restore
+	// them after rebuilding the complete frame, including when reopened from SLA.
+	m_Doc->updateLocalNums(itemText);
 	UndoManager::instance()->setUndoEnabled(true);
 	//itemText.blockSignals(false);
 	invalid = true;

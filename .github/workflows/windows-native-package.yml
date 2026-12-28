@@ -22,8 +22,8 @@ jobs:
     timeout-minutes: 360
 
     env:
-      SCRIBUS_VERSION: 2.0.0
-      RELEASE_VERSION: 2.0.0-rc2
+      SCRIBUS_VERSION: 2.0.1
+      RELEASE_VERSION: 2.0.1-rc1
       SCRIBUS_DEPENDENCY_ROOT: C:\scribus-deps
       APSCRIBE_VERIFICATION_TESTS: ${{ startsWith(github.ref_name, 'codex/apscribe-workspace-verification-') && 'true' || 'false' }}
 

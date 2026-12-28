@@ -1,0 +1,102 @@
+{
+  "date": "2026-11-25",
+  "applicationVersion": "2.0.1",
+  "scope": "Native-resolved single solid/dashed/dotted table borders on semantic reflowable cells",
+  "implementation": {
+    "authoring": "Uses existing Preserve supported text appearance checkbox / preserveTextAppearance=True Python option. Hint, tooltip, help and table preflight explain retained simple borders, reader variation and unsupported compound/segmented cases. Off omits appearance with a warning, without editing source.",
+    "resolution": "Existing TableUtils horizontal/vertical resolvers determine each seam, including table perimeter fallback, explicit null clears, inherited/direct ties, widths and conditional table-area/header priority. Native border implementation is not modified. Its legacy non-const table argument is passed read-only; extraction never edits layout/styles to create a snapshot.",
+    "semantics": "Assigns the same resolved edge to both adjacent origin cells, then CSS border-collapse:collapse, border-spacing:0 and explicit table border:none. Merged interiors have no seams. RTL column progression mirrors left/right ownership to keep each seam adjacent to the same logical cells. Physical cell padding and table text/header/span semantics remain unchanged.",
+    "bounds": "Finite native/CSS width 0–1000 pt; shade 0–100; at most 16 candidate stroke lines. Selected visible resolved edges must be a single solid/dashed/dotted stroke. Zero width, None colour, explicit clears and selected NoPen normalize to none, never CSS hairlines. Export-only canonical colour/enum snapshots reject arbitrary CSS, inconsistent neighbours, partial border grids and hidden covered-cell payloads.",
+    "remaining": "Compound strokes, dash-dot/custom patterns and merged sides with nonuniform resolved segments fail actionably rather than silently changing artwork. Reader dash lengths, corner joins/intersections, pagination and exact print dimensions/colour/effects are not promised. Broader real-document, native Windows/Linux and assistive-technology/reader matrices remain open."
+  },
+  "verification": {
+    "build": "All configured Mac app/plugin/test targets rebuilt; final incremental build reports no work to do. Existing newer-macOS Homebrew/deployment-target and unused-capture warnings remain.",
+    "fullRegression": "114/114 configured Mac CTests pass in 310.21s, including all configured EPUB, table/Inspector/anchor, import, typography/RTL and wider regression suites. No application/test source changed after this run started; native EPUB workspace passes in 29.11s.",
+    "modelWriter": "Writer validates finite/bounded widths, supported enum/colour, absent edges, all-origin snapshot coverage, shared-side agreement in LTR/RTL and covered slots. Invalid fields on every side reject before output; 1000 pt bound passes. Solid/dashed/dotted CSS, merged/header roles, none/no-hairline, immutable snapshots and no-overwrite assertions pass. Portable model retains borders through table/group promotion and rejects partial snapshots.",
+    "native": "29 rows: perimeter; wider winner; equal-width colour tie; explicit clear versus inherited; perimeter clear; zero; None colour; NoPen; compound; dash-dot; missing colour; NaN/negative/oversize width; bad shade/style; uniform/segmented rowspan; header priority; RTL; dashed/dotted; max width; shade; custom pattern; stroke budget; invisible unknown colour; first-column area priority; direct/inherited tie; zero versus visible. Source borders/text/dimensions/modified flag remain unchanged; appearance-off still exports rejected appearance without mutating it.",
+    "integration": "12 direct/grouped × LTR/RTL × three-anchor-mode fixtures. Explicit header row, rowspan/colspan, asymmetric coloured perimeter, clear gap, header-over-wider-body precedence, fractional dashed interior, solid/dotted edges, exact CSS/text/roles/spans, source-subtree/anchor preservation, appearance-off, two SLA round trips and no overwrite. Three real preflight/export negative cases (compound, dash-dot, segmented merged side) leave no output and keep source unchanged. Three invisible-edge packages (zero, None colour, explicit clear) contain only none cell borders. Zero uses only synthetic SLA injection/reopen because legacy Scripter setters prohibit zero; no unrelated API changes.",
+    "focused": "Writer/model 2/2 pass in 1.50s. Native EPUB workspace passes 28.84s (including all 29 new rows); earlier existing appearance/table/group integration tests pass. Final strengthened production border fixture plus setup pass 2/2 in 5.62s. Initial failed new-fixture runs are not counted.",
+    "portable": "Affected QtCore reading-order target rebuilt, all 26/26 local portable CTests pass in 1.33s on Mac. Not native Windows/Linux runtime certification.",
+    "developmentFindings": "Corrected an invalid RTL rejection fixture that had accidentally moved its mismatched border to a valid outer edge; no weakening of production neighbour validation. Fixed omitted rtl argument in new integration calls. Exercised native zero widths via synthetic SLA instead of broadening legacy Scripter setters. Existing appearance test still checks its exact original properties, plus newly appended border fields.",
+    "proofs": [
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/group-ltr-0.epub",
+        "sha256": "89b59e20992fabec3f488ba9d08bf1eb96e4fd80acabdbfc4a3940fbccef2767",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/group-ltr-1.epub",
+        "sha256": "5fcaa8f69568b874e064fd2ec7b9a528de4644b5d26bd33b02a495f0fa7a6033",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/group-ltr-2.epub",
+        "sha256": "5fcaa8f69568b874e064fd2ec7b9a528de4644b5d26bd33b02a495f0fa7a6033",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/group-rtl-0.epub",
+        "sha256": "560acd868f30262aceaa2b8fc2d585a81a7e3989553d8c09d86cea2aeadbab14",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/group-rtl-1.epub",
+        "sha256": "560acd868f30262aceaa2b8fc2d585a81a7e3989553d8c09d86cea2aeadbab14",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/group-rtl-2.epub",
+        "sha256": "5ec01e6bca09388cd966080283003662baebc9a427fe62e569b971733340bd14",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/invisible-clear.epub",
+        "sha256": "ed82d72e23c01d31a65fd695e1508739c0feceb2b5a378e1a421c45026034f61",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/invisible-none-colour.epub",
+        "sha256": "ed82d72e23c01d31a65fd695e1508739c0feceb2b5a378e1a421c45026034f61",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/invisible-zero.epub",
+        "sha256": "ed82d72e23c01d31a65fd695e1508739c0feceb2b5a378e1a421c45026034f61",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/table-ltr-0.epub",
+        "sha256": "2fe7144d9299f5031b6be8f9ded13f920e31b3baa4ec39d7b6a78e8ccb383a26",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/table-ltr-1.epub",
+        "sha256": "2fe7144d9299f5031b6be8f9ded13f920e31b3baa4ec39d7b6a78e8ccb383a26",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/table-ltr-2.epub",
+        "sha256": "2fe7144d9299f5031b6be8f9ded13f920e31b3baa4ec39d7b6a78e8ccb383a26",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/table-rtl-0.epub",
+        "sha256": "161ca5ae0ba4c7ce089aa8a94e50d25ea7339d4618f105f976432ad86a4c56b5",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/table-rtl-1.epub",
+        "sha256": "161ca5ae0ba4c7ce089aa8a94e50d25ea7339d4618f105f976432ad86a4c56b5",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      },
+      {
+        "path": "/private/tmp/apscribe-table-borders-2026-11-25-ZZkOVJ/table-rtl-2.epub",
+        "sha256": "161ca5ae0ba4c7ce089aa8a94e50d25ea7339d4618f105f976432ad86a4c56b5",
+        "validator": "EPUBCheck 5.4.0 zero findings"
+      }
+    ],
+    "reader": "Exact group-rtl-2.epub, table-ltr-2.epub and invisible-zero.epub imported/opened in approved temporary official Thorium 3.5.1 arm64. Native screenshots show mirrored LTR/RTL column/edge ownership, coloured solid/dashed/dotted edges, explicit top clear gap, correct rowspan/colspan with no interior merged seam, and no visible border in the zero proof. AX retains three column headers, seven origin cells and merged-cell ranges. Text is XHTML, not raster. No reading/system setting changed, no TTS/VoiceOver enabled, no universal shaping/speech/per-pixel print-match claim. Three synthetic library entries added.",
+    "review": "Source/whitespace review and all 15 exact hashes/adjacent EPUBCheck 5.4.0 zero-message JSON reports verified. Generated HTML/Markdown consistency and checklist tests 7/7 pass after ticking RFL-06. No application/test-source change followed the final full regression."
+  },
+  "completion": "RFL-06 complete for the stated native-resolved single solid/dashed/dotted border and uniform merged-side matrix. P7-R03 stays partial for compound/segmented borders and wider acceptance; phase stays in progress, 17/44 required gates and six verified implementation slices. Fixed layout not started. Local only: no GitHub, user-document, installed-app, native format, dependency or version change."
+}

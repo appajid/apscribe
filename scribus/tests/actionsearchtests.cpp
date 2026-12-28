@@ -29,6 +29,7 @@ void ActionSearchTests::discoversMenuMetadata()
 	QMenu* fileMenu = menuBar.addMenu(QStringLiteral("&File"));
 	QAction* openAction = fileMenu->addAction(QStringLiteral("&Open..."));
 	openAction->setShortcut(QKeySequence::Open);
+	openAction->setProperty("searchKeywords", QStringLiteral("load document"));
 	QMenu* exportMenu = fileMenu->addMenu(QStringLiteral("E&xport"));
 	exportMenu->addAction(QStringLiteral("Export as &PDF"));
 	QAction* disabledAction = fileMenu->addAction(QStringLiteral("Collect for Output"));
@@ -52,6 +53,7 @@ void ActionSearchTests::discoversMenuMetadata()
 	QCOMPARE(openInfo->menuPath, QStringLiteral("File"));
 	QVERIFY(!openInfo->shortcut.isEmpty());
 	QVERIFY(openInfo->enabled);
+	QCOMPARE(openInfo->searchKeywords, QStringLiteral("load document"));
 
 	const auto* pdfInfo = findAction(QStringLiteral("Export as PDF"));
 	QVERIFY(pdfInfo);

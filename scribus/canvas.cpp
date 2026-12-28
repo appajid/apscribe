@@ -541,6 +541,10 @@ bool Canvas::cursorOverFrameControl(QPointF globalPos, const QRectF& targetRect,
 
 PageItem* Canvas::itemInGroup(const PageItem* group, const QRectF& mouseArea) const
 {
+	// A group lock also protects its children during editing. Interactive
+	// preview must still allow form controls inside locked artwork to work.
+	if (group->locked() && !(m_doc->drawAsPreview && !m_doc->editOnPreview))
+		return nullptr;
 	int currNr = group->groupItemList.count() - 1;
 	while (currNr >= 0)
 	{
@@ -554,7 +558,8 @@ PageItem* Canvas::itemInGroup(const PageItem* group, const QRectF& mouseArea) co
 		QPainterPath currClip;
 		currClip.addPolygon(itemPosN.map(QPolygonF(embedded->Clip)));
 		currClip.closeSubpath();
-		currClip.translate(embedded->gXpos, embedded->gYpos);
+		// itemPosN already maps the clip into canvas coordinates. Translating
+		// again creates an invisible second hit area over unrelated children.
 		if (currPath.intersects(mouseArea) || currClip.intersects(mouseArea))
 		{
 			if (embedded->isGroup())

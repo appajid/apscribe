@@ -32,6 +32,7 @@ for which a new license (GPL+exception) is in place.
 #include <QIcon>
 #include <QImageReader>
 #include <QLabel>
+#include <QListView>
 #include <QPainter>
 #include <QPixmap>
 #include <QPushButton>
@@ -297,8 +298,11 @@ CustomFDialog::CustomFDialog(QWidget *parent, const QString &wDir, const QString
 	fileDialog->setNameFilter(filter);
 	fileDialog->selectNameFilter(filter);
 	fileDialog->setDirectory(wDir);
+	if (auto* sidebar = fileDialog->findChild<QListView*>(QStringLiteral("sidebar")))
+		sidebar->setMinimumWidth(qBound(160, sidebar->sizeHintForColumn(0) + 24, 240));
 	hboxLayout->addWidget(fileDialog);
 	previewContainer = new QWidget(this);
+	previewContainer->setObjectName(QStringLiteral("filePreviewContainer"));
 	vboxLayout1 = new QVBoxLayout(previewContainer);
 	vboxLayout1->setSpacing(6);
 	vboxLayout1->setContentsMargins(0, 28, 0, 0);
@@ -313,13 +317,17 @@ CustomFDialog::CustomFDialog(QWidget *parent, const QString &wDir, const QString
 	hboxLayout1->setSpacing(6);
 	hboxLayout1->setContentsMargins(0, 0, 0, 0);
 	showPreview = new QCheckBox(this);
+	showPreview->setObjectName(QStringLiteral("showPreviewCheckBox"));
 	showPreview->setText( tr("Show Preview"));
 	showPreview->setToolTip( tr("Show a preview and information for the selected file"));
 	showPreview->setChecked(true);
 	hboxLayout1->addWidget(showPreview);
 	QSpacerItem *spacerItem = new QSpacerItem(2, 2, QSizePolicy::Expanding, QSizePolicy::Minimum);
 	hboxLayout1->addItem(spacerItem);
-	okButton = new QPushButton( CommonStrings::tr_OK, this);
+	const QString acceptText = (flags & fdDirectoriesOnly) ? tr("Select Folder")
+		: (flags & (fdExistingFiles | fdExistingFilesI)) ? tr("Open") : tr("Save");
+	okButton = new QPushButton(acceptText, this);
+	okButton->setObjectName(QStringLiteral("fileAcceptButton"));
 	okButton->setDefault( true );
 	hboxLayout1->addWidget( okButton );
 	if (flags & fdDisableOk)

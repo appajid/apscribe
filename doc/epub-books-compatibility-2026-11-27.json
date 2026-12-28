@@ -1,0 +1,391 @@
+{
+  "schema": 1,
+  "date": "2026-11-27",
+  "applicationVersion": "2.0.1",
+  "status": "bounded-reader-checks-pass-with-open-Books-findings",
+  "scope": "Apple Books reader compatibility follow-up for current reflowable exports. Four bounded Books samples pass; phase, content parents and full multi-reader matrix remain partial. All changes local.",
+  "reader": {
+    "name": "Apple Books",
+    "version": "9.0",
+    "build": "6655",
+    "platform": "macOS 27.0.1 ARM64",
+    "method": "Native CUA accessibility observations and screenshots inspected inline; no durable screenshot files, actual VoiceOver speech or internal-engine instrumentation claimed."
+  },
+  "guidance": [
+    {
+      "url": "https://help.apple.com/itc/booksassetguide/en.lproj/itc74d42b31e.html",
+      "use": "Check embedded-font metadata policy. The failed metadata-only diagnostic is not a reason to force publisher fonts or add font payloads."
+    },
+    {
+      "url": "https://help.apple.com/itc/booksassetguide/en.lproj/itc6000a3603.html",
+      "use": "Distinguish linear reading order from supplementary nonlinear resources."
+    },
+    {
+      "url": "https://www.w3.org/TR/epub-33/",
+      "use": "Check standard rendition/navigation semantics; do not manufacture pages or silently change publication identity."
+    }
+  ],
+  "proofRoot": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA",
+  "checks": {
+    "ABK-01": {
+      "status": "passed-bounded",
+      "fixture": "long",
+      "observations": [
+        "Exact current-production long LTR rowspan proof renders. Visited page 1, spread 2–3 and spread 4–5.",
+        "Compound left/dashed opposite boundaries continue; red-to-blue inner seam follows its neighbor row. word200, both neighbor endings and the final dotted bottom remain visible."
+      ],
+      "limits": "No all-viewport/style or Books table selection/screen-reader pass."
+    },
+    "ABK-02": {
+      "status": "passed-bounded",
+      "fixture": "grouped-rtl",
+      "observations": [
+        "Exact SLA-reopened native grouped custom-anchor RTL table renders on pages 1–5.",
+        "Mirrored cell order, compound right/dashed left, red-to-blue inner seam, all 200 origin words and 90 neighbor words/endings remain. Dotted final bottom closes before Group tail and After.",
+        "Double-clicking a cell opens Books' expanded table view. It shows the native textual table, fill and explicit compatibility notice but not advanced border paint. Escape restores the paginated spread."
+      ],
+      "limits": "The initial drag did not establish text selection. AX coalesces table text; do not infer full table/header accessibility, actual speech or correct standalone-view decorative borders."
+    },
+    "ABK-03": {
+      "status": "passed-bounded",
+      "fixture": "chapters",
+      "observations": [
+        "Books contents shows Part One / Chapter One / Section A at indentation 0/1/2, followed by Chapter Two and Part Two at level 0.",
+        "Selecting Section A displays its expected page-3 heading alongside Chapter One on page 2. Selecting Part Two displays page 5 alongside Chapter Two on page 4.",
+        "Left returns to the page-2/3 spread and Right restores page 4/5. Intro and Part One were visible on the initial page."
+      ],
+      "limits": "This is hierarchical contents and page-key navigation, not keyboard-only link or footnote focus acceptance."
+    },
+    "ABK-04": {
+      "status": "passed-bounded-with-startup-redraw-finding",
+      "fixture": "cover",
+      "observations": [
+        "The actual EPUB cover page, not merely the importing cover animation, displays the full blue image and both gold bands. AX exposes its complete authored description including Telugu/escaping/emoji.",
+        "Initial loaded body page 2 was blank despite AX text. Left to cover and Right back renders the expected heading and Native body తెలుగు remains editable. This transient failure is retained, not waived.",
+        "Cover/body page turning and image description exposure therefore pass after redraw; first-open reliability remains open under ABK-06."
+      ],
+      "limits": "No colourimetric equality, arbitrary crop, actual spoken-alt or unconditional first-open pass."
+    },
+    "ABK-05": {
+      "status": "partial",
+      "fixture": "notes",
+      "observations": [
+        "The current native notes proof displays calls (3), [7], (4). Activating source text exposes actual internal note links.",
+        "Activating call (3) via its fresh native accessibility node opens a styled, scrollable popup with nested bullets and restarted/alpha/Roman numbering.",
+        "Clicking the popup AXWebArea then returned noWindowsAvailable. Reacquisition found Books Home; a contemporaneous Books crash report confirms SIGABRT, not an Apscribe crash.",
+        "After reopening, pointer focus followed by Tab/Return did not visibly activate a note. No keyboard-only pass or repeatable current-proof backlink return is claimed."
+      ],
+      "limits": "Older user-confirmed Books backlink results and Thorium keyboard results remain valid only for their named historical samples; they do not close this current-proof finding."
+    },
+    "ABK-06": {
+      "status": "partial-open-finding",
+      "fixture": "short",
+      "observations": [
+        "Current exact one-page production table proof repeatedly exposes heading/text in AX but its captured body is blank after loading.",
+        "UUID-only B, specified-fonts-only C and valid linked-nonlinear-navigation F controls also remain blank.",
+        "Diagnostic D adds a second linear content resource and then renders the unchanged first short chapter. This is not a production fix, nor proof every single-spine publication fails: the unchanged long single-spine production book renders.",
+        "Reopening, selecting the same chapter from Contents and temporarily zooming the window did not fix the short proof. Reader window restored from 3440×1360 to its original 1024×768 capture size.",
+        "Cover/body startup blankness clears after a normal page turn; the short one-page book has no equivalent observed successful redraw."
+      ],
+      "limits": "User visual cross-check was requested but not received during this pass. The capture/viewport/reader-root cause remains unknown; a page-count correlation is not a diagnosed internal defect."
+    },
+    "ABK-07": {
+      "status": "pending",
+      "observations": [
+        "Temporary Books font/size/theme permission was requested asynchronously; no answer received during this pass, so no such preference was changed."
+      ],
+      "acceptance": "Record baseline; after permission, test text-size/font/theme combinations on current proofs and restore confirmed original values."
+    },
+    "ABK-08": {
+      "status": "pending",
+      "acceptance": "Actual Books keyboard-only footnote entry/return, selectable table content, specialist Indic/RTL visual review and VoiceOver language/header/image behavior on current proofs; normal AX extraction and older Thorium samples are not substitutes."
+    }
+  },
+  "controls": [
+    {
+      "label": "identity-A",
+      "opened": false,
+      "change": "Fresh synthetic URN/title only; validator control."
+    },
+    {
+      "label": "identity-B",
+      "opened": true,
+      "change": "Fresh UUID/title only; chapter/CSS and all non-OPF resources identical.",
+      "result": "Blank; identity-only workaround rejected."
+    },
+    {
+      "label": "metadata-C",
+      "opened": true,
+      "change": "Fresh UUID/title and ibooks:specified-fonts=true, no added font payloads; chapter/CSS identical.",
+      "result": "Blank; forcing font metadata rejected."
+    },
+    {
+      "label": "metadata-D",
+      "opened": true,
+      "change": "Fresh UUID/title plus a separate minimal second linear spine resource and TOC entry; original chapter/CSS identical.",
+      "result": "First chapter visible. Diagnostic only; never add dummy chapters to production to hide a reader issue."
+    },
+    {
+      "label": "navigation-E",
+      "opened": false,
+      "change": "Existing nav added as nonlinear spine with no incoming content hyperlink.",
+      "result": "EPUBCheck OPF-096 unreachable nonlinear content; invalid diagnostic excluded from zero-finding count. Source package is not at fault.",
+      "log": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/check-E.log"
+    },
+    {
+      "label": "navigation-F",
+      "opened": true,
+      "change": "Corrected reachability with explicit end-of-chapter Contents link to existing nonlinear nav. No added resources.",
+      "result": "EPUBCheck clean but blank; no production navigation rewrite."
+    }
+  ],
+  "crash": {
+    "report": "/Users/appajiambarishadarbha/Library/Logs/DiagnosticReports/Books-2026-11-27-212155.0002.ips",
+    "application": "Books 9.0 (6655)",
+    "captureTime": "2026-11-27 21:21:42.1213 +0530",
+    "exception": "EXC_CRASH / SIGABRT",
+    "termination": "Abort trap: 6",
+    "faultingThread": "0 / com.apple.main-thread",
+    "observedFrames": [
+      "objc_exception_throw",
+      "-[UIViewController _presentViewController:withAnimationController:completion:]"
+    ],
+    "interpretation": "Abort while presenting reader UI, temporally following popup accessibility interaction. Do not infer the triggering fault is EPUB markup, Books alone, the control service or Apscribe. Full private crash report is not copied into the repository."
+  },
+  "tests": {
+    "build": "All-target cmake build: ninja: no work to do. No application/test source edits in this compatibility pass.",
+    "focusedCTest": {
+      "passed": 8,
+      "failed": 0,
+      "seconds": 23.73,
+      "writerCases": 65,
+      "neutralCases": 64,
+      "log": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/focused-tests.log",
+      "note": "Six explicitly selected tests plus native-note and install dependencies. This is a focused rerun, not a new full 125-test run."
+    },
+    "epubcheck": {
+      "version": "EPUBCheck 5.4.0",
+      "passed": 11,
+      "production": 6,
+      "diagnostic": 5,
+      "findings": 0,
+      "excluded": "Invalid diagnostic E with OPF-096; neither a reader pass nor a production failure.",
+      "unchanged": "Hashes checked before and after validator. Exact retained packages, not edited reader copies."
+    },
+    "sourceStability": "All eight E36 application/test source SHA256 values still match. E36 125/125 full Mac, 180-package and local portable results remain historical unchanged-source evidence, not fresh runtime/cross-platform checks.",
+    "checklist": {"passed": 9, "failed": 0, "artifacts": "Generated HTML/Markdown consistent. Independent THR/ABK sample counters, stable review IDs, invalid-ID/date negatives and phase-gate separation tested. Offline DOM-model execution confirms old personal ticks restore, new Books ticks persist, and neither manual ticks nor restoration alters verified counts/badges/phase sign-off; not native browser screenshot acceptance."},
+    "review": "Reviewed this pass's documentation and checklist-code changes. Scoped seven-file whitespace review passes. Full-worktree git diff --check reports pre-existing CRLF/trailing whitespace outside this pass; no unrelated normalization/refactor performed."
+  },
+  "packages": [
+    {
+      "label": "short",
+      "kind": "production",
+      "file": "/private/tmp/apscribe-whole-borders-2026-11-27-kaqMLU/verified/writer-fixed/ltr-rowspan-short.epub",
+      "title": "Whole Borders ltr-rowspan-short writer-fixed",
+      "identifier": "urn:apscribe:whole-border:ltr-rowspan-short:writer-fixed",
+      "sha256": "3eaa0db42768c6dc5eff8897759dfa2c6fc45d48d2d9674514d7c8d741db3094",
+      "spine": [
+        {
+          "idref": "chapter"
+        }
+      ],
+      "epubcheckLog": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/short-epubcheck.log",
+      "epubcheck": "zero-findings"
+    },
+    {
+      "label": "long",
+      "kind": "production",
+      "file": "/private/tmp/apscribe-whole-borders-2026-11-27-kaqMLU/verified/writer-fixed/ltr-rowspan-long.epub",
+      "title": "Whole Borders ltr-rowspan-long writer-fixed",
+      "identifier": "urn:apscribe:whole-border:ltr-rowspan-long:writer-fixed",
+      "sha256": "f02f7252d06b61a68428c713c25432ac0c0655d102a7b1c65d2f2c49f89a5b7a",
+      "spine": [
+        {
+          "idref": "chapter"
+        }
+      ],
+      "epubcheckLog": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/long-epubcheck.log",
+      "epubcheck": "zero-findings"
+    },
+    {
+      "label": "grouped-rtl",
+      "kind": "production",
+      "file": "/private/tmp/apscribe-whole-borders-2026-11-27-kaqMLU/verified/native-final/rowspan-rtl-group-2.epub",
+      "title": "Whole Native rowspan-rtl-group-2-native-final",
+      "identifier": "urn:apscribe:whole-native:rowspan-rtl-group-2-native-final",
+      "sha256": "fe9d943c7dcc2339f81eb24ed92c878e11a647a7d94e2b4ed2bcac9f543cf10a",
+      "spine": [
+        {
+          "idref": "chapter"
+        }
+      ],
+      "epubcheckLog": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/grouped-rtl-epubcheck.log",
+      "epubcheck": "zero-findings"
+    },
+    {
+      "label": "notes",
+      "kind": "production",
+      "file": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_notes/notes-epub-notes-rc_3qjq1.epub",
+      "title": "Footnotes and Endnotes",
+      "identifier": "urn:apscribe:epub-notes-20261027",
+      "sha256": "061edbd178b3279493c7bf7b16440fc4836755aa624df96817286e0dec1dc083",
+      "spine": [
+        {
+          "idref": "chapter"
+        },
+        {
+          "idref": "endnotes"
+        }
+      ],
+      "epubcheckLog": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/notes-epubcheck.log",
+      "epubcheck": "zero-findings"
+    },
+    {
+      "label": "chapters",
+      "kind": "production",
+      "file": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_chapter_plan/mixed-depth-3-epub-chapter-plan-yeevt1fi.epub",
+      "title": "Chapter Plan mixed-depth-3-epub-chapter-plan-yeevt1fi",
+      "identifier": "urn:apscribe:mixed-depth-3-epub-chapter-plan-yeevt1fi",
+      "sha256": "91133f40f9a2f11a51b1ad020848c732e6af8119888b12e8518ce6026ccd4a68",
+      "spine": [
+        {
+          "idref": "chapter"
+        },
+        {
+          "idref": "chapter-2"
+        },
+        {
+          "idref": "chapter-3"
+        },
+        {
+          "idref": "chapter-4"
+        },
+        {
+          "idref": "chapter-5"
+        }
+      ],
+      "epubcheckLog": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/chapters-epubcheck.log",
+      "epubcheck": "zero-findings"
+    },
+    {
+      "label": "cover",
+      "kind": "production",
+      "file": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_cover/mixed-png-epub-cover-u8070b0b.epub",
+      "title": "Cover proof mixed-png-epub-cover-u8070b0b",
+      "identifier": "urn:apscribe:mixed-png-epub-cover-u8070b0b",
+      "sha256": "232faea7c766254253f990cdff261d382037a33c76c1904e80d3445627ad9a16",
+      "spine": [
+        {
+          "idref": "cover"
+        },
+        {
+          "idref": "chapter"
+        }
+      ],
+      "epubcheckLog": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/cover-epubcheck.log",
+      "epubcheck": "zero-findings"
+    },
+    {
+      "label": "identity-A",
+      "kind": "diagnostic-not-opened",
+      "file": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/identity-2/identity-A.epub",
+      "title": "Books Identity A fWOukA2",
+      "identifier": "urn:apscribe:books-control:9b0df1a7-c7c5-49aa-a3b8-a784ba86826d",
+      "sha256": "d0b430ca917362bee5204074d2c94bbbf3fbd6ba4660b18d7402cc4c28fae031",
+      "spine": [
+        {
+          "idref": "chapter"
+        }
+      ],
+      "epubcheckLog": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/identity-A-epubcheck.log",
+      "epubcheck": "zero-findings"
+    },
+    {
+      "label": "identity-B",
+      "kind": "diagnostic",
+      "file": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/identity-2/identity-B.epub",
+      "title": "Books Identity B fWOukA2",
+      "identifier": "urn:uuid:9256aaa8-288c-4d65-b984-f1c37390994f",
+      "sha256": "52fc6b8109410a32e2291fc933ba0dce5ed8b4a37845387ff4596b097b633997",
+      "spine": [
+        {
+          "idref": "chapter"
+        }
+      ],
+      "epubcheckLog": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/identity-B-epubcheck.log",
+      "epubcheck": "zero-findings"
+    },
+    {
+      "label": "metadata-C",
+      "kind": "diagnostic",
+      "file": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/metadata/C.epub",
+      "title": "Books Metadata C fWOukA",
+      "identifier": "urn:uuid:3a14d9aa-335b-4b8a-90f9-5118162e183c",
+      "sha256": "0438b1fc77ba4b1ec8eb371174ece0447ea5c8540f4019f0f2fe97516d259324",
+      "spine": [
+        {
+          "idref": "chapter"
+        }
+      ],
+      "epubcheckLog": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/metadata-C-epubcheck.log",
+      "epubcheck": "zero-findings"
+    },
+    {
+      "label": "metadata-D",
+      "kind": "diagnostic",
+      "file": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/metadata/D.epub",
+      "title": "Books Metadata D fWOukA",
+      "identifier": "urn:uuid:33ac4a78-0d5a-4e05-ab0d-ab8428c9e0bd",
+      "sha256": "8c7e0b8e701da69f8ff084c1434e893920b68b71462d6e1129ebb465bdab4477",
+      "spine": [
+        {
+          "idref": "chapter"
+        },
+        {
+          "idref": "diagnostic-end"
+        }
+      ],
+      "epubcheckLog": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/metadata-D-epubcheck.log",
+      "epubcheck": "zero-findings"
+    },
+    {
+      "label": "navigation-F",
+      "kind": "diagnostic",
+      "file": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/navigation-F.epub",
+      "title": "Books Navigation F fWOukA",
+      "identifier": "urn:uuid:32c393bf-2b98-49ce-bd42-6045cc8f511f",
+      "sha256": "ca6ff6db65e056f554116937f9e5eb05739275b77df769641a1fc3592fb83740",
+      "spine": [
+        {
+          "idref": "chapter"
+        },
+        {
+          "idref": "nav",
+          "linear": "no"
+        }
+      ],
+      "epubcheckLog": "/private/tmp/apscribe-books-compat-2026-11-27-fWOukA/navigation-F-epubcheck.log",
+      "epubcheck": "zero-findings"
+    }
+  ],
+  "safety": {
+    "localOnly": true,
+    "settings": "No font/size/theme, VoiceOver/TTS, system, network/security or library settings changed. Temporary native reader-window zoom restored and observed. Books left at All library.",
+    "syntheticOnly": "Only approved synthetic inputs imported. These library entries can sync to iCloud. Existing books and source documents not edited/deleted; prior synthetic font comparison downloaded through normal Books UI only.",
+    "implementation": "No identifier/font/spine/rendition workaround shipped. No application behavior, package dependency/version, installed Apscribe, release/CI/GitHub changes. Preserve GPL and unrelated dirty tree.",
+    "craft": "Used Craft Anything Clean-room working-memory/hypotheses for external reader comparisons. No internal reader access, evidence IDs or unsupported formal Craft findings claimed."
+  },
+  "remaining": [
+    "Reliable first-open short publications in Books; root cause/user visual cross-check still open.",
+    "Current Books footnote keyboard/backlink repeatability and popup crash isolation.",
+    "Approved reader font-size/font/theme matrix, current table selection and actual Books VoiceOver/Indic/RTL acceptance.",
+    "Remaining reflowable feature gates, all fixed-layout tasks and native Windows/Linux acceptance remain open."
+  ],
+  "checklist": {
+    "added": "ABK-01–08 separate from existing THR samples; ABK-01–04 ticked only for explicit scope.",
+    "phaseVerified": 19,
+    "phaseTotal": 44,
+    "boundedReflowableSlices": 21,
+    "declaredComplete": false
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "date": "2026-11-28",
+  "applicationVersion": "2.0.1",
+  "status": "named-books-keyboard-backlink-samples-accepted-with-control-limitations",
+  "scope": "ABK-05 complete for the two exact named proofs: user-confirmed VoiceOver keyboard entry, actual backlinks and same-call focus restoration. Generic popup automation abort and wider reader/accessibility gates remain open. No exporter fix or whole-phase acceptance.",
+  "reader": {
+    "name": "Apple Books",
+    "version": "9.0",
+    "build": "6655",
+    "platform": "macOS 27.0.1 ARM64",
+    "method": "External native CUA accessibility snapshots/screenshots plus explicit user-reported keyboard/VoiceOver results on exact retained synthetic proofs. No internal reader/library access or automated audio/focus capture."
+  },
+  "qaRoot": "/private/tmp/apscribe-books-navigation-2026-11-28-SdKnW8",
+  "plainProof": {
+    "title": "Apscribe Font QA 5cafe723 — static-cff-otf",
+    "sha256": "e96af97bb0b9b6ff85d81479f6e56d6006828800f165d59380a666fdd45e44a7",
+    "origin": "Unchanged actual-writer proof retained in E38, newly imported to Books in this pass. Existing source/licence bytes unchanged; synthetic library entry may sync.",
+    "markup": "The single aside has one internal 1-return-arrow backlink to chapter.xhtml#epub-noteref-1 and a styled Source Serif 4 paragraph. No external note-body links. Full font licence remains in the book.",
+    "sourceActivation": "The note call is on page 2 of the 2–3 spread. Summary link presses only exposed toolbar/page controls. The actual WebKit source target was transient/stale across calls; focusing the source and immediately resolving/activating the fresh actual noteref in one CUA call opens the expected plain note popup.",
+    "popup": "Expected heading 1, return arrow and styled multilingual sample body visibly open. This is reference activation only, not backlink or keyboard-only acceptance."
+  },
+  "backlinkCheck": {
+    "status": "user-confirmed-actual-backlinks-on-named-proofs",
+    "observations": [
+      "Before the manual test, direct CUA activation at the visible plain-note return arrow returns AXError.noValue; that control route does not activate the backlink.",
+      "With the original Keyboard Navigation Off, a Tab press in the open plain popup produces no usable visible focus path. No blind Return or external-link activation substituted.",
+      "One controlled settled-popup generic AXWebArea focus action returned noWindowsAvailable and reproduced a Books abort, even though this note has no external body links.",
+      "The failed route was stopped after that single abort. Generic popup content activation is not the actual backlink, so this does not demonstrate the backlink itself is defective.",
+      "After recovery, the user confirms three keyboard-only actual 1-return-arrow activations in the plain proof, all returning to the same call on page 2 with focus restored.",
+      "In the rich proof the user confirms two keyboard-only actual return-link activations for each of (3), [7], (4): all six restore page 1 and focus to the correct original call without a crash. These are not Escape dismissals or results inferred from XML.",
+      "CUA observes the plain source spread 2–3 and rich source page 1 after the corresponding user reports. It cannot independently capture the actual VoiceOver cursor or audio; repeatability/focus acceptance is explicitly user-reported.",
+      "Books was left at All library after testing. No personal books or source documents edited/deleted; no crash report uploaded."
+    ],
+    "conclusion": "External HTTP/mailto annotations are not necessary for the generic popup-accessibility activation abort. The subsequent real VoiceOver keyboard/backlink paths pass on both named proofs, so that generic control failure must not be conflated with an actual EPUB backlink failure. Internal abort cause and ordinary pointer/reliability beyond these samples remain unknown."
+  },
+  "keyboardCheck": {
+    "status": "user-confirmed-voiceover-keyboard-samples-with-restoration",
+    "baseline": {
+      "keyboardNavigation": "Off, directly observed in System Settings > Keyboard",
+      "voiceOver": "Off, directly observed in System Settings > Accessibility > VoiceOver",
+      "captionPanelPreference": "Show caption panel already checked in VoiceOver Utility > Visuals > Panels and Menus; left unchanged"
+    },
+    "authority": "Current explicit user reply: Yes, test and restore temporary macOS Keyboard Navigation and, if needed, VoiceOver with caption panel. Later replies confirm actual VoiceOver activity, both named keyboard-return tests and restoration Off.",
+    "normalKeyboardTrial": "Keyboard Navigation confirmed On; initial Tab, further Tab and Shift-Tab in the opened plain proof expose no usable visible/AX link focus through CUA. No blind Return. Switch restored and confirmed Off before VoiceOver trial. This is a bounded control result, not proof that all ordinary user keyboard navigation is impossible.",
+    "voiceOverTrial": "Enabled with permission. CUA VoiceOver app access times out and rotor shortcut exposes no accessible/captured result; user confirms VoiceOver actually active despite those control reports. Briefly restored Off, then explicitly re-enabled for manual keyboard verification. User confirms all three plain-proof returns and all six rich-proof returns restore the exact call and focus. No generic popup focus or unknown external-link activation used as a substitute.",
+    "userReports": [
+      {"sample":"VoiceOver activity","result":"Yes, VoiceOver is active"},
+      {"sample":"Plain note 1; three keyboard-only open/actual-backlink cycles","result":"All three returns and focus work"},
+      {"sample":"Rich (3), [7], (4); each keyboard-only open/actual-backlink cycle repeated once","result":"All six returns and focus work"},
+      {"sample":"Final speech/caption restoration","result":"Yes, VoiceOver is off"}
+    ],
+    "restoration": "Final native settings confirm Keyboard Navigation Off and VoiceOver Off. User confirms speech stopped/caption disappeared. Caption-panel preference remains originally checked; it was never toggled. System Settings returned to original VoiceOver pane, VoiceOver Utility returned to General and closed normally; Books returned to All. Full Keyboard Access, dictation, repeat/input/audio/security settings and Books reading preferences were not changed.",
+    "limits": "These are named manual VoiceOver keyboard samples, not automated audio/focus capture, unassisted Tab acceptance, table selection/speech, all-language shaping, all pointer/popup paths or all-platform certification. Broader ABK-08 remains partial.",
+    "next": "Continue separate Books table-selection/headings/header-context/descriptions/decorative/Indic-RTL checks and the reliable default-short-rendering matrix. Preserve the generic popup automation abort as an unresolved separate control finding; do not repeat that route."
+  },
+  "crash": {
+    "file": "/Users/appajiambarishadarbha/Library/Logs/DiagnosticReports/Books-2026-11-28-014510.ips",
+    "application": "Books 9.0 (6655)",
+    "captureTime": "2026-11-28 01:45:03.8548 +0530",
+    "exception": "EXC_CRASH / SIGABRT",
+    "termination": "Abort trap: 6",
+    "faultingThread": 0,
+    "observedExceptionFrames": [
+      "objc_exception_throw",
+      "-[UIViewController _presentViewController:withAnimationController:completion:]",
+      "-[UIViewControllerAccessibility presentViewController:animated:completion:]"
+    ],
+    "comparison": "Same UIKit presentation/accessibility family as E37's rich-note abort, now with a no-external-links plain note. Exact internal root cause remains unknown; this is not an Apscribe Signal 11 report.",
+    "privacy": "Only these minimal diagnostics recorded. Full private report not copied into the repository."
+  },
+  "guidance": [
+    {
+      "url": "https://support.apple.com/en-au/guide/mac-help/mchlc06d1059/27/mac/27",
+      "use": "Distinguish Keyboard Navigation from Full Keyboard Access; normal Tab/control traversal may depend on settings. This does not prove enabling it will fix Books."
+    },
+    {
+      "url": "https://support.apple.com/en-ie/guide/voiceover/vo4be8816d70/mac",
+      "use": "VoiceOver rotor categorizes actual links/controls. User confirms the requested keyboard-only source/backlink/focus cycles with VoiceOver active; CUA rotor capture alone did not establish success."
+    }
+  ],
+  "tests": {
+    "build": "ninja: no work to do. No application/test source edits.",
+    "focusedMac": {
+      "passed": 6,
+      "failed": 0,
+      "seconds": 8.31,
+      "writerCases": 65,
+      "neutralCases": 64,
+      "receiptQtCases": 8,
+      "log": "/private/tmp/apscribe-books-navigation-2026-11-28-SdKnW8/focused.log",
+      "scope": "Current focused rerun, not a fresh full 125-test or platform run. Prior E38 full/portable results remain historical unchanged-source evidence."
+    },
+    "epubcheck": {
+      "version": "5.4.0",
+      "passed": 2,
+      "failed": 0,
+      "findings": 0,
+      "logs": [
+        "/private/tmp/apscribe-books-navigation-2026-11-28-SdKnW8/plain-epubcheck.log",
+        "/private/tmp/apscribe-books-navigation-2026-11-28-SdKnW8/rich-epubcheck.log"
+      ],
+      "scope": "Exact unchanged plain and rich proof validity, not reader acceptance."
+    },
+    "sourceStability": "All ten E38 recorded application/test source hashes and both proof hashes still match.",
+    "checklist": {
+      "passed": 9,
+      "failed": 0,
+      "scope": "Final E39 authoritative record/generated HTML/Markdown consistency and offline-tick/count tests. Only ABK-05 gains a scoped completion tick; phase gates do not close."
+    }
+  },
+  "packages": [
+    {
+      "label": "static-cff-otf",
+      "file": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/font-proofs/source-serif-jDMEds/static-cff-otf.epub",
+      "title": "Apscribe Font QA 5cafe723 — static-cff-otf",
+      "sha256": "e96af97bb0b9b6ff85d81479f6e56d6006828800f165d59380a666fdd45e44a7"
+    },
+    {
+      "label": "rich-notes",
+      "file": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_notes/notes-epub-notes-rc_3qjq1.epub",
+      "title": "Footnotes and Endnotes",
+      "sha256": "061edbd178b3279493c7bf7b16440fc4836755aa624df96817286e0dec1dc083"
+    }
+  ],
+  "sourceSha256": {
+    "scribus/epubexport.cpp": "f5125edb0a6433ad82b4edc9c2e193c0b19b1e282db9d7473dd5f99edb43211a",
+    "scribus/epubexport.h": "5dd8946eca045d5566749c2134a0231ce0a33864cd62b8b1fa763bfd43a22eb0",
+    "scribus/epubdocument.cpp": "6aa3139efba8f13ffc163f949b971d388be2c4faa26821742ad5a408d4528c4f",
+    "scribus/tests/epubexporttests.cpp": "6804db9ba2a96b4e353186ca99831ebce08804d8651b5d9b746280bbe857b474",
+    "scribus/tests/testWorkspaceVerification.cpp": "4e12373faf286da47436b43990139aaa86260032b1b3a67e86fc9d6ac2d80fa5",
+    "scribus/tests/scripts/test_epub_table_borders.py": "8ebaebbe22c4fe381c6aa3245a725860709f57040ccdf32c56f4e576028fa48c",
+    "scribus/tests/scripts/test_epub_whole_side_borders.py": "119698b945481630768ef48010f3fc6c298e742daa058f64abf7edb2b8e491c1",
+    "scribus/tests/CMakeLists.txt": "ef572e2159221b979bc81083a77b719dfe6285cd9bfaaa8b8b2dffff2f8bcfb7",
+    "scribus/ui/epubexportresultdialog.cpp": "4713a59e24230a05e79dedbaa4f5517ef4cc9cbfe7bac739f31a94d1983b8d85",
+    "scribus/tests/epubexportresultdialogtests.cpp": "404227f6b2634da4735961547615ab9b850acc5b259defe129540edd00d6a5f3"
+  },
+  "checklist": {
+    "booksComplete": 7,
+    "booksTotal": 10,
+    "phaseComplete": 19,
+    "phaseTotal": 44,
+    "reflowableSlices": 21,
+    "declaredComplete": false,
+    "ABK05": "Complete for named current plain/rich user-confirmed VoiceOver keyboard/backlink/focus samples; generic automation abort remains a separate open limitation.",
+    "ABK08": "Partial: actual user-confirmed Books note keyboard navigation only. Table selection/context, descriptions/decorative, Indic/RTL and broader assistive review still open."
+  },
+  "localOnly": "No application changes, commits, push, GitHub/CI/releases, version/dependency changes, installed-app replacement or user-document edits. Existing staged test app refreshed only by normal local test install dependency. Source/GPL/unrelated dirty tree preserved. Craft Anything Clean-room working memory only; no internal target access, Deep mode or unsupported formal evidence findings."
+}

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "applicationVersion": "2.0.1",
+  "evidence": "E59",
+  "gate": "P7-R06",
+  "slice": "RFL-37",
+  "scope": "Named drop-cap character appearance in reflowable EPUB; not completion of the six reflowable gates or Phase 7.",
+  "implementation": [
+    "Resolve the existing effect character style on a copy of the leading native character style, retaining direct overrides and inherited presets. Do not write source text/styles during export.",
+    "Request font family/face, resolved RGB fill/shade, tracking and supported default underline/strike/case decorations through first-letter CSS; retain original Unicode text and existing semantic elements. No initial image, generated initial text or manually split grapheme is introduced.",
+    "Use appearance- and paragraph-base-specific CSS identities so equally sized initials with different colours or different host font sizes cannot overwrite one another.",
+    "Use the authored host paragraph base for the styled initial's fallback size, not the already enlarged effect run's point size. Preserve existing line-count/initial-letter requests and reader-variation warnings.",
+    "Include initial-only faces in font selection/asset validation; flag embedded initial glyph coverage incomplete because the reader selects the typographic unit.",
+    "Accept native automatic decoration metrics (-1), not custom zero-width/offset values. Keep missing styles, invalid colours/shades/tracking/sizes, scaling, baseline shifts, custom decoration metrics, backgrounds, outline/shadow, font features and other unsupported effects actionable.",
+    "Existing character-style semantic mapping requirements and appearance opt-out remain separate; no inferred semantics, font installation, source-document cleanup or silent rasterization."
+  ],
+  "verification": {
+    "build": "All-target Mac build and temporary test-app install passed; no main installed app replaced.",
+    "writer": {"passed": 96, "failed": 0, "milliseconds": 1507, "log": "/private/tmp/apscribe-epub-dropcap-styles-2026-11-30-xlbbtL/writer-verified.log"},
+    "neutral": {"passed": 211, "failed": 0, "milliseconds": 19, "log": "/private/tmp/apscribe-epub-dropcap-styles-2026-11-30-xlbbtL/neutral-final.log"},
+    "native": {"passed": 56, "failed": 0, "milliseconds": 3587, "contexts": 24, "guardCases": 15, "priorDropCapRows": 29, "log": "/private/tmp/apscribe-epub-dropcap-styles-2026-11-30-xlbbtL/native-verified.log", "matrix": "Body/heading/anchored table cell/anchored group x named/inherited-shaded/direct-colour override x LTR/RTL; appearance off/on and initial/SLA reopen. SAX text/styles, geometry, dirty state and no-overwrite checked. The 15 malformed effect cases are assertions within one QtTest case, not 15 extra counted rows."},
+    "portable": {"passed": 26, "failed": 0, "seconds": 0.97, "log": "/private/tmp/apscribe-epub-dropcap-styles-2026-11-30-xlbbtL/portable-final.log", "scope": "Portable-target tests rebuilt and run on Mac, not native Windows/Linux certification."},
+    "fullMac": {"status": "passed", "passed": 136, "failed": 0, "seconds": 649.25, "scope": "Complete configured Mac CTest suite, including the new native fixture and combined workspace EPUB regression, on the retained source snapshot.", "log": "/private/tmp/apscribe-epub-dropcap-styles-2026-11-30-xlbbtL/full-mac.log"},
+    "packages": {"epubcheckVersion": "5.4.0", "passed": 98, "failed": 0, "native": 96, "writer": 2, "completePayloadReopenPairs": 48, "normalization": "Only OPF dcterms:modified value; all resource names and remaining bytes match.", "checks": "Physical-first stored mimetype, XML well-formedness, EPUBCheck reports with no messages, complete payload comparisons and SHA-256 ledger.", "ledger": "/private/tmp/apscribe-epub-dropcap-styles-2026-11-30-xlbbtL/proofs-verified/validation.json"},
+    "checklist": {"passed": 10, "failed": 0, "generatedDocumentsConsistent": true, "implementationSlices": "36/37", "phase": "19/44", "books": "7/10", "parents": "All six P7-R01–R06 remain partial; RFL-23 remains partial; declaredComplete=false.", "audit": "Prior gate/slice/reader statuses and existing evidence preserved; other gates/pending records unchanged. Eight source/test files match the tested SHA-256 snapshots and pass incremental whitespace/header review.", "log": "/private/tmp/apscribe-epub-dropcap-styles-2026-11-30-xlbbtL/checklist-final.log"}
+  },
+  "reader": {
+    "name": "Thorium 3.5.1, temporary official app",
+    "mode": "Existing DEFAULT font, 100%, paginated neutral theme; settings left unchanged. No TTS, VoiceOver, clipboard, annotation, external links or existing user books used.",
+    "proofDirectory": "/private/tmp/apscribe-epub-dropcap-styles-2026-11-30-xlbbtL/proofs-verified",
+    "samples": [
+      {"file": "context0-variant0-rtl0-pass1-css1.epub", "observation": "Red underlined initial visible without clipping or run-size multiplication; following selectable word selected exactly."},
+      {"file": "context1-variant1-rtl0-pass1-css1.epub", "observation": "Inherited 50% native tint appears lighter, underlined initial remains in the single heading; following selectable word selected exactly."},
+      {"file": "context2-variant2-rtl0-pass1-css1.epub", "observation": "Direct blue override wins over named red, initial stays inside the semantic table cell; Before/After and cell border remain visible; selectable word selected exactly."},
+      {"file": "context3-variant0-rtl1-pass1-css1.epub", "observation": "Red underlined initial floats on the right of the authored RTL paragraph; Before/member/tail/After order retained; word group selected exactly in tail. This English-text direction control is not Arabic/Indic shaping approval."},
+      {"file": "context0-variant0-rtl0-pass1-css0.epub", "observation": "Appearance opt-out shows ordinary complete Opening text, no enlarged or coloured initial."}
+    ],
+    "restoration": "Returned to bookshelf; original settings unchanged. Proofs retained.",
+    "limits": "No exact print line-fit, first-initial word/copy/speech/AX boundary, complex-script, Apple Books or native-platform acceptance claimed. Thorium AX summaries still omit the visually present first initial in styled samples, as previously observed; RFL-23 remains partial. Writer font fixture is structural only; no real glyph coverage inferred. Native notes use the shared extraction path, but this new native matrix does not certify named styles in live notes."
+  },
+  "environmentRepair": {
+    "problem": "Prepared font fixture licence/OTF files and EPUBCheck runtime were absent; original build configuration correctly refused the missing licence.",
+    "fonts": "Restored exact eight pinned static faces and original licence from retained local source/proof assets into the new QA folder; SHA-256 matches existing epubrealfonttests pins. No font installation or fixture weakening.",
+    "validator": "Restored official EPUBCheck 5.4.0 ZIP to the QA folder; archive SHA-256 33350c61038e71dfb3d45a76aed04bf5481e6d5500cb780f6e98db8bbd15a28c. No app integration or system installation.",
+    "nonfatalExistingWarnings": "Build logs retain existing deployment-target/third-party warnings. Offscreen native logs retain denied user charpalette/cache-write attempts; no permission expansion or user-preference repair was performed."
+  },
+  "sources": ["https://www.w3.org/TR/css-pseudo-4/#first-letter-pseudo", "https://github.com/w3c/epubcheck/releases/tag/v5.4.0"],
+  "sourceSnapshot": "/private/tmp/apscribe-epub-dropcap-styles-2026-11-30-xlbbtL/verified-source",
+  "sourceHashes": {
+    "scribus/epubexport.h": "c594cfe39ec3b315272596039b82e704201990be2834b978dd30b9f0c2272599",
+    "scribus/epubexport.cpp": "36270099525fad58fbaf17df72e01a19263597190f7a52d1a93d0ab03dd5711a",
+    "scribus/epubdocument.cpp": "d62e30a041bc085ec2381d87677339062d78fe133347d0dc75084724f71f9c8d",
+    "scribus/tests/CMakeLists.txt": "040656bbc119631b1e00fe08cb20a86c50a89d3c1b2592c22bb9f563bcc22b4a",
+    "scribus/tests/testWorkspaceVerification.h": "b1d533888650f75e019ce56b04a75d71f8ac804ec5f172ef5cf1b4a9858128a9",
+    "scribus/tests/testWorkspaceVerification.cpp": "0e12c4465d86edff23b47f4df1f555b6d898164326875d887166035798b3d124",
+    "scribus/tests/epubexporttests.cpp": "6d80170d17f558dc6bc7ea1b11e28d5eeee35a6a6c6e66563b14c6c194ed8374",
+    "scribus/tests/epubreadingordertests.cpp": "ac7f8bc7f6e736b5810a91402a490410c7cc99abba40c1e41033b71551dae834"
+  },
+  "remaining": ["Custom drop-cap effects/indents and wider typography/marker/tab fidelity", "Native named-style note matrix and larger mixed/script documents", "Independent first-initial selection/accessibility and broader reader/platform coverage", "All other existing P7-R01–R06 requirements; fixed-layout work not started"],
+  "suggestedCommitsOnly": ["EPUB: map bounded named drop-cap character appearance", "Tests: cover styled initials, host sizing and persistence", "Docs: record E59 and update the local Phase 7 checklist"],
+  "publication": "Local only; no commit, GitHub write, CI dispatch, release or version change. GPL notices preserved."
+}

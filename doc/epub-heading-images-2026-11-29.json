@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "applicationVersion": "2.0.1",
+  "localOnly": true,
+  "sourceSha256": {
+    "scribus/epubexport.h": "21e06fc68f6f2a55e36df97b51f919718d2e642bef72cf9e01694cf1f2416348",
+    "scribus/epubexport.cpp": "b5b08feb8afb099364c92bd6788bd0008912c7d067c8fb3909cc79e107e2fa05",
+    "scribus/epubreadingorder.h": "33dbe1fe4962521b5b62b8f7f5a1a535c03decfa56b128ad5ee4140bc77401f3",
+    "scribus/epubreadingorder.cpp": "c8621062e30a5f8814c575ee80229450a5395f4655b71550d64c097a84eb9c3d",
+    "scribus/epubdocument.cpp": "01f32975a8d14ba00f6631aa29e527fb851ba4454a6be95676d53ff7892ed799",
+    "scribus/tests/epubexporttests.cpp": "61b83ddd78330d0322e17f2acfcc789bca8c84a32ae6e9d92c2215d8d94ba84b",
+    "scribus/tests/epubreadingordertests.cpp": "75d519f1c0b639e7ad8ef6ae93dbbdb6f573fa80942e92e70c11ba108b449337",
+    "scribus/tests/testWorkspaceVerification.cpp": "e1c33d3b38aee5711e9eced82176933609a596cb7756c401671b550155e91f54",
+    "scribus/tests/testWorkspaceVerification.h": "58c2662d7f305a5484330bb6073939f6ae1f407ac221c160449ebab10e70ba16",
+    "scribus/tests/CMakeLists.txt": "1a1e8f545bdc9580992af93251776244d241eedcd8a74ec64044ee796e40ea56"
+  },
+  "fullMac": {
+    "passed": 133,
+    "failed": 0,
+    "seconds": 684.01,
+    "log": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/full-mac.log"
+  },
+  "portableOnMac": {
+    "passed": 26,
+    "failed": 0,
+    "seconds": 0.54
+  },
+  "phaseStatus": "All six P7-R01–R06 remain partial; RFL-23 remains partial. No native Windows/Linux runtime or broader reader/accessibility certification.",
+  "noChangesTo": [
+    "GitHub/CI/releases/commits",
+    "application version/dependencies/fonts",
+    "main installed app/user documents",
+    "VoiceOver/TTS/reader preferences/clipboard"
+  ],
+  "review": {
+    "scope": [
+      "scribus/epubexport.h",
+      "scribus/epubexport.cpp",
+      "scribus/epubreadingorder.h",
+      "scribus/epubreadingorder.cpp",
+      "scribus/epubdocument.cpp",
+      "scribus/tests/epubexporttests.cpp",
+      "scribus/tests/epubreadingordertests.cpp",
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/testWorkspaceVerification.h",
+      "scribus/tests/CMakeLists.txt"
+    ],
+    "whitespace": "Incremental E55 and E56 git diff --no-index --check produced no diagnostics; existing unrelated dirty worktree preserved.",
+    "GPL": "Existing GPL/copyright headers preserved."
+  },
+  "scope": "Own-line image/artwork anchors in a single intact semantic heading; not heading-hosted tables/groups.",
+  "implementation": [
+    "Use phrasing span/image blocks within h1–h6 so heading text is neither split into duplicate headings nor rasterized. Retain source anchor order, captions, alt-language/decorative roles, supported sizing and appearance opt-out.",
+    "Keep chapter/TOC labels text-only for headings containing own-line artwork; image-only headings use meaningful image alternatives. Reader testing exposed and corrected concatenated descriptions in the TOC.",
+    "Located heading-anchor-reflow warning explains reflow placement; ordinary body/list promotion and unsupported leading drop-cap guards remain. Group warning positions continue to refer to their selectable outer anchor.",
+    "Validate new flag ownership, non-image misuse and grouped font-size bounds; preserve native source, styles, geometry, anchors, modified state, SLA reopening and no-overwrite."
+  ],
+  "tests": {
+    "neutral": {
+      "passed": 211,
+      "failed": 0,
+      "log": "/private/tmp/apscribe-epub-headings-2026-11-29-pPzxsD/neutral.log"
+    },
+    "writer": "Final combined writer suite95/95; heading coverage h1–h6 ×RTL/caption plus image-only/canonical SVG variants.",
+    "native": "36 heading contexts: h1/h3/h6 ×standalone/linked/anchored group ×LTR/RTL ×caption; initial/reopen ×appearance on/off. Final combined heading/list native suite134/134.",
+    "packages": {
+      "epubs": 216,
+      "findings": 0,
+      "nativeContexts": 36,
+      "exactReopenPairs": 72,
+      "manifest": "/private/tmp/apscribe-epub-headings-2026-11-29-pPzxsD/validation.json",
+      "finalCombinedRecheck": "All216 complete XHTML/CSS/resource payload sets unchanged by E56.",
+      "validator": "EPUBCheck5.4.0"
+    }
+  },
+  "reader": {
+    "name": "Official temporary Thorium3.5.1 ARM64",
+    "samples": [
+      {
+        "file": "/private/tmp/apscribe-epub-headings-2026-11-29-pPzxsD/proofs-final-v2/h3-scope1-rtl0-cap1-pass1-css1-native.epub",
+        "sha256": "b348246ed2b3e8c6bf2869de341d7fbc3b066e94ab24aa4e915b316b51141fc2",
+        "observed": "Two own-line blue images and right-aligned80% captions retained; one cap clears before images. Exact 'middle end' selection; TOC has one 'Opening middle end' entry and navigates to the intact heading."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-headings-2026-11-29-pPzxsD/proofs-final-v2/h1-scope0-rtl0-cap0-pass1-css1-native.epub",
+        "sha256": "a5d31112150951a6ee7c8e0417706dcc9f5736709472ed90277482870cb73f4a",
+        "observed": "Leading own-line image followed by complete heading. Exact 'Opening middle end' selection."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-headings-2026-11-29-pPzxsD/proofs-final-v2/h6-scope2-rtl1-cap0-pass1-css1-native.epub",
+        "sha256": "0e5ed6c341642776df5fbeb0d163b04223449c7be68a4907dc248e596c630445",
+        "observed": "RTL grouped flow Before/heading/image/group tail/After retained across pagination; exact 'Selectable group tail' selection. Decorative image absent from AX image nodes, not speech certification."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-headings-2026-11-29-pPzxsD/proofs-final-v2/h3-scope1-rtl0-cap1-pass1-css0-native.epub",
+        "sha256": "db608fd4d636e5d1f3093363e7376566a52ce10ab05435213d132bf1e2ab0acb",
+        "observed": "Distinct-identifier actual appearance-off export uses reader-default text with both images/captions/continuation retained; no stale styled-book acceptance."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-headings-2026-11-29-pPzxsD/proofs-final-v2/h2-rtl0-caption0-vector.epub",
+        "sha256": "993dca310049bf1aa42d3c28d5e14668b2c7db120893f429d7e811f7c27b0794",
+        "observed": "Two canonical translucent rectangular SVG artworks resolve within intact heading; bold/italic source text retained and 'middle' selection exact."
+      }
+    ],
+    "preferences": "DEFAULTfont/100%/paginated/neutral unchanged; no VoiceOver/TTS/clipboard/annotations/settings/external links. Returned to bookshelf.",
+    "limits": "No first-initial boundary/copy, specialist Indic/RTL shaping, speech, Apple Books or native Windows/Linux acceptance inferred."
+  },
+  "sources": [
+    "https://html.spec.whatwg.org/multipage/sections.html#the-h1,-h2,-h3,-h4,-h5,-and-h6-elements",
+    "https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-span-element"
+  ],
+  "qaRoot": "/private/tmp/apscribe-epub-headings-2026-11-29-pPzxsD",
+  "status": "bounded-heading-image-slice-verified",
+  "checklist": {
+    "evidence": "E55",
+    "completedSlice": "RFL-33"
+  },
+  "suggestedCommit": "feat(epub): preserve own-line images in intact headings"
+}

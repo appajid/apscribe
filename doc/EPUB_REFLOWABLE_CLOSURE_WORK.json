@@ -1,0 +1,291 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "request": "Complete P7-R01 through P7-R06 before other EPUB tracks; keep local, no routine approvals, VoiceOver off.",
+  "authoritativeChecklist": "PHASE_7_EPUB_CHECKLIST.json",
+  "acceptanceMatrix": "EPUB_REFLOWABLE_ACCEPTANCE.json",
+  "status": "finite-implementation-complete-external-qualification-open",
+  "gates": [
+    {
+      "id": "P7-R01",
+      "implementedWithEvidence": [
+        {
+          "scope": "First-only body drop caps around promoted blocks",
+          "evidence": "E48/E50",
+          "readerAcceptance": "three stated Thorium samples passed; broader AT/platform matrix remains open"
+        },
+        {
+          "scope": "Cross-scope grouped native notes and save/reopen repairs",
+          "evidence": "E49/E50",
+          "readerAcceptance": "stated footnote/endnote selection and three keyboard backlink returns each passed; broader matrix open"
+        },
+        {
+          "scope": "Semantic list-hosted promoted images/tables/groups",
+          "evidence": "E51",
+          "readerAcceptance": "three native Thorium flow/selection samples passed;292validated packages and144exact reopened chapter/CSS comparisons; wider matrix open"
+        },
+        {
+          "scope": "Own-line heading images and canonical rectangles, single heading/TOC",
+          "evidence": "E55",
+          "readerAcceptance": "Five exact Thorium native/writer samples;216clean packages,72exact reopenpairs. Heading tables/groups subsequently verified in the next record."
+        },
+        {
+          "scope": "Heading-hosted tables/groups, one host title with source-order flow",
+          "evidence": "epub-heading-blocks-2026-12-02.json",
+          "readerAcceptance": "608 clean EPUBCheck packages,256 complete reopened payload comparisons,three Thorium TOC/flow/selection proofs; no new AT or platform claim."
+        },
+        {
+          "scope": "Native table-cell footnote/endnote calls and SLA owner persistence",
+          "evidence": "epub-table-note-calls-2026-12-02.json",
+          "readerAcceptance": "160clean packages,64complete reopened payload comparisons,two Thorium proofs with one fully observed exact-call keyboard cycle each;additional batched returns are not counted as stress certification. No VoiceOver."
+        },
+        {
+          "scope": "Semantic native note-body images/tables/direct and nested groups",
+          "evidence": "epub-note-body-objects-2026-12-02.json",
+          "readerAcceptance": "Final native image/table/group proofs retain real selectable content,metadata and exact backlinks;no VoiceOver."
+        },
+        {
+          "scope": "Finite R01 closure:whole-subtree supported group compositing and canonical native pattern refresh",
+          "evidence": "E83 / epub-r01-closure-2026-12-02.json",
+          "readerAcceptance": "Four CSS/Plain/note Thorium proofs;352validated group payloads and140reopenpairs. Final141Mac/27portable pass;637original-order results pass after fixed cache regression. Print effects/reader/AT/platform limits remain explicit."
+        }
+      ],
+      "pending": [
+        "No remaining case in the declared finite P7-R01 implementation contract. Exact clipboard/speech, broader reader/font/theme and native Windows/Linux qualification remain in the separately open P7-A/P7-V/P7-P gates; no unperformed result is inferred."
+      ],
+      "finiteAcceptance": "complete"
+    },
+    {
+      "id": "P7-R02",
+      "pending": [
+        "No remaining case in the declared finite P7-R02 implementation contract. Exact clipboard/speech, broader reader/font/theme and native Windows/Linux qualification remain in the separately open P7-A/P7-V/P7-P gates; no unperformed result is inferred."
+      ],
+      "implementedWithEvidence": [
+        {
+          "scope": "Differing linked-frame fills/borders/padding/opacity follow current text ranges without splitting paragraph/heading/list identity",
+          "evidence": "epub-linked-frame-ranges-2026-12-02.json",
+          "readerAcceptance": "Three actual native Thorium painted/RTL-heading/Plain-list proofs;60fresh clean EPUBCheck packages,24complete reopenpairs,407neutral/341writer results. Stale layout fails read-only;overset text remains. No VoiceOver or unperformed platform/AT claim."
+        },
+        {
+          "scope": "Explicit closed-shape single/cross/triple hatch conversion",
+          "evidence": "E57",
+          "readerAcceptance": "Three exact native Thorium samples;104clean packages,36exact payload reopenpairs and134Mac/26portable tests; no text/group flattening."
+        },
+        {
+          "scope": "Finite R02 linked paint ranges,explicit mesh/pattern/mask/shadow/blend conversion and independent SLA mirror restoration",
+          "evidence": "E84 / epub-r02-closure-2026-12-02.json",
+          "readerAcceptance": "540clean packages/264complete native reopenpairs,254final focused results,full141Mac and27portable regression with build-stage qualification. New actual Thorium pattern/blend/shadow/compound-border/group proofs retain non-rasterized text;noVoiceOver."
+        }
+      ],
+      "finiteAcceptance": "complete"
+    },
+    {
+      "id": "P7-R03",
+      "pending": [
+        "No remaining case in the declared finite P7-R03 implementation contract. Exact clipboard/speech, broader reader/font/theme and native Windows/Linux qualification remain in the separately open P7-A/P7-V/P7-P gates; no unperformed result is inferred."
+      ],
+      "implementedWithEvidence": [
+        {
+          "scope": "Row-header authoring,merged header graphs,native lists and long reflow-sized border pagination",
+          "evidence": "E85 / epub-r03-closure-2026-12-02.json",
+          "readerAcceptance": "Current Thorium/Books narrow/wide visual pagination and exact native Telugu/Arabic/group text selections;189verified packages/76complete native reopenpairs. NoVoiceOver."
+        }
+      ],
+      "finiteAcceptance": "complete"
+    },
+    {
+      "id": "P7-R04",
+      "pending": [
+        "No remaining case in the declared finite P7-R04 implementation contract. Exact clipboard/speech, broader reader/font/theme and native Windows/Linux qualification remain in the separately open P7-A/P7-V/P7-P gates; no unperformed result is inferred."
+      ],
+      "lastInspection": {
+        "date": "2026-11-29",
+        "source": "doc/epub-pattern-masks-2026-11-29.json",
+        "status": "PSD decoder/source-profile/layer-selection bounds reviewed read-only; no conversion enabled or gate completion claimed."
+      },
+      "implementedWithEvidence": [
+        {
+          "scope": "Bounded flattened 8-bit RGB PSD raw/RLE source conversion with RGB profiles",
+          "evidence": "E60",
+          "readerAcceptance": "Three exact Thorium samples;96clean packages/48complete reopenpairs,43decoder and51native checks. Other PSD modes/layers/compression, broader profiles/readers/platforms remain open."
+        },
+        {
+          "scope": "Bounded flattened 8-bit untagged grayscale PSD raw/RLE source conversion with explicit neutral-RGB/sRGB assumption",
+          "evidence": "E61",
+          "readerAcceptance": "Three exact Thorium samples;144clean packages/72complete reopenpairs;56decoder and76native results. Previous96RGB payloads unchanged. Gray ICC/dot-gain, broader PSD/readers/platforms remain open."
+        },
+        {
+          "scope": "Bounded flattened 8-bit indexed PSD raw/RLE with planar RGB palette, defined-count checks and declared palette transparency",
+          "evidence": "E62",
+          "readerAcceptance": "Three exact Thorium proofs;336clean packages/168complete reopenpairs,165decoder/173native results. Prior144RGB/gray payloads unchanged. Native preview not alpha oracle; broader PSD/readers/platforms remain open."
+        },
+        {
+          "scope": "Bounded flattened8bit Gray ICC v2/v4 tone-curve PSD raw/RLE conversion using an isolated export-local existing LittleCMS dependency",
+          "evidence": "E63",
+          "readerAcceptance": "Three exact Thorium v2-linear proofs;384clean packages/192complete reopenpairs;238decoder and198native results. Native v2/v4, sampled/gamma curves, four classes, profile replacement and invalid-profile guards pass. Prior336payloads unchanged. Broader profiles/print/readers/platforms remain open."
+        },
+        {
+          "scope": "Bounded flattened four-channel8bit CMYK PSD raw/RLE with embedded matching ICC, normalized ink samples and isolated sRGB CMM conversion",
+          "evidence": "E64",
+          "readerAcceptance": "Three exact Thorium proofs;432clean packages/216complete reopenpairs,251decoder/223native results. Exact legacy ink oracle and same-CMM RGB16 reference; prior384payloads unchanged. GenericCMYK profile/credit unchanged. Larger/untagged/broader press/profile/readers/platforms remain open."
+        },
+        {
+          "scope": "CMYK-only2MiB embedded ICC ceiling with existing real ISOcoated_v2_300_bas profile; other modes retain1MiB",
+          "evidence": "E65",
+          "readerAcceptance": "Three exact Thorium proofs;480clean packages/240complete reopenpairs,264decoder/247native results. Exact-cap padding-only derivative/native transform and above-cap guards pass; prior432payloads unchanged. Original profiles/credits unchanged. Broader profiles/press/PSD/readers/platforms remain open."
+        },
+        {
+          "scope": "Bounded explicit relative-colorimetric Gray colour-space A2B1 lut16 XYZ forward conversion without usable kTRC",
+          "evidence": "E66",
+          "readerAcceptance": "Three exact Thorium v2linear proofs;48new EPUBCheck passes plus480unchanged prior validated normalized complete payloads,528packages/264reopenpairs;337decoder/271native results. v2/v4 gamma/direct guards, no-intent-fallback and analytic pixel references pass. Authored forward-only fixtures, not measured device/ICC-conformance/press or broader reader/platform proof."
+        },
+        {
+          "scope": "Bounded Gray colour-space A2B1 lut16 legacy Lab PCS with identity output tables and L*0–100",
+          "evidence": "E67",
+          "readerAcceptance": "Three exact Thorium v2linear proofs;48new current EPUBCheck passes plus528unchanged prior validated normalized complete payloads,576packages/288reopenpairs.410decoder/295native results, analytic Lab→Y→sRGB oracle and v2/v4 direct guards pass. Synthetic neutral forward-only profiles, not measured device/press/ICC-conformance proof or three-channel Lab PSD support."
+        },
+        {
+          "scope": "Bounded non-identity Lab output curves with exact final-lightness range checks over conservative CLUT interval",
+          "evidence": "E68",
+          "readerAcceptance": "Three exact Thorium v2 squared-lightness full/crop/group proofs;48new current EPUBCheck passes plus576unchanged prior validated normalized complete payloads,624packages/312reopenpairs.699decoder/319native results; analytic neutral and same-CMM direct-Lab/RGB16 tint references pass. Reversed/non-monotone/tint/v4 corpus native-only, not complete reader/measured/profile/platform proof."
+        },
+        {
+          "scope": "Standard parametric Gray kTRC families0–4: analytic verification and explicit storage/domain guards; valid CMM support already existed",
+          "evidence": "E69",
+          "readerAcceptance": "Three exact Thorium v4 function4 full/crop/group proofs,48new current EPUBCheck passes/624unchanged prior complete normalized payloads,672packages/336reopenpairs.820decoder/343native results,80direct type/variant/raw-RLE/class cases,independent analytic pixels. Other functions/variants/classes native-only,not measured/profile/reader/platform certification."
+        },
+        {
+          "scope": "Bounded flattened untagged three-channel8bit Lab-mode PSD raw/RLE source conversion to sRGB with located notice; tagged profiles rejected,not ignored",
+          "evidence": "E70",
+          "readerAcceptance": "Three exact Thorium full/crop/group proofs;48new current EPUBCheck passes plus672unchanged prior complete normalized payloads,720packages/360reopenpairs.833decoder/367native results,neutral analytic and same-CMM physical-Lab-double/RGB16 precision references. Not tagged/layered/high-depth/ZIP/general PSD or measured colour/reader/platform certification."
+        },
+        {
+          "scope": "Bounded embeddable Lab ICC source conversion,selected AToB1/ICC-defined AToB0 fallback and explicit unsafe/non-embeddable rejection;complete disjoint EPUB test partitions",
+          "evidence": "E71",
+          "readerAcceptance": "Three exact Thorium tagged nonidentity v4 Lab PCS full/crop/group proofs,48new current EPUBCheck passes/720unchanged prior complete normalized payloads,768packages/384reopenpairs.858decoder/391native results,80direct variant/version/raw-RLE/class and18bad-profile cases. Same-CMM original-Lab-double/RGB16 reference;not measured/ICC-conformance/PCSXYZ reader/native-platform certification."
+        },
+        {
+          "scope": "Bounded floating-point Lab ICC relative DToB1 matrix/CLUT conversion with physical units,precedence and explicit unsupported/unsafe rejection",
+          "evidence": "E72",
+          "readerAcceptance": "Three exact Thorium full/crop/group proofs retain selectable text.48new EPUBCheck passes,768unchanged prior normalized payloads,816packages/408reopenpairs.883decoder/sanitizer,415native results,48direct float combinations plus2other-intent controls and8rejection cases. Independent authored physical-Lab equations;not measured/PCSXYZ/native-platform certification."
+        },
+        {
+          "scope": "Bounded selected DToB1 segmented curve sets:power/log/exp formulas,sampled implicit origin,defined whole domains,conservative envelopes and exact engine boundary controls",
+          "evidence": "E73",
+          "readerAcceptance": "Three exact Thorium mixed-curve full/crop/group proofs retain selectable prose.48new current EPUBCheck passes,816unchanged prior complete normalized payloads,864packages/432reopenpairs.906decoder/sanitizer,439native results,64direct curve combinations,72raw boundary plus6discontinuity inputs,12invalid-profile preflight cases. Wider numeric/real/PCSXYZ/Books/native-platform acceptance remains open."
+        },
+        {
+          "scope": "Bounded repeated breakpoints,empty formula/sample domains and implicit/right-endpoint ownership without profile rewriting or integer fallback",
+          "evidence": "E74",
+          "readerAcceptance": "Three exact Thorium full/crop/group repeated-curve proofs retain selectable text.48new current EPUBCheck passes,864unchanged prior complete normalized payloads,912packages/456reopenpairs.943decoder/sanitizer,463native results,84direct profiles,112raw input cases x3channels with clean invalid/divzero/overflow flags and restored floating environment,9invalid-profile preflight cases. Broader numeric/CMM-reader/real/PCSXYZ/Books/platform acceptance open."
+        },
+        {
+          "scope": "Bounded exact16-byte standard ICC Lab bACS/eACS pass-through placeholders,no CAM/pairing/source rewrite or integer fallback",
+          "evidence": "E75",
+          "readerAcceptance": "ICC v4 Lab DToB1 now accepts exact16-byte bACS/eACS placeholders as channel pass-through,irrespective of opaque signature,pairing or order;no colour-appearance model inferred. Keep reserved/channel/alignment/storage/overlap/count checks and bounds through neighboring stages.992decoder and992sanitizer results,84000deterministic mutations,487native results/480contexts,96direct profiles,144raw input cases x3channels,12invalid selected-profile cases.48new current EPUBCheck passes,912prior complete normalized payloads unchanged,480complete reopenpairs. Three exact Thorium full/crop/group proofs retain selectable text. Mac139/139,portable27/27 pass. Wider numeric/CMM-reader/real/PCS/PSD/reader/platform gaps remain;local only,no VoiceOver."
+        },
+        {
+          "scope": "Bounded8bit PSD compression2 without prediction in native composite loading and EPUB source conversion;explicit failure propagation,no changed colour policy",
+          "evidence": "E76",
+          "readerAcceptance": "Bounded 8-bit RGB/Gray/indexed/CMYK/Lab PSD ZIP without prediction now uses one complete checksum-valid zlib stream with exact declared planar length. Preserve source profiles, palette transparency and existing colour policy; reject truncated/trailing/concatenated/dictionary/raw-deflate/gzip/overlong streams. Native composite preview/import uses the same bounded expansion and propagates decoding failures rather than reporting damaged files successful. 1191 decoder and 1191 sanitizer results,90000 deterministic mutations,511 native results/504 contexts,30 direct native raw-vs-ZIP comparisons and14 bad-source checks.48 new current EPUBCheck passes,960 prior complete normalized payloads unchanged,504 complete reopen pairs. Three Thorium RGB full/crop/group proofs retain selectable text. Mac139/139 and portable27/27 pass. ZIP prediction,layers/high depths/extra channels and broader real/reader/platform coverage remain open;local only,no VoiceOver."
+        },
+        {
+          "scope": "Bounded8bit PSD compression3 horizontal prediction in native composite loading and EPUB source conversion;row/channel reset,wraparound and unchanged colour policy",
+          "evidence": "E77",
+          "readerAcceptance": "ZIP prediction now restores bounded 8-bit RGB/Gray/indexed/CMYK/Lab channel scan lines using modulo-256 horizontal accumulation,reset at every row and plane. Exact checksum-valid zlib storage/profile/length limits remain.1391decoder and1391sanitizer results,96000deterministic mutations,535native results/528contexts,30new direct prediction comparisons(60ZIP total),12new bad-prediction cases(26bad sources total).48new current EPUBCheck passes,1008prior complete normalized payloads unchanged,528complete reopenpairs. 24independent psd-tools1.27.0 RGB comparisons match authored source planes byte-for-byte;three Thorium prediction full/crop/group proofs retain selectable text. Mac139/139 and portable27/27 pass.16/32bit/layer/extra-alpha/PSB and broader real/reader/platform verification remain open;local only,no VoiceOver."
+        },
+        {
+          "scope": "Bounded flattened16/32-bit RGB PSD ZIP2/3 only;not all high-depth PSD support or phase completion.",
+          "evidence": "E78",
+          "readerAcceptance": "Flattened three-channel16-bit integer and finite SDR32-bit floating RGB PSD ZIP, with/without prediction, now imports and exports using depth-specific row reconstruction.16-bit word accumulation is modulo65536;32-bit accumulates shuffled byte planes before interleaving BE floats. Higher precision survives until export-local sRGB conversion,then8-bit PNG.32-bit requires explicit linear RGB ICC or untagged linear sRGB;reject HDR/negative/non-finite/nonlinear/ambiguous data,no silent tone mapping.4million-pixel bound.1537decoder/ASan+UBSan results and102000deterministic mutations;535legacy plus51focused native results across576contexts,including48new linked/embedded/inline/group/crop save-reopen cases and19new rejection sources.96new current EPUBCheck passes,1056prior complete normalized payloads unchanged,576complete reopenpairs.48independent psd-tools comparisons recover exact16-bit words/32-bit float bytes.Three Thorium full/crop/group proofs retain selectable text and next-page continuation. Mac141/141 and portable27/27 pass. Higher-depth non-RGB,raw/RLE,HDR/layers/alpha/PSB and broader real/reader/platform validation remain open. Local only,no VoiceOver."
+        },
+        {
+          "scope": "Flattened one-channel16/32-bit grayscale PSD ZIP with/without prediction,under explicit precision/profile/SDR bounds. Not general PSD/Gray ICC/HDR/layer support or phase completion.",
+          "evidence": "E79",
+          "readerAcceptance": "Flattened one-channel 16-bit integer and finite SDR 32-bit float grayscale PSD ZIP (with or without prediction) now imports and exports. Original grayscale precision is retained through Gray ICC-to-sRGB conversion, then encoded as the existing 8-bit PNG output. Untagged 16-bit assumes encoded sRGB; untagged 32-bit assumes linear sRGB. Tagged 32-bit requires an explicit identity Gray kTRC in an XYZ input/display/output ICC profile. Nonlinear/LUT/ambiguous float profiles, HDR/negative/non-finite samples and higher-depth raw/RLE remain explicit errors. The 4-million-pixel bound is retained. Verification: 1,682 decoder and sanitizer cases, 108,000 deterministic mutations; 535 legacy plus 99 focused native results across 624 contexts, including 48 new grayscale persistence/crop/linked/embedded/anchor/group cases, 48 native plain-vs-prediction comparisons, 24 direct higher-depth Gray ICC conversions and 28 new bad-source checks. All 96 new EPUBs pass EPUBCheck; 1,152 earlier complete normalized payloads are unchanged, with 624 matching reopen pairs. The independent psd-tools reader recovers exact source samples from all 48 new grayscale files. Three Thorium full/crop/group proofs retain selectable text and next-page continuation. Mac 141/141 and portable 27/27 pass. Broader Gray ICC, PSD, real-file, reader and platform work remains open. Local only; no VoiceOver."
+        },
+        {
+          "scope": "Bounded flattened four-channel16-bit-per-channel CMYK PSD ZIP2/3 with matching embedded ICC. Not32-bit CMYK,HDR,general PSD/profile/print-proof support or phase completion.",
+          "evidence": "E80",
+          "readerAcceptance": "Flattened four-channel 16-bit-per-channel CMYK PSD ZIP (with or without prediction) now imports and exports. Stored ink complements are normalized once at full precision into native-endian ink words, then converted using the matching embedded CMYK ICC and LittleCMS TYPE_CMYK_16; reduction to 8-bit sRGB PNG happens after colour conversion. No RGB/alpha reinterpretation or default print profile is guessed. Native preview remains 8-bit. The 4-million-pixel and 2 MiB CMYK-profile bounds remain. 32-bit CMYK is explicitly rejected: Adobe documents CMYK at 8/16 bpc, not 32-bpc HDR. Verification: 1,755 decoder/sanitizer cases and 114,000 deterministic mutations; 535 legacy plus 123 focused native results across 648 contexts, including 24 new CMYK crop/linked/embedded/anchor/group save-reopen cases, 24 native plain-vs-prediction comparisons, six direct ICC cases (generic, press and exact-2-MiB padding-only QA derivative), 19 new export rejection sources and 18 native rejection checks. All 48 new EPUBs pass EPUBCheck; 1,248 prior complete normalized payloads are unchanged, with 648 matching reopen pairs. The independent psd-tools reader recovers exact stored words and ink amounts from all 24 CMYK sources. Three Thorium full/crop/group proofs retain selectable text and next-page continuation. Mac 141/141 and portable 27/27 pass. Broader CMYK/profile/raw-RLE/layer/real-file/reader/platform verification remains open. Local only; no VoiceOver."
+        },
+        {
+          "scope": "Bounded flattened three-channel16-bit-per-channel Lab PSD ZIP2/3,standard untagged D50 or matching bounded embedded Lab ICC. Not32-bit Lab,HDR,general PSD/profile/production-colour support or phase completion.",
+          "evidence": "E81",
+          "readerAcceptance": "Flattened three-channel 16-bit-per-channel Lab PSD ZIP (with or without prediction) now imports and exports. Original BE full-range unsigned words become interleaved host-endian Lab16 codes, with all bits retained through LittleCMS conversion before final 8-bit sRGB PNG output. Standard untagged D50 Lab and the existing matching bounded v2/v4 Lab ICC pipeline policy are retained; no signed-chroma or ICC v2 PCS encoding is guessed. Native Lab16 preview is colour-managed from original words in an isolated CMM context, labelled sRGB after conversion rather than attaching a Lab ICC to RGB bytes. Existing 8-bit paths remain unchanged. The 4-million-pixel/1 MiB Lab ICC bounds remain. 32-bit Lab is explicitly rejected because Adobe documents Lab8/16,not32. Verification: 1,864 decoder/sanitizer results and 120,000 deterministic mutations; 534 legacy plus147 focused native results across672 unique contexts,including24 new crop/linked/embedded/anchor/group save-reopen contexts,24 plain-vs-prediction comparisons,22 direct profile/ZIP cases and18 native/export invalid-source cases. Neutral ramps match an analytic D50 reference;alternate Lab-double/RGB16 colour reference and explicit early-quantization negative control pass. All48 new EPUBs pass EPUBCheck;1296 prior complete normalized payloads are unchanged,with672 matching reopenpairs. Independent psd-tools decoding recovers exact words from24 Lab sources. Three Thorium full/crop/group proofs render with selectable continuation/group text. Mac141/141 and portable27/27 pass. Broader profile/raw-RLE/layer/real-file/colour/reader/platform gaps remain open. Local only;no VoiceOver."
+        },
+        {
+          "scope": "Finite R04 source-format matrix,high-depthPSD raw/RLE,nativeimport andsharp originalSVG rendering",
+          "evidence": "E86 / epub-r04-closure-2026-12-02.json",
+          "readerAcceptance": "Final1003native,343writer,407neutral,27portable and1997ASan/UBSan PSD results pass.954new representative packages validate with zero EPUBCheck messages;468complete normalized reopenpairs and independent source/PNG decoding pass. Thorium CMYK/Lab full/crop/group and sharpSVG/crop samples render with selectable prose. Other native platforms/AT/production colour remain separate."
+        }
+      ],
+      "finiteAcceptance": "complete"
+    },
+    {
+      "id": "P7-R05",
+      "implementedWithEvidence": [
+        {
+          "scope": "Bounded process-CMYK multi-tone conversion and native ink-curve repairs",
+          "evidence": "E52",
+          "readerAcceptance": "three exact native Thorium samples passed;206validated packages,66reopenpairs,134unchanged priorassets;not ICC/spot-ink proofing"
+        },
+        {
+          "scope": "Bounded native cached raster pattern image masks and stable preview offsets",
+          "evidence": "E58",
+          "readerAcceptance": "Five stated Thorium samples;108RGB/RGBA native checks,384clean packages/192normalized complete reopenpairs. Not source-resolution vector pattern or print-profile proofing."
+        },
+        {
+          "scope": "Fresh original-source pattern members,nested masks/effects,paint-state isolation and workingRGB-to-sRGB conversion",
+          "evidence": "E87 / epub-r05-closure-2026-12-02.json",
+          "readerAcceptance": "645/645final native,343writer,407neutral and27portable tests pass.792fresh clean EPUBCheck packages,396complete normalized reopenpairs and792independent PNG decodes pass. Actual Thorium source-group and skewed translucent crop proofs preserve before/after flow and exact English/Telugu/Arabic group selections,without VoiceOver."
+        }
+      ],
+      "pending": [
+        "No remaining case in the declared finite P7-R05 implementation contract. Exact clipboard/speech, broader reader/font/theme and native Windows/Linux qualification remain in the separately open P7-A/P7-V/P7-P gates; no unperformed result is inferred."
+      ],
+      "finiteAcceptance": "complete"
+    },
+    {
+      "id": "P7-R06",
+      "implementedWithEvidence": [
+        {
+          "scope": "Bounded authored paragraph font bases for relative leading/initial scale",
+          "evidence": "E54",
+          "readerAcceptance": "Three exact native Thorium heading/group/cell samples;225clean packages,112exact XHTML reopenpairs;not first-initial copy/AT certification"
+        },
+        {
+          "scope": "Authored list-item marker font bases and grouped child direction",
+          "evidence": "E56",
+          "readerAcceptance": "Actual/control Thorium sizing/direction and opt-out/selection;406clean packages,192exact reopenpairs. Not all marker typography or print geometry."
+        },
+        {
+          "scope": "Bounded named drop-cap character appearance and host-base sizing",
+          "evidence": "E59",
+          "readerAcceptance": "Five exact native Thorium samples;98clean packages/48complete reopenpairs,56focused checks and final Mac regression. Not first-initial AX/copy/speech or native named-note/platform certification."
+        },
+        {
+          "scope": "Complete Unicode initials, stable hanging metrics, separate authored native marker typography and counters, located tab fallback and finite script/selection acceptance",
+          "evidence": "E88 / epub-r06-closure-2026-12-03.json",
+          "readerAcceptance": "Actual Thorium complete Telugu/Arabic initials and inline/group/image flow, exact tab selection and two observed keyboard backlink/focus cycles pass. Books long nested list paginates through four pages; latest short initial proof still reproduces ABK06 blankness. Final147Mac/27portable,183focused native,345writer,408sanitized neutral;666clean packages/250complete reopenpairs/82PNGdecodes. Local only; no VoiceOver."
+        }
+      ],
+      "pending": [
+        "No remaining case in the declared finite P7-R06 implementation contract. Exact clipboard/speech, broader reader/font/theme and native Windows/Linux qualification remain in the separately open P7-A/P7-V/P7-P gates; no unperformed result is inferred."
+      ],
+      "finiteAcceptance": "complete"
+    }
+  ],
+  "rules": [
+    "Do not replace requirements with blanket rejections to close gates.",
+    "No original text/table rasterization.",
+    "Keep required external verification open when not actually performed.",
+    "Record each meaningful change/build/test result, do not claim whole-gate completion from one passing slice."
+  ],
+  "unverifiedExternalQualifications": [
+    "ABK-06: latest native short initial proof remains visually blank in Books, despite complete AX text and valid packages; long-list pagination does not close it.",
+    "P7-A / ABK-08: prior actual table/speech/language failures and final native-reader accessibility acceptance remain open; no VoiceOver was used.",
+    "P7-V / P7-P: broader reader/font/theme matrix, exact clipboard behavior and native Windows/Linux runs remain unverified.",
+    "Fixed-layout P7-X and whole-phase closure P7-C remain separate, unfinished requirements."
+  ]
+}

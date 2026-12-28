@@ -44,6 +44,8 @@ ATTRDEF(bool, parEffectIndent, ParEffectIndent, false)
 ATTRDEF(QString, peCharStyleName, PeCharStyleName,"")
 // JSON preserves ordered GREP rules as one inheritable paragraph-style value.
 ATTRDEF(QString, grepStyleRulesJson, GrepStyleRulesJson, QString())
+// Export-only semantics: -1 unmapped, 0 body, 1-6 heading. No print formatting.
+ATTRDEF(int, epubHeadingLevel, EpubHeadingLevel, -1)
 ATTRDEF(bool, hasBullet, HasBullet, false)
 ATTRDEF(QString, bulletStr, BulletStr, QString(QChar(0x2022)))
 ATTRDEF(bool, hasNum, HasNum, false)

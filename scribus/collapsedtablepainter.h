@@ -30,6 +30,10 @@ public:
 	/// Paints the table using @a p and returns the table offset.
 	void paintTable(ScPainter* p) override;
 
+	/// Traverse the native collapsed segments without drawing cell content.
+	/// With a null painter, subclasses can inspect the resolved geometry only.
+	void paintBorders(ScPainter* p) const;
+
 private:
 	/// Paints the fill of the table.
 	void paintTableFill(ScPainter* p) const;
@@ -51,9 +55,11 @@ private:
 	 * border lines of @a border. Each start and end point of the border lines will be offset by
 	 * their own width multiplied by these factors before being painted.
 	 */
-	void paintBorder(const TableBorder& border, const QPointF& start, const QPointF& end,
+protected:
+	virtual void paintBorder(const TableBorder& border, const QPointF& start, const QPointF& end,
 		const QPointF& startOffsetFactors, const QPointF& endOffsetFactors, ScPainter *p) const;
 
+private:
 	/// Paints a decorative thin blue line from @a start to @a end.
 	void paintGridLine(const QPointF& start, const QPointF& end, ScPainter *p) const;
 

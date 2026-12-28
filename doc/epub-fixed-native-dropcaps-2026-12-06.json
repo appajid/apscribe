@@ -1,0 +1,327 @@
+{
+  "schema": 1,
+  "id": "E103",
+  "date": "2026-12-06",
+  "status": "bounded-native-dropcaps-verified-broader-typography-incomplete",
+  "qaRoot": "/private/tmp/apscribe-fxl-dropcaps-2026-12-06-sHxMHg",
+  "scope": "Native fixed-layout drop caps only: bounded single-glyph Latin/Greek/Cyrillic initials in LTR normal/static-master text frames and table cells. No reflowable/native-layout rewrite, rasterized initial, script/accessibility/all-reader/platform certification.",
+  "implemented": [
+    "Keep native drop-cap glyphs as isolated live Unicode runs, never coalesced into body text. Capture actual native glyph offsets, effective font size and horizontal paint advance; preserve every following line's cached native position.",
+    "Exclude the reserved paragraph gap/tracking from the painted initial width and clear CSS tracking on that initial only. The source gap,tracking,named effect style and body layout remain unchanged.",
+    "Validate complete one-letter graphemes,2–10 cap lines,a finite non-negative gap up to1000 points,LTR direction,matching direct native cmap glyphs and positive geometry. Reject complex/multi-glyph/RTL/object/list/unsupported effects explicitly,not by splitting or flattening.",
+    "Verify expected versus painted native caps;missing or stale cached initials fail preflight. Retain first-error behavior,font snapshot policy,rectangular transforms/clips and source-state preservation.",
+    "Permit the bounded cap subset in normal/master cells and isolated per-page master snapshots;existing mark/list/ownership/overset/budget guards remain. Check master size limits before the new style scan."
+  ],
+  "matrix": {
+    "positiveRows": 32,
+    "fonts": [
+      "Source Serif4 Regular TTF",
+      "Source Serif4 Regular OpenType-CFF"
+    ],
+    "contexts": [
+      "normal text",
+      "normal table cell",
+      "static master text",
+      "static master table cell"
+    ],
+    "initials": [
+      "A,2lines,no gap",
+      "É,3lines,8point gap",
+      "Ω,4lines,15point gap",
+      "Ж,3lines,4point gap,authored effect style:180 font-size units/200 tracking"
+    ],
+    "guards": 40,
+    "guardScope": "All four contexts:RTL,1/11lines,negative/NaN/excessive gaps,decomposed combining initial,punctuation,leading whitespace and nonpainting initial. Invalid metadata is injected after a valid native layout;do not pass NaN to native relayout.",
+    "slaPasses": 2,
+    "lifecycle": 2
+  },
+  "tests": {
+    "build": {
+      "status": "passed",
+      "logs": [
+        "build-first.log",
+        "build-tests-corrected.log",
+        "build-tracking.log",
+        "build-selection-fixture.log",
+        "build-final.log",
+        "build-budget-review.log",
+        "build-reviewed.log"
+      ]
+    },
+    "failureHistory": [
+      {
+        "log": "build-tests.log",
+        "kind": "fixture compile failure",
+        "detail": "One auto declaration mixed QMap and QList types;split it into two declarations."
+      },
+      {
+        "log": "native-first.log",
+        "passed": 2,
+        "failed": 72,
+        "detail": "Geometry/Unicode and rejection assertions passed;legacy getItemTextSaxed snapshot helper itself deselects source text. Capture pre-snapshots before selecting,and check post-export selection before that helper. Add explicit pre-export selection/cursor assertions. No production selection fix or passing suite was claimed for this run."
+      }
+    ],
+    "nativeCorrected": {
+      "status": "passed",
+      "results": 74,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 5610,
+      "ctests": 2,
+      "seconds": 8.66,
+      "log": "native-corrected.log"
+    },
+    "initialRegression": {
+      "status": "passed-before-budget-review-and-fixture-strengthening",
+      "targets": 26,
+      "failed": 0,
+      "seconds": 248.75,
+      "log": "regression.log",
+      "inputs": {
+        "sources": {
+          "scribus/epubdocument.cpp": "546d3cef25e05eb9f6a4aa479eeb82d1d6f66a9c9c3e7e18a86282c0d11ad3bd",
+          "scribus/tests/testEpubRealWorkflow.cpp": "5178dca6a470cad70c4557e5ffa17cfb7bad3faa1e136594efd993f364562318",
+          "scribus/tests/testEpubRealWorkflow.h": "800835319549ff626439adb9b561bd14087f62a621be7eb103ce37fbae2d7c1a",
+          "scribus/tests/CMakeLists.txt": "4d54e7e595485051e8d6a4da7e3632d0ff345bb391b5c217ef54a71e50d7287d"
+        },
+        "binary": "3112aef0fba31cfb8d444785588f863d94551e4aa88c50021c824c06fdcea282"
+      }
+    },
+    "finalNative": {
+      "status": "passed",
+      "results": 74,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 5869,
+      "ctests": 2,
+      "seconds": 9.52,
+      "log": "native-final.log",
+      "scope": "After guard ordering,diagnostic correction and explicit native named-style/font-size/tracking assertions;C++ inputs frozen afterward."
+    },
+    "finalRegression": {
+      "status": "passed",
+      "targets": 26,
+      "failed": 0,
+      "seconds": 249.35,
+      "exitCode": 0,
+      "log": "regression-final.log",
+      "scope": "Final all-target build and all selected fixed-layout/native/font/tab/leader/master/table/wrap/image/workflow cases,450 writer results and affected reflowable drop-cap/UI/font/source-navigation workflows plus required fixtures. Sources/binary frozen throughout. Not a new whole162-target or all97 Phase7-labelled run;not Windows/Linux runtime qualification.",
+      "writerResults": 450,
+      "writerMilliseconds": 5582,
+      "nativeCapResults": 74,
+      "nativeCapMilliseconds": 5712
+    },
+    "independent": {
+      "passed": true,
+      "packages": 64,
+      "physicalPages": 128,
+      "liveTextElements": 672,
+      "singleLiveInitials": 128,
+      "exactNativeFonts": 64,
+      "exactReopenPairs": 32,
+      "rasterizedText": 0,
+      "script": "inspect_caps.py",
+      "report": "independent-caps.json"
+    },
+    "generationEquality": {
+      "passed": true,
+      "packages": 64,
+      "resources": 512,
+      "normalization": "OPF modification timestamps only",
+      "script": "compare_generations.py",
+      "report": "generation-equality.json"
+    },
+    "epubcheck": {
+      "status": "passed",
+      "packages": 64,
+      "failed": 0,
+      "findings": 0,
+      "validator": "Official EPUBCheck5.4.0 CLI/default rules",
+      "script": "validate_proofs.py",
+      "log": "epubcheck-final.log",
+      "report": "epubcheck-all.json",
+      "runtime": "Reuse the previously verified temporary official validator;no download or system install."
+    },
+    "checklist": {
+      "status": "passed",
+      "results": 13,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 188.126042,
+      "generatedConsistent": true,
+      "log": "checklist.log"
+    },
+    "inventory": {
+      "configured": 162,
+      "freshWholeRun": false,
+      "phase7Configured": 97,
+      "note": "An initial ctest -N diagnostic ran in the source root and listed0 tests;the correct build-root inventory lists162. Its single generated121-byte source-root Testing/Temporary/LastTest.log was moved to QA/misdirected-ctest-inventory;not deleted or counted as a test."
+    }
+  },
+  "reader": {
+    "app": "Books9.0(6655)",
+    "status": "bounded-rendering-and-initial-selection-passed",
+    "samples": [
+      {
+        "file": "cap-ttf-scope0-mode1-pass1.epub",
+        "context": "Normal TTF accented É,three lines and gap",
+        "bodyPages": [
+          1,
+          2
+        ],
+        "actualInitialSelection": {
+          "page": 2,
+          "initial": "É",
+          "passed": true
+        },
+        "sha256": "19218723068f341e9d9ac903371784e35bcaf68cf5b202290f01213ace6eed86"
+      },
+      {
+        "file": "cap-otf-scope3-mode3-pass1.epub",
+        "context": "CFF static master-table cell,named-style Ж and tracking",
+        "bodyPages": [
+          1,
+          2
+        ],
+        "actualInitialSelection": {
+          "page": 2,
+          "initial": "Ж",
+          "passed": true
+        },
+        "sha256": "ee46d19b3e5fb77c6e383e48c38de1dc6fd42b7c7c644311fc7f846cd5e75fac"
+      }
+    ],
+    "observations": [
+      "Both actual body pages show the enlarged original letter with native wrapping and return to the normal left margin after the cap band. Initial highlights are visible;their tall selection rectangles overlap the region below the initial,so this is not copy/range precision certification.",
+      "The TTF body-word double-click produced a selection action but its exact word highlight was not unambiguous;do not count a separate verified body-word selection.",
+      "Left Arrow after text focus panned rather than proving a page change. Explicit thumbnails,Page1 chooser/URL and full body render confirmed the first page;covers/loading thumbnails were never counted.",
+      "The first GoTo path only navigated to the folder;repeat GoTo confirmed the exact selected filename before import. No folder was imported."
+    ],
+    "restored": "Both synthetic book windows closed and original Home view restored.",
+    "imports": 2,
+    "maySyncToICloud": true,
+    "noVoiceOver": true,
+    "noTts": true,
+    "noSettingsChanges": true,
+    "noClipboard": true,
+    "noAnnotations": true,
+    "noBookmarks": true,
+    "noExistingBookEdits": true
+  },
+  "inputs": {
+    "sources": {
+      "scribus/epubdocument.cpp": "6c1aa518ede87b5c292d9cd403e532dbced28197aeea3d25070972ea791612b6",
+      "scribus/tests/testEpubRealWorkflow.cpp": "8709c166eceae6a18269c628b7c134619e231889a30b74b375c791c9e43784eb",
+      "scribus/tests/testEpubRealWorkflow.h": "800835319549ff626439adb9b561bd14087f62a621be7eb103ce37fbae2d7c1a",
+      "scribus/tests/CMakeLists.txt": "4d54e7e595485051e8d6a4da7e3632d0ff345bb391b5c217ef54a71e50d7287d"
+    },
+    "binary": "a10d4a2b438633ae05970a05d6f76ba011c4c4fb0fe20d54958bf621998d339a"
+  },
+  "proofSha256": {
+    "cap-otf-scope0-mode0-pass0.epub": "c359c5542f5f55363c6462feca5bb28c916b493fe42160b4fff08faad5bc1651",
+    "cap-otf-scope0-mode0-pass1.epub": "c359c5542f5f55363c6462feca5bb28c916b493fe42160b4fff08faad5bc1651",
+    "cap-otf-scope0-mode1-pass0.epub": "6eef14771c6a8f9895e8e2aa89492a8a9fc9c396971701901a48a9170d2be3c3",
+    "cap-otf-scope0-mode1-pass1.epub": "6eef14771c6a8f9895e8e2aa89492a8a9fc9c396971701901a48a9170d2be3c3",
+    "cap-otf-scope0-mode2-pass0.epub": "281032017a975dc4e48a87525757ebcf5856acd6543bfccf65763aaf9f850527",
+    "cap-otf-scope0-mode2-pass1.epub": "7edebaea729ca7058fde7e011c46c35773caca32af53bc463e6453feec5c2b37",
+    "cap-otf-scope0-mode3-pass0.epub": "90456f0eb90adffe82526b3db7224721ef3a0222a5d024c3bef254880ca2bb1e",
+    "cap-otf-scope0-mode3-pass1.epub": "90456f0eb90adffe82526b3db7224721ef3a0222a5d024c3bef254880ca2bb1e",
+    "cap-otf-scope1-mode0-pass0.epub": "a5628ea9c95f4f9c051a768ed11def3b268c7c4eee72fce1db11cae05499569d",
+    "cap-otf-scope1-mode0-pass1.epub": "a5628ea9c95f4f9c051a768ed11def3b268c7c4eee72fce1db11cae05499569d",
+    "cap-otf-scope1-mode1-pass0.epub": "014115f6bc7387cfdd9ca3486fd51491f35c9abc920d8f5703e64682deec9a1a",
+    "cap-otf-scope1-mode1-pass1.epub": "014115f6bc7387cfdd9ca3486fd51491f35c9abc920d8f5703e64682deec9a1a",
+    "cap-otf-scope1-mode2-pass0.epub": "3216990058410dd3b10a6ccbe69ca07df03a334dc217fdf4e52fca40c0c4da9a",
+    "cap-otf-scope1-mode2-pass1.epub": "3216990058410dd3b10a6ccbe69ca07df03a334dc217fdf4e52fca40c0c4da9a",
+    "cap-otf-scope1-mode3-pass0.epub": "accaa7aa184ea3ec503f51854e93695b27b28683d2f0acf8d62f6aded8cdaa95",
+    "cap-otf-scope1-mode3-pass1.epub": "accaa7aa184ea3ec503f51854e93695b27b28683d2f0acf8d62f6aded8cdaa95",
+    "cap-otf-scope2-mode0-pass0.epub": "450c49c75a04f44865e5c53bdfce6c24aa73c8d2a6d8f61725255e170b58d7ac",
+    "cap-otf-scope2-mode0-pass1.epub": "450c49c75a04f44865e5c53bdfce6c24aa73c8d2a6d8f61725255e170b58d7ac",
+    "cap-otf-scope2-mode1-pass0.epub": "9c39c838b3a52cf738d19a2c718f99f09cbbfe40cc41820a2ed9b8233d96d8ed",
+    "cap-otf-scope2-mode1-pass1.epub": "01444aa35318f8c3c0e1cb0c0b61d15015c5f8ebeb4eebf121cd78ea2f434c62",
+    "cap-otf-scope2-mode2-pass0.epub": "1d3c157a761327e24f7c7d5a79ab26a010f239d00f75cee670e7f22391e19f10",
+    "cap-otf-scope2-mode2-pass1.epub": "1d3c157a761327e24f7c7d5a79ab26a010f239d00f75cee670e7f22391e19f10",
+    "cap-otf-scope2-mode3-pass0.epub": "0b17f9f05fb92ddaec76c69b3c8dc5eaf14d658369ede0757a02651cd7b4f370",
+    "cap-otf-scope2-mode3-pass1.epub": "0b17f9f05fb92ddaec76c69b3c8dc5eaf14d658369ede0757a02651cd7b4f370",
+    "cap-otf-scope3-mode0-pass0.epub": "0602341a00c13a3e7833133ca8112e3d9d5658990345b2e0adc14e43d7cf0f9b",
+    "cap-otf-scope3-mode0-pass1.epub": "0602341a00c13a3e7833133ca8112e3d9d5658990345b2e0adc14e43d7cf0f9b",
+    "cap-otf-scope3-mode1-pass0.epub": "22dc0eae903d6eb6a6c35b53022e509bef6e358cbce056d8044fb93e18384a63",
+    "cap-otf-scope3-mode1-pass1.epub": "22dc0eae903d6eb6a6c35b53022e509bef6e358cbce056d8044fb93e18384a63",
+    "cap-otf-scope3-mode2-pass0.epub": "b423aacbe1e1efd83427633f9cdec915a29562dba5d0f1021d7656c44a23a78f",
+    "cap-otf-scope3-mode2-pass1.epub": "b423aacbe1e1efd83427633f9cdec915a29562dba5d0f1021d7656c44a23a78f",
+    "cap-otf-scope3-mode3-pass0.epub": "2651376ea6290888a8969c040d9cad6044bcf3eb277544ec255c50e586d3a32a",
+    "cap-otf-scope3-mode3-pass1.epub": "2651376ea6290888a8969c040d9cad6044bcf3eb277544ec255c50e586d3a32a",
+    "cap-ttf-scope0-mode0-pass0.epub": "f33a5e4ea8db5a75d54a54363f2a89b034f2d43130b945567c0a25e51117ff12",
+    "cap-ttf-scope0-mode0-pass1.epub": "f33a5e4ea8db5a75d54a54363f2a89b034f2d43130b945567c0a25e51117ff12",
+    "cap-ttf-scope0-mode1-pass0.epub": "0a2f733dd155edb64b9444d258d184a477aa8d6b0baa5129519b5921480613cb",
+    "cap-ttf-scope0-mode1-pass1.epub": "0a2f733dd155edb64b9444d258d184a477aa8d6b0baa5129519b5921480613cb",
+    "cap-ttf-scope0-mode2-pass0.epub": "88b4ac22af0c8b90fbaaa43c30ccbf0188f7ef579cdf1bfaf4a876e4b06c8794",
+    "cap-ttf-scope0-mode2-pass1.epub": "88b4ac22af0c8b90fbaaa43c30ccbf0188f7ef579cdf1bfaf4a876e4b06c8794",
+    "cap-ttf-scope0-mode3-pass0.epub": "c2fbcc3b4fcf78dcef91baa72a73a9faacb4693d5639e58ca9f3301ad3e42f05",
+    "cap-ttf-scope0-mode3-pass1.epub": "c2fbcc3b4fcf78dcef91baa72a73a9faacb4693d5639e58ca9f3301ad3e42f05",
+    "cap-ttf-scope1-mode0-pass0.epub": "1e81dae2a39fdeb6ec04183e6d6402407f89d0ffb90833be90b80642503d2b04",
+    "cap-ttf-scope1-mode0-pass1.epub": "1e81dae2a39fdeb6ec04183e6d6402407f89d0ffb90833be90b80642503d2b04",
+    "cap-ttf-scope1-mode1-pass0.epub": "f37d502c668938e1d673570a0c3a8786d8a37d5a1359701393b21263fbbd5a2a",
+    "cap-ttf-scope1-mode1-pass1.epub": "f37d502c668938e1d673570a0c3a8786d8a37d5a1359701393b21263fbbd5a2a",
+    "cap-ttf-scope1-mode2-pass0.epub": "fe5368a7bf919db350345576f209b65982498be3dc9c656aa6ce8f3c153da555",
+    "cap-ttf-scope1-mode2-pass1.epub": "fe5368a7bf919db350345576f209b65982498be3dc9c656aa6ce8f3c153da555",
+    "cap-ttf-scope1-mode3-pass0.epub": "a3da2732dfd9729f30f78499dd0cb96b25b09d9c4dee1b499203a017ed842988",
+    "cap-ttf-scope1-mode3-pass1.epub": "a3da2732dfd9729f30f78499dd0cb96b25b09d9c4dee1b499203a017ed842988",
+    "cap-ttf-scope2-mode0-pass0.epub": "4c8478e602e57c278d94bf73abf4768394fd389a3587abe6c4bf599ab094bf7e",
+    "cap-ttf-scope2-mode0-pass1.epub": "4c8478e602e57c278d94bf73abf4768394fd389a3587abe6c4bf599ab094bf7e",
+    "cap-ttf-scope2-mode1-pass0.epub": "6e337f9c8f9c9b04a66731abb58d8494d12074d0b02940d3503deb3073d65523",
+    "cap-ttf-scope2-mode1-pass1.epub": "6e337f9c8f9c9b04a66731abb58d8494d12074d0b02940d3503deb3073d65523",
+    "cap-ttf-scope2-mode2-pass0.epub": "8f548f44bb2fdeccd58d37127ba399b356be936b4e191ef6991bb0ab64f2d8f8",
+    "cap-ttf-scope2-mode2-pass1.epub": "8f548f44bb2fdeccd58d37127ba399b356be936b4e191ef6991bb0ab64f2d8f8",
+    "cap-ttf-scope2-mode3-pass0.epub": "08d2a89a6210c0d205cf5ea65b223e18d486cc98806cab076f5d7e5ef94dd186",
+    "cap-ttf-scope2-mode3-pass1.epub": "08d2a89a6210c0d205cf5ea65b223e18d486cc98806cab076f5d7e5ef94dd186",
+    "cap-ttf-scope3-mode0-pass0.epub": "83d4472a55b694f1c04f6546b62747eee65d55c7a0fb68dfcbf86b70574183d3",
+    "cap-ttf-scope3-mode0-pass1.epub": "83d4472a55b694f1c04f6546b62747eee65d55c7a0fb68dfcbf86b70574183d3",
+    "cap-ttf-scope3-mode1-pass0.epub": "5e762e83c4de8a8e90ea3f413b70eee73fa11629c40e827310f35dc27c4d3ba4",
+    "cap-ttf-scope3-mode1-pass1.epub": "5e762e83c4de8a8e90ea3f413b70eee73fa11629c40e827310f35dc27c4d3ba4",
+    "cap-ttf-scope3-mode2-pass0.epub": "439e1e68d547e0e10afc1db93ef07328f5c35d042e15d2320ce0cdae62dd8565",
+    "cap-ttf-scope3-mode2-pass1.epub": "439e1e68d547e0e10afc1db93ef07328f5c35d042e15d2320ce0cdae62dd8565",
+    "cap-ttf-scope3-mode3-pass0.epub": "63fd8cab69d7a3ca6f2200f723bc1f53283191ee81e6cf85175c55568507480b",
+    "cap-ttf-scope3-mode3-pass1.epub": "63fd8cab69d7a3ca6f2200f723bc1f53283191ee81e6cf85175c55568507480b"
+  },
+  "limits": [
+    "One complete directly mapped BMP letter in Latin/Greek/Cyrillic only;complex/multi-glyph,joining/combining,RTL,leading punctuation/whitespace,object/mark/list initials and unsupported effects remain blocked.",
+    "Negative/hanging gaps,arbitrary typography,grouped/anchored/dynamic-field combinations and wider reader/selection/search/speech/platform acceptance are not certified by these32 cases.",
+    "Optional Noto/Thorium assets remain absent as in E102. Existing linker platform-floor,sandbox font-cache/charpalette warnings and generic-fixture font substitutions remain separate;the64 proof assets are exact native faces.",
+    "X02-01 stays partial;13/22 fixed cases,1/5 fixed gates and26/44 phase checkpoints. Phase7 is not complete."
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/tests/testEpubRealWorkflow.cpp",
+    "scribus/tests/testEpubRealWorkflow.h",
+    "scribus/tests/CMakeLists.txt",
+    "doc/epub-fixed-native-dropcaps-2026-12-06.json",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/phase7-epub.md"
+  ],
+  "suggestedCommits": [
+    "epub: preserve native single-letter drop caps without stretching their gaps",
+    "test: verify native drop-cap geometry,styles,persistence and preflight",
+    "docs: record E103 fixed-layout drop-cap verification"
+  ],
+  "localOnly": true,
+  "review": {
+    "scope": "Four C++/test/CMake inputs reviewed against the retained pre-edit copies. GPL headers,unrelated changes,native layout and reflowable production code preserved.",
+    "diff": "Scoped git diff --check passes;separate novel-whitespace/header checks cover existing untracked native fixtures too.",
+    "frozenInputs": "All four source SHA-256 values,the staged app binary and64 final proof hashes match the tested generation at handoff.",
+    "checklist": "Generated HTML/Markdown consistent;13 checklist tests pass;latest E103,X02-01 remains partial and phase undeclared."
+  },
+  "commands": [
+    "cmake --build . -j4 (see recorded build logs)",
+    "env APSCRIBE_EPUB_FIXED_CAP_PROOFS=QA/proofs ctest -R '^epub_fixed_dropcaps$' -V > QA/native-final.log 2>&1",
+    "ctest -R '^(epub_fixed_.*|epubexporttests|epub_dropcap_styles|epub_drop_caps|epub_dropcap_blocks|epub_real_font_workflow|epub_font_dialog|epub_workflow_dialog|epub_source_navigation)$' -V > QA/regression-final.log 2>&1",
+    "python3 QA/inspect_caps.py",
+    "python3 QA/compare_generations.py",
+    "python3 QA/validate_proofs.py > QA/epubcheck-final.log 2>&1",
+    "node ci/render-epub-checklist.mjs",
+    "node ci/render-epub-checklist.mjs --check",
+    "node --test ci/epub-checklist-tests.mjs > QA/checklist.log 2>&1"
+  ]
+}

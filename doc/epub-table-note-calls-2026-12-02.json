@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "scope": "R01-03: live native footnote/endnote calls inside semantic table cells",
+  "status": "verified",
+  "source": [
+    "scribus/epubexport.h",
+    "scribus/epubexport.cpp",
+    "scribus/epubreadingorder.h",
+    "scribus/epubreadingorder.cpp",
+    "scribus/epubdocument.cpp",
+    "scribus/scribusdoc.cpp",
+    "scribus/plugins/fileloader/scribus171format/scribus171format.h",
+    "scribus/plugins/fileloader/scribus171format/scribus171format.cpp",
+    "scribus/plugins/fileloader/scribus171format/scribus171format_save.cpp"
+  ],
+  "implementation": [
+    "Table runs retain opaque note targets, authored label, semantic character style, superscript/subscript validation and authored language. Unique calls resolve to their live native body, not stale SAX cache; global chapter destinations and exact-call backlinks are retained.",
+    "An optional Cell TextFrameID persists the owner of native note frames through existing SLA identity resolution. Files without this optional field remain readable; no cell owner is guessed from a non-unique display name.",
+    "Existing native note numbering traverses unique cell origins in row-major table order and inherits the anchored host page. Mark lookup and endnote-body discovery use the existing table-aware iterator option; default iterator behavior is unchanged.",
+    "Source-located table-note-reflow warnings explain chapter-end/endnote-section placement and identify the table cell; grouped warnings navigate to their enclosing story anchor with the cell retained in the message."
+  ],
+  "tests": {
+    "native": "64 new data rows cover header/body, merged/unmerged, plain/list cell, footnote/endnote, direct/grouped table and document/story note range. Each exports before/after SLA reopen, retains live body over deliberately stale cache, validates numbering and native mark ownership, compares exact XHTML/CSS, and checks dirty state and no overwrite. Together with 32 existing grouped-note cases and one existing rich-note case: 99 results passed, zero failed.",
+    "neutral": "404 reading-order results pass on the local portable target and ASan/UBSan target (leaks disabled, Qt internals not instrumented). Missing bodies, duplicate/unknown calls, label mismatches and recursive calls are rejected.",
+    "writer": "224 writer results pass. 32 new rows cover headers, merges, lists, footnotes/endnotes and LTR/RTL; negative cases include hidden note targets in unused non-table data, recursive calls, duplicate/missing calls, and wrong labels.",
+    "packages": "160/160 fresh EPUBCheck 5.4.0 executions produce zero messages (128 native and 32 writer). Every forward link resolves to its unique note and every backlink resolves to the exact original call. All 64 complete native reopen payload pairs match after normalizing only OPF modification time. XML, unique archive names and physically first stored mimetype checks pass.",
+    "build": "All-target Mac build and temporary-stage installation passed. Broader regression/final gate sign-off is recorded separately and is not implied by this case."
+  },
+  "reader": {
+    "application": "Thorium 3.5.1",
+    "proofs": [
+      "header0-merged0-list0-endnote0-group0-story0-pass1-native.epub",
+      "header1-merged1-list1-endnote1-group1-story1-pass1-native.epub"
+    ],
+    "observed": "Semantic table/header/cell and merged-column/list nodes, live Unicode note popup, exact-call backlink and selectable cell/group prose pass. One fully observed keyboard Return/Tab/Return cycle per proof restores focus to the original call. Two additional batched sequences showed the same final focus but did not observe intermediate popup readiness,so are not counted as repeated stepwise stress certification. Initial mouse backlink activation did not consistently report iframe focus; clicking ordinary cell text then Tab entered the endnote call, after which all three keyboard cycles retained focus. Reader returned to bookshelf.",
+    "preferences": "Default font,100%,neutral,paginated; unchanged. No VoiceOver,TTS,clipboard,annotations,external targets or user documents. No new Books/native Windows/Linux or speech certification."
+  },
+  "failureHistory": [
+    "Initial native matrix exported before save but failed after reopen: cell-story identity was missing, and native numbering/mark/endnote discovery omitted cell stories. Fixed in the scoped persistence and traversal paths.",
+    "Additional list fixtures initially asserted a fixed character offset; native generated bullets legitimately shift it. Assertions now resolve the same native master mark and verify ownership instead.",
+    "Grouped warning assertions initially expected a child-table pointer; the existing UI intentionally navigates to the enclosing story anchor. Final assertions require that anchor and the exact table-cell message.",
+    "The interim core_b regression shard timed out at its existing90-second limit while EPUBCheck was running concurrently; no failing assertion was reported. This does not count as a regression pass and requires a separate rerun. The isolated core_b rerun subsequently passes33.86seconds;the final full141/141Mac and final note-body10/10EPUB regressions also pass."
+  ],
+  "evidenceDirectory": "/private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM",
+  "records": [
+    "table-note-native-final.log",
+    "table-note-writer-final.log",
+    "table-note-neutral-final.log",
+    "table-note-sanitizer-tests.log",
+    "table-note-packages.json",
+    "table-note-expanded-final-build.log",
+    "r01-interim-regression.log",
+    "r01-core-b-rerun.log",
+    "note-body-full-mac-ctest.log",
+    "note-body-v5-epub-regression.log"
+  ],
+  "limits": "Note-body objects, group compositing and remaining R01 acceptance remain open. Parent R01 and Phase7 are not complete. No full regression/native-platform/AT claim is made here. Local only, no GitHub or release change."
+}

@@ -81,6 +81,12 @@ public:
 	ScribusDoc* doc() const { return m_Doc; }
 	void setDocument(ScribusDoc* doc);
 	int pageNr() const { return m_pageNr; }
+	// Persistent physical-page identity for page-scoped master reading ranks.
+	const QString& epubOrderId() const { return m_epubOrderId; }
+	// Raw persistence only; the EPUB planner validates the complete page graph.
+	const QString& epubStoryOrder() const { return m_epubStoryOrder; }
+	void setEpubStoryOrder(const QString& order) { m_epubStoryOrder = order; }
+	bool setEpubOrderId(const QString& id);
 	void setPageNr(int pageNr);
 	const QString& pageSectionNumber() const { return m_pageSectionNumber; }
 	void setPageSectionNumber(const QString&);
@@ -132,6 +138,8 @@ protected:
 	QString m_masterPageName;
 	QString m_pageSize;
 	QString m_pageSectionNumber;
+	QString m_epubOrderId;
+	QString m_epubStoryOrder;
 	ScribusDoc* m_Doc {nullptr};
 };
 

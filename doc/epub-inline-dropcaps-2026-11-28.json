@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "date": "2026-11-28",
+  "applicationVersion": "2.0.1",
+  "status": "implementation-and-regressions-pass-visual-acceptance-partial",
+  "scope": "Drop-cap body/heading paragraphs with following inline images; no source-text splitting, manual initial wrapping, image/text rasterization or new persistent metadata.",
+  "qaRoot": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40",
+  "capability": {
+    "supported": "Drop-cap body/heading paragraphs may contain one or more inline images after an opening letter/number. Existing first-letter CSS and original full Unicode text/runs are retained. Supports body/heading/RTL and nested/grouped snapshots; native Inline mode only.",
+    "excluded": "Leading/whitespace/punctuation/format-only prefix images, promoted/above-line/custom images, tables/groups inside the same drop-cap paragraph, list markers and advanced effect character styles/indents remain explicit unsupported cases. Plain appearance opt-out retains existing supported content behavior.",
+    "semantics": "No source paragraph split, initial character deletion/duplication, synthetic cap text, image-only text fallback, or change to anchor coordinates/fonts/languages. Image run references and existing writer/group validators remain authoritative.",
+    "appearance": "Existing CSS first-letter/initial-letter fallback is unchanged. Complex-script grapheme shaping, reader wrapping, floating/inline geometry and visual fidelity are not certified by XML or native unit tests."
+  },
+  "sourceSha256": {
+    "scribus/epubexport.h": "4a243e4e211250463ed754ee84fd2a40c02be5a5ec173d9b2510ef772a11ed7f",
+    "scribus/epubexport.cpp": "65d24686d9f222f3d01799b4106c5ff48138464054dcab1d4bef0c44f32334d9",
+    "scribus/epubdocument.cpp": "9cb840bbf1963a25bf9a89db8bc697c5da2a31cbf4b01a7fdb83b501346aac53",
+    "scribus/epubreadingorder.cpp": "faa96b235c52050ad0873d065401f49de10ee067ff227b321931360a5e299bcb",
+    "scribus/tests/epubexporttests.cpp": "29e7c9912c5c5b930708d5ce6f2bcea9daf92a7ba935efa0a9624b50d4131010",
+    "scribus/tests/epubreadingordertests.cpp": "1012a3567626405df1f6955cab350a49d1926ef9ef0755d7da44fab9c154ef8c",
+    "scribus/tests/testWorkspaceVerification.cpp": "3928a4bdf3d4d33ee2041152baab0b3cdab7346f661ab6ed9ceda1ad949b6f17",
+    "scribus/tests/scripts/test_epub_drop_caps.py": "717f2da2a470d5f9ba51934e9c116e65d9328bd31d7fcb44554c4faa66c50e9f"
+  },
+  "tests": {
+    "build": "All-target build/install successful before final focused checks/full run. No app/test source edits after final full run started.",
+    "modelWriter": "Existing complete writer/neutral suites rerun as part of focused5/5; new body/heading x LTR/RTL package checks and Unicode/supplementary/group/leading/promoted/missing-token negatives.",
+    "native": {
+      "passed": 31,
+      "failed": 0,
+      "seconds": 0.965,
+      "scope": "29 native data rows+2 Qt lifecycle. Adds inline body/heading/RTL/multiple/grouped positives and leading/whitespace/above-line/custom negatives; preserves existing caps/table/list/style/indent/bounds/appearance-off/source/modified-state cases.",
+      "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/native-verified.log"
+    },
+    "focused": {
+      "passed": 5,
+      "failed": 0,
+      "seconds": 10.08,
+      "scope": "App-install/native-note fixtures, complete writer/neutral tests and production drop-cap test.",
+      "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/focused-verified.log"
+    },
+    "production": "Eight standalone/linked/grouped/anchored-group layouts, with and without3inline images in heading/body/RTL. Initial appearance-on, appearance-off and SLA reopened appearance-on exports; plus native rich-note drop-cap package. Snapshot captures must be nonempty and include3native image objects when present. Full original paragraph text, image count, cap classes/CSS, RTL, table/note semantics, source snapshots and no-overwrite preserved.",
+    "portable": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 0.45,
+      "scope": "Rebuilt portable tests on Mac ARM64, not current Windows/Linux runtime acceptance.",
+      "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/portable-tests.log"
+    },
+    "fullMac": {
+      "passed": 125,
+      "failed": 0,
+      "seconds": 399.52,
+      "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/full-mac.log",
+      "scope": "All configured tests on final Mac app/test source; no source edits after final run started."
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedConsistency": "Pass; verified phase19/44,21complete reflowable slices out of23,Books7/10 unchanged."
+    }
+  },
+  "validation": {
+    "validator": "EPUBCheck5.4.0",
+    "passed": 25,
+    "failed": 0,
+    "packages": [
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/anchored-group-first.epub",
+        "sha256": "ddf009ee25c2a536fd1a63fa3b44114cfccafef7f465d4f7c4f6a6e396d73daf",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/anchored-group-first-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/anchored-group-plain.epub",
+        "sha256": "2550e5d4921c6489ea11a4e6962ca0f315c9c650c8c4ad80cb99c6145dbfcf05",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/anchored-group-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/anchored-group.epub",
+        "sha256": "ddf009ee25c2a536fd1a63fa3b44114cfccafef7f465d4f7c4f6a6e396d73daf",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/anchored-group-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/grouped-first.epub",
+        "sha256": "5f05c7fcb20977d80d1584a0cf5f0e4b119b2ab9a3e75bf8eda67f6fdf13bbcd",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/grouped-first-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/grouped-plain.epub",
+        "sha256": "4ad4b3a03d56d5c88416109c813d1228ae628909031524076196f30b1fb68d4a",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/grouped-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/grouped.epub",
+        "sha256": "5f05c7fcb20977d80d1584a0cf5f0e4b119b2ab9a3e75bf8eda67f6fdf13bbcd",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/grouped-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-anchored-group-first.epub",
+        "sha256": "d9b8338e7e0d94111180388bf934e943e57b09fb5072fd5fc846c19b28e0ff51",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/inline-anchored-group-first-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-anchored-group-plain.epub",
+        "sha256": "e1e395d9134486ad7eb96e8247f3d928e85b6ddf7f6461e8b60a2f16b0a6fd3a",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/inline-anchored-group-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-anchored-group.epub",
+        "sha256": "8f46cb7e86cdad31239d3457564f8d09e0bcd977d5bdbd79a74a555e8de2ff33",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/inline-anchored-group-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-grouped-first.epub",
+        "sha256": "47b5633d8b7bc9b622aebcbf3ba6a92d9c4a3b945440d21cbda981d5f94ca17a",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/inline-grouped-first-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-grouped-plain.epub",
+        "sha256": "df0ac8ec3232ec59aceded328e4d308d384505afaf34f5a84a3b132f309e0c87",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/inline-grouped-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-grouped.epub",
+        "sha256": "47b5633d8b7bc9b622aebcbf3ba6a92d9c4a3b945440d21cbda981d5f94ca17a",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/inline-grouped-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-linked-first.epub",
+        "sha256": "f10170b02d189d0a3566cdfb497e7b588624da0b63e01fe2366cd1aae3d724ea",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/inline-linked-first-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-linked-plain.epub",
+        "sha256": "844c17572ccea4707a3657d8935918ac82ddcd4a617a89df75418620f175e219",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/inline-linked-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-linked.epub",
+        "sha256": "f10170b02d189d0a3566cdfb497e7b588624da0b63e01fe2366cd1aae3d724ea",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/inline-linked-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-standalone-first.epub",
+        "sha256": "01e91413866cefd8c5846e3978f7d6cb7348ecc6371e7747f647af69f064352c",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/inline-standalone-first-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-standalone-plain.epub",
+        "sha256": "1f2db9fe39f8f03a5869e25dbda8c036a812915ef4b4ddd9d2608d4e3b7dfcfa",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/inline-standalone-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-standalone.epub",
+        "sha256": "01e91413866cefd8c5846e3978f7d6cb7348ecc6371e7747f647af69f064352c",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/inline-standalone-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/linked-first.epub",
+        "sha256": "7d4fc07c1679699b71c36349a4749a62f9711669fbf2e83150eaae3a33f28d58",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/linked-first-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/linked-plain.epub",
+        "sha256": "c4771b3687b9a665f1e20a8eb32bd9850026ec2c6120c01051d41663b10f40cf",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/linked-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/linked.epub",
+        "sha256": "7d4fc07c1679699b71c36349a4749a62f9711669fbf2e83150eaae3a33f28d58",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/linked-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/notes.epub",
+        "sha256": "8c8f70a316a67c1f2b0b67291f7aebd27b740c2cdd771ef223c39480a9a807a6",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/notes-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/standalone-first.epub",
+        "sha256": "f4690d6cb485446d19989c95d3642df68a224b279f5eb334c752424687fe1418",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/standalone-first-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/standalone-plain.epub",
+        "sha256": "2658b3f56e68383688d05b17fc141d58ed7407785c2c099ce94c23d7744b6b24",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/standalone-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/standalone.epub",
+        "sha256": "f4690d6cb485446d19989c95d3642df68a224b279f5eb334c752424687fe1418",
+        "log": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/standalone-epubcheck.log"
+      }
+    ]
+  },
+  "visual": {
+    "status": "not-verified",
+    "browserProbe": "Generated exact package extracted under QA for a browser-only CSS sanity check. CUA first reset its inactive kernel; retry to open file URL is rejected by browser security policy (only http/https allowed). No local HTTP/data/blob/alternate-browser/raw-CDP/native-app workaround attempted. No visual or text-selection acceptance claimed.",
+    "readerScope": "Thorium reader initialization failures from E42 remain historical, not rerun or repaired here. This browser attempt would not have counted as EPUB-reader acceptance even if allowed.",
+    "settings": "No VoiceOver/TTS/keyboard/reader/browser/security setting changes. No reader imports/deletions/annotations this pass."
+  },
+  "cautions": [
+    "Intermediate native tests5inline positives and production fixture failed because an additional native document-preflight blanket rejection remained. Fixed its guard to allow only native Inline image frames; leading text is still validated by the neutral model. No rejection for promoted/custom/table/group cases removed.",
+    "One new native heading fixture initially set a direct property instead of using the existing named-style semantic mapping; fixed fixture to use the same named-heading path as baseline and retained the heading assertion. Production named-heading case already passed.",
+    "Two ambiguous C++ string-literal test overloads and an initial quote typo were corrected before final tests. No stale/intermediate failed run counted as final.",
+    "Existing Qt framework deployment-target/offscreen/font/denied-charpalette user-library-write warnings remain. No user-library write success or old-macOS compatibility claimed."
+  ],
+  "checklist": {
+    "evidence": "E43",
+    "slice": "RFL-23 partial pending actual visual/reader review",
+    "parents": [
+      "P7-R01 partial",
+      "P7-R06 partial"
+    ],
+    "phaseComplete": 19,
+    "phaseTotal": 44,
+    "booksComplete": 7,
+    "booksTotal": 10,
+    "declaredComplete": false
+  },
+  "localOnly": "Eight source/test files plus local documentation/checklist; GPL notices and unrelated dirty tree preserved. No Git commit/push/CI/release, version/dependency change, font install, installed main-app replacement or user source-document modification.",
+  "integrity": {
+    "sourceFiles": 8,
+    "packages": 25,
+    "inlineImageReferences": 36,
+    "result": "Final post-regression audit passes all hashes, zero-finding validator logs, PNG pixels, semantic paragraph/heading/RTL placement and appearance-on/off checks."
+  },
+  "review": "Per-task product baseline diff and production fixture reviewed; scoped whitespace check clean. Original rejected cases, source preservation and no-overwrite retained; unrelated dirty tree/GPL untouched.",
+  "modifiedFiles": {
+    "product": [
+      "scribus/epubexport.h",
+      "scribus/epubexport.cpp",
+      "scribus/epubdocument.cpp",
+      "scribus/epubreadingorder.cpp"
+    ],
+    "tests": [
+      "scribus/tests/epubexporttests.cpp",
+      "scribus/tests/epubreadingordertests.cpp",
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/scripts/test_epub_drop_caps.py"
+    ],
+    "documents": [
+      "doc/epub-inline-dropcaps-2026-11-28.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.html",
+      "doc/PHASE_7_EPUB_CHECKLIST.md",
+      "doc/phase7-epub.md"
+    ]
+  },
+  "suggestedCommits": [
+    "Support following inline images in semantic drop-cap export with model/writer/native regressions",
+    "Verify inline-image drop caps across named headings, RTL and SLA reopening",
+    "Record E43 local tests and pending visual/reader acceptance"
+  ]
+}

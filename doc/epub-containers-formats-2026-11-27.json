@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "date": "2026-11-27",
+  "applicationVersion": "2.0.1",
+  "status": "verified-bounded-container-slice-broader-gates-open",
+  "scope": "Semantic solid text-frame containers and promoted-paragraph shading, plus bounded single-directory TIFF/static WebP conversion. Not completion of all six reflowable gates or Phase 7.",
+  "implementation": [
+    "Preserve supported text appearance retains rectangular/rounded text-frame fill, effective shade, independent fill/stroke opacity, single solid/dashed/dotted border, four insets and corner radius as bounded nested XHTML div containers. Text, headings, lists, images, tables and links stay semantic; source keys are not emitted.",
+    "Container paths are limited to eight levels and 10000 identities, with consistent styles, no duplicate/reopened boundaries and safe finite CSS values. List boundaries and chapter splitting preserve valid container nesting.",
+    "Standalone, uniformly styled linked frames, ordinary groups and isolated anchored groups retain containers. Different linked-frame appearances fail explicitly instead of being guessed. Print columns, coordinates, rotation and wrap are not reproduced; the source-located warning explains reflow.",
+    "Isolated promoted tables, above-line images and anchored groups now retain their source paragraph shading in an outer semantic container. Ordinary body, cell and note shading remain unchanged.",
+    "Native SLA rounded paths are recognized by their exact native SVG serialization as well as exact path geometry. This accommodates serialization precision without accepting arbitrary near-rectangles.",
+    "PageItem::getItemTextSaxed now rejects invalid ranges and empty-story access before copying. Valid legacy zero-length requests still select one actual character. LLDB located the test snapshot crash in this legacy serializer, not the new EPUB renderer.",
+    "Installed Qt codecs can convert single-directory TIFF and static WebP to sRGB PNG, linked or embedded, using existing compressed-input/dimension/output bounds and crop pipeline. Animated/indeterminate WebP and multi-directory/custom-layer TIFF fail actionably; native TIFF can composite directories as layers, so first-directory guessing is forbidden.",
+    "Shared conversion normalizes grayscale/indexed/premultiplied pixels to RGB/ARGB before PNG encoding, avoiding invalid RGB ICC tags on grayscale PNG. Embedded profiles convert to sRGB; untagged decoded RGB uses the declared sRGB assumption. Original PNG/JPEG bytes remain untouched when crop is off. Calls retain the Qt 6.5 API baseline; no dependency version increase."
+  ],
+  "tests": {
+    "containerRows": 17,
+    "containerContexts": ["standalone", "linked", "grouped", "anchored-group"],
+    "containerAssertions": ["Writer/model nesting and safe CSS", "Promoted image/table/group shading", "Visible empty painted box", "RTL and linked-style agreement", "SLA save/reopen", "Exact native source preservation", "Appearance opt-out", "Invalid metadata/geometry no-output errors", "No overwrite", "Empty/invalid SAX range safety"],
+    "formatAssertions": ["Linked/embedded TIFF and static WebP exact decoded pixels", "Rectangular crops", "TIFF layer-selection rejection", "Two-directory TIFF rejection", "Valid two-frame animated WebP rejection", "Alpha, grayscale and Display-P3 fixtures for both formats", "sRGB PNG resource/profile checks", "Native cache/path preservation", "Full native extraction and production writer", "No overwrite"],
+    "formatCodecSkipsOnMac": 0,
+    "focusedAfterFormatFix": {"passed": 5, "failed": 0, "seconds": 40.10, "nativeRowsPassed": 177},
+    "earlierContainerFullMac": {"passed": 118, "failed": 0, "seconds": 336.44},
+    "portableOnMac": {"passed": 26, "failed": 0, "seconds": 1.17},
+    "finalFullMac": {"passed": 118, "failed": 0, "seconds": 316.08, "nativeEpubWorkspaceSeconds": 31.13},
+    "checklistTests": {"passed": 7, "failed": 0},
+    "finalBuild": "All targets rebuilt after meaningful source changes. Last build reports no work to do; no production/test source change after final build/regression start.",
+    "review": "Scoped source/diff and whitespace review passed; clickable HTML/Markdown generated from authoritative JSON and consistency checked. Source/tests remain portable Qt/C++; current tests run on Qt 6.11.2/macOS, not an actual Qt 6.5 or Windows/Linux runtime.",
+    "warnings": "Existing Homebrew deployment-target/unused-lambda, offscreen font/platform and denied charpalette diagnostics remain. Passing local tests are not a public deployment, signing or native cross-platform certification."
+  },
+  "proofs": {
+    "containerRoot": "/private/tmp/apscribe-reflowable-2026-11-27-hQghdm",
+    "containerSha256": {
+      "standalone.epub": "9a47aefa16181c70d72407749990f372d2a150ed515ed0909ddd1f1c6989c8a2",
+      "linked.epub": "34e56673c1590dbc7248695cf14aa01076d362835ddd10030163a7eaaaad2bb1",
+      "grouped.epub": "398daf463768f2ca7517eb63ea2d5677221661676bd03df851c8ba923f2e7c54",
+      "anchored-group.epub": "9ba439a0307938d3562f2064bf7fd035de53f2d60cc603fe35cec88cf526abd0"
+    },
+    "formatRoot": "/private/tmp/apscribe-epub-formats-final-2026-11-27-ZBfF8i",
+    "earlierReaderFormatRoot": "/private/tmp/apscribe-epub-formats-2026-11-27-69bQ7I",
+    "formatNames": ["TIFF0.epub", "TIFF1.epub", "TIFF2.epub", "WEBP0.epub", "WEBP1.epub", "WEBP2.epub"],
+    "formatSha256": {
+      "TIFF0.epub": "a7d5a441545107320d5f79f22f5432859d0498a822684af29776790a6cb8f81e",
+      "TIFF1.epub": "c0ead319e5b5a770b3d915b51bae2adb1380eb414760211cb89bab35166d6ae1",
+      "TIFF2.epub": "7d317b10f461b2883060035380f7491b070e3b570f1fa2b160e25251ed9f1301",
+      "WEBP0.epub": "a4eb6e513c310818c1fdad14180f94293ef28b1c0df49629c6a5f8bb84982865",
+      "WEBP1.epub": "3e13cadb3453d2f306fe1e1284f888c61b8f839c5e60546841bfdb9e9de4b300",
+      "WEBP2.epub": "16b4d0cc6a56e93a301c18224cdea28e42f0aca969ce7dcb3ad6f699e82471c4"
+    },
+    "validator": "Four exact container packages and six final format packages pass EPUBCheck 5.4.0 with zero fatals/errors/warnings/infos. Adjacent JSON reports are retained.",
+    "finalResourceComparison": "All entries other than content.opf are byte-identical across all six earlier/final format pairs: exact images, CSS, XHTML, navigation, container and mimetype. Only new publication UUID/export timestamp differ. Thus the Qt-baseline-compatible rewrite preserves the reader-reviewed resources; this does not claim a new reader import of the final identifiers.",
+    "diagnostics": "Separate modified minimal/no-style/explicit-colour reader-isolation ZIPs are not production acceptance proofs. The first two diagnostic ZIPs had the mimetype local entry last and are invalid for EPUB acceptance; a corrected minimal ZIP with mimetype first was separately tested. Never treat those diagnostics as passing production exports."
+  },
+  "readerReview": {
+    "environment": "Existing Books 9.0 (6655), temporary official Thorium 3.5.1, macOS 27.0.1 ARM64.",
+    "thoriumContainers": "Exact anchored-group production package visibly shows the rounded coloured/padded/bordered box and semantic table. Actual mouse drag selects the Telugu/Arabic-containing paragraph; captured selected text is exact. Before/group-members/after sequence and next-page continuation inspected. This is a scoped visual/selection sample, not speech or all-reader certification.",
+    "thoriumFormats": "TIFF0 and WEBP2 exact packages open with visible tiny rasters and accessible profile.tiff/profile.webp image descriptions. Pixel/profile fidelity is established by native tests, not by tiny reader thumbnails. TTS stayed off and no reader setting changed.",
+    "books": "Exact container proof exposes full text/table in AX but captured content is blank. Known-good mixed embedded-font proof visibly renders. Removing box styling and reducing to plain English, including a corrected mimetype-first minimal package, still produces a blank captured page. Cause is not established; do not blame box CSS or certify Books visual compatibility. A user visual cross-check is pending to distinguish capture behavior from actual blank rendering.",
+    "settings": "Under explicit user approval, Books Original font was temporarily switched to Avenir Next; captured blank result persisted. Original was restored and verified selected; Bold Text and Customise stayed off. Thorium settings/TTS and VoiceOver were not changed. Only approved synthetic proofs were imported; no existing user books or documents were edited/deleted."
+  },
+  "remaining": [
+    "P7-R01 remains partial: mixed-prose promoted anchors, cross-scope links/notes, complex group effects and wider real-document/native-platform matrix.",
+    "P7-R02 remains partial: the user approved explicit non-text-artwork conversion, but its safe isolated renderer, authoring UI/metadata and full test matrix are not implemented. Story text must never be flattened to close the gate.",
+    "P7-R03 remains partial for compound/dash-dot/custom/segmented merged borders and wider acceptance.",
+    "P7-R04 remains partial for PSD/vector/multipage and TIFF directory/layer conversion, full SLA/reader/native-platform format matrix and codec deployment acceptance. Missing optional codecs produce an explicit conversion failure; a skipped codec test is not a platform pass.",
+    "P7-R05 remains partial for frame rotation/masks/effects and assigned print-colour policy. The grayscale/alpha fix improves the common conversion path but does not close this gate.",
+    "P7-R06 remains partial for advanced cap styles/indents/list/anchor combinations and broader typography/list/tab CSS.",
+    "Books blank/capture ambiguity remains open. All fixed-layout, native Windows/Linux runtime and final production/phase acceptance gates remain separate."
+  ],
+  "publication": "Local source/tests/docs and temporary test build only. No commit, push, CI, release, version/dependency update, font installation or installed-app replacement. GPL notices and unrelated dirty work preserved."
+}

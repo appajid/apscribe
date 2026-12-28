@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "status": "diagnostic-controls-complete-production-unchanged",
+  "scope": "Four synthetic EPUB variants isolate first-letter text-node boundaries and an authored heading font-size base. No proposed wrapper has been adopted.",
+  "source": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-standalone.epub",
+  "sourceSha256": "01e91413866cefd8c5846e3978f7d6cb7348ecc6371e7747f647af69f064352c",
+  "productionChanged": false,
+  "controls": [
+    {
+      "variant": "control",
+      "title": "Apscribe Initial Selection control",
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/dropcap-selection-controls/control.epub",
+      "sha256": "38035991147ccdc68bfb92edeaf7d74e3e5e65f367656bda3dbd0b2b4176bbfc",
+      "validationLog": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/dropcap-selection-controls/control-epubcheck.log",
+      "observations": {
+        "visual": "Unchanged large heading initial and surrounding text; double-click highlights initial plus remaining word.",
+        "axHeading": "Opening",
+        "axSelectedText": "Openin",
+        "acceptedFix": false
+      }
+    },
+    {
+      "variant": "letter-span",
+      "title": "Apscribe Initial Selection letter-span",
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/dropcap-selection-controls/letter-span.epub",
+      "sha256": "b470ec0aa952a7e5dce5a4c3f81e3f39eb059bd0b71689e094f31d32e85d6efe",
+      "validationLog": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/dropcap-selection-controls/letter-span-epubcheck.log",
+      "observations": {
+        "visual": "Appearance unchanged; whole word still highlights.",
+        "axHeading": "pening (initial omitted)",
+        "axSelectedText": null,
+        "acceptedFix": false,
+        "reason": "Single-initial inline span worsens exposed heading text; do not ship."
+      }
+    },
+    {
+      "variant": "word-span",
+      "title": "Apscribe Initial Selection word-span",
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/dropcap-selection-controls/word-span.epub",
+      "sha256": "f5d95c29c25a074fb277acc285df64c442086c04a2b98e0963a8d30580e6df09",
+      "validationLog": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/dropcap-selection-controls/word-span-epubcheck.log",
+      "observations": {
+        "visual": "Appearance unchanged; whole word highlights.",
+        "axHeading": "Opening",
+        "axSelectedText": "Openin",
+        "acceptedFix": false
+      }
+    },
+    {
+      "variant": "paragraph-base-size",
+      "title": "Apscribe Initial Selection paragraph-base-size",
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/dropcap-selection-controls/paragraph-base-size.epub",
+      "sha256": "655c33cb25a5111d69d6d4ea2ce4b255bb9ddf9e6f00b02e1655ec49927b2761",
+      "validationLog": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/dropcap-selection-controls/paragraph-base-size-epubcheck.log",
+      "observations": {
+        "visual": "Explicit12pt heading font base reduces the initial relative to the unchanged text, without changing source text or first-letter CSS.",
+        "axHeading": "Opening",
+        "axSelectedText": "Openin",
+        "acceptedFix": false,
+        "reason": "Separates a heading font-base fidelity issue from unresolved AX selection. Font size alone does not fix selection."
+      }
+    }
+  ],
+  "inference": "Original heading font size exists on its child character span (12pt) but not on h1. Relative first-letter/line metrics can therefore use the reader heading base. The explicit-font-base control visibly corrects that scale boundary; a bounded model/adapter/writer fix must still be implemented and tested before claiming fidelity.",
+  "unresolved": "Actual clipboard contents, VoiceOver and specialist script approval were not tested. AX-selected-text mismatch is not proven source/copy corruption. Keep RFL23partial and reject ineffective inline-span wrappers.",
+  "next": "Trace authored paragraph font-size bases through body/heading, promoted fragments, table cells and notes; apply only with appearance preservation. Validate bounds/opt-out/source state and reader output before any completion tick.",
+  "readerSafety": "Only synthetic local controls imported to temporary Thorium. No preferences, VoiceOver/TTS, clipboard, annotations, external links or personal books changed. Reader returned to bookshelf.",
+  "localOnly": true
+}

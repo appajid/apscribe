@@ -280,6 +280,46 @@
     </layout>
    </item>
    <item>
+    <widget class="QGroupBox" name="epubTableGroup">
+     <property name="title"><string>EPUB table semantics</string></property>
+     <layout class="QFormLayout" name="epubTableForm">
+      <item row="0" column="0"><widget class="QLabel" name="epubHeaderColumnsLabel">
+       <property name="text"><string>Row-header columns</string></property>
+       <property name="buddy"><cstring>epubHeaderColumnsSpin</cstring></property>
+      </widget></item>
+      <item row="0" column="1"><widget class="QSpinBox" name="epubHeaderColumnsSpin">
+       <property name="maximum"><number>100</number></property>
+       <property name="specialValueText"><string>None</string></property>
+       <property name="toolTip"><string>Number of leading logical columns that label each row. In RTL tables these appear on the right. Header rows are configured in the table style. Merged cells cannot cross the header/data boundary. EPUB semantics only; print layout remains unchanged.</string></property>
+      </widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="epubArtworkGroup">
+     <property name="title"><string>EPUB artwork</string></property>
+     <layout class="QVBoxLayout" name="epubArtworkLayout">
+      <item><widget class="QCheckBox" name="epubArtworkCheck">
+       <property name="text"><string>Convert this artwork to an image</string></property>
+       <property name="toolTip"><string>Explicit EPUB-only conversion of this closed shape. Text frames, tables and whole groups are never flattened. Supported gradients, mesh/hatch/pattern fills, gradient/pattern masks, borders, filled-shape shadows and isolated blend modes become sRGB PNG. Cached pattern tiles cannot recover missing source detail; page-backdrop blends and print proofing are not reproduced. Review resolution and contrast. Native artwork and print/PDF output remain unchanged.</string></property>
+      </widget></item>
+      <item><widget class="QWidget" name="epubArtworkFields"><layout class="QFormLayout" name="epubArtworkForm">
+       <property name="rowWrapPolicy"><enum>QFormLayout::WrapLongRows</enum></property>
+       <property name="fieldGrowthPolicy"><enum>QFormLayout::AllNonFixedFieldsGrow</enum></property>
+       <item row="0" column="0"><widget class="QLabel" name="epubArtworkAltLabel"><property name="text"><string>Description</string></property><property name="buddy"><cstring>epubArtworkAltEdit</cstring></property></widget></item>
+       <item row="0" column="1"><widget class="QLineEdit" name="epubArtworkAltEdit"><property name="maxLength"><number>16384</number></property><property name="placeholderText"><string>Describe the artwork</string></property><property name="accessibleName"><string>EPUB artwork description</string></property></widget></item>
+       <item row="1" column="0"><widget class="QLabel" name="epubArtworkLanguageLabel"><property name="text"><string>Language</string></property><property name="buddy"><cstring>epubArtworkLanguageEdit</cstring></property></widget></item>
+       <item row="1" column="1"><widget class="QLineEdit" name="epubArtworkLanguageEdit"><property name="placeholderText"><string>Inherit publication</string></property><property name="maxLength"><number>255</number></property><property name="toolTip"><string>Description language, for example te or ar. It does not change the language of surrounding text.</string></property></widget></item>
+       <item row="2" column="0" colspan="2"><widget class="QCheckBox" name="epubArtworkDecorativeCheck"><property name="text"><string>Decorative artwork</string></property><property name="toolTip"><string>Clear the description and language first. Decorative artwork has empty alt text and is skipped by assistive technology.</string></property></widget></item>
+       <item row="3" column="0"><widget class="QLabel" name="epubArtworkDpiLabel"><property name="text"><string>Resolution</string></property><property name="buddy"><cstring>epubArtworkDpiSpin</cstring></property></widget></item>
+       <item row="3" column="1"><widget class="QSpinBox" name="epubArtworkDpiSpin"><property name="minimum"><number>72</number></property><property name="maximum"><number>600</number></property><property name="value"><number>144</number></property><property name="suffix"><string> DPI</string></property><property name="toolTip"><string>Export resolution only. The maximum is 8192 pixels per side and 16 million pixels total. Higher resolution cannot preserve text as text inside artwork; text objects are never eligible for conversion.</string></property></widget></item>
+       <item row="4" column="0"><widget class="QLabel" name="epubArtworkWidthLabel"><property name="text"><string>Reader width</string></property><property name="buddy"><cstring>epubArtworkWidthSpin</cstring></property></widget></item>
+       <item row="4" column="1"><widget class="QSpinBox" name="epubArtworkWidthSpin"><property name="minimum"><number>0</number></property><property name="maximum"><number>100</number></property><property name="specialValueText"><string>Auto</string></property><property name="suffix"><string>%</string></property></widget></item>
+      </layout></widget></item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <layout class="QHBoxLayout" name="epubImageAltLayout">
      <item>
       <widget class="QLabel" name="epubImageAltLabel">
@@ -291,13 +331,24 @@
      <item>
       <widget class="QLineEdit" name="epubImageAltEdit">
        <property name="toolTip">
-        <string>Describe the image for ebook readers. Alt text is required for EPUB export unless the image is explicitly decorative; it is not a visible caption.</string>
+        <string>Optional description for ebook readers; not a visible caption. If blank, EPUB uses the linked filename and reports an accessibility warning, without blocking export. Existing descriptions and explicit decorative roles take precedence.</string>
        </property>
        <property name="placeholderText">
         <string>Alt text for this image</string>
        </property>
       </widget>
      </item>
+   </layout>
+  </item>
+  <item>
+   <layout class="QHBoxLayout" name="epubImageLanguageLayout">
+    <item><widget class="QLabel" name="epubImageLanguageLabel"><property name="text"><string>Description language</string></property><property name="buddy"><cstring>epubImageLanguageEdit</cstring></property></widget></item>
+    <item><widget class="QLineEdit" name="epubImageLanguageEdit">
+     <property name="accessibleName"><string>EPUB image description language</string></property>
+     <property name="placeholderText"><string>Inherit publication language</string></property>
+     <property name="toolTip"><string>Language tag for this image description, for example te for Telugu, ar for Arabic or en-US. Leave empty to inherit the publication language. This labels the entire description, not the surrounding story or caption. For a Telugu description in an English book, choose te; language is never guessed from the text.</string></property>
+     <property name="maxLength"><number>255</number></property>
+    </widget></item>
    </layout>
   </item>
   <item>
@@ -387,7 +438,7 @@
      <item>
       <widget class="QSpinBox" name="epubImageWidthSpin">
        <property name="toolTip">
-        <string>Optional figure width as a percentage of the EPUB reading area. Auto keeps the reader default. Frame crop is a separate opt-in choice; rotation is not reproduced.</string>
+        <string>Optional figure width as a percentage of the EPUB reading area. Auto keeps the reader default. Frame crop is a separate opt-in choice; page placement is not reproduced.</string>
        </property>
        <property name="specialValueText">
         <string>Auto</string>
@@ -405,7 +456,7 @@
    <item>
     <widget class="QCheckBox" name="epubImageFrameCropCheck">
      <property name="toolTip">
-      <string>Use the exact visible crop of a plain rectangular linked PNG frame when it aligns to whole source pixels. Unsupported transforms block EPUB export instead of being approximated.</string>
+      <string>Export the visible image crop as sRGB PNG, including bounded closed frame paths and frame rotation, image offsets, scaling, flips, rotation and clipping paths. Linear/radial alpha and luminance masks and bounded invert, grayscale, brightness, contrast, posterize and blur effects are supported. Untagged sources are assumed sRGB; fractional transforms are resampled. Frame decoration, page placement, print proof/assigned colour settings, pattern masks and other effects are not copied. Prepare an export image for unsupported effects.</string>
      </property>
      <property name="text">
       <string>Use image frame crop in EPUB</string>

@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "applicationVersion": "2.0.1",
+  "evidence": "E70",
+  "slice": "RFL-48",
+  "parent": "P7-R04",
+  "scope": "Bounded flattened untagged PSD v1 mode9, three-channel8bit Lab, raw/PackBits-RLE to sRGB EPUB PNG. Not tagged Lab ICC, layered/high-depth/extra-channel/ZIP/PSB or general colour/PSD/P7-R04/Phase7 completion.",
+  "implementation": [
+    "Recognize three-channel8bit mode9 and retain original interleaved L/a/b bytes in a dedicated result, never attach a Lab profile to RGB-expanded samples. Ready/dimension checks cover that separate storage. Reuse existing per-plane raw/PackBits row parser and input/pixel/resource/section bounds.",
+    "Convert TYPE_Lab_8 through standard D50 Lab4 to sRGB RGB8, relative-colorimetric intent, noBPC/noOptimization, export-local LittleCMS context/RAII handles. No document CMS, global transform cache, image preview or source mutation. Out-of-sRGB colours use the transform gamut clipping; not a soft-proof/print simulation.",
+    "Add psd-lab-conversion notice at page/inline/group image locations; retain alt/caption/crop/effects/semantic pipeline. Reject any embedded ICC in Lab mode, including an actual valid matching CMM-generated Lab profile, rather than ignoring it or guessing its interpretation. No new user document attribute/schema, dependency/version, editor-importer or global setting change.",
+    "Authored byte patterns include neutral black/near-black/mid/white, chroma variation and source-replacement extreme cases. New24linked/embedded/raw-RLE/full-crop/standalone-inline-group contexts are exercised before/after SLA reopen. Tests do not feed malformed PSD into the legacy importer."
+  ],
+  "bounds": {
+    "maxInputBytes": 134217728,
+    "maxPixels": 16000000,
+    "maxSide": 30000,
+    "totalResourceBytes": 4194304,
+    "source": "PSD v1,depth8,mode9,exactly3channels,empty colour-mode data,empty layer/mask data (or existing8zero-byte form),raw or bounded PackBits rows only",
+    "samples": "Exactly width*height*3 interleaved original bytes; L maps0..255 to0..100, a/b map0..255 to-128..127; no alpha or invented embedded profile",
+    "otherBounds": "Prior RGB/indexed/Gray1MiB andCMYK2MiB profile limits,4096resources/tags and existing policies unchanged"
+  },
+  "verification": {
+    "build": {
+      "status": "passed",
+      "scope": "Final all-target Mac build and temporary stage install; six source files changed, eight-source tested snapshot; main installed app untouched.",
+      "log": "/private/tmp/apscribe-epub-lab-mode-2026-11-30-yAR1lm/app-build.log"
+    },
+    "decoder": {
+      "passed": 833,
+      "failed": 0,
+      "milliseconds": 454,
+      "scope": "Prior820 rows retained plus12Lab width/raw-RLE rows and one Lab policy method. Exact original interleaved samples/dimensions/source bytes; no RGB image/ICC mislabelling. Every prefix of selected Lab raw/RLE fixtures; channel/depth/profile/layer/trailing-data guards.4000newLab plus52000retained deterministic source/policy mutations.",
+      "log": "/private/tmp/apscribe-epub-lab-mode-2026-11-30-yAR1lm/decoder-tests.log"
+    },
+    "sanitizers": {
+      "passed": 833,
+      "failed": 0,
+      "milliseconds": 1679,
+      "scope": "Standalone Clang ASan/UBSan decoder/policy suite,56000deterministic mutations, no diagnostics. Qt/CMM internals uninstrumented,leaks off; not exhaustive fuzzing/security certification.",
+      "log": "/private/tmp/apscribe-epub-lab-mode-2026-11-30-yAR1lm/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 367,
+      "failed": 0,
+      "milliseconds": 47154,
+      "contexts": 360,
+      "newLabModeContexts": 24,
+      "priorContexts": 336,
+      "scope": "24newLab raw/RLE x linked/embedded x standalone/inline/group x full/crop before/after SLA reopen. Six direct raw/RLE/source-replacement/chroma-extreme cases and a valid matching tagged-Lab rejection inside existing guard, not extra QtTest rows. Six additional malformed Lab cases give located errors. Original source/cache/owner text/geometry/attributes/dirty/no-overwrite invariants pass.",
+      "oracle": "Original authored Lab samples decoded to physical double L=100*byte/255,a=byte-128,b=byte-128 and converted separately toRGB16; compare RGB8 within1code/channel. Reference uses same LittleCMS, so encoding/precision/plumbing evidence, not independent colour science. Neutral samples also match independent L*→Y→sRGB math within1code/channel. Same filename/source replacement changes output without refreshing cached preview; raw/RLE agree.",
+      "log": "/private/tmp/apscribe-epub-lab-mode-2026-11-30-yAR1lm/native-verified.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 0.5,
+      "scope": "Qt-only portable suite rebuilt/run on Mac; no new dependency. Native Windows/Linux and other Qt/OS runtimes not certified.",
+      "log": "/private/tmp/apscribe-epub-lab-mode-2026-11-30-yAR1lm/portable-tests.log"
+    },
+    "fullMac": {
+      "passed": 138,
+      "failed": 0,
+      "seconds": 689.6,
+      "scope": "Complete configured suite, original limits/assertions after current Java validation finished.",
+      "log": "/private/tmp/apscribe-epub-lab-mode-2026-11-30-yAR1lm/full-mac.log"
+    },
+    "packages": {
+      "checked": 720,
+      "failed": 0,
+      "currentEpubcheckRuns": 48,
+      "unchangedPreviouslyValidatedPayloads": 672,
+      "validator": "EPUBCheck5.4.0",
+      "jarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93",
+      "completePayloadReopenPairs": 360,
+      "scope": "All48newLab-mode EPUBs pass current validator without messages.672prior complete normalized payloads match retained validated baselines with recursive archive/report/provenance checks. NOT720fresh validator runs. Unique names,physical-first stored mimetype,XML,current UTC time checked on all720; only OPF modification timestamp normalized.",
+      "ledger": "/private/tmp/apscribe-epub-lab-mode-2026-11-30-yAR1lm/proofs/validation.json",
+      "baselineLedger": "/private/tmp/apscribe-epub-gray-parametric-2026-11-30-Usd29x/proofs/validation.json"
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "47/48",
+      "phase": "19/44",
+      "books": "7/10",
+      "scope": "Tick RFL-48 only. All six P7-R01–R06/RFL-23 remain partial; declaredComplete=false. Earlier evidence/gate/reader/slice records preserved.",
+      "log": "/private/tmp/apscribe-epub-lab-mode-2026-11-30-yAR1lm/checklist-final.log"
+    }
+  },
+  "reader": {
+    "name": "Thorium3.5.1 temporary official app",
+    "proofRoot": "/private/tmp/apscribe-epub-lab-mode-2026-11-30-yAR1lm/proofs",
+    "settings": "DEFAULT font100%,neutral paginated retained. No VoiceOver/TTS/preferences/clipboard/annotations/user books used or changed. Returned to bookshelf.",
+    "samples": [
+      {
+        "file": "lab-mode-rle0-embedded0-scope0-profile0-crop0-pass1.epub",
+        "observed": "Linked raw Lab full colour pattern,caption,Before/image/After render; exact After selection verified."
+      },
+      {
+        "file": "lab-mode-rle1-embedded1-scope1-profile0-crop1-pass1.epub",
+        "observed": "Embedded RLE Lab crop,caption and inline anchor order render; exact After selection verified."
+      },
+      {
+        "file": "lab-mode-rle1-embedded1-scope2-profile0-crop0-pass1.epub",
+        "observed": "Embedded RLE grouped Lab image/caption/group text/After order render; exact selectable and continuation After selection verified."
+      }
+    ],
+    "limits": "Three synthetic19x11/full and10x7/crop structural proofs,not calibrated display/colour or measured corpus. No Books/AT/older-macOS/native Windows/Linux certification."
+  },
+  "sourceUse": {
+    "adobe": "https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/",
+    "adobeModes": "https://helpx.adobe.com/photoshop/desktop/adjust-color/choose-colors/color-modes-in-photoshop.html",
+    "cmm": "https://raw.githubusercontent.com/mm2/Little-CMS/master/src/cmspack.c",
+    "scope": "Primary format/colour-component/CMM packing facts inspected; existing native importer also uses standard Lab interpretation. Installed dependency retained (not upgraded to upstream master). No third-party implementation/profile/artwork copied."
+  },
+  "profiles": [
+    {
+      "file": "resources/profiles/ISOcoated_v2_300_bas.icc",
+      "bytes": 1052612,
+      "sha256": "b424c77f40c3423c925536f8ae08634985ccd0fe80eb253d5d229197ded7e886",
+      "notice": "resources/profiles/ISOcoated_v2_300_bas.txt",
+      "noticeSha256": "5fb00845e419b9a456d8febbb3977a369e01959f56e62004b3b95307384e2452",
+      "credit": "Copyright 2007–2010 basICColor GmbH; bundled zlib/libpng notice preserved."
+    },
+    {
+      "file": "resources/profiles/GenericCMYK.icm",
+      "bytes": 225824,
+      "sha256": "110f20b80a4b04614a1f340c2134770bfe9e70dc5287d8d8195c4308850c023d",
+      "notice": "resources/profiles/GenericCMYK.txt",
+      "noticeSha256": "d2bdd1cbe5ae4d83e0b7461fdac0e7486a137f71212a69ac7aec45550f70a7ab",
+      "credit": "Graeme Gill/Argyll CMS; repository documents public domain and generic/not exacting colour precision."
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp"
+  ],
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "92a3725d37183859da9cb6693cfb0d1b095c3e938a71d60db0f9bb0e74fc47e1",
+    "scribus/epubdocument.h": "d977e339903427fbe9a3ddc0707c4636562a5aaa970e1f49bafdd6b11efa227d",
+    "scribus/epubpsd.h": "b21eab86441f6c087a5edbf592714ed6431aea6f32eab84eefb5ce479710987e",
+    "scribus/tests/epubpsdfixture.h": "b07e7a0d582dc0099a4eda15d06b14ce0c8577045d3d347cc715d482f6d88c2f",
+    "scribus/tests/epubpsdtests.cpp": "5995d77b19f63415b60c2a14ec41323d79f33d01b89f44515cd69dbf216c22a7",
+    "scribus/tests/testWorkspaceVerification.cpp": "22079d01daa1de3f91ff86d62487c54c123f6cb38775e5875df21d4499f52dc2",
+    "scribus/tests/testWorkspaceVerification.h": "a295f6e89155536eca44824f0672accbe34997bd0f723d7180c76622b618c0de",
+    "scribus/tests/CMakeLists.txt": "c33d3c2d580ed1f15b58fd48a318b66ca96e1c251ca351858094c71d070f55ca"
+  },
+  "sourceSnapshot": "/private/tmp/apscribe-epub-lab-mode-2026-11-30-yAR1lm/verified-source",
+  "warnings": "Existing Qt deprecation/deployment,offscreen/font and sandbox-denied character-palette cache warnings remain. Combined workspace_verification_epub passed first run in174.56seconds under its original180second limit; headroom is small, so future coverage growth needs reviewed scheduling/sharding, not an unnoticed timeout increase. No permission expansion or user preference change; olderOS/platform compatibility not certified.",
+  "remaining": "Tagged Lab profiles,broader measured/nonneutral/press/monitor corpus and readers/platforms,other Gray LUT/class/intent/floating paths/conservative reachability exceptions; untagged/oversized/other CMYK; duotone/bitmap/multichannel PSD,extra-alpha/high depths/ZIP/PSB/layered selections/composites,vector/multipage and codec deployment remain open.",
+  "localOnly": "GPL/unrelated dirty work preserved; no commit/push/GitHub/CI/release/version/dependency/system-font or installed-main-app replacement.",
+  "suggestedCommitsOnly": [
+    "EPUB: convert bounded untagged Lab-mode PSD sources to sRGB",
+    "Tests: verify Lab bytes,pixels,preflight and persistent crop/anchor/group output",
+    "Docs: record E70 and tick verified RFL-48 locally"
+  ]
+}

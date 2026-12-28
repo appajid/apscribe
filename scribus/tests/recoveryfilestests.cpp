@@ -22,6 +22,7 @@ class RecoveryFilesTests : public QObject
 private slots:
 	void findsBothRecoveryTypesOnceWithoutScanningSubdirectories();
 	void reportsAsyncResultsOnTheUiThread();
+	void cancellationPreservesRecoveryFiles();
 };
 
 void RecoveryFilesTests::findsBothRecoveryTypesOnceWithoutScanningSubdirectories()
@@ -88,6 +89,38 @@ void RecoveryFilesTests::reportsAsyncResultsOnTheUiThread()
 	loop.exec();
 	QVERIFY(called);
 	QCOMPARE(files, QStringList({ path }));
+}
+
+void RecoveryFilesTests::cancellationPreservesRecoveryFiles()
+{
+	QTemporaryDir directory;
+	QVERIFY(directory.isValid());
+	const QString path = QDir(directory.path()).filePath("book_autosave_123.sla");
+	QFile file(path);
+	QVERIFY(file.open(QIODevice::WriteOnly));
+	const QByteArray content("Recovery must remain untouched");
+	QCOMPARE(file.write(content), qint64(content.size()));
+	file.close();
+	auto cancelled = std::make_shared<std::atomic_bool>(true);
+	QVERIFY(RecoveryFiles::find({directory.path()}, cancelled).isEmpty());
+	QObject receiver;
+	QEventLoop loop;
+	int callbacks = 0;
+	QStringList result;
+	auto request = RecoveryFiles::findAsync({directory.path()}, &receiver, [&](QStringList found) {
+		++callbacks;
+		result = std::move(found);
+		loop.quit();
+	});
+	// Even a worker that has already enumerated the file must not publish
+	// recovery results after the UI chooses to skip it.
+	request->store(true);
+	QTimer::singleShot(5000, &loop, &QEventLoop::quit);
+	loop.exec();
+	QCOMPARE(callbacks, 1);
+	QVERIFY(result.isEmpty());
+	QVERIFY(file.open(QIODevice::ReadOnly));
+	QCOMPARE(file.readAll(), content);
 }
 
 QTEST_GUILESS_MAIN(RecoveryFilesTests)

@@ -37,9 +37,18 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Install Linux image test dependency
+      - name: Install Linux image test dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libtiff-dev
+        run: sudo apt-get update && sudo apt-get install -y libtiff-dev zlib1g-dev
+
+      - name: Prepare Windows zlib test dependency
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vcpkg = Join-Path $env:VCPKG_INSTALLATION_ROOT 'vcpkg.exe'
+          & $vcpkg install zlib:x64-windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          (Join-Path $env:VCPKG_INSTALLATION_ROOT 'installed\x64-windows\bin') | Add-Content -LiteralPath $env:GITHUB_PATH
 
       - name: Install Qt
         if: runner.os != 'Windows'
@@ -70,7 +79,16 @@ jobs:
           key: qt-6.11.2-msvc2022-x64-20260813-v1
 
       - name: Configure portable tests
+        if: runner.os != 'Windows'
         run: cmake -S ci/portable -B build/portable -DCMAKE_BUILD_TYPE=Release
+
+      - name: Configure Windows portable tests
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $toolchain = Join-Path $env:VCPKG_INSTALLATION_ROOT 'scripts\buildsystems\vcpkg.cmake'
+          cmake -S ci/portable -B build/portable -DCMAKE_BUILD_TYPE=Release "-DCMAKE_TOOLCHAIN_FILE=$toolchain" -DVCPKG_TARGET_TRIPLET=x64-windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build portable tests
         run: cmake --build build/portable --config Release --parallel 4

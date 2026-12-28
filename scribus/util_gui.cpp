@@ -82,7 +82,8 @@ void drawPointerHandle(QPainter *painter, QPointF pointer, qreal width, QColor b
 
 void drawSelectionHandle(QPainter *painter, QPointF point, QPen pen, qreal scaleFactor, bool isActive)
 {
-	QRectF handleRect(0, 0, 6 / scaleFactor, 6 / scaleFactor);
+	// Upstream PR #213 (D1ll1ng): keep handles legible at every zoom level.
+	QRectF handleRect(0, 0, 10 / scaleFactor, 10 / scaleFactor);
 	handleRect.moveCenter(point);
 
 	QBrush b = QBrush( (isActive) ? pen.color() : Qt::white );

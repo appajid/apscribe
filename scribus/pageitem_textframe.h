@@ -51,6 +51,7 @@ class SCRIBUS_API PageItem_TextFrame : public PageItem
 public:
 	PageItem_TextFrame(ScribusDoc *pa, double x, double y, double w, double h, double w2, const QString& fill, const QString& outline);
 	PageItem_TextFrame(const PageItem & p);
+	PageItem_TextFrame(const PageItem & p, ScribusDoc* snapshotDocument);
 	~PageItem_TextFrame();
 
 	void init();
@@ -84,6 +85,8 @@ public:
 	int anchoredObjectAtCanvas(const QPointF& canvasPoint, int* storyPosition = nullptr);
 	PageItem* selectedAnchoredObject() const;
 	PageItem* selectedAnchoredImage() const;
+	// Actual painted transform of one laid-out occurrence (not its resource).
+	bool anchoredObjectTransform(int position, QTransform& objectToCanvas, QTransform* frameToCanvas = nullptr) const;
 
 	void clearContents() override;
 	void truncateContents() override;
@@ -161,6 +164,7 @@ private:
 	QRectF anchorHorizontalReferenceRect(const AnchorPosition& anchor, const QPointF& anchorPoint, const QRectF& columnRect) const;
 	QRectF anchorVerticalReferenceRect(const AnchorPosition& anchor, const QRectF& paragraphRect) const;
 	QRectF pageRectInFrameCoordinates(int pageIndex) const;
+	QTransform anchorFrameToCanvas() const;
 	QRectF spreadRectInFrameCoordinates(int pageIndex) const;
 
 	QHash<int, QRectF> m_anchoredObjectRects;

@@ -4,6 +4,7 @@ to the COPYING file provided with the program.
 */
 #include <QDomDocument>
 #include <QFile>
+#include <QImage>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -17,6 +18,7 @@ to the COPYING file provided with the program.
 #include "scribus.h"
 #include "scribuscore.h"
 #include "scribusdoc.h"
+#include "scpattern.h"
 
 namespace
 {
@@ -175,6 +177,56 @@ void TestSLALoadValidation::validDocuments()
 	frame->layout();
 	QCOMPARE(frame->itemText.charStyle(0).fontSize(), 180.0);
 	QCOMPARE(readBytes(path), original);
+}
+
+void TestSLALoadValidation::patternMirrors_data()
+{
+	QTest::addColumn<int>("format");
+	QTest::addColumn<int>("fillFlags");
+	QTest::addColumn<int>("strokeFlags");
+	QTest::addColumn<bool>("compressed");
+	for (int format : {FORMATID_SLA150EXPORT, FORMATID_SLA170EXPORT, FORMATID_CURRENTEXPORT})
+		for (int fillFlags = 0; fillFlags < 4; ++fillFlags)
+			for (int strokeFlags = -1; strokeFlags < 4; ++strokeFlags)
+				for (bool compressed : {false,true})
+					QTest::newRow(qPrintable(QString("format%1-fill%2-stroke%3-gzip%4").arg(format).arg(fillFlags).arg(strokeFlags).arg(compressed)))
+						<< format << fillFlags << strokeFlags << compressed;
+}
+
+void TestSLALoadValidation::patternMirrors()
+{
+	QFETCH(int, format);
+	QFETCH(int, fillFlags);
+	QFETCH(int, strokeFlags);
+	QFETCH(bool, compressed);
+	auto* doc = fixtureDocument(); QVERIFY(doc);
+	QTemporaryDir directory; QVERIFY(directory.isValid());
+	QImage tile(4,4,QImage::Format_ARGB32_Premultiplied); tile.fill(Qt::blue);
+	const auto tilePath = directory.filePath("tile.png"); QVERIFY(tile.save(tilePath));
+	ScPattern pattern(doc); pattern.setPattern(tilePath); QVERIFY(pattern.items.size() == 1);
+	pattern.items.first()->makeImageInline(); pattern.createPreview(); doc->docPatterns.insert("Mirror tile",pattern);
+	auto* frame = textFrame(doc); QVERIFY(frame);
+	frame->GrType = Gradient_Pattern; frame->setPattern("Mirror tile");
+	frame->setPatternFlip(fillFlags & 1, fillFlags & 2);
+	if (strokeFlags >= 0) {
+		frame->setStrokePattern("Mirror tile");
+		frame->setStrokePatternFlip(strokeFlags & 1, strokeFlags & 2);
+	}
+	frame->setMaskType(GradMask_Pattern); frame->setPatternMask("Mirror tile");
+	frame->setMaskFlip(!(fillFlags & 1), !(fillFlags & 2));
+	const auto saved = directory.filePath(compressed ? "mirrors.sla.gz" : "mirrors.sla");
+	auto* window = ScCore->primaryMainWindow(); QVERIFY(window->DoFileSave(saved,nullptr,format));
+	const auto original = readBytes(saved); QVERIFY(!original.isEmpty());
+	closeDocuments(); QVERIFY(window->loadDoc(saved));
+	frame = textFrame(window->doc); QVERIFY(frame);
+	bool x = false, y = false;
+	frame->patternFlip(x,y); QCOMPARE(x, bool(fillFlags & 1)); QCOMPARE(y, bool(fillFlags & 2));
+	frame->strokePatternFlip(x,y);
+	QCOMPARE(x, strokeFlags >= 0 && bool(strokeFlags & 1));
+	QCOMPARE(y, strokeFlags >= 0 && bool(strokeFlags & 2));
+	frame->maskFlip(x,y); QCOMPARE(x, !(fillFlags & 1)); QCOMPARE(y, !(fillFlags & 2));
+	QCOMPARE(frame->itemText.text(0,frame->itemText.length()),QString("Preserve this text") + SpecialChars::PARSEP);
+	QCOMPARE(readBytes(saved),original);
 }
 
 void TestSLALoadValidation::rejectsAndRecovers_data()

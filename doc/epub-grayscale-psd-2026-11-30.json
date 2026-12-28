@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "applicationVersion": "2.0.1",
+  "evidence": "E61",
+  "slice": "RFL-39",
+  "parent": "P7-R04",
+  "scope": "Bounded flattened one-channel 8-bit untagged grayscale PSD v1 raw/PackBits-RLE conversion to neutral RGB PNG under the declared sRGB assumption. Not Gray ICC/print dot-gain, layered PSD or P7-R04/Phase 7 completion.",
+  "implementation": [
+    "Extend the existing export-local source-byte decoder to one-channel grayscale mode 1. Expand each gray sample to equal R/G/B; retain the existing declared sRGB assumption and shared crop/effect/PNG/semantic-image pipeline. No optional codec, new library/dependency, native-importer rewrite or application version change.",
+    "Profile-tagged grayscale is rejected, including an RGB profile attached to gray data. Gray ICC/print dot-gain transfer functions are not relabelled or guessed. One-channel/8-bit/version-1/raw-or-RLE/empty-mode-and-layer requirements and all previous byte/dimension/resource/row-work bounds remain enforced.",
+    "Emit the source-located psd-gray-assumption warning for standalone, inline and anchored-group grayscale images. Classification follows the actual inspected source bytes, not cached editor metadata. Both stale RGB-preview/gray-source and gray-preview/RGB-source replacement directions are regression tested without refreshing the preview.",
+    "Preserve linked/embedded sources, frame crop, caption/description, owner/group selectable text, geometry, image offsets/scale, source cache and document state across extraction and SLA reopen. No source text/table rasterization or source overwrite.",
+    "Other colour modes, Gray ICC/print dot-gain, alpha/extra channels, higher depth, ZIP/prediction, PSB, layered/custom selections and vector/multipage conversion remain pending. This adds only the untagged grayscale subset to E60 RGB support."
+  ],
+  "bounds": {
+    "inputBytes": 134217728,
+    "sourcePixels": 16000000,
+    "maximumSide": 30000,
+    "resourceBytes": 4194304,
+    "resources": 4096,
+    "iccBytes": 1048576,
+    "rleRowBytes": "At most 2 * width + 2; every row must expand to exactly width. Noncanonical excessive no-ops require a prepared copy.",
+    "globalSettings": "No process-wide QImageReader allocation limit or colour-management settings changed."
+  },
+  "verification": {
+    "build": "Complete all-target Mac build and temporary stage install passed on the final eight-file snapshot. Main installed application unchanged.",
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "38/39",
+      "phase": "19/44",
+      "books": "7/10",
+      "parents": "All six P7-R01–R06 and RFL-23 remain partial; declaredComplete=false.",
+      "audit": "Prior gate/slice/reader statuses and evidence preserved; only RFL-39 newly completed. Eight tested source/test hashes and scoped whitespace reviewed.",
+      "log": "/private/tmp/apscribe-epub-gray-psd-2026-11-30-N1mzLE/checklist-final.log"
+    },
+    "decoder": {
+      "passed": 56,
+      "failed": 0,
+      "scope": "36 retained RGB and 12 grayscale width/compression rows; grayscale profile/channel policy, resource/header/row bounds, all truncations and 8000 deterministic mutations across both modes and compressions. Mutation smoke, not exhaustive fuzzing/security certification."
+    },
+    "sanitizers": {
+      "passed": 56,
+      "failed": 0,
+      "milliseconds": 143,
+      "instrumentation": "Clang address and undefined-behaviour sanitizers on Debug standalone decoder; same truncation/8000-mutation cases, no diagnostics.",
+      "limits": "Qt frameworks uninstrumented; ASAN_OPTIONS=detect_leaks=0. Not exhaustive fuzzing/security certification.",
+      "log": "/private/tmp/apscribe-epub-gray-psd-2026-11-30-N1mzLE/sanitized-final.log"
+    },
+    "native": {
+      "passed": 76,
+      "failed": 0,
+      "milliseconds": 7561,
+      "contexts": 72,
+      "rgbContexts": 48,
+      "grayscaleContexts": 24,
+      "guardCases": "Ten retained RGB malformed/custom-selection assertions; six grayscale malformed cases and two stale-cache/source replacement directions within guard methods (not extra QtTest rows).",
+      "log": "/private/tmp/apscribe-epub-gray-psd-2026-11-30-N1mzLE/native-verified.log",
+      "matrix": "Raw/RLE x linked/embedded x standalone/inline/anchored-group x full-source/crop; untagged gray plus retained untagged/Display-P3 RGB. Each exports before and after SLA reopen.",
+      "oracles": "Exact authored pixels and independent legacy native pixels for untagged RGB/gray; source bytes/path/embed/cache/attributes/geometry/scale/offset/owner SAX/dirty state/no-overwrite. ICC RGB oracle remains QImage sRGB conversion, not independent colour proof."
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 1.41,
+      "log": "/private/tmp/apscribe-epub-gray-psd-2026-11-30-N1mzLE/portable-final.log",
+      "scope": "Rebuilt portable target suite on Mac, not native Windows/Linux runtime certification."
+    },
+    "fullMac": {
+      "status": "passed",
+      "passed": 138,
+      "failed": 0,
+      "seconds": 752.48,
+      "scope": "Complete configured Mac CTest suite, including final grayscale fixtures and combined native EPUB workspace test (149.85 seconds).",
+      "log": "/private/tmp/apscribe-epub-gray-psd-2026-11-30-N1mzLE/full-mac-verified.log",
+      "excluded": "Earlier full-mac.log was interrupted intentionally before the final source-byte warning fix; not used as passing evidence."
+    },
+    "packages": {
+      "validator": "EPUBCheck 5.4.0, existing checksum-verified temporary runtime",
+      "passed": 144,
+      "failed": 0,
+      "completePayloadReopenPairs": 72,
+      "normalization": "OPF dcterms:modified value only. All resource names and remaining bytes match; physical-first stored mimetype/XML/EPUBCheck checked, no messages.",
+      "ledger": "/private/tmp/apscribe-epub-gray-psd-2026-11-30-N1mzLE/proofs-final/validation.json",
+      "rgbRegression": "All 96 previous E60 complete normalized RGB package payload sets remain unchanged."
+    }
+  },
+  "reader": {
+    "name": "Thorium 3.5.1 temporary official app",
+    "settings": "Existing DEFAULT font, 100%, paginated neutral theme unchanged. No VoiceOver, TTS, clipboard, annotations or user books touched. Returned to bookshelf.",
+    "proofRoot": "/private/tmp/apscribe-epub-gray-psd-2026-11-30-N1mzLE/proofs-final",
+    "samples": [
+      {
+        "file": "gray-rle0-embedded0-scope0-profile0-crop0-pass1.epub",
+        "observed": "Full linked raw grayscale raster, caption/description and Before/image/After flow visible; exact After text selection confirmed."
+      },
+      {
+        "file": "gray-rle1-embedded1-scope1-profile0-crop1-pass1.epub",
+        "observed": "Embedded cropped RLE gray image and caption resolve at the inline anchor. Before/image/caption/After flow visible; exact After selection rechecked after interruption."
+      },
+      {
+        "file": "gray-rle1-embedded1-scope2-profile0-crop0-pass1.epub",
+        "observed": "Embedded RLE grayscale group image/caption and grouped text visible. Exact selectable-word selection passes; forward page shows After continuation and exact After selection passes."
+      }
+    ],
+    "limits": "Tiny 19x11/full and 10x7/crop fixtures enlarged for structural inspection, not resolution/colour proofing. No Books, speech/accessibility, production PSD corpus, Gray ICC/dot-gain, cross-monitor or native Windows/Linux certification."
+  },
+  "source": "https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/",
+  "sourceUse": "Format facts from the official Adobe specification; implementation and synthetic fixtures authored here. No Adobe artwork, icons, plugin or decoder source copied.",
+  "sourceSnapshot": "/private/tmp/apscribe-epub-gray-psd-2026-11-30-N1mzLE/verified-source",
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "8210532d8dbc4db1b1fa5c9db0412e6ca1733408b7303f8fc55ed813872b0515",
+    "scribus/epubdocument.h": "63b17b0e0f184af903e94e3e29542707bf80feac09899f1b759794c42ad49154",
+    "scribus/epubpsd.h": "0beb158870c7f1fad6eddbe206bcad0be50d79fcd9f844095e43e2735dca1a6c",
+    "scribus/tests/epubpsdfixture.h": "83343f7fdc680cafc58bcf4f5a60918793e989f63575654a8d716b21a977e5b7",
+    "scribus/tests/epubpsdtests.cpp": "1ed07c89b5a3daee8eeb21a7f534e4a46f1e78f6271775316610b7fd5b00e7e6",
+    "scribus/tests/testWorkspaceVerification.cpp": "9a724daddcae5779b00aef8aebbd6dd70494c2e42cdf4a3c3e68aef91e004eac",
+    "scribus/tests/testWorkspaceVerification.h": "c5ae6bbbb060d0fbfd4e87c03af0cde672fc96fddb35736f19ffe3c3f514c7c8",
+    "scribus/tests/CMakeLists.txt": "605c2a47fa645ade8d1641caf3e0b091b35f79e1b57f2da57dfe71bc76bc7723"
+  },
+  "suggestedCommitsOnly": [
+    "EPUB: convert bounded untagged grayscale PSD sources with explicit sRGB warning",
+    "Tests: cover gray planes/profile guards, stale cache and persistence",
+    "Docs: record E61 and tick only the verified grayscale PSD slice"
+  ],
+  "publication": "Local only. No commit/push, GitHub write, CI dispatch, release, version/dependency change, system font install or main-app replacement. GPL notices and unrelated dirty work preserved."
+}

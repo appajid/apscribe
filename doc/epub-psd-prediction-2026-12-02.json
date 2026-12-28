@@ -1,0 +1,352 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "applicationVersion": "2.0.1",
+  "evidence": "E77",
+  "slice": "RFL-55",
+  "parent": "P7-R04",
+  "scope": "PSD version1 flattened8bit RGB,Gray,indexed,profile-tagged CMYK and Lab compression3(ZIP with horizontal prediction),plus bounded native composite preview/import. Not16/32bit prediction,layer/extra-alpha support,all PSD/readers/platforms or phase completion.",
+  "implementation": [
+    "After existing exact/checksum-valid bounded zlib expansion,restore each8bit channel scan line with unsigned modulo256 cumulative addition. First sample remains unchanged;reset at width for every row across height*channels. No extra allocation for prediction beyond normal QByteArray ownership detachment.",
+    "Shared undoPrediction8 validates positive width<=30000,positive row count,division-first product bound<=64000000bytes and exact data length before mutation. Invalid arguments leave data untouched. Native and export callers retain existing8bit/base-channel/dimension/profile policies;no guessed high-depth byte shuffling or alpha semantics.",
+    "Native composite decoder and export source decoder both route compression3 through the shared helper. Compression2 is unchanged;raw/RLE interpretation and selected ICC/colour conversion remain. Source/profile/cache/document state unchanged.",
+    "Fixture prediction uses differences of original adjacent samples,not the production cumulative decoder. Hand-authored overflow/underflow/high-bit/reset/width-one vectors provide an independent byte oracle;COW aliases remain unchanged. Exact64million-byte boundary and overflow-safe bad dimensions tested.",
+    "Existing unsupported-compression negative cases formerly using a structurally valid stream tagged3 now use unknown4/5. Compression3 has explicit positive predicted fixtures. Header3 with non-zlib raw bytes still rejects;no guessed content-based detection or silent decoding fallback.",
+    "No application dependency,version,workflow or platform configuration change. Reuse existing zlib and portable/native test setup from E76. A pinned psd-tools1.27.0 reader and its dependencies were installed only into a temporary QA venv for independent verification;system Python/app packages unchanged."
+  ],
+  "bounds": {
+    "maxInputBytes": 134217728,
+    "maxPixels": 16000000,
+    "maxSide": 30000,
+    "zipExpandedBytes": 64000000,
+    "outputSentinelBytes": 1,
+    "channels": "Existing exact1/3/4channels by supported8bit mode;extra/alpha-channel inference rejected",
+    "exportResourceBytes": 4194304,
+    "icc": "Existing RGB/indexed/Gray/Lab1MiB,CMYK2MiB;all existing selected-profile policies retained",
+    "stream": "One checksum-valid zlib wrapper with exact input/output and optional8bit row prediction;not gzip/raw deflate/ZIP archive or high-depth prediction",
+    "nativeScope": "ZIP payload <=128MiB;native pre-existing resource/allocation pipeline otherwise unchanged. Export caps the whole source file at128MiB.",
+    "prediction": "Unsigned modulo256 within each channel scan line;no row/plane carry;max64000000bytes;guard product before mutation"
+  },
+  "verification": {
+    "build": {
+      "status": "passed",
+      "scope": "Final all-target Mac rebuild and temporary stage;15-file tested snapshot,8source/test files changed;main installed app untouched.",
+      "log": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/app-build-final.log"
+    },
+    "decoder": {
+      "passed": 1391,
+      "failed": 0,
+      "milliseconds": 1296,
+      "scope": "Prior1191 retained plus198positive predicted rows and2new guard/vector methods. Five modes,six widths,levels0/1/9,profiles and indexed transparency;prefixes,12bad predicted sources,manual resets/wraparound/COW/width1/max-output/overflow cases.6000new compressed-payload mutations,96000total.",
+      "log": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/decoder-tests.log"
+    },
+    "sanitizers": {
+      "passed": 1391,
+      "failed": 0,
+      "milliseconds": 4523,
+      "scope": "Clang ASan/UBSan decoder/shared helper,96000mutations,no diagnostics. Qt/zlib/CMM library internals uninstrumented,leaks off;not exhaustive security/conformance proof.",
+      "log": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 535,
+      "failed": 0,
+      "milliseconds": 82699,
+      "contexts": 528,
+      "newPredictionContexts": 24,
+      "priorContexts": 504,
+      "newDirectPredictionCases": 30,
+      "totalDirectZipCases": 60,
+      "newInvalidPredictionCases": 12,
+      "totalInvalidSources": 26,
+      "scope": "24new RGB linked/embedded,ordinary/inline/group,profile/no-profile,full/crop save/reopen cases.30new prediction mode/profile/level comparisons preserve every native preview channel and exact export PNG against raw;prior30plain-ZIP controls retained.12new invalid prediction sources plus14prior bad sources reject with located errors and retain source/cache/dirty state.",
+      "oracle": "Authored byte/image sources,independent fixture differences,manual delta vectors and raw native/export references. ICC policy/oracles unchanged;not independent measured-colour or general native-loader conformance proof.",
+      "log": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/native-verified.log"
+    },
+    "independentDecoder": {
+      "decoder": "psd-tools1.27.0",
+      "environment": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/independent-venv",
+      "packages": {
+        "psd-tools": "1.27.0",
+        "numpy": "2.5.5",
+        "Pillow": "13.0.0",
+        "attrs": "26.1.0"
+      },
+      "passed": 24,
+      "scope": "24synthetic RGB prediction composites match raw authored planes and priorZIP controls byte-for-byte. Not measured colour,all modes,Photoshop-generated corpus or a new application dependency. QA-only venv;no system Python or app package changed.",
+      "unavailableControl": "Installed ImageMagick7.1.2-30 rejects both PSDZIP compression2/3;retained failed diagnostic,not an Apscribe assertion failure.",
+      "samples": [
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded0-scope0-profile0-crop0.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded0-scope0-profile0-crop0.psd",
+          "equalSourceBytes": 627,
+          "sha256": "27c78f2f104ed5cded8e41bb16ca0fe4da21080a3af42aba267246339cbe38f6"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded0-scope0-profile0-crop1.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded0-scope0-profile0-crop1.psd",
+          "equalSourceBytes": 627,
+          "sha256": "27c78f2f104ed5cded8e41bb16ca0fe4da21080a3af42aba267246339cbe38f6"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded0-scope0-profile1-crop0.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded0-scope0-profile1-crop0.psd",
+          "equalSourceBytes": 627,
+          "sha256": "e10dc846a70266a98f98a60d63b1e693ae67a6e4285cb594ba4d638c1e27e02b"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded0-scope0-profile1-crop1.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded0-scope0-profile1-crop1.psd",
+          "equalSourceBytes": 627,
+          "sha256": "e10dc846a70266a98f98a60d63b1e693ae67a6e4285cb594ba4d638c1e27e02b"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded0-scope1-profile0-crop0.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded0-scope1-profile0-crop0.psd",
+          "equalSourceBytes": 627,
+          "sha256": "27c78f2f104ed5cded8e41bb16ca0fe4da21080a3af42aba267246339cbe38f6"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded0-scope1-profile0-crop1.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded0-scope1-profile0-crop1.psd",
+          "equalSourceBytes": 627,
+          "sha256": "27c78f2f104ed5cded8e41bb16ca0fe4da21080a3af42aba267246339cbe38f6"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded0-scope1-profile1-crop0.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded0-scope1-profile1-crop0.psd",
+          "equalSourceBytes": 627,
+          "sha256": "e10dc846a70266a98f98a60d63b1e693ae67a6e4285cb594ba4d638c1e27e02b"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded0-scope1-profile1-crop1.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded0-scope1-profile1-crop1.psd",
+          "equalSourceBytes": 627,
+          "sha256": "e10dc846a70266a98f98a60d63b1e693ae67a6e4285cb594ba4d638c1e27e02b"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded0-scope2-profile0-crop0.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded0-scope2-profile0-crop0.psd",
+          "equalSourceBytes": 627,
+          "sha256": "27c78f2f104ed5cded8e41bb16ca0fe4da21080a3af42aba267246339cbe38f6"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded0-scope2-profile0-crop1.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded0-scope2-profile0-crop1.psd",
+          "equalSourceBytes": 627,
+          "sha256": "27c78f2f104ed5cded8e41bb16ca0fe4da21080a3af42aba267246339cbe38f6"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded0-scope2-profile1-crop0.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded0-scope2-profile1-crop0.psd",
+          "equalSourceBytes": 627,
+          "sha256": "e10dc846a70266a98f98a60d63b1e693ae67a6e4285cb594ba4d638c1e27e02b"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded0-scope2-profile1-crop1.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded0-scope2-profile1-crop1.psd",
+          "equalSourceBytes": 627,
+          "sha256": "e10dc846a70266a98f98a60d63b1e693ae67a6e4285cb594ba4d638c1e27e02b"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded1-scope0-profile0-crop0.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded1-scope0-profile0-crop0.psd",
+          "equalSourceBytes": 627,
+          "sha256": "27c78f2f104ed5cded8e41bb16ca0fe4da21080a3af42aba267246339cbe38f6"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded1-scope0-profile0-crop1.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded1-scope0-profile0-crop1.psd",
+          "equalSourceBytes": 627,
+          "sha256": "27c78f2f104ed5cded8e41bb16ca0fe4da21080a3af42aba267246339cbe38f6"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded1-scope0-profile1-crop0.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded1-scope0-profile1-crop0.psd",
+          "equalSourceBytes": 627,
+          "sha256": "e10dc846a70266a98f98a60d63b1e693ae67a6e4285cb594ba4d638c1e27e02b"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded1-scope0-profile1-crop1.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded1-scope0-profile1-crop1.psd",
+          "equalSourceBytes": 627,
+          "sha256": "e10dc846a70266a98f98a60d63b1e693ae67a6e4285cb594ba4d638c1e27e02b"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded1-scope1-profile0-crop0.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded1-scope1-profile0-crop0.psd",
+          "equalSourceBytes": 627,
+          "sha256": "27c78f2f104ed5cded8e41bb16ca0fe4da21080a3af42aba267246339cbe38f6"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded1-scope1-profile0-crop1.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded1-scope1-profile0-crop1.psd",
+          "equalSourceBytes": 627,
+          "sha256": "27c78f2f104ed5cded8e41bb16ca0fe4da21080a3af42aba267246339cbe38f6"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded1-scope1-profile1-crop0.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded1-scope1-profile1-crop0.psd",
+          "equalSourceBytes": 627,
+          "sha256": "e10dc846a70266a98f98a60d63b1e693ae67a6e4285cb594ba4d638c1e27e02b"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded1-scope1-profile1-crop1.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded1-scope1-profile1-crop1.psd",
+          "equalSourceBytes": 627,
+          "sha256": "e10dc846a70266a98f98a60d63b1e693ae67a6e4285cb594ba4d638c1e27e02b"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded1-scope2-profile0-crop0.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded1-scope2-profile0-crop0.psd",
+          "equalSourceBytes": 627,
+          "sha256": "27c78f2f104ed5cded8e41bb16ca0fe4da21080a3af42aba267246339cbe38f6"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded1-scope2-profile0-crop1.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded1-scope2-profile0-crop1.psd",
+          "equalSourceBytes": 627,
+          "sha256": "27c78f2f104ed5cded8e41bb16ca0fe4da21080a3af42aba267246339cbe38f6"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded1-scope2-profile1-crop0.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded1-scope2-profile1-crop0.psd",
+          "equalSourceBytes": 627,
+          "sha256": "e10dc846a70266a98f98a60d63b1e693ae67a6e4285cb594ba4d638c1e27e02b"
+        },
+        {
+          "source": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/prediction-rle0-embedded1-scope2-profile1-crop1.psd",
+          "control": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/zip-rle0-embedded1-scope2-profile1-crop1.psd",
+          "equalSourceBytes": 627,
+          "sha256": "e10dc846a70266a98f98a60d63b1e693ae67a6e4285cb594ba4d638c1e27e02b"
+        }
+      ]
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "scope": "Existing portable targets rebuilt/run on Mac. Not native Windows/Linux runtime verification.",
+      "log": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/portable-tests.log"
+    },
+    "fullMac": {
+      "passed": 139,
+      "failed": 0,
+      "seconds": 748.08,
+      "shardTimes": {
+        "workspace_verification_epub": 165.78,
+        "workspace_verification_epub_b": 39.58
+      },
+      "scope": "All139existing CTest targets;complete disjoint EPUB coverage and original180second partition limits. Java validation completed first.",
+      "coverage": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/shard-coverage.json",
+      "log": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/full-mac.log"
+    },
+    "packages": {
+      "checked": 1056,
+      "failed": 0,
+      "currentEpubcheckRuns": 48,
+      "unchangedPreviouslyValidatedPayloads": 1008,
+      "validator": "EPUBCheck5.4.0",
+      "jarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93",
+      "completePayloadReopenPairs": 528,
+      "scope": "48new predicted-source EPUBCheck runs without messages;1008previous complete normalized payloads unchanged with recursive archive/report/provenance checks. NOT1056fresh validator executions. Physical-first stored mimetype,unique names,XML,UTC format/calendar checked;only OPF modification timestamp normalized.",
+      "ledger": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/proofs/validation.json",
+      "baselineLedger": "/private/tmp/apscribe-epub-psd-zip-2026-12-02-oWU28t/proofs/validation.json"
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "54/55",
+      "phase": "19/44",
+      "books": "7/10",
+      "scope": "Tick RFL-55 only;prior evidence,gates/readers and other slices preserved. RFL-54 explicitly records its old prediction exclusion as superseded by RFL-55,retaining its original E76 evidence and compression2 contract. All sixP7-R01–R06/RFL-23 remain partial;declaredComplete=false.",
+      "log": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/checklist-final.log"
+    }
+  },
+  "reader": {
+    "date": "2026-12-02",
+    "reader": "Thorium3.5.1",
+    "platform": "macOS ARM64",
+    "scope": "Three exact synthetic RGB8 prediction post-SLA-reopen proofs; visual rendering,crop,grouping and text selection only,not all modes/readers/platforms or accessibility.",
+    "samples": [
+      {
+        "file": "prediction-rle0-embedded0-scope0-profile1-crop0-pass1.epub",
+        "verified": true,
+        "observed": "Full RGB pattern and caption visible; exact After selected."
+      },
+      {
+        "file": "prediction-rle0-embedded1-scope1-profile1-crop1-pass1.epub",
+        "verified": true,
+        "observed": "Cropped inline RGB pattern visible; exact After selected."
+      },
+      {
+        "file": "prediction-rle0-embedded1-scope2-profile1-crop0-pass1.epub",
+        "verified": true,
+        "observed": "Grouped RGB pattern/caption visible; exact selectable selected; next page After visible and selected."
+      }
+    ],
+    "restoration": "Returned to bookshelf;DEFAULT font100%,neutral/paginated unchanged,TTS inactive. No VoiceOver/settings/clipboard/annotations/user-document changes. Import initially required foreground refresh;one stale-surface protection was resolved by re-reading current UI before continuing."
+  },
+  "sourceUse": {
+    "adobe": "https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/",
+    "adobeSections": "Image Data:compression3 and planar scan-line storage. Facts only.",
+    "psdTools": "https://raw.githubusercontent.com/psd-tools/psd-tools/main/src/psd_tools/compression/__init__.py",
+    "psdToolsComposite": "https://raw.githubusercontent.com/psd-tools/psd-tools/main/src/psd_tools/psd/image_data.py",
+    "scope": "Maintainer-owned source confirms8bit per-row modulo256 prediction and height*channels composite rows. Algorithm facts only;no vendor implementation copied into or modified for the application. Independent reader installed only in QA venv."
+  },
+  "profiles": [
+    {
+      "file": "resources/profiles/ISOcoated_v2_300_bas.icc",
+      "bytes": 1052612,
+      "sha256": "b424c77f40c3423c925536f8ae08634985ccd0fe80eb253d5d229197ded7e886",
+      "notice": "resources/profiles/ISOcoated_v2_300_bas.txt",
+      "noticeSha256": "5fb00845e419b9a456d8febbb3977a369e01959f56e62004b3b95307384e2452",
+      "credit": "Copyright 2007–2010 basICColor GmbH; bundled zlib/libpng notice preserved."
+    },
+    {
+      "file": "resources/profiles/GenericCMYK.icm",
+      "bytes": 225824,
+      "sha256": "110f20b80a4b04614a1f340c2134770bfe9e70dc5287d8d8195c4308850c023d",
+      "notice": "resources/profiles/GenericCMYK.txt",
+      "noticeSha256": "d2bdd1cbe5ae4d83e0b7461fdac0e7486a137f71212a69ac7aec45550f70a7ab",
+      "credit": "Graeme Gill/Argyll CMS; repository documents public domain and generic/not exacting colour precision."
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/psdzip.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/imagedataloaders/scimgdataloader_psd.cpp"
+  ],
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "84b453c13621d9fa5821df9706ab9ffe862b8cb33b9d8441caab8ec4972448ed",
+    "scribus/epubdocument.h": "1b1bb129ae84b8e5c9d520fa2e54607c93fed31d852d1a028220238afc300024",
+    "scribus/epubpsd.h": "0ad4e7f4d891e472b7904f61292dc90fe2fc1fd263deb2e297f8ce2703eac665",
+    "scribus/psdzip.h": "ef88e1b1fbc54e7f379b33a9bb5a2d48f988753b97a402b35c33390981bad739",
+    "scribus/tests/epubpsdfixture.h": "d465872d6db548b661b1e0dc5f9840c75fa279be5909467564212b893cf4d568",
+    "scribus/tests/epubpsdtests.cpp": "bc55d6d355e7d20a489dba92c78612ead7e5fe276c70ff4ccd39972dd6dcfdab",
+    "scribus/tests/testWorkspaceVerification.cpp": "ef7ef96dc41b681c51d4f5e6d49d64769d3acd7f48fc18c56ca1a44794a50e3f",
+    "scribus/tests/testWorkspaceVerification.h": "a295f6e89155536eca44824f0672accbe34997bd0f723d7180c76622b618c0de",
+    "scribus/tests/CMakeLists.txt": "13ad4c8f106e9c8179e284f13ed0e41d7c210570a58a7ea235b86625677b512b",
+    "scribus/tests/workspacepartition.h": "e8d18bdfa9566182d6eff39e9b19b208dd240506ebf5838ce1a35e62c7d93938",
+    "scribus/tests/workspacepartitiontests.cpp": "a3a50baa84d2bb8281b9d603dfe1f162f506a1e331371cff50107952e3f49cdb",
+    "scribus/tests/runtests.cpp": "bc22b043bdd2b7da918eb965be84e4ec742a34a35698e92da29fbae5c9e6fc14",
+    "ci/portable/CMakeLists.txt": "fff96817da6def4417b23565aede9a64301b04d5871364cbbcb08d7cef47e0d1",
+    "scribus/imagedataloaders/scimgdataloader_psd.cpp": "7b837b27b1121cad4518ce880bb50e3e42501c034cfd45aedc2652d496b50e5e",
+    ".github/workflows/cross-platform-portability.yml": "a56919b14dfeb4d0e57c159f1b22edd71430efb69e24702b0d8d9b40103cf435"
+  },
+  "sourceSnapshot": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/verified-source",
+  "developmentFindings": [
+    "No failed Apscribe assertion or timeout retry. Installed ImageMagick cannot read PSDZIP2/3;its diagnostic is retained. A turn-scoped network grant allowed a QA-only psd-tools1.27.0 venv,whose24source comparisons passed;package versions recorded. No app/system dependency upgrade. Existing deployment/deprecation/font/offscreen/denied-cache warnings remain."
+  ],
+  "remaining": "16/32bit prediction,bitmap/duotone/multichannel,extra-alpha/PSB/layer selection/compositing and broader real/adversarial/Photoshop-authored PSD,Books/reader/codec/native-platform corpus. Existing wider ICC/colour numeric/real/measured/PCSXYZ and other P7-R01–R06 gaps remain.",
+  "localOnly": "GPL/unrelated dirty work preserved;no commit,push,GitHub mutation,CI execution,release,version/app-or-system-dependency/font/reader-setting change or installed-main-app replacement. QA-only isolated decoder packages recorded separately.",
+  "suggestedCommitsOnly": [
+    "Images: restore bounded8bit PSD ZIP prediction per channel scan line",
+    "Tests: verify prediction wraparound,resets,pixels,source safety and SLA persistence",
+    "Docs: record E77 and tick RFL-55 locally"
+  ]
+}

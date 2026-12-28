@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "applicationVersion": "2.0.1",
+  "scope": "Explicit conversion of bounded closed-shape single/cross/triple hatch artwork to sRGB PNG. Native story/group text remains semantic; not group compositing or mesh/pattern/shadow completion.",
+  "status": "bounded-hatch-artwork-slice-verified",
+  "implementation": [
+    "Use a source-local validated hatch snapshot and existing ScPainter hatch kernel, with named RGB colours, optional background, native angle/distance/type and frame dimensions.",
+    "Require explicit per-shape artwork conversion; do not enable fallback automatically or flatten text/table/whole-group content. Existing inspector settings, descriptions/language, decorative roles and output width remain.",
+    "Reject malformed/nonfinite spacing/angle/mode/colours, no foreground, and estimated work above32768hatch lines before rendering; retain existing path/pixel/allocation bounds.",
+    "Preserve rotations, fill opacity and supported gradient masks through the existing isolated-artwork renderer. Inspector tooltip describes hatch support and dense-hatch remediation."
+  ],
+  "tests": {
+    "focused": {
+      "passed": 70,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 9865,
+      "log": "/private/tmp/apscribe-epub-hatches-2026-11-29-MrRYQZ/native-final.log",
+      "coverage": "49ordinary/artwork oracle/negative rows,18production/persistence contexts,inspector and2lifecycle. Hatch oracle18=3types×backgroundoff/on×ordinary/rotation+opacity/gradientmask. Nine invalid-hatch cases."
+    },
+    "oracle": "Native full-item DrawObj remains independent of the production snapshot renderer. Existing exact alpha and <=1black/white composited-channel bounds retained. Six initial page-origin mask comparisons differed at quantization boundaries; matching the mask fixture's known raster grid fixes these, without relaxing tolerances or changing production output. Earlier failed logs retained.",
+    "nativeIntegrity": "18contexts=3hatch types×2background choices×standalone/anchored/anchored-group. Initial/reopened×appearanceoff/on=72packages. Exact source text/path/geometry/mask/options/item count/modified state; native SLA hatch type/angle/distance/colours/flags; no overwrite. Before/After and group-tail source text remain semantic.",
+    "packages": {
+      "epubs": 104,
+      "nativeContexts": 18,
+      "exactCompleteReopenPairs": 36,
+      "findings": 0,
+      "validator": "EPUBCheck5.4.0",
+      "manifest": "/private/tmp/apscribe-epub-hatches-2026-11-29-MrRYQZ/validation.json",
+      "audit": "Physical first stored mimetype, XML, single PNG asset, image-local Telugu language/alternative or explicit decorative role, all complete reopened XHTML/CSS/image payload sets."
+    },
+    "portableOnMac": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 1.19,
+      "log": "/private/tmp/apscribe-epub-hatches-2026-11-29-MrRYQZ/portable.log"
+    },
+    "fullMac": {
+      "passed": 134,
+      "failed": 0,
+      "seconds": 523.54,
+      "log": "/private/tmp/apscribe-epub-hatches-2026-11-29-MrRYQZ/full-mac.log",
+      "workspaceEpubSeconds": 90.5
+    },
+    "sourceReview": "Five incremental files reviewed; git diff --no-index --check reports no whitespace diagnostics. GPL/copyright headers and unrelated dirty tree preserved.",
+    "validatorHarnessCorrection": "Use physical ZIP local-header order, not central-directory iteration order, for the first-mimetype assertion; no product change required.",
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocuments": "JSON/HTML/Markdown consistent after regeneration;10/10 checklist tests passed"
+    }
+  },
+  "reader": {
+    "name": "Official temporary Thorium3.5.1 ARM64",
+    "samples": [
+      {
+        "file": "/private/tmp/apscribe-epub-hatches-2026-11-29-MrRYQZ/native-final/hatch0-bg0-scope1-pass1-css1.epub",
+        "sha256": "bb22aa8a7006482072e264e8b79cc77673973a320dd59accee7d4cee7fc70e30",
+        "observed": "Single transparent hatch resolves after Before; next page contains exact selectable After."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-hatches-2026-11-29-MrRYQZ/native-final/hatch1-bg1-scope2-pass1-css1.epub",
+        "sha256": "6d3562c3bd7936960fda7a829d9012eee199edb54d5946573d19dedf449439c7",
+        "observed": "Rotated semitransparent cross hatch with red background resolves inside group between Before and group tail/After. Exact 'Selectable group tail' selection."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-hatches-2026-11-29-MrRYQZ/native-final/hatch2-bg1-scope0-pass1-css1.epub",
+        "sha256": "b69f7af3d213a4734cb2e8aad2aa643abe7e41e793b918c037865f077b98548e",
+        "observed": "Triple hatch/red background with gradient mask resolves onnextpage; decorative image absent from AX image nodes, not speech certification."
+      }
+    ],
+    "preferences": "DEFAULTfont/100%/paginated/neutral unchanged; no VoiceOver/TTS/settings/clipboard/annotations/external links. Returned to bookshelf.",
+    "limits": "No all-reader/Books, speech, native Windows/Linux, print ICC/spot-ink or exact high-resolution colour proof claim."
+  },
+  "sourceSha256": {
+    "scribus/epubdocument.cpp": "c592fab16e6aa2bfb5c6f471feeff4f89f8cbdb9dbb3da5053f197c38b81bb28",
+    "scribus/tests/testWorkspaceVerification.cpp": "ebeb5f273b5af840a1429f230f81c1e9871f30bb0222a4f70f8af3367a8d319f",
+    "scribus/tests/testWorkspaceVerification.h": "8f8df90d9371b43fb1fba318662865eccd14932d4a60081bfe50cd553adf0be3",
+    "scribus/tests/CMakeLists.txt": "2711a826e681884dbbf39b5129d43ca8406f6970f594f3b30bd169801c1d2dc7",
+    "scribus/ui/propertiespalette_attributes.ui": "b765e7291372f0994b6a63ae2f599f9b60532c71b9c29f6b8c5a98bbb5f8b8dc"
+  },
+  "qaRoot": "/private/tmp/apscribe-epub-hatches-2026-11-29-MrRYQZ",
+  "localOnly": true,
+  "noChangesTo": [
+    "GitHub/CI/releases/commits",
+    "version/dependencies/fonts",
+    "main installed app/user documents",
+    "VoiceOver/TTS/reader preferences/clipboard"
+  ],
+  "remaining": "All six parents remain partial. Differing linked containers, pattern/mesh/shadows/blends/group compositing, other notes/heading tables/groups, broader table/format/colour/typography/reader/platform acceptance remain open.",
+  "suggestedCommit": "feat(epub): support explicit bounded hatch artwork conversion",
+  "checklist": {
+    "evidence": "E57",
+    "completedSlice": "RFL-35",
+    "implementationSlices": "34/35",
+    "phase": "19/44",
+    "Books": "7/10",
+    "allSixReflowableParents": "partial"
+  }
+}

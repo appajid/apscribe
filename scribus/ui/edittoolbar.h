@@ -52,6 +52,7 @@ public slots:
 	void updateForSelection();
 	void setLightAppearance();
 	void setDarkAppearance();
+	void updateAppearanceButtons();
 
 protected:
 	void changeEvent(QEvent* event) override;
@@ -69,14 +70,14 @@ private:
 	void addContextAction(const QString& actionName, int contexts);
 	void setContext(int context, const QString& labelText);
 	void setAppearance(const QString& appearance);
-	void updateAppearanceButtons();
+	void updateOverflowButton();
 
 	ScribusMainWindow* m_mainWindow { nullptr };
 	ScribusDoc* m_doc { nullptr };
 	QLabel* m_contextLabel { nullptr };
 	QToolButton* m_lightAppearanceButton { nullptr };
 	QToolButton* m_darkAppearanceButton { nullptr };
-	QList<QPair<QToolButton*, int>> m_contextButtons;
+	QList<QPair<QAction*, int>> m_contextActions;
 };
 
 #endif

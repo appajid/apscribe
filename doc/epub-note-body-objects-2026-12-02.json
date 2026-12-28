@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "scope": "R01-04: semantic images, tables and direct/nested groups inside live native footnote/endnote bodies",
+  "status": "verified",
+  "implementation": [
+    "Note bodies use the existing validated semantic block writer with note-local resources and collision-free heading/table/anchor/image namespaces. No story text, cell or mixed group is rasterized.",
+    "Native note SAX caches retain registered inline object references; native SLA loading restores their document ownership. Foreign or missing ownership and missing/malformed IDs retain a reportable unresolved token, never bind a coincident integer in another document.",
+    "A persistent inner note-content wrapper preserves scoped caption spacing and list-marker layout when Thorium clones note content into its popup. LTR/RTL marker layout is tested without changing list semantics."
+  ],
+  "tests": {
+    "native": "147 passed,0 failed:48 new object-body contexts,64 table-call contexts,32 existing grouped-note contexts,one rich-note case and lifecycle;96 fresh native exports including48 complete SLA reopen payload pairs. Linked and embedded image inputs,original PNG removal,nested groups,semantic header cells,lists,appearance opt-out,Unicode metadata and live-body-over-stale-cache tests pass.",
+    "writer": "268 passed,0 failed,including40 semantic note-body rows and4 popup list-flow rows.",
+    "neutral": "405 portable reading-order results and405 ASan/UBSan results passed before the final wrapper/cache ownership changes;these changes do not modify the neutral model. Qt libraries are not sanitizer-instrumented;leak checking disabled.",
+    "packages": "136 fresh EPUBCheck5.4.0 validations:96 native+40 writer,zero messages. Unique scoped IDs,header/ARIA references,note asset payloads,exact forward/backlink graph,archive/XML/timestamp integrity and48 complete reopen pairs pass;only OPF modification time normalized.",
+    "regression": "141/141 full Mac CTest passed before the final popup wrapper/cache ownership changes;27/27 local portable tests passed. After the final note-body changes,10/10 focused EPUB CTests pass in225.78seconds,including all three native workspace EPUB shards. This does not mislabel the earlier full run as final-source coverage;subsequent group-compositing work requires its own regression."
+  },
+  "reader": {
+    "application": "Thorium3.5.1",
+    "proofs": [
+      "kind2-mode1-endnote1-css1-pass1-native.epub",
+      "kind0-mode2-endnote0-css1-pass1-native.epub",
+      "kind3-mode2-endnote0-css1-pass1-native.epub"
+    ],
+    "revision": "readerfix5:actual final staged-app exports after native SLA reopen,not patched packages",
+    "observed": [
+      "Table popup shows 3. marker unclipped,semantic Name/Value headers and One/Two cells;One text selection and exact backlink focus verified. Three keyboard Return/Tab/Return cycles observed step-by-step with intervening state checks.",
+      "Inline image/caption/source continuation visible with spacing;Telugu description present in accessibility tree;note word selection,mouse backlink and one fully observed keyboard cycle return to original call.",
+      "Nested group popup preserves image,caption,table,selectable prose,decorative image and following story order. Prose selection observed;decorative image visible but absent from AX tree;backlink returns focus to original call.",
+      "Production writer's separate RTL popup proof shows3. marker at right and mirrored table without clipping;not a linguistic or speech approval."
+    ],
+    "preferences": "Default font/100%/neutral/paginated unchanged;no VoiceOver,TTS,clipboard,annotations,external links or user documents. Reader returned to bookshelf."
+  },
+  "failureHistory": [
+    "Initial document-less StoryText factory dereferenced a null document when inserting restored objects;synthetic LLDB trace isolated it;binding the owning document before insertObject fixed it. All native matrix rows rerun successfully.",
+    "Outer-note CSS selectors did not survive Thorium popup cloning;final persistent inner-wrapper selectors pass actual native reader proofs.",
+    "An initial build used const Xml_attr iterators with the legacy non-const Xml_data adapter;fixed and all-target build/install rerun passed.",
+    "First focused invocation lacked the new temporary prefs directory;created it and reran the correct test functions successfully."
+  ],
+  "limits": [
+    "Recursive note calls,cyclic/shared/unregistered object references and URI-annotation text mixed with objects remain explicitly located errors,not silent loss.",
+    "Group-level opacity/shadows/masks/blends remain R01-05;this case verifies supported semantic note bodies,not arbitrary print composition.",
+    "Cross-document clipboard resource transfer for anchored note-body objects is not implemented;foreign caches fail safely instead of attaching unrelated resources.",
+    "No new Books,screen-reader,native Windows/Linux or older-macOS qualification is implied."
+  ],
+  "evidenceDirectory": "/private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM",
+  "records": [
+    "note-body-final-v5-native.log",
+    "note-body-final-v5-writer.log",
+    "note-body-packages.json",
+    "note-body-ownership-build-rerun.log",
+    "note-body-ownership-install.log",
+    "note-body-full-mac-ctest.log",
+    "note-body-portable-ctest.log",
+    "note-body-sanitizer-tests.log",
+    "note-popup-writer-tests.log",
+    "note-body-v5-epub-regression.log"
+  ]
+}

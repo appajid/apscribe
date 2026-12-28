@@ -913,7 +913,7 @@ void ScImage::duotone(ScribusDoc* doc, ScColor color1, int shade1, FPointArray c
 			mn = qMin((m * curveTable1[(int)cb]) >> 8, 255);
 			yn = qMin((y * curveTable1[(int)cb]) >> 8, 255);
 			kn = qMin((k * curveTable1[(int)cb]) >> 8, 255);
-			c1n = qMin((c1 * curveTable1[(int)cb]) >> 8, 255);
+			c1n = qMin((c1 * curveTable2[(int)cb]) >> 8, 255);
 			m1n = qMin((m1 * curveTable2[(int)cb]) >> 8, 255);
 			y1n = qMin((y1 * curveTable2[(int)cb]) >> 8, 255);
 			k1n = qMin((k1 * curveTable2[(int)cb]) >> 8, 255);
@@ -961,7 +961,7 @@ void ScImage::tritone(ScribusDoc* doc, ScColor color1, int shade1, FPointArray c
 	curveTable3.resize(256);
 	for (int x = 0 ; x < 256 ; x++)
 	{
-		curveTable3[x] = qMin(255, qMax(0, qRound(getCurveYValue(curve2, x / 255.0, lin3) * 255)));
+		curveTable3[x] = qMin(255, qMax(0, qRound(getCurveYValue(curve3, x / 255.0, lin3) * 255)));
 	}
 	for (int yi = 0; yi < h; ++yi)
 	{

@@ -1,0 +1,305 @@
+{
+  "schema": 1,
+  "id": "E99",
+  "date": "2026-12-04",
+  "status": "native-fixed-font-identity-verified-broader-fidelity-incomplete",
+  "qaRoot": "/private/tmp/apscribe-fxl-font-identity-2026-12-04-etq44p",
+  "scope": "Native fixed-layout font identity only: do not equate matching family/style names with exact native font files or cached shaping tables. This does not certify all glyph/complex-script appearance, font sanitization, reader engines or platforms.",
+  "implemented": [
+    "Before native fixed export, require supplied static TTF/OTF snapshots to match the actual native file bytes (bounded read and SHA-256), then compare every non-empty validated SFNT table with the live HarfBuzz face used for layout. This catches a stale open native face even when a replacement file and supplied snapshot now match at the same path.",
+    "Cache identity results per native shaping face within one extraction; cap assets/faces at32, individual source/assets at32MiB and aggregate snapshots/source comparisons at128MiB. Never write fonts, refresh source layout, change permissions or install fonts. Existing no-asset reader-substitution behavior remains.",
+    "Strict mismatches produce located fixed-font-identity findings. Explicit substitution permits valid same-family alternate snapshots only with a warning; malformed,unlicensed,duplicate,unused and excessive font assets still fail the shared package validator. No implicit permission grant.",
+    "Map substitution warnings to the containing normal/master inventory root so the existing fixed preflight offers Go to source for cell/group/anchor contexts. Explain exact-file/live-face checks and the explicit substitution risk in the fixed font panel/checkbox.",
+    "Separate the existing reflowable real-font workflow CTest from a new serial native fixed font-identity CTest. Register external licensed fixtures only inside the test process and restore registry entries; no host font installation/preferences changes.",
+    "Retain diagnostic live text when a font is rejected: record a blocking preflight finding without discarding the face plan. The fixed font selector remains populated and operator-selected correct snapshots, with fresh licence confirmation, can repair strict mismatches; no unsafe export becomes eligible."
+  ],
+  "modifiedFiles": {
+    "production": [
+      "scribus/epubdocument.cpp",
+      "scribus/scribus.cpp",
+      "scribus/ui/epubfontpanel.h"
+    ],
+    "tests": [
+      "scribus/tests/testEpubRealWorkflow.cpp",
+      "scribus/tests/testEpubRealWorkflow.h",
+      "scribus/tests/CMakeLists.txt",
+      "ci/epub-checklist-tests.mjs"
+    ],
+    "documentation": [
+      "doc/epub-fixed-native-font-identity-2026-12-04.json",
+      "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.html",
+      "doc/PHASE_7_EPUB_CHECKLIST.md",
+      "doc/phase7-epub.md"
+    ]
+  },
+  "matrix": {
+    "positiveRows": 32,
+    "guardRows": 14,
+    "lifecycle": 2,
+    "scope": "Source Serif4 standalone TTF/OpenType-CFF,Regular/Bold/Italic/BoldItalic,normal text/table and master text/table;two physical pages before/after SLA reopening. Negative/control cases cover same-family wrong-format snapshots,mutated bytes,explicit substitution,missing fonts,licence denial,duplicates,count/size budgets,live cached-face replacement and normal/master cell warning locations."
+  },
+  "testRuns": {
+    "build": {
+      "status": "passed",
+      "log": "recovery-ui-build.log",
+      "scope": "Final all-target local Mac build after strict-failure face-plan recovery and real panel replacement controls;production/native C++ sources unchanged afterward. The separate checklist JS fixture was corrected/tested after the full native suite."
+    },
+    "native": {
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.891,
+      "log": "recovery-native.log",
+      "scope": "Final32 positive/14 control/two lifecycle results,including root warning locations and real Qt font selector/replacement recovery. All final source present."
+    },
+    "fullMac": {
+      "status": "passed",
+      "passed": 160,
+      "failed": 0,
+      "seconds": 1343.73,
+      "log": "full-certified.log",
+      "exitCode": 0,
+      "scope": "Final frozen source/all-target build,including real-font,reflowable,master/table,image,UI,live preflight,SLA,persistence and scripting regressions. Local Mac only."
+    },
+    "priorBroadRun": {
+      "status": "interrupted",
+      "logs": [
+        "full-mac.log",
+        "full-accepted.log"
+      ],
+      "reason": "Stopped before completion for root warning navigation and font-picker recovery corrections. Neither interrupted run is counted as a passed full suite."
+    },
+    "writer": {
+      "passed": 415,
+      "failed": 0,
+      "seconds": 4.012,
+      "log": "writer.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 3.13,
+      "log": "portable.log",
+      "scope": "Local Mac portable contracts,not Windows/Linux runtime certification."
+    },
+    "epubcheck": {
+      "packages": 64,
+      "failed": 0,
+      "fatal": 0,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0,
+      "usage": 0,
+      "passed": true,
+      "validator": "Official EPUBCheck5.4.0 API/default EPUB3.4 rules",
+      "logs": [
+        "epubcheck-certified.json",
+        "epubcheck-certified.log"
+      ],
+      "proofDirectory": "proofs-certified"
+    },
+    "independent": {
+      "passed": true,
+      "packages": 64,
+      "physicalPages": 128,
+      "liveTextElements": 128,
+      "nativeFontAssets": 64,
+      "completeExactReopenPairs": 32,
+      "rasterizedText": 0,
+      "script": "inspect_identity_proofs.py",
+      "report": "independent-font-identity.json",
+      "scope": "Validate physical stored mimetype,manifest/spine/IDs/references,correct family/400-or700/static style declarations,exact embedded native font bytes,exact live Unicode/folio text,no raster text,and timestamp-normalized equality of every resource across32 SLA reopen pairs.",
+      "proofDirectory": "proofs-certified"
+    },
+    "readerFinalEquality": {
+      "passed": true,
+      "packages": 64,
+      "resources": 512,
+      "report": "reader-final-equality.json",
+      "script": "compare_reader_proofs.py",
+      "scope": "Every final archive resource matches the reader-tested proofs-final generation after OPF timestamp normalization only."
+    },
+    "checklist": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 165.062583,
+      "log": "checklist-final.log",
+      "generatedConsistent": true,
+      "initialLog": "checklist.log",
+      "initialFailure": "Missing-evidence guard used hard-coded E99,which became a valid record. Choose a numeric evidence ID above the current maximum;all12 pass without relaxing validation."
+    }
+  },
+  "readers": {
+    "status": "declared-current-samples-verified",
+    "date": "2026-12-04",
+    "thorium": "3.5.1",
+    "books": "9.0 (6655)",
+    "samples": [
+      {
+        "file": "nativettf-style0-scope0-pass1.epub",
+        "sha256": "a1c9380fdc7316bb1f1b8c92a6db2a219d6a87adfd1f0c09fd653c8e0d771e10",
+        "scope": "TrueType Regular normal page text",
+        "thorium": {
+          "bodyPages": [
+            1,
+            2
+          ],
+          "visibleText": true,
+          "actualTextSelection": true
+        },
+        "books": {
+          "bodyPages": [
+            1,
+            2
+          ],
+          "visibleText": true,
+          "selection": "Not tested"
+        }
+      },
+      {
+        "file": "nativeotf-style3-scope3-pass1.epub",
+        "sha256": "68abda1b00982b65b6d0e4388b355ba0f432db3e0e8069e328a125d739ff554a",
+        "scope": "OpenType-CFF BoldItalic master table with per-page folios",
+        "thorium": {
+          "bodyPages": [
+            1,
+            2
+          ],
+          "visibleText": true,
+          "actualTextSelection": true
+        },
+        "books": {
+          "bodyPages": [
+            1,
+            2
+          ],
+          "visibleText": true,
+          "selection": "Not tested"
+        }
+      }
+    ],
+    "observations": "Regular and bold-italic serif text,Latin/Greek/Cyrillic sample strings and Page/Folio1/2 are visible in both readers;both Thorium text selections returned the full authored line. Books generated cover/loading transitions were not counted as body proofs. Reader font-engine identity or pixel-perfect shaping is not inferred from screenshots.",
+    "restoration": "Both readers returned to libraries;no VoiceOver,TTS,settings,clipboard,annotations or bookmarks used/changed. Two approved synthetic imports per reader;Books may sync them through iCloud.",
+    "proofDirectory": "proofs-final",
+    "finalProofEquivalence": "reader-final-equality.json;64 packages/512 resources exact apart from modification timestamps."
+  },
+  "failuresAndCorrections": [
+    "New fixture compilation found an ambiguous insertChars literal overload;use QStringLiteral.",
+    "The first native matrix passed normal text/cells but16 master rows exposed the fixture's numbering section ending on page0. Define the two-page native section;do not change the exporter to invent page labels.",
+    "Native identity controls confirm same-family TTF/OTF substitution is rejected in strict mode and warned only when explicitly enabled.",
+    "A temporary synthetic revision-only font update with valid SFNT checksums was atomically swapped at the native path after layout. On this Mac,the guard actually executed and rejected the stale live shaping face even though current source/snapshot bytes matched. Platforms locking open fonts instead verify the original source remains unchanged;that alternative is not claimed exercised here.",
+    "Review found internal-cell substitution warnings would lack Go to source. Map warnings to inventory roots and add normal/master table controls;restart the full suite after this correction.",
+    "Independent archive inspection initially confused central-directory listing order with physical ZIP order,and guessed the CSS filename. Use actual header offsets and fixed.css;all strict content/resource checks then pass.",
+    "Strict mismatches initially discarded text fragments,causing the export controller's face plan/selector to become empty. Keep diagnostic text under blocking identity findings;verify the face remains listed and actual panel file/permission/Add actions restore eligibility for corrected snapshots.",
+    "Checklist regression initially failed because its hard-coded missing E99 is now real. Select a numeric ID above current evidence IDs;preserve unknown-evidence rejection and pass all12 checks."
+  ],
+  "sourceSha256": {
+    "scribus/epubdocument.cpp": "5d233cb352e30d65b34b2cf36b66b1be169967949cbd541b819f9dec8989fb0d",
+    "scribus/scribus.cpp": "966219b9f0985633f8d07b4a58194e23c02b87017f0e9f086c6300410d84ddd1",
+    "scribus/ui/epubfontpanel.h": "0444871a52ced50481e3e8f22e763a35460ad2e7467ddb59dc1e019a598e0796",
+    "scribus/tests/testEpubRealWorkflow.cpp": "017cbe8a58d6671bc999b0dfedae68c3bbe7e11879f2f5b9d9a9b6dcee58dfb1",
+    "scribus/tests/testEpubRealWorkflow.h": "87403a22d014817a3da5e31f8241296ac9cd1fcee5973b3c40cd17e1e6f92b2d",
+    "scribus/tests/CMakeLists.txt": "d0b43d8786e0bffb9f814db7e2d9c85a05ec59624ae02603d5e3aa69e70c5606"
+  },
+  "binarySha256": "32246ace902af0c7b42daaf1c0e3ffa222a5ebdd7aa247c2ec031d797d1714ce",
+  "remaining": [
+    "X02-01 remains partial: exact file/table identity is verified,not complete glyph positioning/complex-script/reader fidelity.",
+    "Collections,variable instances,other weights and unsupported native effects remain outside the supported static-font workflow.",
+    "Fixed-layout semantics,workflow and wider reader/platform/release gates remain separate;Phase7 is not complete.",
+    "Do not tick X02-01 or declare Phase7 complete on font identity alone. Cell semantics,additional native typography and wider reader/platform/release validation remain open."
+  ],
+  "suggestedCommits": [
+    "Verify fixed EPUB font snapshots against native file bytes and live SFNT tables",
+    "Expose strict identity failures and navigable explicit-substitution warnings",
+    "Add native TTF/CFF style/context,SLA/cache-replacement and safety regression proofs"
+  ],
+  "localOnly": true,
+  "review": {
+    "frozenSourcesVerified": true,
+    "binaryVerified": true,
+    "scopedDiff": "Passed final scoped git diff --check;reviewed this step against pre-edit backups. Generated HTML/Markdown consistent;all12 checklist tests pass. Production/native C++ hashes and staged binary match final full-suite inputs.",
+    "gplNotices": "Preserved",
+    "knownEnvironmentWarnings": "Existing Homebrew dependency minimum-macOS linker warnings and sandbox/offscreen font-cache/charpalette warnings remain;no older-macOS or cross-platform release certification."
+  },
+  "checklistTestSha256": "48c48ce122152a99de632c51ec21b80067fd57a49f9cfa43429853ea40f21fb1",
+  "proofSha256": {
+    "nativeotf-style0-scope0-pass0.epub": "fa9ef2c4517ceb8aac2787e7c296b6117e1930642df5e8e5eb1b96080e1952d1",
+    "nativeotf-style0-scope0-pass1.epub": "fa9ef2c4517ceb8aac2787e7c296b6117e1930642df5e8e5eb1b96080e1952d1",
+    "nativeotf-style0-scope1-pass0.epub": "d1bba3104ddfca8635aea3a4adfabdc30bca1a4285fd200ad03d2b404c1f76c7",
+    "nativeotf-style0-scope1-pass1.epub": "d1bba3104ddfca8635aea3a4adfabdc30bca1a4285fd200ad03d2b404c1f76c7",
+    "nativeotf-style0-scope2-pass0.epub": "a2eb5a41c914b86e3fb31279e599face79a7bb2e80afedbc8ba12250e275ccdb",
+    "nativeotf-style0-scope2-pass1.epub": "a2eb5a41c914b86e3fb31279e599face79a7bb2e80afedbc8ba12250e275ccdb",
+    "nativeotf-style0-scope3-pass0.epub": "d8852cc1f37df201b962a465a828bb429777ec51d8fb78ca21698f617dc12edd",
+    "nativeotf-style0-scope3-pass1.epub": "d8852cc1f37df201b962a465a828bb429777ec51d8fb78ca21698f617dc12edd",
+    "nativeotf-style1-scope0-pass0.epub": "4da4742f1bd4787d29a3271bfd534066b6b20dc2f901678e8c22c0e89a13a1ef",
+    "nativeotf-style1-scope0-pass1.epub": "4da4742f1bd4787d29a3271bfd534066b6b20dc2f901678e8c22c0e89a13a1ef",
+    "nativeotf-style1-scope1-pass0.epub": "6a3165fd29fcabe772e3b390663e7e8f8c7ebe8918a05ebbd2707f2aa1b1dbbe",
+    "nativeotf-style1-scope1-pass1.epub": "6a3165fd29fcabe772e3b390663e7e8f8c7ebe8918a05ebbd2707f2aa1b1dbbe",
+    "nativeotf-style1-scope2-pass0.epub": "aac6c63825c53e1b65c3d90f860c4ff454d4ab8d1bb303f0ac24b0b95c17a991",
+    "nativeotf-style1-scope2-pass1.epub": "aac6c63825c53e1b65c3d90f860c4ff454d4ab8d1bb303f0ac24b0b95c17a991",
+    "nativeotf-style1-scope3-pass0.epub": "1138a17a3b606313fdf4f6630f55c49689b3d93b89c08b0d87914f486857ad39",
+    "nativeotf-style1-scope3-pass1.epub": "1138a17a3b606313fdf4f6630f55c49689b3d93b89c08b0d87914f486857ad39",
+    "nativeotf-style2-scope0-pass0.epub": "cd83f1022c253a11ce6a629d8996b0a2d7403389d6d12cf754d2399627dd199f",
+    "nativeotf-style2-scope0-pass1.epub": "cd83f1022c253a11ce6a629d8996b0a2d7403389d6d12cf754d2399627dd199f",
+    "nativeotf-style2-scope1-pass0.epub": "21c6220592806bad7b197444cd8635a9cfa41205b7a28ae2b644c87a01f61b05",
+    "nativeotf-style2-scope1-pass1.epub": "21c6220592806bad7b197444cd8635a9cfa41205b7a28ae2b644c87a01f61b05",
+    "nativeotf-style2-scope2-pass0.epub": "ecdc129f9367a535525ee9fbddbbaf5cdc2fe1eb86f068266ec8eea11267bf89",
+    "nativeotf-style2-scope2-pass1.epub": "ecdc129f9367a535525ee9fbddbbaf5cdc2fe1eb86f068266ec8eea11267bf89",
+    "nativeotf-style2-scope3-pass0.epub": "5b960ca75add6bd35456b75bfe66bd2cf6e3c5c7b46a1f0a72a299fffe321416",
+    "nativeotf-style2-scope3-pass1.epub": "5b960ca75add6bd35456b75bfe66bd2cf6e3c5c7b46a1f0a72a299fffe321416",
+    "nativeotf-style3-scope0-pass0.epub": "3d9fddae1a4a32b8a2d9016f35c839f10dbb511448c0aecd2a7ce4e91b898df3",
+    "nativeotf-style3-scope0-pass1.epub": "3d9fddae1a4a32b8a2d9016f35c839f10dbb511448c0aecd2a7ce4e91b898df3",
+    "nativeotf-style3-scope1-pass0.epub": "079ef603b4a9ed0bbcfe3f98d593d0bb00c3ea17fdb81df3b568fb61d3426b4c",
+    "nativeotf-style3-scope1-pass1.epub": "079ef603b4a9ed0bbcfe3f98d593d0bb00c3ea17fdb81df3b568fb61d3426b4c",
+    "nativeotf-style3-scope2-pass0.epub": "b171f14da2edfe62f4c015485210b925a4475c797c3709753e0baf946ded8eeb",
+    "nativeotf-style3-scope2-pass1.epub": "b0c6d729a4866ff4e85f8318bda5b9be64b7400442038cfb712b12b65971b063",
+    "nativeotf-style3-scope3-pass0.epub": "1c74ebf2a508c609b63048433d86601072abd1faabad559988e25fbd03a5dbad",
+    "nativeotf-style3-scope3-pass1.epub": "1c74ebf2a508c609b63048433d86601072abd1faabad559988e25fbd03a5dbad",
+    "nativettf-style0-scope0-pass0.epub": "3cc39b8d41d92fcbeceebd783ea8b2259d61ae28d21ac774c84482afa092193a",
+    "nativettf-style0-scope0-pass1.epub": "3cc39b8d41d92fcbeceebd783ea8b2259d61ae28d21ac774c84482afa092193a",
+    "nativettf-style0-scope1-pass0.epub": "7495866ad763de4e8642e7ba5687b813e5b2d7ac803bff86d9e3c786ed19667c",
+    "nativettf-style0-scope1-pass1.epub": "7495866ad763de4e8642e7ba5687b813e5b2d7ac803bff86d9e3c786ed19667c",
+    "nativettf-style0-scope2-pass0.epub": "1046b2ca88a507bcd4f2c36eec886dc6dbdd0887447c8f5488cb3a749cdf8515",
+    "nativettf-style0-scope2-pass1.epub": "1046b2ca88a507bcd4f2c36eec886dc6dbdd0887447c8f5488cb3a749cdf8515",
+    "nativettf-style0-scope3-pass0.epub": "0e6841ecb0221bd24f022ed90164562ed12e31401c94c0abdf4d5a6ca5e8ffe7",
+    "nativettf-style0-scope3-pass1.epub": "0e6841ecb0221bd24f022ed90164562ed12e31401c94c0abdf4d5a6ca5e8ffe7",
+    "nativettf-style1-scope0-pass0.epub": "c5dca5b8d7a5c8ad9d13e655aa1a9071b4076f704e40f55da52dfdcd66763770",
+    "nativettf-style1-scope0-pass1.epub": "c5dca5b8d7a5c8ad9d13e655aa1a9071b4076f704e40f55da52dfdcd66763770",
+    "nativettf-style1-scope1-pass0.epub": "0ba5cea695c2a82ec697f0ac1cb7d37479133a2820233f6ac70953280d8710bf",
+    "nativettf-style1-scope1-pass1.epub": "0ba5cea695c2a82ec697f0ac1cb7d37479133a2820233f6ac70953280d8710bf",
+    "nativettf-style1-scope2-pass0.epub": "9374267ae779ba419ca9fd9bc54b64835d8c23ba0810bb2a3f55a20c631da543",
+    "nativettf-style1-scope2-pass1.epub": "9374267ae779ba419ca9fd9bc54b64835d8c23ba0810bb2a3f55a20c631da543",
+    "nativettf-style1-scope3-pass0.epub": "845e57caf7efe855ab25e08fb9b259f1d666c8831f816f2722d2ab3e248674f0",
+    "nativettf-style1-scope3-pass1.epub": "845e57caf7efe855ab25e08fb9b259f1d666c8831f816f2722d2ab3e248674f0",
+    "nativettf-style2-scope0-pass0.epub": "73fb2d9e58e47e6e25c1b4ff3f43eae66d20bb9fac7fc73f97060d3acd1215b9",
+    "nativettf-style2-scope0-pass1.epub": "73fb2d9e58e47e6e25c1b4ff3f43eae66d20bb9fac7fc73f97060d3acd1215b9",
+    "nativettf-style2-scope1-pass0.epub": "430dfc45ee9f92518046e5aaaf90cc24e43cf9d28aaf9ac72fb89420cbbc4d0c",
+    "nativettf-style2-scope1-pass1.epub": "430dfc45ee9f92518046e5aaaf90cc24e43cf9d28aaf9ac72fb89420cbbc4d0c",
+    "nativettf-style2-scope2-pass0.epub": "53534137139da15d99aa81fd959f00e4279d201f8fec492f1573c3686f48d7e9",
+    "nativettf-style2-scope2-pass1.epub": "53534137139da15d99aa81fd959f00e4279d201f8fec492f1573c3686f48d7e9",
+    "nativettf-style2-scope3-pass0.epub": "dbdc08be5e26f36cc8d9698556009bbaf594bf94e6b6461afd34d59f56d727a4",
+    "nativettf-style2-scope3-pass1.epub": "dbdc08be5e26f36cc8d9698556009bbaf594bf94e6b6461afd34d59f56d727a4",
+    "nativettf-style3-scope0-pass0.epub": "f1621ed75209b8b586fd415d11b505c7d72e0222cb788eb8da62e1d516de59f2",
+    "nativettf-style3-scope0-pass1.epub": "f1621ed75209b8b586fd415d11b505c7d72e0222cb788eb8da62e1d516de59f2",
+    "nativettf-style3-scope1-pass0.epub": "df37b05f78e34921a90036b2ec05e49a8510d70aa5a6dbf048e392a549472c95",
+    "nativettf-style3-scope1-pass1.epub": "df37b05f78e34921a90036b2ec05e49a8510d70aa5a6dbf048e392a549472c95",
+    "nativettf-style3-scope2-pass0.epub": "d346d1f6183574032040ea1580aed4e7c53126d62336a40f4e44ca8336e04823",
+    "nativettf-style3-scope2-pass1.epub": "d346d1f6183574032040ea1580aed4e7c53126d62336a40f4e44ca8336e04823",
+    "nativettf-style3-scope3-pass0.epub": "84952b3bececbe3e289c25e40caea1b37e8aec63f345e13dc7f6e58c485423d6",
+    "nativettf-style3-scope3-pass1.epub": "84952b3bececbe3e289c25e40caea1b37e8aec63f345e13dc7f6e58c485423d6"
+  },
+  "checklistOutcome": {
+    "case": "X02-01",
+    "status": "partial",
+    "fixedCasesComplete": 13,
+    "fixedCasesTotal": 22,
+    "fixedGatesComplete": 1,
+    "fixedGatesTotal": 5,
+    "phaseComplete": 26,
+    "phaseTotal": 44,
+    "declaredComplete": false
+  }
+}

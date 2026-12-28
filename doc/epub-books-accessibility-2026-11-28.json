@@ -1,0 +1,251 @@
+{
+  "schema": 1,
+  "date": "2026-11-28",
+  "applicationVersion": "2.0.1",
+  "status": "reader-matrix-tested-with-open-accessibility-failures",
+  "scope": "Remaining ABK-08 Books accessibility checks, separate from accepted ABK-05 note navigation and unresolved default short rendering.",
+  "reader": {
+    "name": "Apple Books",
+    "version": "9.0",
+    "build": "6655",
+    "platform": "macOS 27.0.1 ARM64",
+    "method": "External CUA screenshots/AX plus explicit user reports. AX text/valid XML is not actual speech or specialist shaping approval."
+  },
+  "qaRoot": "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya",
+  "packages": [
+    {
+      "label": "table-ltr",
+      "file": "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/headers/tiers-horizontalFalse.epub",
+      "sha256": "3501b3290f8a2907c0215e8f92988942dbb5ed82a63d9fd210c4ea4786cec8a4",
+      "title": "Header Tiers — horizontalFalse",
+      "headings": 1,
+      "tables": 1,
+      "th": 3,
+      "images": 1,
+      "decorative": 0,
+      "meaningfulTelugu": 0
+    },
+    {
+      "label": "table-rtl",
+      "file": "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/headers/tiers-horizontalTrue.epub",
+      "sha256": "fe46f4299765745617eafaf3918c45a096d22a69bf386d43520492bced2b9700",
+      "title": "Header Tiers — horizontalTrue",
+      "headings": 1,
+      "tables": 1,
+      "th": 3,
+      "images": 1,
+      "decorative": 0,
+      "meaningfulTelugu": 0
+    },
+    {
+      "label": "images",
+      "file": "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/images.epub",
+      "sha256": "ab95f78741b97169f462b34368f771a459f3ecf567147b0e7ea58ad5a4da366a",
+      "title": "Apscribe Alt Language QA 78f7c34d",
+      "headings": 1,
+      "tables": 0,
+      "th": 0,
+      "images": 4,
+      "decorative": 1,
+      "meaningfulTelugu": 3
+    },
+    {
+      "label": "telugu",
+      "file": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_script_reader/script-sOofLs/telugu.epub",
+      "sha256": "75d9d6ccb1cbd70a5bf16d964970f6ea5c67d5cf9515b0ffe116cae32e65c76b",
+      "title": "Apscribe Script QA telugu 5f29ea58",
+      "headings": 2,
+      "tables": 0,
+      "th": 0,
+      "images": 0,
+      "decorative": 0,
+      "meaningfulTelugu": 0
+    },
+    {
+      "label": "arabic",
+      "file": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_script_reader/script-yjtZtL/arabic.epub",
+      "sha256": "0444aafb47527b734758ffd327bec424b7c73c51a853da185ff4825846f26ecd",
+      "title": "Apscribe Script QA arabic e5ee2a47",
+      "headings": 2,
+      "tables": 0,
+      "th": 0,
+      "images": 0,
+      "decorative": 0,
+      "meaningfulTelugu": 0
+    },
+    {
+      "label": "daisy-control",
+      "kind": "unchanged-official-test-release",
+      "file": "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/daisy-nonvisual-v2.epub",
+      "title": "Fundamental Accessibility Tests: Non-Visual Reading",
+      "sha256": "07bf2c4d45a0b8bdf8139362febc74201df602d05ceb1f607af4defeffdbf33a"
+    }
+  ],
+  "checks": {
+    "tableSelection": {
+      "status": "complete-for-named-sample",
+      "sample": "Header Tiers — horizontalFalse",
+      "userReport": "Text selection works",
+      "observed": "CUA drag returns AXError.noValue. After user selection, expanded-table view was visible; Escape returned to page 1 with One visibly selected in the paginated table. No annotation created by the test controls.",
+      "limits": "Named word/sample only; no generalized keyboard selection, all-cell or print-exact layout certification."
+    },
+    "tableHeadersLtr": {
+      "status": "failed-user-reported",
+      "expected": "Heading, table entry, Name plus Alpha… for Arabic cell and Name plus 12 for One/Two.",
+      "userReports": [
+        "Heading works, table/header context fails",
+        "Only one text block; enlarged view also fails",
+        "Still fails both times"
+      ],
+      "conclusion": "Heading navigation passes for this sample; table entry/header context fails in both paginated and enlarged views. After RTL table success, reopened the exact unchanged LTR book and user confirms failure on both rechecks with the same approach. Correct XML associations and EPUBCheck success do not close this reader failure. Exact internal cause/exporter remediation not established; do not tick ABK-08."
+    },
+    "tableHeadersRtl": {
+      "status": "complete-for-named-header-navigation-only",
+      "sample": "Header Tiers — horizontalTrue",
+      "userReports": [
+        "Arabic worked. not Telugu",
+        "Current RTL table: Arabic speaks, Telugu does not",
+        "Cell navigation and correct headers work"
+      ],
+      "conclusion": "Cell/header navigation passes for the mirrored table. The separate Telugu-header pronunciation failure remains open. This result does not reverse the Arabic script-book speech failure or establish LTR table success."
+    },
+    "images": {
+      "status": "complete-for-named-user-confirmed-sample",
+      "expected": "English publication/story/captions, three explicitly te-labelled meaningful image descriptions, one empty-alt role=presentation decorative photo skipped.",
+      "userReport": "All three descriptions and decorative skip work",
+      "observed": "CUA shows the two meaningful images on page 1 and third on page 2 with Telugu descriptions. Decorative photo is visible on page 2 without an exposed descriptive image stop in that snapshot. Actual speech/language switching and skipping acceptance is user-reported, not inferred from AX."
+    },
+    "telugu": {
+      "status": "complete-for-named-user-confirmed-sample",
+      "sample": "Apscribe Script QA telugu 5f29ea58",
+      "userReport": "Visuals, Telugu speech and note return work",
+      "scope": "Named conjunct/vowel/joiner sample, Telugu speech, note text and backlink only. No all-Indic or all-font certification. Later Arabic-works/Telugu-does-not remark was explicitly clarified as the RTL table, not a correction to this script-book result."
+    },
+    "arabic": {
+      "status": "failed-user-reported-speech",
+      "sample": "Apscribe Script QA arabic e5ee2a47",
+      "userReports": [
+        "Arabic didn't work",
+        "VoiceOver does not read the Arabic words"
+      ],
+      "observed": "Arabic words render visibly in the native screenshot, but the exposed sample text contains only 123 (ABC) and Arabic-Indic digits. Original XHTML retains the full Arabic sample, ar publication language and rtl paragraph. Actual speech failure is user-confirmed; precise root cause remains unknown.",
+      "limits": "No separate specialist visual approval or successful Arabic-note/backlink result is claimed. Later Arabic-works remark was clarified as the RTL-table cell only, not a correction to this book."
+    },
+    "headings": {
+      "status": "complete-for-named-single-heading-sample",
+      "userReport": "Heading works, table/header context fails",
+      "scope": "The fresh LTR Header Tiers heading is found/announced. Not a new multi-level-heading or all-landmark certification."
+    }
+  },
+  "markupAudit": {
+    "tables": "Both current LTR/RTL native exports have one two-tier table, three unique th IDs and correct explicit two-header references from both body cells.",
+    "images": "Four images: three original Telugu descriptions with matching lang/xml:lang=te; English document and captions retained; decorative image has empty alt and role=presentation.",
+    "oracleCorrection": "Initial ad-hoc audit incorrectly assumed optional aria-hidden was mandatory. Inspected actual output and corrected the audit to the existing empty-alt/presentation contract; no product change or speculative ARIA addition.",
+    "fonts": "Current script-reader test checks pinned Noto font and full licence bytes, visible scalar coverage, GSUB/GPOS presence, package resources, no-overwrite and source preservation. It does not certify shaping or speech.",
+    "textLanguageGap": "The mixed table inherits en and does not tag its Telugu header text with a local language override. Current source inspection finds publication language and image-alt language handling, not per-run text-language export. Preserving author-selected text-language spans is a follow-up candidate, not a proven sole explanation for the speech failures or permission to guess language from script."
+  },
+  "settings": {
+    "authority": "Current explicit user reply: Yes, test and restore temporary VoiceOver for remaining Books accessibility samples.",
+    "baseline": "VoiceOver Off observed in native settings. Keyboard Navigation restored Off by E39; not changed in this pass. Caption preference previously checked and will not be changed.",
+    "current": "Final native VoiceOver switch Off; Books returned to All library.",
+    "restoration": "When preparing to restore, native switch already showed Off, so no redundant toggle was issued. User explicitly confirms VoiceOver was active during the DAISY test and is now fully off with speech/caption stopped. Caption preference, Keyboard Navigation, Full Keyboard Access, Books appearance, input/audio/security and voice settings were not changed."
+  },
+  "tests": {
+    "build": "ninja: no work to do.",
+    "focusedMac": {
+      "passed": 6,
+      "failed": 0,
+      "seconds": 9.33,
+      "log": "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/focused.log",
+      "scope": "Writer, neutral reading order, pinned script reader, native anchored tables, image language plus setup. No new source changes."
+    },
+    "phase7Mac": {
+      "passed": 60,
+      "failed": 0,
+      "seconds": 220.98,
+      "log": "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/phase7.log",
+      "scope": "All current Phase 7-labelled CTests plus required setup on Mac ARM64; not the full app suite or native Windows/Linux acceptance."
+    },
+    "epubcheck": {
+      "version": "5.4.0",
+      "passed": 6,
+      "failed": 0,
+      "findings": 0,
+      "scope": "Five fresh Apscribe inputs plus one unchanged official DAISY control, exact imported bytes. All six logs have zero fatals/errors/warnings/infos; this is validity, not speech/reader acceptance.",
+      "logs": [
+        "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/table-ltr-epubcheck.log",
+        "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/table-rtl-epubcheck.log",
+        "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/images-epubcheck.log",
+        "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/telugu-epubcheck.log",
+        "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/arabic-epubcheck.log",
+        "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/daisy-epubcheck.log"
+      ]
+    },
+    "sourceStability": "All ten E39 recorded application/test source hashes match.",
+    "checklist": {
+      "passed": 9,
+      "failed": 0,
+      "scope": "Final authoritative JSON and generated clickable HTML/Markdown consistency; personal ticks do not alter verified counts."
+    }
+  },
+  "sourceSha256": {
+    "scribus/epubexport.cpp": "f5125edb0a6433ad82b4edc9c2e193c0b19b1e282db9d7473dd5f99edb43211a",
+    "scribus/epubexport.h": "5dd8946eca045d5566749c2134a0231ce0a33864cd62b8b1fa763bfd43a22eb0",
+    "scribus/epubdocument.cpp": "6aa3139efba8f13ffc163f949b971d388be2c4faa26821742ad5a408d4528c4f",
+    "scribus/tests/epubexporttests.cpp": "6804db9ba2a96b4e353186ca99831ebce08804d8651b5d9b746280bbe857b474",
+    "scribus/tests/testWorkspaceVerification.cpp": "4e12373faf286da47436b43990139aaa86260032b1b3a67e86fc9d6ac2d80fa5",
+    "scribus/tests/scripts/test_epub_table_borders.py": "8ebaebbe22c4fe381c6aa3245a725860709f57040ccdf32c56f4e576028fa48c",
+    "scribus/tests/scripts/test_epub_whole_side_borders.py": "119698b945481630768ef48010f3fc6c298e742daa058f64abf7edb2b8e491c1",
+    "scribus/tests/CMakeLists.txt": "ef572e2159221b979bc81083a77b719dfe6285cd9bfaaa8b8b2dffff2f8bcfb7",
+    "scribus/ui/epubexportresultdialog.cpp": "4713a59e24230a05e79dedbaa4f5517ef4cc9cbfe7bac739f31a94d1983b8d85",
+    "scribus/tests/epubexportresultdialogtests.cpp": "404227f6b2634da4735961547615ab9b850acc5b259defe129540edd00d6a5f3"
+  },
+  "remaining": [
+    "ABK-08 stays partial: resolve/retest LTR table/header navigation (including independent-control behavior), standalone Arabic speech and mixed-text Telugu-header pronunciation.",
+    "Arabic note/backlink and specialist Arabic visual review are not accepted by the speech-failure report; wider heading/landmark/content/reader cases remain separate.",
+    "Default short-view reliability, broader settings, prior generic popup AX abort, fixed layout and native Windows/Linux acceptance remain open. No new whole-phase sign-off."
+  ],
+  "localOnly": "No app/XML/source changes, source-document edits, font installation, security/input/reader preference changes, GitHub/CI/releases/commits, version/dependency changes or unrelated refactors. Synthetic imports may sync through Books under established permission. GPL notices and unrelated dirty worktree preserved.",
+  "independentControl": {
+    "label": "daisy-control",
+    "kind": "unchanged-official-test-release",
+    "file": "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/daisy-nonvisual-v2.epub",
+    "title": "Fundamental Accessibility Tests: Non-Visual Reading",
+    "creator": "DAISY Consortium",
+    "release": "fundamental-2.0",
+    "published": "2024-05-20T23:16:03Z",
+    "url": "https://github.com/daisy/epub-accessibility-tests/releases/download/fundamental-2.0/Fundamental-Accessibility-Tests-Non-Visual-Reading-v2.0.0.epub",
+    "sha256": "07bf2c4d45a0b8bdf8139362febc74201df602d05ceb1f607af4defeffdbf33a",
+    "size": 215991,
+    "integrity": "Downloaded unchanged from official release over HTTPS; byte size matches official API, local hash recorded. API supplies no publisher digest, so no independent signed/digest verification is claimed.",
+    "test": "reading-610 at EPUB/xhtml/Non_Visual_Reading_Tests.xhtml; simple native table with scoped Rank/City/State/Population column headers.",
+    "userReport": "Independent table also fails cell/header navigation",
+    "observed": "Books contents jump then Left reveals table headers/first rows on pages 14–15. AX coalesces instructions/caption/header/body text. User confirms VoiceOver actually active during this test and then fully off.",
+    "conclusion": "A comparable cell/header failure also occurs outside Apscribe output. This bounds the symptom beyond Apscribe-only markup; it neither identifies Apple's internal cause nor erases the successful RTL-table sample. No table source/CSS/IDs rewritten.",
+    "rights": "Original package, authorship, metadata and any notices retained. Only a local reader control; no DAISY source/content incorporated into Apscribe."
+  },
+  "guidance": [
+    {
+      "url": "https://www.w3.org/WAI/tutorials/tables/multi-level/",
+      "use": "Primary guidance for explicit th IDs and data-cell headers associations. Current graph audit matches this approach; reader success is tested separately."
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/html/H58",
+      "use": "Primary guidance for language-of-parts tags. A candidate direction for author-selected mixed-text language handling, not proof that a speculative tag rewrite repairs Books."
+    },
+    {
+      "url": "https://github.com/daisy/epub-accessibility-tests/releases/tag/fundamental-2.0",
+      "use": "Official unchanged independent reading-610 control, separate from Apscribe-generated table and script proofs."
+    }
+  ],
+  "checklist": {
+    "ABK08": "Partial: named selection/heading/RTL-header/image/Telugu passes, reproducible LTR-header and standalone Arabic-speech failures plus mixed Telugu-header speech gap.",
+    "booksComplete": 7,
+    "booksTotal": 10,
+    "phaseComplete": 19,
+    "phaseTotal": 44,
+    "reflowableSlices": 21,
+    "declaredComplete": false,
+    "newCompletionTicks": 0
+  }
+}

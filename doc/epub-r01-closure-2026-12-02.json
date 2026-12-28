@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "scope": "Finite R01 floating/grouped anchored-content implementation acceptance",
+  "status": "verified",
+  "source": [
+    "scribus/epubexport.h",
+    "scribus/epubexport.cpp",
+    "scribus/epubreadingorder.h",
+    "scribus/epubreadingorder.cpp",
+    "scribus/epubdocument.cpp",
+    "scribus/text/storytext.cpp",
+    "scribus/scribusdoc.cpp",
+    "scribus/scpattern.cpp",
+    "scribus/plugins/fileloader/scribus171format/scribus171format.cpp",
+    "scribus/plugins/fileloader/scribus171format/scribus171format_save.cpp"
+  ],
+  "implementation": [
+    "A typed enclosing container composites a complete semantic group once;direct/nested page,inline,above-line,custom and note-body groups keep their text,tables and images rather than rasterizing the group.",
+    "Supported appearance:opacity0–1,native/Cairo blend modes0–15 mapped to equivalent CSS names,normal object-transparency shadows without native erasure,and bounded native linear/radial alpha/luminance masks. Only mask geometry is rendered to canonical RGBA PNG;no text is flattened.",
+    "Mask bounds:2048per edge,one million pixels,4MiB encoded per mask,16MiB per content scope and native shared extraction context. Note masks contribute to the existing aggregate resource guard. Foreign/missing/malformed cache references remain located errors.",
+    "Custom reading order must keep composited members contiguous. The first group heading may start a chapter at the beginning of its complete group;later member headings do not split that compositing subtree. Reader-default opt-out removes group appearance without changing text,semantics or order.",
+    "The aggregate regression exposed inconsistent native pattern preview sampling:refresh paths used a first-item thumbnail while SLA loading used the whole-pattern renderer. Five refresh paths now use the existing whole-pattern renderer. Its empty/nonfinite/degenerate-size guards and original isEmbedded restoration prevent crashes/state leakage."
+  ],
+  "verification": {
+    "native": "70 group contexts across7 effects,5 placements and direct/nested groups;appearance on/off and before/after SLA exports yield280 packages and140 complete reopen pairs. Final combined233 native results pass,including table/group/live-note cases. Supported ramp masks match an independent analytic alpha ramp within2code values at7 interior samples;malformed effects produce located errors and opt-out remains possible.",
+    "writer": "340 results pass,including72 new group-compositing rows across16 blend modes,shadow/mask,direct/nested and main/endnote contexts. Heading/chapter boundaries,scoped CSS,table semantics and invalid values/resources are checked.",
+    "neutral": "406 portable and406 ASan/UBSan results pass,including contiguous shared group ownership,promotion,note-local content,bounds and16MiB pre-decode resource guard. Qt libraries are not sanitizer-instrumented;leaks disabled.",
+    "packages": "352 group packages pass structural/independent PNG/ID/header/link checks. Initial352 fresh EPUBCheck5.4.0 executions have zero messages;after adding RTL coverage,56 changed packages pass fresh validation and296 retain complete previously validated payloads. Final warning/budget-stage280 native+72 writer payloads are all identical to that validated set,normalizing only OPF modification time. All140 complete reopen pairs match. Heading608,table-note160 and note-body136 validation records remain separate and are not recounted as new validations.",
+    "regression": "Final141/141Mac CTests pass in756.68seconds;27/27local portable CTests pass in2.86seconds. The original failing PSD-before-pattern order subsequently passes637 results. The new five-refresh-path/multi-member/native-reopen preview regression plus full pattern-mask data matrix passes109 results. An additional384fresh canonical-pattern EPUBCheck5.4.0 executions now pass with zero messages;all192complete reopen payload pairs match after normalizing only OPF modification time. Independent PNG dimensions/alpha/resource integrity checks pass.",
+    "sourceSafety": "Native/SLA tests retain source text/attributes,linked/embedded resources,live note ownership/cache,geometry/anchor modes,dirty state and no-overwrite guards. Export does not call the native preview refresh;that repair addresses user/native cache refresh consistency separately."
+  },
+  "reader": {
+    "application": "Thorium3.5.1",
+    "proofDirectory": "/private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM/group-paint-native-proofs-v3",
+    "proofs": [
+      "effect0-place0-nested1-pass1-css1-native.epub",
+      "effect2-place3-nested1-pass1-css1-native.epub",
+      "effect2-place3-nested1-pass1-css0-native.epub",
+      "effect6-place4-nested1-pass1-css1-native.epub"
+    ],
+    "observations": [
+      "Nested opacity is visibly applied to prose/table/image while the outer continuation retains its own opacity. Native semantic table/header/cell nodes remain;group and continuation selections are observed across reader pages.",
+      "Gradient-masked RTL prose/table/image remains real text and structured table content. The matched Plain proof removes opacity/mask/paint while retaining the same Unicode text and semantic order. Masked text can deliberately have low contrast,so located warnings require author contrast review.",
+      "The note popup displays the supported shadow around actual table/image content. Value is selected as text,not pixels;scrolling reaches the outer continuation. Its backlink restores the exact call,and an observed Tab/Return cycle restores call focus."
+    ],
+    "limits": "The RTL visual group highlight and native AX-selected-text summary disagree in both CSS and Plain controls. This is not certified exact copy/AT behavior or proved export corruption;the existing RFL-23/R06/P7-A boundary question remains open. No VoiceOver,TTS,clipboard,annotations,preferences or user documents were used/changed. Returned to bookshelf."
+  },
+  "limits": [
+    "This closes the finite R01 semantic placement/content contract,not all typography or assistive-technology qualifications. The legacy RFL-23 first-initial/complex-script selection question stays partial and is cross-cutting with R06/P7-A.",
+    "Print geometry,group clipping,overlap,wrapping and source pagination are not reproduced. Mask coordinates stretch to the reflowed semantic subtree;CSS blur and reader compositing can differ from print. Explicit warnings retain these limits.",
+    "Independent-opacity,erased or separately blended native shadows and source-resolution pattern-mask conversion remain explicit limitations;the preview consistency repair is not original-source-resolution mask support. R02/R05 retain those broader fidelity requirements.",
+    "No fresh Books/native Windows/Linux,older-macOS,screen-reader or all-reader certification is implied. Phase7 and R02–R06 remain open."
+  ],
+  "failureHistory": [
+    "Initial writer fixture forgot to enable appearance preservation;all72new rows correctly failed rather than silently rendering styles. Fixture corrected and340results pass.",
+    "Initial native matrix exposed page-group tables being rejected while the same anchored group tables were supported. Grouped table discovery fixed. Default CMYK Black was not an analytic RGB0 luminance control;the ramp fixture now authors explicit RGB black/white rather than weakening its numeric assertions.",
+    "First full post-group run:140/141targets passed;one aggregate shard reported7real pattern-mask reopen pixel mismatches. PNG parsing proved identical ICC/pHYs metadata but changed alpha/RGB pixels. A PSD-before-pattern reproducer isolated a4x4versus500x500cache difference. No assertion was relaxed;canonical refresh sampling fixed it,and the final full run passes."
+  ],
+  "relatedEvidence": [
+    "epub-heading-blocks-2026-12-02.json",
+    "epub-table-note-calls-2026-12-02.json",
+    "epub-note-body-objects-2026-12-02.json"
+  ],
+  "evidenceDirectory": "/private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM",
+  "records": [
+    "group-paint-native-final.log",
+    "r01-budget-final-native.log",
+    "group-paint-writer-final.log",
+    "group-paint-packages-v2.json",
+    "group-paint-packages-v3.json",
+    "group-paint-packages.json",
+    "r01-budget-neutral-tests.log",
+    "r01-budget-sanitized-tests.log",
+    "r01-final-full-mac-ctest.log",
+    "pattern-shard-repro.log",
+    "pattern-psd-bulk-diagnostic.log",
+    "pattern-canonical-tests.log",
+    "pattern-canonical-warm-matrix.log",
+    "r01-canonical-full-mac-ctest.log",
+    "r01-final-portable-ctest.log",
+    "pattern-canonical-packages.json",
+    "pattern-canonical-package-validation.log"
+  ],
+  "standardsReferences": [
+    "https://www.w3.org/TR/css-masking-1/",
+    "https://www.w3.org/TR/epub-33/#sec-data-urls"
+  ]
+}

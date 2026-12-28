@@ -6,8 +6,12 @@
 """EPUB linked-image metadata and preflight, including SLA reopen."""
 
 import os
+from pathlib import Path
+import shutil
 import struct
 import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
 import zlib
 
 import scribus
@@ -55,8 +59,8 @@ empty = scribus.createImage(180, 72, 100, 100, "Empty EPUB Image")
 text = scribus.createText(72, 200, 150, 60, "Not an Image")
 
 alt = "Blue square & Telugu తెలుగు"
-check(scribus.epubImageFramePreflight(image)["status"] == "unsupported-content",
-      "an image without saved alt text was accepted")
+check(scribus.epubImageFramePreflight(image)["status"] == "ready",
+      "an image without saved alt text should use its linked filename")
 scribus.setObjectAttributes([{
     "Name": "custom-note", "Type": "String", "Value": "keep",
     "Parameter": "", "Relationship": "", "RelationshipTo": "", "AutoAddTo": "",
@@ -80,11 +84,15 @@ check(photograph["status"] == "ready", photograph)
 check(photograph["mediaType"] == "image/jpeg", photograph)
 check(photograph["byteSize"] == os.path.getsize(jpeg_path), photograph)
 scribus.setEpubUseImageFrameCrop(jpeg, True)
-check(scribus.epubImageFramePreflight(jpeg, "Portrait photograph")["status"] == "unsupported-content",
-      "JPEG frame crop was silently approximated")
+scribus.scaleImage(1, 1, jpeg)
+scribus.setImageOffset(-2, -1, jpeg)
+crop = scribus.epubImageFramePreflight(jpeg, "Portrait photograph")
+check(crop["status"] == "ready" and crop["mediaType"] == "image/png" and crop["frameCropApplied"], crop)
 scribus.setEpubUseImageFrameCrop(jpeg, False)
 check(scribus.epubImageFramePreflight(jpeg, "Portrait photograph")["status"] == "ready",
-      "disabling unsupported JPEG crop did not restore preflight")
+      "disabling JPEG crop did not restore preflight")
+check(scribus.epubImageFramePreflight(jpeg, "Portrait photograph")["mediaType"] == "image/jpeg",
+      "disabling JPEG crop did not restore original file encoding")
 scribus.setEpubImageReadingOrder(jpeg, 2)
 check(scribus.epubImageFramePreflight(jpeg, "Portrait photograph")["readingOrder"] == 2,
       "JPEG rank was not saved")
@@ -164,8 +172,10 @@ with tempfile.TemporaryDirectory(dir=output_dir) as holding_dir:
     finally:
         os.rename(held_path, image_path)
 scribus.setEpubImageAltText(image, "")
-check(scribus.epubImageFramePreflight(image)["status"] == "unsupported-content",
-      "clearing saved alt text did not make preflight fail")
+check(scribus.epubImageFramePreflight(image)["status"] == "ready",
+      "clearing saved alt text should restore the filename fallback")
+check(scribus.epubImageFramePreflight(image, "")["status"] == "ready",
+      "an explicitly empty optional description blocked preflight")
 check(not any(value["Name"] == "scribus:epub-image-alt-text"
               for value in scribus.getObjectAttributes(image)),
       "clearing alt text left a reserved attribute")
@@ -175,5 +185,64 @@ check(scribus.epubImageFramePreflight(image, alt)["readingOrder"] == -1,
 check(not any(value["Name"] == "scribus:epub-reading-order"
               for value in scribus.getObjectAttributes(image)),
       "clearing image rank left a reserved attribute")
+
+# Embedded source bytes must survive SLA reopen without the original links.
+# New raster inputs are converted, not packaged with reader-specific MIME types.
+scribus.closeDoc()
+with tempfile.TemporaryDirectory(prefix="epub-raster-", dir=output_dir) as generated:
+    directory = Path(generated)
+    png = directory / "embedded.png"
+    write_png(str(png))
+    jpg = directory / "embedded.jpg"
+    shutil.copyfile(jpeg_path, jpg)
+    bmp = directory / "embedded.bmp"
+    # Own 2x2, 24-bit BMP, padded bottom-up BGR rows.
+    data = bytes((0, 0, 255, 0, 255, 0, 0, 0, 255, 0, 0, 255, 255, 255, 0, 0))
+    bmp.write_bytes(b"BM" + struct.pack("<IHHI", 54 + len(data), 0, 0, 54)
+                    + struct.pack("<IiiHHIIiiII", 40, 2, 2, 1, 24, 0, len(data), 0, 0, 0, 0) + data)
+    gif = directory / "embedded.gif"
+    gif.write_bytes(bytes.fromhex("47494638396101000100800000000000ffffff21f90401000000002c00000000010001000002024401003b"))
+    check(scribus.newDocument(scribus.PAPER_A4, (36, 36, 36, 36),
+          scribus.PORTRAIT, 1, scribus.UNIT_POINTS, scribus.PAGE_1, 0, 1), "new document failed")
+    story = scribus.createText(40, 40, 300, 100, "Raster story")
+    scribus.setText("Before image after", story)
+    frames = []
+    for index, path in enumerate((png, jpg, bmp, gif)):
+        name = scribus.createImage(40 + index * 100, 200, 80, 80, "Embedded " + path.suffix[1:])
+        scribus.loadImage(str(path), name)
+        scribus.setEpubImageAltText(name, "Raster " + path.suffix[1:])
+        check(scribus.embedImage(name), "embedding failed: " + name)
+        path.unlink()  # Only these test-owned originals, never repository/user assets.
+        report = scribus.epubImageFramePreflight(name)
+        check(report["status"] == "ready", report)
+        check(report["mediaType"] == ("image/jpeg" if index == 1 else "image/png"), report)
+        frames.append(name)
+    scribus.insertAnchoredObject(frames[-1], story, 7)
+    original_text = scribus.getAllText(story)
+    native = directory / "embedded.sla"
+    scribus.saveDocAs(str(native))
+    scribus.closeDoc()
+    scribus.openDoc(str(native))
+    for name in frames:
+        check(scribus.epubImageFramePreflight(name)["status"] == "ready", name)
+    check(scribus.getAllText(story) == original_text, "reopen changed the story")
+    exported = directory / "embedded.epub"
+    result = scribus.exportEpubTextAndImages(str(exported), "urn:apscribe:raster-source-proof",
+                                           "Embedded Raster Proof", "en")
+    check(result["status"] == "exported", result)
+    with zipfile.ZipFile(exported) as archive:
+        chapter = ET.fromstring(archive.read("OEBPS/chapter.xhtml"))
+        images = chapter.findall(".//{http://www.w3.org/1999/xhtml}img")
+        check(len(images) == 4, "embedded image lost")
+        for image in images:
+            asset = archive.read("OEBPS/" + image.get("src"))
+            check(asset.startswith(b"\x89PNG") or asset.startswith(b"\xff\xd8"), "unsafe raster format")
+    check(scribus.getAllText(story) == original_text, "export changed the story")
+    proof_path = os.environ.get("APSCRIBE_EPUB_RASTER_PROOF")
+    if proof_path:
+        proof = Path(proof_path)
+        check(proof.is_absolute() and not proof.exists(), "proof needs a new absolute path")
+        proof.write_bytes(exported.read_bytes())
+    scribus.closeDoc()
 
 print("EPUB_IMAGE_FRAME_PREFLIGHT_PASSED", flush=True)

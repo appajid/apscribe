@@ -9,6 +9,8 @@ for which a new license (GPL+exception) is in place.
 #include "appmodes.h"
 #include "cmdutil.h"
 #include "hyphenator.h"
+#include "marks.h"
+#include "pageitemiterator.h"
 #include "pageitem_textframe.h"
 #include "prefsmanager.h"
 #include "pyesstring.h"
@@ -16,6 +18,7 @@ for which a new license (GPL+exception) is in place.
 #include "scribusdoc.h"
 #include "scribusview.h"
 #include "selection.h"
+#include "scpage.h"
 #include "util.h"
 
 
@@ -1790,6 +1793,162 @@ PyObject *scribus_ispdfbookmark(PyObject* /* self */, PyObject* args)
 	return PyBool_FromLong(0);
 }
 
+// Adapted from Scribus PR #127 by xavidotron. Use our RAII argument strings,
+// painted transforms and variable/Undo model rather than the older raw setter.
+namespace
+{
+PageItem* textItemAt(int position, const PyESString& name)
+{
+	if (!checkHaveDocument())
+		return nullptr;
+	PageItem* item = nullptr;
+	const QString requested = QString::fromUtf8(name.c_str());
+	if (requested.isEmpty())
+		item = GetUniqueItem(requested);
+	else
+	{
+		const ScribusDoc* doc = ScCore->primaryMainWindow()->doc;
+		for (PageItemIterator it(*doc->Items); *it; ++it)
+			if (it->itemName() == requested)
+			{
+				item = *it;
+				break;
+			}
+		if (!item)
+			for (PageItemIterator it(doc->FrameItems.values()); *it; ++it)
+				if (it->itemName() == requested)
+				{
+					item = *it;
+					break;
+				}
+		if (!item)
+			PyErr_SetString(NoValidObjectError, "Object not found.");
+	}
+	if (!item)
+		return nullptr;
+	if (!item->isTextFrame())
+	{
+		PyErr_SetString(WrongFrameTypeError, "This operation requires a text frame.");
+		return nullptr;
+	}
+	if (position < 0 || position >= item->itemText.length())
+	{
+		PyErr_SetString(PyExc_IndexError, "Character index out of bounds.");
+		return nullptr;
+	}
+	return item;
+}
+}
+
+PyObject* scribus_getcharcoordinates(PyObject*, PyObject* args)
+{
+	int position;
+	PyESString name;
+	if (!PyArg_ParseTuple(args, "i|es", &position, "utf-8", name.ptr()))
+		return nullptr;
+	PageItem* item = textItemAt(position, name);
+	if (!item)
+		return nullptr;
+	PageItem* actual = item->frameOfChar(position); // Lays out invalid linked frames.
+	if (!actual)
+	{
+		PyErr_SetString(PyExc_IndexError, "Character is overset and has no visible frame.");
+		return nullptr;
+	}
+	ScribusDoc* doc = ScCore->primaryMainWindow()->doc;
+	for (PageItem* ancestor = actual; ancestor; ancestor = ancestor->Parent)
+	{
+		if (ancestor->isEmbedded || !ancestor->OnMasterPage.isEmpty())
+		{
+			PyErr_SetString(PyExc_ValueError, "Coordinates require a page text frame, not an embedded or master-page occurrence.");
+			return nullptr;
+		}
+	}
+	// Scripter-created/moved frames can retain a stale OwnPage. Resolve the
+	// painted frame without OnPage(), which can mutate off-page bookmarks.
+	const QRectF frameBounds = actual->getTransform().mapRect(QRectF(0, 0, actual->width(), actual->height()));
+	auto intersectsPage = [&](int index) {
+		const ScPage* page = doc->DocPages.at(index);
+		return frameBounds.intersects(QRectF(page->xOffset(), page->yOffset(), page->width(), page->height()));
+	};
+	int pageIndex = actual->OwnPage;
+	if (pageIndex < 0 || pageIndex >= doc->DocPages.count() || !intersectsPage(pageIndex))
+	{
+		pageIndex = -1;
+		for (int i = 0; i < doc->DocPages.count(); ++i)
+			if (intersectsPage(i))
+			{
+				pageIndex = i;
+				break;
+			}
+	}
+	if (pageIndex < 0)
+	{
+		PyErr_SetString(PyExc_ValueError, "Text frame is not assigned to a document page.");
+		return nullptr;
+	}
+	const QLineF caret = actual->textLayout.positionToPoint(position);
+	QTransform transform = actual->getTransform();
+	if (actual->imageFlippedH())
+	{
+		transform.translate(actual->width(), 0);
+		transform.scale(-1, 1);
+	}
+	if (actual->imageFlippedV())
+	{
+		transform.translate(0, actual->height());
+		transform.scale(1, -1);
+	}
+	const QRectF bounds = QRectF(transform.map(caret.p1()), transform.map(caret.p2())).normalized();
+	const ScPage* page = doc->DocPages.at(pageIndex);
+	return Py_BuildValue("(idddd)", pageIndex + 1,
+		PointToValue(bounds.x() - page->xOffset()), PointToValue(bounds.y() - page->yOffset()),
+		PointToValue(bounds.width()), PointToValue(bounds.height()));
+}
+
+PyObject* scribus_getmark(PyObject*, PyObject* args)
+{
+	int position;
+	PyESString name;
+	if (!PyArg_ParseTuple(args, "i|es", &position, "utf-8", name.ptr()))
+		return nullptr;
+	PageItem* item = textItemAt(position, name);
+	if (!item)
+		return nullptr;
+	Mark* mark = item->itemText.mark(position);
+	if (!mark)
+		Py_RETURN_NONE;
+	const QString text = mark->getVariableId().isEmpty() ? mark->getString()
+		: ScCore->primaryMainWindow()->doc->resolveDynamicVariable(mark->getVariableId(), item);
+	return Py_BuildValue("{s:i,s:s,s:s}", "Type", static_cast<int>(mark->getType()),
+		"Text", text.toUtf8().constData(), "Label", mark->label.toUtf8().constData());
+}
+
+PyObject* scribus_setmarktext(PyObject*, PyObject* args)
+{
+	int position;
+	PyESString value, name;
+	if (!PyArg_ParseTuple(args, "ies|es", &position, "utf-8", value.ptr(), "utf-8", name.ptr()))
+		return nullptr;
+	PageItem* item = textItemAt(position, name);
+	if (!item)
+		return nullptr;
+	Mark* mark = item->itemText.mark(position);
+	if (!mark || !mark->isType(MARKVariableTextType))
+	{
+		PyErr_SetString(PyExc_ValueError, "Position must contain an editable variable-text mark.");
+		return nullptr;
+	}
+	ScribusDoc* doc = ScCore->primaryMainWindow()->doc;
+	const QString text = QString::fromUtf8(value.c_str());
+	if (!doc->setVariableTextMarkText(mark, text))
+	{
+		PyErr_SetString(PyExc_ValueError, "Calculated or invalid variables cannot be overwritten; edit their source instead.");
+		return nullptr;
+	}
+	Py_RETURN_NONE;
+}
+
 /*! HACK: this removes "warning: 'blah' defined but not used" compiler warnings
 with header files structure untouched (docstrings are kept near declarations)
 PV */
@@ -1797,6 +1956,9 @@ void cmdtextdocwarnings()
 {
 	QStringList s;
 	s << scribus_dehyphenatetext__doc__
+	  << scribus_getcharcoordinates__doc__
+	  << scribus_getmark__doc__
+	  << scribus_setmarktext__doc__
 	  << scribus_deletetext__doc__
 	  << scribus_getalltext__doc__
 	  << scribus_getcolumngap__doc__

@@ -34,6 +34,7 @@ ActionSearchDialog::ActionSearchDialog(QMainWindow *parent, const QList<ActionSe
 	ui->actionsListWidget->setIconSize(QSize(20, 20));
 
 	ui->filterLineEdit->installEventFilter(this);
+	ui->actionsListWidget->installEventFilter(this);
 	installEventFilter(this);
 
 	connect(ui->filterLineEdit, &QLineEdit::textChanged,      this, &ActionSearchDialog::updateList);
@@ -62,6 +63,18 @@ QString ActionSearchDialog::actionId() const
  */
 bool ActionSearchDialog::eventFilter(QObject *obj, QEvent *event)
 {
+	// Mouse or assistive-technology selection can put focus in the results.
+	// Return must use the same enabled-command guard as the search field;
+	// QListWidget's native navigation and selection behavior stay intact.
+	if (obj == ui->actionsListWidget && event->type() == QEvent::KeyPress)
+	{
+		const auto* key = static_cast<QKeyEvent*>(event);
+		if (key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter)
+		{
+			acceptCurrentAction();
+			return true;
+		}
+	}
 	if (obj == ui->filterLineEdit)
 	{
 		if (event->type() == QEvent::KeyPress)
@@ -144,7 +157,8 @@ void ActionSearchDialog::updateList()
 	QList<ActionSearch::ActionInfo> matches;
 	for (const ActionSearch::ActionInfo& action : std::as_const(m_actions))
 	{
-		const QString searchable = action.name + QLatin1Char(' ') + action.menuPath + QLatin1Char(' ') + action.shortcut;
+		const QString searchable = action.name + QLatin1Char(' ') + action.menuPath + QLatin1Char(' ') + action.shortcut
+			+ QLatin1Char(' ') + action.searchKeywords;
 		bool matchesAll = true;
 		for (const QString& word : words)
 		{
@@ -174,6 +188,8 @@ void ActionSearchDialog::updateList()
 			displayText += tr("  —  %1").arg(action.menuPath);
 		if (!action.shortcut.isEmpty())
 			displayText += tr("  [%1]").arg(action.shortcut);
+		if (!action.enabled)
+			displayText += tr(" (unavailable)");
 
 		auto* item = new QListWidgetItem(action.icon, displayText, ui->actionsListWidget);
 		item->setData(Qt::UserRole, action.id);

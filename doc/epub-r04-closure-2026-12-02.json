@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "status": "verified-finite-contract",
+  "scope": "Finite R04 source-format and fidelity gate; not whole Phase7,universal PSD/ICC/HDR/print proof or cross-platform certification.",
+  "acceptance": {
+    "R04-01": "Declared PNG/JPEG/BMP/staticGIF/staticWebP/single-directoryTIFF/PSD/SVG matrix is published in EPUB_IMAGE_FORMAT_CONTRACT.json. Final1003native results pass across source decoding,profiles,EXIF/crops,linked/embedded/inline/grouped and native persistence; no skipped cases.",
+    "R04-02": "Higher-depth PSD raw/PackBits support added to bounded export decoder and native loader, retaining original16-bit/32-bit samples through colour conversion. Static original-source SVG paths/shapes/groups/gradients render sharply with separate logical display width,without optional image codecs/editor thumbnails.",
+    "R04-03": "Exact source/decode/output/XML/ICC/depth/channel/layer/animation/HDR/delegate limits and prepared-copy workflow are published. Unsupported unsafe/malformed sources fail with actionable located preflight; no silent profile replacement,first-page/layer selection or story-text rasterization.",
+    "R04-04": "Final1003native,343writer,407neutral,27portable and1997ASan/UBSan PSD results pass.954new representative packages validate with zero EPUBCheck messages;468complete normalized reopenpairs and independent source/PNG decoding pass. Thorium CMYK/Lab full/crop/group and sharpSVG/crop samples render with selectable prose. Other native platforms/AT/production colour remain separate."
+  },
+  "implementation": [
+    "Shared bounded raw/PackBits byte-plane decoder with exact row/packet/length validation; native higher-depth PSD importer now uses it too. RGB16/32,Gray16/32,CMYK16,Lab16 retain source precision;8-bit branches remain unchanged.",
+    "Validated staticSVG subset uses fresh vector rendering,not editor preview. Reader-exposed intrinsic19px blur fixed by sharp sampling with typed ImageAsset.displayWidth and crop sampleScale. Natural/percentage widths and semantic text remain separate.",
+    "All edits preserve source/profile/cache/geometry/attributes/story/anchors/dirty state and no-overwrite safety. Explicit spatialSVG effect limitation retained rather than changing intrinsic radii."
+  ],
+  "contract": "EPUB_IMAGE_FORMAT_CONTRACT.json",
+  "tests": {
+    "build": "Final all-target Mac build and temporary-stage install pass. Existing newer-library/older-target linker warnings remain; no deployment support claim.",
+    "native": "1003/1003final native results in150seconds;39/39sharpSVG results in12.616seconds. Raw/RLE import initially failed288cases and was fixed in native loader;guards not weakened.",
+    "writer": "343/343full writer results,including18natural/percent/scope width packages and invalid-width no-output guards.",
+    "neutral": "407/407full neutral results including sampled-width propagation/invalid guards.",
+    "portable": "27/27local portable CTests,3.69seconds;not nativeWindows/Linux.",
+    "sanitized": "1997/1997ASan/UBSan PSD results,5.134seconds;leak detection disabled as recorded,not a leak certification.",
+    "packages": "864PSD+72finalsharpSVG+18writer width packages=954fresh clean EPUBCheck5.4.0 official default API validations. Fresh checker/report perfile,zero fatal/error/warning/info/usage messages.432PSD+36SVG complete normalized reopenpairs=468;onlyOPF modification times normalized.",
+    "independent": "Independent Python signedPackBits/BE sample math recovers288newraw/RLE sources. Pillow decodes864PSDPNG+72SVGPNG and checks dimensions,ICC/alpha;SVG exact solid/composited crop samples,gradientmonotonicity/transformed group alpha and sharp/logical size pass. CMMcolour reference isnot independent measured press proof."
+  },
+  "reader": {
+    "settings": "Thorium3.5.1DEFAULT100%,neutral,paginated;noVoiceOver,TTS,prefs/clipboard/annotations. Returned to library.",
+    "proofs": [
+      "Native reopened rle-cmyk-depth16-embedded1-scope2-profile1-crop0: visiblebands/caption/group continuation and exact Grouped selectable text selection.",
+      "Native reopened raw-lab-depth16-embedded0-scope1-profile0-crop1: cropped colour content,Before/After/caption and exact PSD source at full resolution selection.",
+      "Fresh sharp kind2-embedded1-crop0-scope2: crisp circle/polygon edges at55%width;exact SVG group text stays selectable. selection.",
+      "Fresh sharp kind1-embedded0-crop1-scope1: unclipped red-blue crop and surrounding Before/After flow."
+    ],
+    "failureRetained": "Initial72SVGpackages validated but19px intrinsic raster visibly blurred when enlarged. They are diagnostic only,excluded from final fidelity count;freshsharp72packages replace them."
+  },
+  "limits": [
+    "Books short-book blank-view and earlier actualAT failures remain recorded;noVoiceOver authorized.",
+    "Windows/Linux runtime/deployment,allreaderengines,real-file/productioncolour andunsupportedformats remain separate qualifications,not silently passed.",
+    "R05 source-resolution masks/effects andR06marker/selection remain open."
+  ],
+  "evidenceRoot": "/private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM",
+  "records": [
+    "r04-final-native-regression.log",
+    "r04-sharp-svg-tests.log",
+    "r04-final-writer-tests.log",
+    "r04-final-model-tests.log",
+    "r04-final-portable-tests.log",
+    "r04-final-psd-sanitizer.log",
+    "r04-plain-epubcheck.json",
+    "r04-svg-sharp-epubcheck.json",
+    "r04-width-epubcheck.json",
+    "r04-plain-independent.json",
+    "r04-svg-sharp-independent.json"
+  ],
+  "publication": "Localonly;no commits,push,CI,release,version/dependency ormaininstalledapp changes. Synthetic sourcesonly;GPL/unrelateddirtywork preserved."
+}

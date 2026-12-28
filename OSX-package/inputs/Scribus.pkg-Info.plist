@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleGetInfoString</key>
-	<string>Apscribe 2.0.0</string>
+	<string>Apscribe 2.0.1</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.appajid.apscribe.pkg</string>
 	<key>CFBundleName</key>
 	<string>Apscribe</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.0.0</string>
+	<string>2.0.1</string>
 	<key>IFMajorVersion</key>
 	<integer>0</integer>
 	<key>IFMinorVersion</key>

@@ -12,8 +12,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 enable_testing()
+add_test(NAME app_version_consistency
+	COMMAND "${CMAKE_COMMAND}" -DSCRIBUS_ROOT=${CMAKE_CURRENT_LIST_DIR}/../..
+		-P "${CMAKE_CURRENT_LIST_DIR}/check_app_version.cmake")
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Test Widgets)
 find_package(TIFF QUIET)
+find_package(ZLIB REQUIRED)
 
 get_filename_component(SCRIBUS_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 
@@ -45,6 +49,33 @@ add_scribus_portable_test(cellareatests
 	"${SCRIBUS_ROOT}/scribus/tests/cellareatests.cpp"
 	"${SCRIBUS_ROOT}/scribus/cellarea.cpp")
 target_link_libraries(cellareatests PRIVATE Qt6::Core Qt6::Test)
+
+add_scribus_portable_test(epubreadingordertests
+	"${SCRIBUS_ROOT}/scribus/tests/epubreadingordertests.cpp"
+	"${SCRIBUS_ROOT}/scribus/epubreadingorder.cpp")
+target_link_libraries(epubreadingordertests PRIVATE Qt6::Core Qt6::Test)
+
+add_scribus_portable_test(epubexportpresetstests
+	"${SCRIBUS_ROOT}/scribus/tests/epubexportpresetstests.cpp")
+target_link_libraries(epubexportpresetstests PRIVATE Qt6::Core Qt6::Test)
+
+add_scribus_portable_test(epubfonttests
+	"${SCRIBUS_ROOT}/scribus/tests/epubfonttests.cpp")
+target_link_libraries(epubfonttests PRIVATE Qt6::Core Qt6::Test)
+
+add_scribus_portable_test(epubpsdtests
+	"${SCRIBUS_ROOT}/scribus/tests/epubpsdtests.cpp")
+target_link_libraries(epubpsdtests PRIVATE Qt6::Core Qt6::Gui Qt6::Test ZLIB::ZLIB)
+
+add_scribus_portable_test(workspacepartitiontests
+	"${SCRIBUS_ROOT}/scribus/tests/workspacepartitiontests.cpp")
+target_link_libraries(workspacepartitiontests PRIVATE Qt6::Core Qt6::Test)
+
+add_scribus_portable_test(epubexportresultdialogtests
+	"${SCRIBUS_ROOT}/scribus/tests/epubexportresultdialogtests.cpp"
+	"${SCRIBUS_ROOT}/scribus/ui/epubexportresultdialog.cpp")
+target_link_libraries(epubexportresultdialogtests PRIVATE Qt6::Test Qt6::Widgets)
+set_tests_properties(epubexportresultdialogtests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 add_scribus_portable_test(stylequickapplytests
 	"${SCRIBUS_ROOT}/scribus/tests/stylequickapplytests.cpp"

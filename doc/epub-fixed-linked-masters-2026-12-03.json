@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "id": "E94",
+  "date": "2026-12-03",
+  "status": "linked-master-and-grouped-reference-subcheck-verified",
+  "qaRoot": "/private/tmp/apscribe-fxl-linked-2026-12-03-xkvFso",
+  "scope": "Same-applied-master linked native text chains and page/spread-relative anchors in grouped/nested master text. Native frame-local axis-aligned reference-envelope semantics are retained for rotated/reflected groups; this is not a world-axis anchoring redesign, cross-master story support, authoritative font fidelity or full fixed-layout certification.",
+  "implemented": [
+    "After deep-copying the complete bounded master graph, validate reciprocal chain membership, print visibility, same-master ownership, acyclic heads and equivalent story text/styles/marks/inline identities. Share one destination-owned story without appending text; never invoke the ordinary source link/conversion or non-const story serialization APIs.",
+    "Restricted linkExportSnapshot rejects ordinary application documents and prevents cycles or inconsistent links. Export-only master frames skip native per-frame shadow creation, which would split the shared destination story. Ordinary master shadow behavior is unchanged.",
+    "Pose all linked master roots on the actual physical page together before native layout. Require contiguous nonoverlapping first/maxChar ranges and complete final coverage. Empty linked tails retain frame paint without inventing duplicate text.",
+    "Keep original element zOrder for painting while arranging linked fragments in logical story order within their existing DOM slots, including reversed physical frame order.",
+    "Resolve page/spread reference rectangles through the composed native ancestor transform, including translation, rotation, scale and group/text flips. This corrects normal native grouped-anchor placement as well as snapshot extraction; source geometry and original native frame-local envelope semantics remain unchanged.",
+    "Retain located fail-closed findings for broken/cross-master/omitted/non-printing/cyclic/divergent/overset chains and external master wrap obstacles. Snapshot story copy size is bounded to 16MiB, with existing object/depth/publication limits retained.",
+    "Update fixed-layout help, add a serial integration test with isolated preferences, preserve prior workspace slicing, and replace the previous simple grouped-page-anchor rejection expectation with a successful extraction expectation."
+  ],
+  "modifiedFiles": {
+    "native": [
+      "scribus/pageitem.cpp",
+      "scribus/pageitem.h",
+      "scribus/pageitem_textframe.cpp",
+      "scribus/pageitem_textframe.h",
+      "scribus/scribusdoc.h"
+    ],
+    "adapterAndHelp": [
+      "scribus/epubdocument.cpp",
+      "scribus/scribus.cpp"
+    ],
+    "tests": [
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/testWorkspaceVerification.h",
+      "scribus/tests/CMakeLists.txt"
+    ],
+    "documentation": [
+      "doc/epub-fixed-linked-masters-2026-12-03.json",
+      "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.html",
+      "doc/PHASE_7_EPUB_CHECKLIST.md",
+      "doc/phase7-epub.md"
+    ]
+  },
+  "testRuns": {
+    "build": {
+      "status": "passed",
+      "log": "final-build.log",
+      "scope": "Final all-target Mac build and temporary test stage; main installed app unchanged."
+    },
+    "linkedNative": {
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 6.67,
+      "log": "focused-detail.log",
+      "scope": "38 positive contexts with two save/reopen export passes each; 10 guard/control rows plus Qt lifecycle. Two/three frames, empty tails, reversed frame order, grouped chains, nested groups, page-right/spread-spine references, scaling, flips, rotation and single/facing pages."
+    },
+    "priorMasterContext": {
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.725,
+      "log": "focused-detail.log"
+    },
+    "focusedCtest": {
+      "passed": 14,
+      "failed": 0,
+      "notRun": 0,
+      "seconds": 60.78,
+      "log": "focused.log",
+      "scope": "Final rebuilt fixed writer/native/workflow/image/master/anchor, Indic/RTL shaping and running-header master/spread/section/scale regressions."
+    },
+    "writer": {
+      "passed": 415,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.991,
+      "log": "writer.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 2.97,
+      "log": "portable.log",
+      "scope": "Local portable suite on Mac, not native Windows/Linux runtime."
+    },
+    "fullMac": {
+      "status": "passed",
+      "passed": 155,
+      "failed": 0,
+      "notRun": 0,
+      "seconds": 1082.17,
+      "log": "full-ctest.log",
+      "scope": "Complete Mac CTest run after the final production and fixture changes; includes native/workflow/Scripter/reflowable/PSD/utility regressions and new linked-master test. Only evidence/checklist documents changed afterward."
+    },
+    "epubcheck": {
+      "status": "passed",
+      "packages": 76,
+      "failed": 0,
+      "fatal": 0,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0,
+      "usage": 0,
+      "validator": "Official EPUBCheck 5.4.0 API/default rules",
+      "logs": [
+        "epubcheck.json",
+        "epubcheck.log"
+      ]
+    },
+    "independent": {
+      "passed": true,
+      "packages": 76,
+      "physicalPages": 228,
+      "decodedPngs": 144,
+      "exactPixelProbes": 6912,
+      "liveTextElements": 1416,
+      "completeReopenPairs": 38,
+      "timestampOnlyExactPairs": 35,
+      "nativeGeometryRoundedPairs": 3,
+      "maxNumericDelta": 2.007283228522283e-13,
+      "logs": [
+        "inspect_linked.py",
+        "independent-linked.json"
+      ],
+      "checks": "Stored first ZIP mimetype, unique resources/XML IDs, spine/page count, exact complete story text without duplicates or stale fields/control objects, current folios/edition/headers/body, image descriptions and every 8x6 canonical PNG pixel. All resource bytes compare after OPF timestamp normalization: 35 pairs exact; three differ only in XHTML numeric geometry fields below 2.1e-13. Text and image resources remain exact. Do not claim byte-identical geometry for all 38 pairs."
+    },
+    "checklist": {
+      "passed": 12,
+      "failed": 0,
+      "scope": "Node checklist invariants and generated-document consistency; final repeat recorded after ticking X02-08."
+    }
+  },
+  "nativeOracle": "Normal-page native chains built with ordinary native link/layout, not the export-only linker or master shadow cache, provide per-frame flow text and ObjectBox transforms. Raw ancestor coordinates/scales/flips/rotations independently compose the page/spread inverse-reference matrix; all six exported image affine coefficients match native canvas values within 1e-7. Oracle-only variable marks use known authored constants to avoid recursive GUI running-header resolution on unfinished synthetic chains; current values are also asserted literally, and E93 retains independent running-header-rule coverage.",
+  "sourceSafety": "Positive and negative paths retain source story text, chain links, frame first/maxChar and cold invalid state, layout-box identity, cursor/selection, positions, current page, item count, undo and dirty state. Font maps and source file-watch lists/active state are checked unchanged. Persistence proofs are actual complete native SLA save/reopen cycles.",
+  "failedControlsRetained": [
+    "Qt's slots macro conflicted with a local identifier in the DOM ordering implementation; renamed to chainSlots and rebuilt.",
+    "An early normal-page oracle invoked GUI running-header resolution while other oracle chains were unfinished, recursively laying out candidates and producing duplicated/control text. Oracle-only fields now use authored constants; production output is still compared to literal edition/header values and E93's independent header resolver coverage remains unchanged.",
+    "An early comparison filtered body text by a Chapter prefix and incorrectly removed wrapped master header fragments. It now identifies the actual body frame's y650 geometry, keeping the master characters in the exact story comparison.",
+    "Complete save/reopen resource comparison caught three harmless floating-point SVG numeric representations at at most 2.0073e-13; only explicitly listed numeric geometry attributes may differ, with exact text/styles/font/resource checks retained."
+  ],
+  "readerChecks": [
+    {
+      "reader": "Thorium 3.5.1",
+      "file": "proofs/linked1-pose0-ref0-facing1-pass1.epub",
+      "status": "passed-scoped-rendering-navigation-selection",
+      "observed": "All three actual pages display complete three-frame story text through THE END, folios 9/10/11, Edition Alpha and Chapter 0/1/2 with matching local body. Continued text 'linked story must keep every word ' selected exactly by triple click, without clipboard copy."
+    },
+    {
+      "reader": "Thorium 3.5.1",
+      "file": "proofs/linked6-pose0-ref0-facing1-pass1.epub",
+      "status": "passed-scoped-rendering-navigation",
+      "observed": "All three actual pages show the nested group's green page-right image, GROUP AFTER, correct current folio/edition/header and body. No reader settings changed. Returned to library."
+    },
+    {
+      "reader": "Apple Books",
+      "file": "proofs/linked1-pose0-ref0-facing1-pass1.epub",
+      "status": "passed-scoped-rendering-navigation",
+      "observed": "After the generated cover/loading transition, pages 9/10/11 show complete three-frame story text, THE END and matching current chapter/folio/body. Normal next/previous page navigation works. No Books selection or speech claim."
+    },
+    {
+      "reader": "Apple Books",
+      "file": "proofs/linked6-pose0-ref0-facing1-pass1.epub",
+      "status": "passed-scoped-rendering-navigation",
+      "observed": "All three actual pages show the green page-right anchor, GROUP AFTER and matching folio/header/body. Returned to library. No changes to reader/system settings."
+    },
+    {
+      "reader": "Thorium 3.5.1",
+      "file": "proofs/linked3-pose0-ref0-facing1-pass1.epub",
+      "status": "passed-scoped-reversed-order-rendering-selection",
+      "observed": "Actual first page retains authored tail above head visually, while AX/DOM text starts with START Folio 9 then continues Middle through THE END. START Folio 9 / Edition Alpha / selects exactly. No screen-reader or speech inference."
+    },
+    {
+      "reader": "Thorium 3.5.1",
+      "file": "proofs/linked6-pose1-ref1-facing1-pass1.epub",
+      "status": "passed-scoped-transformed-rendering-navigation",
+      "observed": "All three pages show the nested group with authored horizontal reflection/nonuniform scaling, live current folio/header text and green spread-spine image alternating with native facing-page context. This preserves frame-local reference-envelope semantics, not an unmirrored world-axis anchor. Returned to library."
+    }
+  ],
+  "reproduce": [
+    "cmake --build /private/tmp/apscribe-epub-2026-11-20-build -j6",
+    "ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build -R '^epub_fixed_linked_masters$' --output-on-failure",
+    "Set APSCRIBE_EPUB_FIXED_LINKED_PROOFS to a fresh existing empty absolute directory for the focused test. The 38 positive rows generate 76 packages; never reuse output paths.",
+    "Run inspect_linked.py and the pinned official EPUBCheck API/default rules on all 76 packages. Check all resources through native reopening, recording numeric geometry representation differences separately.",
+    "ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build -j6 --output-on-failure"
+  ],
+  "review": {
+    "status": "passed",
+    "finalHashChecks": {"passed":15,"failed":0,"scope":"Ten current-turn source/test/build files, final staged executable and four exact reader EPUBs unchanged through full regression and documentation generation."},
+    "hashes": {
+      "scribus/epubdocument.cpp": "ecb4a52fa1c204dd295142b67c22d1532935ffd6c5e14dfb97bba4080f3422b0",
+      "scribus/pageitem.cpp": "fdf0d313673562f629d7ec3aa88e5867ff993a44785dc8899dece70bfc16b0f3",
+      "scribus/pageitem.h": "acef807c6f2e33b8eee402bfc4efd8d0bda24ab179c2c4f4ea823c0aa3d3a0ce",
+      "scribus/pageitem_textframe.cpp": "ba94cd056a9e651e277ffdf3ca64e78b92cc22c5fcca9b4306d888daad7c9c09",
+      "scribus/pageitem_textframe.h": "1d35e7d759f531e3c36b6f9d8a04f2f26abc46cd33ce78ef8a0b895d97d0608b",
+      "scribus/scribusdoc.h": "f90ede0369da5a87986b0683f7c6e69e38bb22ad94c12570ecb6450d04bf856f",
+      "scribus/scribus.cpp": "6aedd5c5405e8f6a4ab1bd9152b0c314a46b0f989213c85b6c2d46bfa1a0d9f6",
+      "scribus/tests/testWorkspaceVerification.cpp": "a3c11d98382189b04f5eb430b799508d5a6e5a2e77de01fd6210c6311a31d9f0",
+      "scribus/tests/testWorkspaceVerification.h": "a1436d9f61b700eefb0bf4f8b1d428c78584ff22a2d4ab923fab219fb030a0e5",
+      "scribus/tests/CMakeLists.txt": "04b546b76e120bfb118983d2602f67b9b6582bbc6872d003354729813caaf26d",
+      "/private/tmp/apscribe-epub-2026-11-20-stage/Apscribe.app/Contents/MacOS/Apscribe": "b279990549d34403d48465ab5d7e2d1b6cde1a2d8b3baa8c25b1492dd5c770fb",
+      "/private/tmp/apscribe-fxl-linked-2026-12-03-xkvFso/proofs/linked1-pose0-ref0-facing1-pass1.epub": "c223c8d63b63b6c8d1d59350677c4be8aca196e4913b5ff7a9dd461ad4a57ca9",
+      "/private/tmp/apscribe-fxl-linked-2026-12-03-xkvFso/proofs/linked6-pose0-ref0-facing1-pass1.epub": "5a6b53de36cb4c17150645cee922db88e18ebf1c55a0bc0d8a207b8e14e5b231",
+      "/private/tmp/apscribe-fxl-linked-2026-12-03-xkvFso/proofs/linked3-pose0-ref0-facing1-pass1.epub": "a3dac150f983196007442ee03344d7f38089da137364665c5f3d56d1ed5e3ee8",
+      "/private/tmp/apscribe-fxl-linked-2026-12-03-xkvFso/proofs/linked6-pose1-ref1-facing1-pass1.epub": "3d7ed493833b3a648b7d577aaee44da430465cbb951359bb5d51113bcecc8644"
+    },
+    "suggestedCommitsOnly": [
+      "core: share isolated export-chain stories and compose grouped anchor references",
+      "epub: resolve linked master flow per page with independent DOM and paint order",
+      "test: cover master-chain guards, native transforms and SLA reopening",
+      "docs: record E94 reader evidence and fixed-layout acceptance"
+    ],
+    "scopedDiffCheck": "CR-at-EOL-aware scoped diff check, with current-turn changes reviewed against QA backups. Existing unrelated CRLF work left intact."
+  },
+  "warnings": [
+    "Existing Homebrew-library macOS deployment-target mismatches, Qt mirrored() deprecation and unused lambda-capture warnings remain; older macOS support is not inferred.",
+    "Offscreen fixture attempts to write charpalette.ucp outside the sandbox remain denied; no permissions/preferences were expanded."
+  ],
+  "stillPending": [
+    "Linked master stories with external master wrap obstacles, non-printing wrap contexts, cross-master chains, nested anchored-text/table master layouts and unsupported note/reference/index/list/drop-cap typography remain blocked or outside this verified subcheck.",
+    "Native fixed tables, nonrectangular group clips, advanced effects/compositing, authoritative fonts/complex scripts, wider reading-order/reader/zoom/search/keyboard/accessibility and native Windows/Linux acceptance remain under the existing broader gates.",
+    "Phase-wide release/platform review remains open. This slice does not declare Phase 7 complete."
+  ],
+  "preserved": "GPL notices and unrelated dirty work. All changes local; no Git commits/push, CI, releases, version/dependency changes, main app replacement, real-document edits, VoiceOver/TTS/settings/clipboard/annotations/bookmarks. Only previously authorized synthetic reader imports.",
+  "checklist": {
+    "acceptance": "X02-08",
+    "status": "complete",
+    "fixedCases": "9/18",
+    "fixedGates": "1/5",
+    "overall": "26/44",
+    "phaseComplete": false
+  }
+}

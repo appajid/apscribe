@@ -1,0 +1,500 @@
+{
+  "schema": 1,
+  "id": "E113",
+  "date": "2026-12-07",
+  "status": "bounded-master-story-order-verified",
+  "qaRoot": "/private/tmp/apscribe-master-story-order-2026-12-07-7edzDm",
+  "scope": "Explicit fixed-layout reading-order authoring for applied master roots and page-local whole linked-story units, independent of source paint stacking. This does not close the broader X03 semantics/internal-member authoring gate.",
+  "implemented": [
+    "Add canonical non-null UUID physical-page identities. Current 171 and compatibility 170 SLA writers/loaders persist optional EPUBORDERID; old files without the field receive fresh identities. Size-copying does not copy identity.",
+    "Save master ranks under scribus:epub-fixed-master-order:<page UUID>, separate from normal-root fixed ranks and generic reflowable order. Shared master roots can have different complete ranks on different physical pages without changing source masters.",
+    "Expose one editor row per whole root/story unit. Keep chain members contiguous and in source flow order, including geometrically reversed frames, internal grouped chains and physical-page continuation. Custom order never changes physical spine flow.",
+    "Validate bounded chain topology, root ownership, page identity uniqueness, printable membership and complete ranks before writes. Shared/cyclic/foreign graphs, ambiguous cross-root chains, interleaving and backwards spine flow cannot silently change the story.",
+    "Clear only the selected physical page's normal/scoped-master ranks; also remove stale page-scoped keys on formerly applied masters. Undo/redo and no-op behavior preserve other pages and unrelated metadata. Nonprinting layer roots do not enter the order editor.",
+    "Preserve native source geometry, layout and paint stamps; sort logical root blocks separately from z-order. Normal linked-frame fragments use the same source-flow postpass as masters. The editor checks page pointer and identity before committing after modal interaction.",
+    "Preserve physical-page UUIDs in existing Delete Page and Add Page undo state. Delete Undo and Add Redo restore the same identity, so page-scoped master order reconnects instead of becoming orphaned; legacy states without the optional key keep their existing behavior."
+  ],
+  "matrix": {
+    "contexts": 10,
+    "facingModes": 2,
+    "positiveRows": 20,
+    "slaPairs": 20,
+    "proofs": 40,
+    "physicalPages": 80,
+    "guardRows": 9,
+    "dialogTests": 1,
+    "identityTests": 1,
+    "scopeLifecycleTests": 1,
+    "qtestLifecycle": 2,
+    "focusedResults": 37,
+    "priorPageOrderResults": 26,
+    "contextsCovered": [
+      "static master labels plus independent normal prose",
+      "two top-level linked master frames in reversed geometric order",
+      "linked master frames wholly inside a group",
+      "normal same-page linked frame roots plus static masters",
+      "normal linked story spanning two physical pages",
+      "short master story with empty continuation tail",
+      "page-dependent master folios 9/10 and user-variable marks",
+      "linked normal frames wholly inside a group",
+      "normal linked story with an inline image",
+      "master linked story with an inline image"
+    ],
+    "guards": [
+      "duplicate physical-page identities reject Save and Reset atomically",
+      "reversed or split chain-root assignment rejected",
+      "hidden chain member and backwards physical-page flow rejected",
+      "malformed duplicate/type/rank metadata remains repairable by Default",
+      "nonprinting-layer root excluded and stale fixed rank repaired"
+    ],
+    "lifecycle": [
+      "page-scoped master ranks remain independent on both pages",
+      "selected-page Default and undo/redo do not touch other page ranks",
+      "saving identical order does not add undo or dirty state",
+      "physical-page swap and undo preserve UUID-scoped master order",
+      "insertion/reopen/deletion does not shift surviving master rank scopes",
+      "changing master does not reuse formerly-applied master ranks; Reset clears only the current page's keys",
+      "canonical UUID validation rejects null/malformed/braced/uppercase IDs without mutation",
+      "size-copy does not copy UUID; native 171 and compatibility 170 page identity round trips pass",
+      "old native file without EPUBORDERID gets fresh distinct identities",
+      "known-master identity tolerates a -1 page cache without borrowing other masters",
+      "Three repeated actual Delete Undo/Redo cycles and three repeated one/two-page Add restore cycles retain page UUIDs and corresponding master ranks. Add restoration uses the actual restoration path with a synthetic recorded SimpleState, not an Insert Pages dialog."
+    ],
+    "ui": "Actual export-to-order dialog verifies a two-root master chain is one labelled row, moves it atomically, and explicitly saves; a captured 660x520 Qt offscreen dialog is readable. This is not native desktop or reader keyboard verification.",
+    "pageUndoRows": 3
+  },
+  "tests": {
+    "build": {
+      "status": "passed",
+      "log": "final-undo-build.log",
+      "scope": "All-target Mac build, unchanged Qt 6.11.2. Thirteen source/header/test/CMake inputs and staged executable pinned after the build.",
+      "logs": [
+        "final-build.log",
+        "undo-reproduction-build.log",
+        "final-undo-build.log"
+      ]
+    },
+    "focused": {
+      "status": "passed",
+      "targets": 3,
+      "includesInstallFixture": true,
+      "results": 63,
+      "newResults": 37,
+      "priorResults": 26,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 9.68,
+      "log": "final-focused.log"
+    },
+    "nativePaintOracle": "Before/custom/after full SLA reopening, exact maps of every SVG object's full serialized payload by stable per-page ID match. Independent native glyph traversal checks normal-story text in each requested unit sequence; known authored master text/folios/variables checks master output. Native inventories, positions, text, layout boxes/ranges, undo and dirty state are unchanged by extraction.",
+    "packages": {
+      "status": "passed",
+      "packages": 40,
+      "pages": 80,
+      "slaPairs": 20,
+      "resources": 296,
+      "svgElements": 500,
+      "liveTextElements": 484,
+      "images": 16,
+      "epubcheck": "5.4.0",
+      "validatorMessages": 0,
+      "normalization": "OPF modification timestamps only; all other archive resources exactly equal in each SLA pair",
+      "report": "final-packages.json",
+      "log": "final-proof-check.log",
+      "proofs": [
+        {
+          "name": "context0-facing0-pass0.epub",
+          "sha256": "eb365b05a9e7572cd480a272d40a37325903cf5783bbb73340c65eae15aa4578",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context0-facing0-pass1.epub",
+          "sha256": "eb365b05a9e7572cd480a272d40a37325903cf5783bbb73340c65eae15aa4578",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context0-facing1-pass0.epub",
+          "sha256": "b137831a711a82b97f83d1bd0f4ab1e17b56c8529fecc1f221f174c1a8c11363",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context0-facing1-pass1.epub",
+          "sha256": "b137831a711a82b97f83d1bd0f4ab1e17b56c8529fecc1f221f174c1a8c11363",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context1-facing0-pass0.epub",
+          "sha256": "d5bfca2f8d97b223a7b21c7eaf6621b1d7b8dbefa3aea2844bdda76efe84d1ce",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context1-facing0-pass1.epub",
+          "sha256": "d5bfca2f8d97b223a7b21c7eaf6621b1d7b8dbefa3aea2844bdda76efe84d1ce",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context1-facing1-pass0.epub",
+          "sha256": "0b9527fb3dc6ee5864284b9c3fb72e5dd298a4e84e529262871c8908f88de07d",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context1-facing1-pass1.epub",
+          "sha256": "0b9527fb3dc6ee5864284b9c3fb72e5dd298a4e84e529262871c8908f88de07d",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context2-facing0-pass0.epub",
+          "sha256": "3c18286c4acdbfefbb6928d5ec48b3b78dedc264639ddcbce02c640aea3ac371",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context2-facing0-pass1.epub",
+          "sha256": "3c18286c4acdbfefbb6928d5ec48b3b78dedc264639ddcbce02c640aea3ac371",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context2-facing1-pass0.epub",
+          "sha256": "7112da0b74ab81de6ea4effce23952c72728765c29a3c9004f7ee07677733ce9",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context2-facing1-pass1.epub",
+          "sha256": "7112da0b74ab81de6ea4effce23952c72728765c29a3c9004f7ee07677733ce9",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context3-facing0-pass0.epub",
+          "sha256": "7029b0692724b1539f199a30fd8a9aec4b3b21234389f9040f0d6e952b5162d7",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context3-facing0-pass1.epub",
+          "sha256": "7029b0692724b1539f199a30fd8a9aec4b3b21234389f9040f0d6e952b5162d7",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context3-facing1-pass0.epub",
+          "sha256": "0ebadaa8bc72ada128a898d6e300c07f71b32171aa33d628c4bf07db8c4d6f93",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context3-facing1-pass1.epub",
+          "sha256": "0ebadaa8bc72ada128a898d6e300c07f71b32171aa33d628c4bf07db8c4d6f93",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context4-facing0-pass0.epub",
+          "sha256": "5c3d0239bdf0c01a20a8f624275fadc830e26de07b1c1cb77616da84363f494a",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context4-facing0-pass1.epub",
+          "sha256": "5c3d0239bdf0c01a20a8f624275fadc830e26de07b1c1cb77616da84363f494a",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context4-facing1-pass0.epub",
+          "sha256": "015bc601b60c2d687e61fa5553f462e464f09991144fed85959ae3b873007402",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context4-facing1-pass1.epub",
+          "sha256": "015bc601b60c2d687e61fa5553f462e464f09991144fed85959ae3b873007402",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context5-facing0-pass0.epub",
+          "sha256": "dabc51204f821c1c3ec2a0f0a383ee381dc022b693f13841d8de7265beb6d1f3",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context5-facing0-pass1.epub",
+          "sha256": "dabc51204f821c1c3ec2a0f0a383ee381dc022b693f13841d8de7265beb6d1f3",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context5-facing1-pass0.epub",
+          "sha256": "00336088ad6ff1b5e8cf846c024b0f84346fdd223ffe73ddca0f6225656e19c9",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context5-facing1-pass1.epub",
+          "sha256": "00336088ad6ff1b5e8cf846c024b0f84346fdd223ffe73ddca0f6225656e19c9",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context6-facing0-pass0.epub",
+          "sha256": "6a83d07e55245012d5f009a125e031897ba82b57cd689be473b352452a92a31d",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context6-facing0-pass1.epub",
+          "sha256": "6a83d07e55245012d5f009a125e031897ba82b57cd689be473b352452a92a31d",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context6-facing1-pass0.epub",
+          "sha256": "b7ee1a8949e72abc7e8651c9a3c79d189565b7d3fd7cf5a5a9ddb83fddd81bab",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context6-facing1-pass1.epub",
+          "sha256": "50740504cb34127c6ab6cc808286a40d381d8ad917d4fbe3d31dbbdb0612a349",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context7-facing0-pass0.epub",
+          "sha256": "79998397349b8907bf7b258359c1a147c94f466aebfbc0296e714112f7a3ccd5",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context7-facing0-pass1.epub",
+          "sha256": "79998397349b8907bf7b258359c1a147c94f466aebfbc0296e714112f7a3ccd5",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context7-facing1-pass0.epub",
+          "sha256": "fa7c9335e0c6092c9537c5b77b70eca43896caa9bbe18cbe3fa792a1aefe0f8a",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context7-facing1-pass1.epub",
+          "sha256": "fa7c9335e0c6092c9537c5b77b70eca43896caa9bbe18cbe3fa792a1aefe0f8a",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context8-facing0-pass0.epub",
+          "sha256": "907038d0f88cda0dd65957f88e8d25580e35c7d6cc536bafed33b3f1ebf95493",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context8-facing0-pass1.epub",
+          "sha256": "907038d0f88cda0dd65957f88e8d25580e35c7d6cc536bafed33b3f1ebf95493",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context8-facing1-pass0.epub",
+          "sha256": "8e3520419c40d70980b405a8b62c30613f77c9ad0acad6279d4161f1542e2b9a",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context8-facing1-pass1.epub",
+          "sha256": "8e3520419c40d70980b405a8b62c30613f77c9ad0acad6279d4161f1542e2b9a",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context9-facing0-pass0.epub",
+          "sha256": "afd841229351fe017f07f6abc0f1b50cf93b95ab02dad798de3030718b233e0f",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context9-facing0-pass1.epub",
+          "sha256": "afd841229351fe017f07f6abc0f1b50cf93b95ab02dad798de3030718b233e0f",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context9-facing1-pass0.epub",
+          "sha256": "ab2b78ae36f60cc5b2609ae1848aa6ab78eb55225492d60a9e04acfa3ced6638",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context9-facing1-pass1.epub",
+          "sha256": "ab2b78ae36f60cc5b2609ae1848aa6ab78eb55225492d60a9e04acfa3ced6638",
+          "validatorMessages": 0
+        }
+      ]
+    },
+    "previousProofContinuity": {
+      "status": "passed",
+      "packages": 144,
+      "resources": 1152,
+      "normalization": "OPF modification timestamps only",
+      "baseline": "E108 current small-cap reader/validator proofs",
+      "report": "final-unchanged-caps.json"
+    },
+    "regression": {
+      "status": "passed",
+      "targets": 37,
+      "scope": "Final frozen build after page-undo identity correction: existing33 affected targets plus native core/core-b,SLA validation and live preflight.",
+      "log": "final-regression.log",
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 416.1,
+      "qtestResults": 2566,
+      "qtestSuites": 34,
+      "newMasterOrderResults": 37,
+      "priorPageOrderResults": 26
+    },
+    "baselineAffectedRegression": {
+      "status": "passed",
+      "targets": 33,
+      "failed": 0,
+      "seconds": 285.38,
+      "qtestResults": 2010,
+      "qtestSuites": 30,
+      "writerResults": 477,
+      "presetResults": 105,
+      "newMasterOrderResults": 34,
+      "priorPageOrderResults": 26,
+      "log": "verified-regression.log"
+    },
+    "baselineRemainingNativeRegression": {
+      "status": "passed",
+      "targets": 135,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 1144.84,
+      "qtestResults": 8420,
+      "qtestSuites": 69,
+      "log": "verified-remaining-native.log"
+    },
+    "baselineFullConfigured": {
+      "status": "passed",
+      "uniqueTargets": 166,
+      "scope": "Across33+135 targets with two repeated prerequisites, before final page-undo identity correction. This is NOT a claim that all166 were rerun after the final correction.",
+      "report": "verified-regression-coverage.json"
+    },
+    "uiCapture": {
+      "status": "inspected",
+      "file": "final-editor.png",
+      "sha256": "c9f15dddd3e1217d4f9fd9dbb56507780a155e26f367eb5218fd1073a062addb",
+      "scope": "Final capture byte-identical to inspected verified-editor.png; Qt offscreen only, not native reader/keyboard/assistive acceptance."
+    },
+    "currentProofContinuity": {
+      "status": "passed",
+      "packages": 40,
+      "resources": 296,
+      "normalization": "OPF modification timestamps only",
+      "report": "final-unchanged-master-order.json",
+      "baseline": "E113 proofs before final page-undo correction"
+    },
+    "checklist": {
+      "status": "passed",
+      "results": 24,
+      "failed": 0,
+      "log": "final-checklist.log",
+      "generatedDocuments": "consistent",
+      "personalReviewState": "Not inspected or changed; item IDs/storage key/schema and all existing technical statuses unchanged.",
+      "dateLabels": "Partial acceptance evidence uses a clear non-completion label rather than an undefined date; dated completed evidence remains unchanged. New isolated DOM/Markdown regression passes without storage writes."
+    }
+  },
+  "firstFailures": [
+    "First new test compilation exposed ambiguous StoryText literal overloads and the required second size-copy parameter; fixtures corrected and rebuilt.",
+    "Initial static-master fixtures had not prepared native static layouts, and normal chain fixtures had prepared only heads. Tests now explicitly lay out all required native frames before export; exporter still refuses stale layout without relayout.",
+    "First reopen tests exposed a real persistence omission: only compatibility format 170 had been extended while active saves use format 171. Both paths now preserve EPUBORDERID; focused native and 170 round trips pass.",
+    "A cross-page tail fixture was enlarged without changing its original clip path and was genuinely overset. It is now created with the intended full-size native path; the export overset guard was not weakened.",
+    "Scope fixtures initially placed master rectangles outside the master origin. Correct native origin-relative placement and a separate known-master -1 cache case now test ownership explicitly.",
+    "Lifecycle review found a real identity gap in main-window Delete Page/Add Page undo restoration. Three new regressions reproduce exact differing UUIDs before the fix (undo-reproduction.log:34pass/3fail). Existing SimpleState now retains/restores normal-page UUIDs. After the fix all three rows pass repeatedly, alongside all34 prior new order checks.",
+    "Checklist rendering exposed undefined completion dates on partial acceptance evidence. HTML/Markdown now label partial evidence without inventing a verification date. A new isolated DOM/Markdown test checks partial/complete labels and no storage writes; all24 checklist tests pass."
+  ],
+  "remaining": [
+    "X03-01 and P7-X03 remain partial for broader meaningful internal group/table/anchor ordering and semantics; no acceptance criteria or denominators are removed.",
+    "Ambiguous multiple cross-root stories sharing one root, revisited/interleaved roots, cross-master chains and backwards physical spine flow are rejected, not guessed.",
+    "Whole groups/tables/anchors retain their existing internal order; this editor does not split them, exclude content, reorder the physical spine or change source geometry.",
+    "Orphan page-scoped attributes after deleting a page are unused and retained; there is no automatic garbage collection or new attr-count lifecycle guarantee.",
+    "Page identities/scoped ranks are verified in current 171 and compatibility 170 saves. Earlier native export formats are not newly qualified for this metadata.",
+    "Malformed explicit UUIDs reject page loading; duplicate valid page UUIDs prevent order assignment/reset until repaired. There is no new identity-repair UI.",
+    "Generic reader fonts are explicitly allowed in synthetic order fixtures; these tests are not new font-fidelity/Indic/RTL/platform certifications.",
+    "No new Books/Thorium rendering, native-desktop keyboard, spoken-accessibility or Windows/Linux runtime/release acceptance is claimed.",
+    "Page duplication/import remapping and additional page lifecycle workflows are not newly qualified by these tests. Review or reset any stale order reported by preflight; this step does not claim every page-management workflow complete."
+  ],
+  "pinnedSources": {
+    "sourceSha256": {
+      "scribus/scpage.h": "3d6eb97cc899d95e22366f1905d262edc012e2549de605546ec95e9afc81a0ad",
+      "scribus/scpage.cpp": "faa65082481ae4199ce9eea59b56802c60c49f3958343356168eba6cdf873b46",
+      "scribus/epubdocument.h": "4f9fc916c8fc88a534c77bded0777f9dd45b0c0049ba8ff9021a779d9af2251c",
+      "scribus/epubdocument.cpp": "9c291ae6626107d4b2377efce4af74613930290f2dc0757fb9b42830f0745af6",
+      "scribus/scribus.cpp": "af1d827ffb7ae02f66db9e88874b41eca4008eadefc1ceaa30e43b8ec323d651",
+      "scribus/ui/epubfixedorderdialog.h": "1a8ef74f0782a9de758ada07a4b0bb3dccb65bd59004b5db014499e0d3df5c0e",
+      "scribus/tests/testWorkspaceVerification.cpp": "26697a642d82f9aac32886423802239dfd4e412ec73010ca8355f6f186e77a59",
+      "scribus/tests/testWorkspaceVerification.h": "62f23b502ff722ae9c46988fa39b094b673a0347e425d1d56183c509bb06f25c",
+      "scribus/tests/CMakeLists.txt": "2b61dc44a57ebbb57cfd662b8f87f93640cb4c7186cabc98964339bbc636a7e8",
+      "scribus/plugins/fileloader/scribus170format/scribus170format.cpp": "ecd9409f5f072792f4d0ae2c556bba198376d78ca6f0282c044d304e8dc11643",
+      "scribus/plugins/fileloader/scribus170format/scribus170format_save.cpp": "1eb670e70c8b771eddaf243bbdf9dd33ee43eb2b181b288d0009b6b8da72c67e",
+      "scribus/plugins/fileloader/scribus171format/scribus171format.cpp": "5e558bb1df83e9f26f67dfccbe9b1fd8aa3ebe035d512c47b130f782a17a9d6d",
+      "scribus/plugins/fileloader/scribus171format/scribus171format_save.cpp": "4290021cf95f07f3708e038eb2ced3bf635e92efb38ca32f39833934a729a6ec"
+    },
+    "binary": "/private/tmp/apscribe-fxl-typography-2026-12-04-ucnly0/stage/Apscribe.app/Contents/MacOS/Apscribe",
+    "binarySha256": "324a4a44469fa5a92112692434239146e5681baa436bf033e581fee123b9d328"
+  },
+  "modifiedFiles": [
+    "scribus/scpage.h",
+    "scribus/scpage.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubdocument.cpp",
+    "scribus/scribus.cpp",
+    "scribus/ui/epubfixedorderdialog.h",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/tests/testWorkspaceVerification.h",
+    "scribus/tests/CMakeLists.txt",
+    "scribus/plugins/fileloader/scribus170format/scribus170format.cpp",
+    "scribus/plugins/fileloader/scribus170format/scribus170format_save.cpp",
+    "scribus/plugins/fileloader/scribus171format/scribus171format.cpp",
+    "scribus/plugins/fileloader/scribus171format/scribus171format_save.cpp",
+    "doc/epub-fixed-master-story-order-2026-12-07.json",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/phase7-epub.md",
+    "ci/render-epub-checklist.mjs",
+    "ci/epub-checklist-tests.mjs"
+  ],
+  "suggestedCommits": [
+    "epub: persist physical-page identities for scoped master reading order",
+    "epub: group page-local linked-story reading units without changing paint",
+    "test: cover master scopes, linked flow, persistence, undo and dialog behavior",
+    "docs: record E113 verification and outstanding fixed-layout gates"
+  ],
+  "noVoiceOver": true,
+  "noTts": true,
+  "noUserSettingsChanges": true,
+  "noRealDocumentEdits": true,
+  "noCommitsOrPushes": true,
+  "localOnly": true,
+  "runtimePlugins": {
+    "libscribus170format": "72a130cbb4694e8a01db4c756ad24fa8bac8ae95b32b422110fde632b6eee8de",
+    "libscribus171format": "ccbf7357f66d7d498f611df177001ed5f2c9ad35e057ae583378c4cb7cad8fe5"
+  },
+  "baselinePins": {
+    "sourceSha256": {
+      "scribus/scpage.h": "3d6eb97cc899d95e22366f1905d262edc012e2549de605546ec95e9afc81a0ad",
+      "scribus/scpage.cpp": "faa65082481ae4199ce9eea59b56802c60c49f3958343356168eba6cdf873b46",
+      "scribus/epubdocument.h": "4f9fc916c8fc88a534c77bded0777f9dd45b0c0049ba8ff9021a779d9af2251c",
+      "scribus/epubdocument.cpp": "9c291ae6626107d4b2377efce4af74613930290f2dc0757fb9b42830f0745af6",
+      "scribus/scribus.cpp": "4d6155f1ffc876410e2a9ea2f0d0ee2300a453759a2ad73426f186e495cb1c04",
+      "scribus/ui/epubfixedorderdialog.h": "1a8ef74f0782a9de758ada07a4b0bb3dccb65bd59004b5db014499e0d3df5c0e",
+      "scribus/tests/testWorkspaceVerification.cpp": "049b5db135d4d36324e770c3cc303d2deab3706fe1eb5a362990e17b1e5caf95",
+      "scribus/tests/testWorkspaceVerification.h": "82f25aa1303f96476c3b01a9ac65296941973135f238d5cb94bcc529585c27f4",
+      "scribus/tests/CMakeLists.txt": "dd4525618747e78555101f113ee8de32de493a9eec908c6de20acc034f1d80a9",
+      "scribus/plugins/fileloader/scribus170format/scribus170format.cpp": "ecd9409f5f072792f4d0ae2c556bba198376d78ca6f0282c044d304e8dc11643",
+      "scribus/plugins/fileloader/scribus170format/scribus170format_save.cpp": "1eb670e70c8b771eddaf243bbdf9dd33ee43eb2b181b288d0009b6b8da72c67e",
+      "scribus/plugins/fileloader/scribus171format/scribus171format.cpp": "5e558bb1df83e9f26f67dfccbe9b1fd8aa3ebe035d512c47b130f782a17a9d6d",
+      "scribus/plugins/fileloader/scribus171format/scribus171format_save.cpp": "4290021cf95f07f3708e038eb2ced3bf635e92efb38ca32f39833934a729a6ec"
+    },
+    "binary": "/private/tmp/apscribe-fxl-typography-2026-12-04-ucnly0/stage/Apscribe.app/Contents/MacOS/Apscribe",
+    "binarySha256": "e8b232c645f30903b102a98ee77514e08d45ab6b38dfd6a5465d6b4cb239ec62"
+  },
+  "environment": {
+    "host": "macOS27.0.1 arm64",
+    "qt": "6.11.2",
+    "warnings": "Existing macOS11 deployment target versus newer Homebrew Qt framework linker warnings, older QImage deprecations, offscreen plugin hints and sandbox-denied user font-cache/charpalette writes remain visible in logs. No system permissions/preferences were changed to suppress them; this is not an older-Mac/runtime-platform qualification."
+  },
+  "checklistSourcesSha256": {
+    "ci/render-epub-checklist.mjs": "d508c1f79485414c1d3e0553612c47e49b147bb0c80b566583ff7b7a835a9ad6",
+    "ci/epub-checklist-tests.mjs": "9f3465d2fe7c28c72920dfd3b411b5c25c45732dcfe3e69f5f8f5971ad94dc16"
+  },
+  "review": {
+    "status": "passed",
+    "scope": "Reviewed native model/controller/dialog/SLA/undo deltas against turn-before copies and final targeted undo diff. Scoped whitespace checks, JSON/HTML generation and source/binary hash consistency pass. Original GPL notices and unrelated dirty worktree changes preserved."
+  },
+  "checklistCounts": {
+    "phase": "27/44",
+    "fixedCases": "14/22",
+    "fixedGates": "2/5",
+    "technicalEntries": "112/133",
+    "x0301": "partial",
+    "phaseComplete": false,
+    "personalTicks": "Not reset or accessed"
+  }
+}

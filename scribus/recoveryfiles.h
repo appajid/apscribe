@@ -13,13 +13,16 @@ to the COPYING file provided with the program.
 #include <QThread>
 
 #include <algorithm>
+#include <atomic>
 #include <functional>
 #include <memory>
 #include <utility>
 
 namespace RecoveryFiles
 {
-inline QStringList find(const QStringList& directories)
+using Cancellation = std::shared_ptr<std::atomic_bool>;
+
+inline QStringList find(const QStringList& directories, const Cancellation& cancelled = {})
 {
 	const QStringList patterns { QStringLiteral("*_emergency_*.sla"), QStringLiteral("*_autosave_*.sla") };
 	const QDir::Filters filters = QDir::Files | QDir::NoSymLinks | QDir::NoDotAndDotDot;
@@ -27,6 +30,8 @@ inline QStringList find(const QStringList& directories)
 	QSet<QString> foundFiles;
 	for (const QString& directory : directories)
 	{
+		if (cancelled && cancelled->load())
+			return {};
 		if (directory.isEmpty())
 			continue;
 		const QString absoluteDirectory = QDir(directory).absolutePath();
@@ -39,6 +44,8 @@ inline QStringList find(const QStringList& directories)
 		QDirIterator it(absoluteDirectory, patterns, filters);
 		while (it.hasNext())
 		{
+			if (cancelled && cancelled->load())
+				return {};
 			it.next();
 			foundFiles.insert(it.fileInfo().absoluteFilePath());
 		}
@@ -51,17 +58,21 @@ inline QStringList find(const QStringList& directories)
 	return files;
 }
 
-inline void findAsync(QStringList directories, QObject* receiver,
-                      std::function<void(QStringList)> onFinished)
+inline Cancellation findAsync(QStringList directories, QObject* receiver,
+                              std::function<void(QStringList)> onFinished)
 {
+	auto cancelled = std::make_shared<std::atomic_bool>(false);
 	auto result = std::make_shared<QStringList>();
-	auto* thread = QThread::create([directories = std::move(directories), result]() {
-		*result = find(directories);
+	auto* thread = QThread::create([directories = std::move(directories), result, cancelled]() {
+		*result = find(directories, cancelled);
 	});
 	QObject::connect(thread, &QThread::finished, receiver,
-	                 [result, onFinished = std::move(onFinished)]() { onFinished(*result); });
+	                 [result, cancelled, onFinished = std::move(onFinished)]() {
+		onFinished(cancelled->load() ? QStringList() : *result);
+	});
 	QObject::connect(thread, &QThread::finished, thread, &QObject::deleteLater);
 	thread->start();
+	return cancelled;
 }
 }
 

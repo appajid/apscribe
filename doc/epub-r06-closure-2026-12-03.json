@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "status": "verified-finite-contract",
+  "testApp": "/private/tmp/apscribe-epub-2026-11-20-stage/Apscribe.app",
+  "scope": "Finite R06 typography, native list-marker styling, honest tab fallback and selectable Unicode. Not universal print reproduction, assistive-technology certification or whole Phase 7 completion.",
+  "contract": "EPUB_TYPOGRAPHY_CONTRACT.json",
+  "reproduction": {
+    "focusedNative": "Run the staged app with QT_QPA_PLATFORM=offscreen, --no-splash --prefs <isolated-existing-directory> --document-tests --suite=workspace epubListMarkerStyles epubListMarkerGuards epubTabLimits epubDropCapStyles epubDropCapStyleGuards epubDropCaps epubTableLists epubNativeNotes epubTextLanguages.",
+    "proofRetention": "Optional APSCRIBE_EPUB_NATIVE_MARKER_PROOFS, APSCRIBE_EPUB_DROPCAP_STYLE_PROOFS, APSCRIBE_EPUB_TAB_LIMIT_PROOFS and APSCRIBE_EPUB_CAP_ANCHOR_PROOFS must point to NEW EXISTING absolute output directories. Set APSCRIBE_EPUB_INITIAL_PROOF_REVISION to a fresh title suffix for unambiguous reader imports. Never reuse populated directories: QFile::copy deliberately does not overwrite proofs.",
+    "writerProofs": "Run epubexporttests with fresh existing APSCRIBE_EPUB_MARKER_STYLE_PROOFS and APSCRIBE_EPUB_CLUSTER_INITIAL_PROOFS directories; no network or external reader is needed for the automated writer cases.",
+    "fullRegression": "ctest --test-dir <configured-Mac-build> --output-on-failure -j1; do not concurrently build/relink/install that app while its tests run. Seven discovery shards retain all QtTest data and lifecycle slots.",
+    "checklist": "node ci/render-epub-checklist.mjs && node --test ci/epub-checklist-tests.mjs; the JSON evidence record is authoritative and browser personal ticks cannot declare phase completion."
+  },
+  "acceptance": {
+    "R06-01": "Named/inherited/direct initial styles, bounded hanging offsets, paragraph shading/spacing and font bases pass in body, heading, cell, group, footnote and endnote scopes. Complete Unicode opening units remain selectable, with one initial through promoted/inline anchors and appearance opt-out.",
+    "R06-02": "Native bullet/number marker appearance is separate from body text. Local decimal/Roman/alphabetic hierarchy, starts/restarts and safe authored prefixes/suffixes retain current generated labels through images, groups, cells and native notes. Source counter refresh is repaired for inline/group/cell stories; export does not mutate source or trigger layout.",
+    "R06-03": "Actual tabs and original native stop/leader definitions survive save/reopen. Located warnings explicitly report unreproduced print alignment/leaders. The documented semantic-table authoring path is available; exporter never guesses columns or silently rewrites text.",
+    "R06-04": "English, combining marks, Telugu conjuncts/joiners, complete Arabic opening words, RTL placement, keyboard note returns, source/dirty safety, CSS opt-out, complete SLA payload pairs and package checks pass for the declared matrix. No VoiceOver or speech result is inferred."
+  },
+  "implementation": [
+    "Typed per-paragraph marker metadata is forwarded through semantic body/list/table/note/group promotion. Hanging marker/body Grid columns keep labels within reader pages; unsupported Grid retains text with a documented layout fallback.",
+    "Full initial normalization is export-local and skipped for books without explicit initial units. The enlarged font size belongs to the floated outer unit, avoiding both split conjuncts and an oversized in-flow body line strut.",
+    "Unhinted export-local HarfBuzz metrics preserve shared font state and stable save/reopen payloads. Authored unit direction/language and bounded native margin determine the hanging advance; there is no script-based language inference.",
+    "Native effect shaping can reparent only the first UTF-16 unit. A missing authored language in that effect chain now falls back to the paragraph language in both CSS modes; explicitly empty character-language choices remain authoritative.",
+    "Native local list/bullet cache refresh now includes anchored/grouped stories and origin cells, independently of document-wide counters. Missing or stale labels still fail actionable preflight rather than inventing content.",
+    "Seven complete, disjoint discovery-based EPUB test shards replace an overloaded aggregate; no test is omitted and the 180-second shard limit is unchanged."
+  ],
+  "tests": {
+    "build": "All-target Mac build and temporary-stage install completed after the language fallback and explicit-empty override regression. No build/relink ran during final native tests.",
+    "native": "183/183 focused native results, 19.864 seconds; 48 marker-style contexts, 72 styled-initial contexts, native cap/anchor and table-list matrices, stale/malformed guards, native notes, tabs and language overrides. Source/SLA/dirty/no-overwrite assertions remain strict.",
+    "writer": "345/345 writer results, 4.198 seconds, including 40 marker and 80 complete-initial writer proofs. Checks exact Unicode, semantic ownership, first-unit outer placement and absence of descendant oversized font struts.",
+    "portable": "27/27 local portable CTests, 1.59 seconds. This is a portable build on Mac, not a native Windows/Linux run.",
+    "sanitizer": "408/408 neutral-model ASan+UBSan results, 602 ms, with leak detection disabled. Not whole-native application sanitizer certification.",
+    "fullMac": "Final current-build CTest run passes all 147/147 tests, with zero failures or skips, in 1057.13 seconds. Includes all seven complete EPUB discovery partitions, Python Scripter workflows, native workspace/inspector/anchor/Indic tests, SLA validation, importers and prior-phase utilities. Earlier pre-language-fallback147-pass snapshot and failed intermediate controls remain retained, not substituted for this final result.",
+    "packages": "666 freshly generated representative EPUBs: 192 marker, 288 styled-initial, 20 tab, 46 cap/anchor, 40 writer-marker and 80 writer-initial packages. All pass official EPUBCheck 5.4.0 default API rules with zero messages. Independent physical mimetype/XML/resource/Unicode/CSS/image checks pass, with 250 complete all-resource normalized SLA reopen pairs and 82 decoded PNGs. Only OPF modified timestamps are normalized.",
+    "validator": "Official EPUBCheck jar SHA256 2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93; prior official positive and malformed-MIME negative controls retained. No rules overridden."
+  },
+  "reader": {
+    "environment": "Thorium 3.5.1, 1024x768, DEFAULT font at 100%, neutral paginated settings; additional Books samples at its unchanged 1024x768 reading settings. No VoiceOver, TTS, preference/system changes, clipboard, annotations or real documents. Both readers returned to their libraries.",
+    "samples": [
+      "Native long marker list scope3-ordered1-rtl0-hanging1: styled red underlined marker versus normal body, nested label, blue image, page-2 final item and actual English/Telugu/Arabic body selection. Earlier final proof uses unchanged payload semantics.",
+      "Native cluster-v2 styled Telugu group: complete large kshi initial, corrected body baseline, no overlap; actual double-click selection reports exactly క్షి. Subsequent language fix does not alter this CSS-on sample.",
+      "Latest cluster-v3 Plain Telugu group context3-variant4-rtl0: complete normal-sized conjunct and double-click selection exactly క్షి. This is output from the final app, not a hand-patched EPUB.",
+      "Latest inline-heading, inline-multiple and inline-grouped cap proofs: one complete initial, live blue inline images, continuing mixed-script text and group tail. Actual range/Select All includes the complete క్షి and following English, combining accent, Arabic and emoji. AX summaries can normalize whitespace around floats/images; exact clipboard whitespace and speech are not certified.",
+      "Latest RTL table context2-variant5-rtl1: complete red Arabic opening word on the leading side, normal body baseline, cell bounds and Before/After intact. Double-click selection reports exactly العربية.",
+      "Latest note-image list scope5-ordered1-rtl1-hanging1: nested styled labels, body text and blue image inside scrollable note; final Body2 visible after scrolling. Two fully observed keyboard Return-to-note, Tab-to-backlink, Return cycles restore focus to the original note call. An earlier pointer return did not focus the call; keyboard Skip-to-content established focus without changing preferences.",
+      "Latest Tab limitations 0: all three English/Telugu/Arabic values visible, no invented leaders. Triple-click selection reports exactly English\\tతెలుగు\\tالعربية (actual tab code points).",
+      "Books latest native scope3-ordered1-rtl0-hanging1: all four pages inspected using Right Arrow, with red underlined parent/child labels, blue image, continuing Telugu/Arabic/body text and final Body2 visible. Long child labels wrap within their column rather than escaping the page.",
+      "Books latest context3-variant4-rtl0 CSS-on: after loading, AX exposes complete heading, Before, Telugu group and After, but the one-page captured view remains blank. This reproduces the separate recorded Books short-book failure; it is NOT a visual acceptance pass. No reader preference workaround was applied."
+    ]
+  },
+  "developmentFindings": [
+    "Reader inspection found ::first-letter splitting a Telugu initial. Complete-unit representation fixes actual rendering, not just the AX summary.",
+    "First complete-unit attempt retained a 36pt in-flow wrapper, raising the body baseline. Moving the float outside character/semantic wrappers fixes it; structural tests prohibit descendant font-size struts.",
+    "The CSS-off reader proof still split the conjunct at an untagged first character. Paragraph-language fallback fixes it while a dedicated explicit-empty-language control prevents overriding author intent.",
+    "A hinted HarfBuzz subfont produced a 0.777/0.775 save/reopen metric drift. A fresh OpenType-font metric context fixes this without relaxing payload equality or shared font state.",
+    "Legacy prefix/suffix/offset rejection tests were updated only where real support now exists; stale/mismatched caches and malformed/global numbering remain rejection controls.",
+    "The first final-corpus command omitted required existing output directories, causing QFile::copy fixture failures (150 native, 2 writer). Logs were retained; directories were explicitly created and the unchanged app/tests reran green. No assertion was relaxed.",
+    "Whole-worktree diff --check reports unrelated pre-existing CRLF/trailing whitespace. The R06-scoped source/test/journal diff check passes; unrelated files were not reformatted."
+  ],
+  "limits": [
+    "Finite supported effects, initial-unit bounds, local-list semantics and tab workflow are explicit in the contract; unsupported inputs do not count as successful fidelity cases.",
+    "Apple Books short-book blank rendering is reproduced in the latest native initial proof and remains open with prior assistive-technology/table/language failures in separate reader/accessibility gates. The scoped long-list Books pagination pass does not close those failures; no speech pass is inferred from either reader.",
+    "Native Windows/Linux execution, broader reader/font/theme matrices and production release sign-off remain open. All six reflowable implementation gates closing does not complete Phase 7 or fixed-layout EPUB."
+  ],
+  "evidenceRoot": "/private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM",
+  "recordSha256": {
+  "r06-verified-native-tests.log": "147d46d90976a769f0d7debb2c2d3c516fcabeccadbadec26c4d5f00b3252627",
+  "r06-verified-writer-tests.log": "00a3e1ce716d2fe78e4df528cc6c3266af36b80b13c3ce22a7bb1dff1d2a5de2",
+  "r06-verified-portable-tests.log": "b505dd7f232c40cc1d70a10b8dcc0dbcb0924a24bad4b6f90edc9f91207f6a38",
+  "r06-verified-sanitized-neutral.log": "f306f251050714c28c4a47d784acf84469cc9af5f881b289c06b77126dd2fa08",
+  "r06-verified-full-mac-ctest.log": "4ce968d4885349ab6a5b8bee61bbd2cb090e3c1095109b071b0ac2c6fe15808a",
+  "r06-verified-checklist-tests.log": "8c554942e96abe6ed23b16d467bec19ddff78fb108a3de7106c6ceff3f8228df",
+  "r06-verified-independent-packages.json": "6198ba9252d3e983720455d067c2ee7b3d06ab4ed3eb5fa4dbd72d3c32ff90e6",
+  "r06-verified-initials-epubcheck.json": "cfbb078b2cbf7f3ba2db469ec96b841247ae306a88505e73a932774200e79560",
+  "r06-verified-markers-epubcheck.json": "1d4684634a78dd13bc64e74ddaaf5bafc562f0ae9bace4b37b822912957b809a",
+  "r06-verified-tabs-epubcheck.json": "fb35e031e928bda560a0319668f0ef27b1b56f73dcbb8b1bbe5b06f466480fc2",
+  "r06-verified-anchors-epubcheck.json": "8465461ca8412b4b2f9f3dd3a48a98d6491b9a93af9ad77f86c26b7be1dd18c7",
+  "r06-verified-writer-markers-epubcheck.json": "bdbb018c81d9a782d632125c4df2c7bada710597a8ceed8a774594249b8fb77b",
+  "r06-verified-writer-clusters-epubcheck.json": "355e513ec9c25aef1964e3abc367397c4fd1e55407b1a981a080cc55472a1c45"
+},
+  "records": [
+    "r06-verified-native-tests.log",
+    "r06-verified-writer-tests.log",
+    "r06-verified-portable-tests.log",
+    "r06-verified-sanitized-neutral.log",
+    "r06-verified-full-mac-ctest.log",
+    "r06-verified-checklist-tests.log",
+    "r06-verified-independent-packages.json",
+    "r06-verified-initials-epubcheck.json",
+    "r06-verified-markers-epubcheck.json",
+    "r06-verified-tabs-epubcheck.json",
+    "r06-verified-anchors-epubcheck.json",
+    "r06-verified-writer-markers-epubcheck.json",
+    "r06-verified-writer-clusters-epubcheck.json"
+  ],
+  "modifiedFiles": {
+    "modelAndWriter": ["scribus/epubexport.h", "scribus/epubexport.cpp", "scribus/epubreadingorder.h", "scribus/epubreadingorder.cpp"],
+    "native": ["scribus/epubdocument.cpp", "scribus/scribusdoc.cpp"],
+    "tests": ["scribus/tests/epubexporttests.cpp", "scribus/tests/epubreadingordertests.cpp", "scribus/tests/testWorkspaceVerification.cpp", "scribus/tests/testWorkspaceVerification.h", "scribus/tests/CMakeLists.txt", "scribus/tests/workspacepartition.h", "scribus/tests/workspacepartitiontests.cpp", "scribus/tests/scripts/test_epub_nested_numbering.py", "scribus/tests/scripts/test_epub_anchored_tables.py", "scribus/tests/scripts/test_epub_drop_caps.py"],
+    "documentation": ["doc/EPUB_TYPOGRAPHY_CONTRACT.json", "doc/EPUB_REFLOWABLE_ACCEPTANCE.json", "doc/EPUB_REFLOWABLE_CLOSURE_WORK.json", "doc/PHASE_7_EPUB_CHECKLIST.json", "doc/PHASE_7_EPUB_CHECKLIST.md", "doc/PHASE_7_EPUB_CHECKLIST.html", "doc/phase7-epub.md", "doc/epub-r06-closure-2026-12-03.json"]
+  },
+  "sourceSha256": {
+  "scribus/epubdocument.cpp": "a21b6dcb91bc2eeb7ec0fa1cf0cfe9056a76179abf40a55275109df65aeafed7",
+  "scribus/epubexport.cpp": "b3feff1b204a0696a664226db2446b11daac09a9e14509173841a7f5ed596bbb",
+  "scribus/epubexport.h": "4b2e1c69d4a891762ae458d3023856a88474cbdf64b21faca3ac9bc78dfbbf1e",
+  "scribus/epubreadingorder.cpp": "d2155549433a43fb8d15d21c4e1ad1c36fd05cb067a6545ddc4f769bebbfcff8",
+  "scribus/epubreadingorder.h": "172db97198728d0671361dce4d1a41b98f2ac2dd3c62101e965774396b491e70",
+  "scribus/scribusdoc.cpp": "5cc3ba15de63969dbce9f8930aabdec5050a7ee27506524fd7c7d8185e0395b6",
+  "scribus/tests/testWorkspaceVerification.cpp": "91a609bc4756c3920e32b749f93ebc0ba262c24205866dc8819a953f9030a384",
+  "scribus/tests/testWorkspaceVerification.h": "c9ae2c78caa1714fcc0d40874107f607b3b60fc30cf49667a9c64e2ff645d3c4",
+  "scribus/tests/epubexporttests.cpp": "af2b60a17112d9c72eac6491c3e69768f5745bb77de14a8b4370089a06bab970",
+  "scribus/tests/epubreadingordertests.cpp": "9b41f0704c842f0880f536e4fb9bebf7f9efc1da475550b4288859ed61a556fb",
+  "scribus/tests/CMakeLists.txt": "a9ee28e7d883b78a93a6438b6fd736648c5040062aff505ee17a4ca2a5595a92",
+  "scribus/tests/workspacepartition.h": "b61546755654f881089b07c061fa5c3e0e2cbdace3132142d4d285dd48370418",
+  "scribus/tests/workspacepartitiontests.cpp": "ccd835636800a76ae18dd53eb6a12f7897e3e927666b02b57835cfe331d1f12b",
+  "scribus/tests/scripts/test_epub_nested_numbering.py": "150226b40293d8f237d03624ff0abab736a9da0017e6f6f09995f674d740e2b7",
+  "scribus/tests/scripts/test_epub_anchored_tables.py": "5d295f64e7672ee72f349a686461de1e1bdf71a297f05463ff436474b9977ab3",
+  "scribus/tests/scripts/test_epub_drop_caps.py": "49c7f97e63fe36a2e53f3b6ce8edba878239e88b7ff72c26dd3cf5c8cf4debab"
+},
+  "suggestedCommitsNotCreated": [
+    "EPUB: preserve authored native list-marker styling and local anchored counters",
+    "EPUB: retain complete Unicode initials and stable hanging metrics without body struts",
+    "Tests: cover marker/initial/tab persistence, opt-out and complete EPUB shard discovery",
+    "Docs: record finite R01-R06 acceptance and verified local evidence"
+  ],
+  "publication": "All changes local. No GitHub, commits, CI, releases, dependency/version changes, installed main-app replacement or real-document edits. GPL notices and unrelated dirty work preserved."
+}

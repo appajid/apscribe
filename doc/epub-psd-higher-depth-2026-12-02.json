@@ -1,0 +1,529 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "applicationVersion": "2.0.1",
+  "evidence": "E78",
+  "slice": "RFL-56",
+  "parent": "P7-R04",
+  "scope": "Bounded flattened16/32-bit RGB PSD ZIP2/3 only;not all high-depth PSD support or phase completion.",
+  "implementation": [
+    "16-bit prediction adds BE uint16 words modulo65536 per row/channel.32-bit first adds bytes modulo256 over all four byte planes of each row,then unshuffles into BE float samples. Bitwise only;colour interpretation is a separate caller policy.",
+    "4million source pixels,30000per side,128MiB export source/native ZIP payload (existing native resource pipeline unchanged),64million decoded bytes,exact checksum-valid single-zlib stream. Division-first product guards precede prediction mutation. Existing8-bit path and profile limits retained.",
+    "Export decoder constructs RGBX64 or RGBX32FPx4 without intermediate8-bit reduction.16-bit matching RGB ICC is retained;untagged16 uses existing sRGB assumption.32-bit accepts only finite SDR[0,1] and explicit linear RGB ICC,or untagged linear sRGB. Qt converts original precision to sRGB before the existing8-bit PNG output. No HDR clipping/tone map/nonlinear transfer guess.",
+    "Native importer permits only flattened high-depth RGB ZIP,uses the same exact prediction and explicit float guards,then rounds into its existing8-bit preview representation. Untagged linear float preview is sRGB encoded;tagged preview retains linear samples/profile for native colour management. Original source/profile are not rewritten. Editor preview is not a high-precision colour oracle.",
+    "Appended native QtTest slot. Dedicated90second higher-depth target avoids expanding the large PSD target. After an initial180second shardA timeout without assertions,split the full discovered EPUB set into three modulo3 partitions. Metadata tests and runtime PASS audit prove completeness/disjointness;existing90/180second limits unchanged. No application dependency/workflow/platform/version changes."
+  ],
+  "verification": {
+    "decoder": {
+      "passed": 1537,
+      "additionalDataRows": 144,
+      "deterministicMutations": 102000,
+      "log": "/private/tmp/apscribe-epub-psd-depth-2026-12-02-QIpWEz/decoder-tests.log",
+      "sanitizerLog": "/private/tmp/apscribe-epub-psd-depth-2026-12-02-QIpWEz/sanitized-tests.log",
+      "updatedGuardLog": "/private/tmp/apscribe-epub-psd-depth-2026-12-02-QIpWEz/mac-decoder-guards.log",
+      "guardFollowup": "Explicit legal-side2001x2000 headers prove the4million-pixel guard itself rejects before payload decoding;normal portable/Mac and sanitizer1537case suites rerun on final test source.",
+      "cases": "width1/2/127/128/129/257;depth16/32;ZIP2/3;tagged/untagged;zlib levels0/1/9;manual BE word/byte-plane vectors;all truncations,wrong length,overflow,bad checksum,extra channels/modes,nonlinear ICC,NaN/Inf/HDR/negative guards"
+    },
+    "native": {
+      "legacyResults": 535,
+      "focusedResults": 51,
+      "contexts": 576,
+      "newContexts": 48,
+      "newBadSources": 19,
+      "logs": [
+        "/private/tmp/apscribe-epub-psd-depth-2026-12-02-QIpWEz/native-verified.log",
+        "/private/tmp/apscribe-epub-psd-depth-2026-12-02-QIpWEz/native-depth.log"
+      ],
+      "oracle": "Authored interleaved16-bit/float samples converted with Qt and compared within1output code per channel. Same CMM:precision/plumbing test,not independent measured colour. PNG,source/cache/ICC/geometry/attributes/story/dirty state and full package reopen payloads checked."
+    },
+    "independent": {
+      "decoder": "psd-tools1.27.0",
+      "passed": 48,
+      "scope": "Authored 16-bit BE words and 32-bit BE floats match exactly; independent decompression/prediction only, not measured colour or real Photoshop files.",
+      "packages": {
+        "psd-tools": "1.27.0",
+        "numpy": "2.5.5",
+        "Pillow": "13.0.0",
+        "attrs": "26.1.0"
+      },
+      "samples": [
+        {
+          "file": "depth16-embedded0-scope0-profile0-crop0.psd",
+          "sha256": "e7049fbd1cf5f38d2e9158bc50d71574aa111ff94725898e4d0d85f4bb2956bf",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded0-scope0-profile0-crop1.psd",
+          "sha256": "e7049fbd1cf5f38d2e9158bc50d71574aa111ff94725898e4d0d85f4bb2956bf",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded0-scope0-profile1-crop0.psd",
+          "sha256": "fae012f56accda4e0fef3a60d569a4c8745dcc433d58ff2e2d34521328b0767b",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded0-scope0-profile1-crop1.psd",
+          "sha256": "fae012f56accda4e0fef3a60d569a4c8745dcc433d58ff2e2d34521328b0767b",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded0-scope1-profile0-crop0.psd",
+          "sha256": "e7049fbd1cf5f38d2e9158bc50d71574aa111ff94725898e4d0d85f4bb2956bf",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded0-scope1-profile0-crop1.psd",
+          "sha256": "e7049fbd1cf5f38d2e9158bc50d71574aa111ff94725898e4d0d85f4bb2956bf",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded0-scope1-profile1-crop0.psd",
+          "sha256": "fae012f56accda4e0fef3a60d569a4c8745dcc433d58ff2e2d34521328b0767b",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded0-scope1-profile1-crop1.psd",
+          "sha256": "fae012f56accda4e0fef3a60d569a4c8745dcc433d58ff2e2d34521328b0767b",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded0-scope2-profile0-crop0.psd",
+          "sha256": "e7049fbd1cf5f38d2e9158bc50d71574aa111ff94725898e4d0d85f4bb2956bf",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded0-scope2-profile0-crop1.psd",
+          "sha256": "e7049fbd1cf5f38d2e9158bc50d71574aa111ff94725898e4d0d85f4bb2956bf",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded0-scope2-profile1-crop0.psd",
+          "sha256": "fae012f56accda4e0fef3a60d569a4c8745dcc433d58ff2e2d34521328b0767b",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded0-scope2-profile1-crop1.psd",
+          "sha256": "fae012f56accda4e0fef3a60d569a4c8745dcc433d58ff2e2d34521328b0767b",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded1-scope0-profile0-crop0.psd",
+          "sha256": "e7049fbd1cf5f38d2e9158bc50d71574aa111ff94725898e4d0d85f4bb2956bf",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded1-scope0-profile0-crop1.psd",
+          "sha256": "e7049fbd1cf5f38d2e9158bc50d71574aa111ff94725898e4d0d85f4bb2956bf",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded1-scope0-profile1-crop0.psd",
+          "sha256": "fae012f56accda4e0fef3a60d569a4c8745dcc433d58ff2e2d34521328b0767b",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded1-scope0-profile1-crop1.psd",
+          "sha256": "fae012f56accda4e0fef3a60d569a4c8745dcc433d58ff2e2d34521328b0767b",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded1-scope1-profile0-crop0.psd",
+          "sha256": "e7049fbd1cf5f38d2e9158bc50d71574aa111ff94725898e4d0d85f4bb2956bf",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded1-scope1-profile0-crop1.psd",
+          "sha256": "e7049fbd1cf5f38d2e9158bc50d71574aa111ff94725898e4d0d85f4bb2956bf",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded1-scope1-profile1-crop0.psd",
+          "sha256": "fae012f56accda4e0fef3a60d569a4c8745dcc433d58ff2e2d34521328b0767b",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded1-scope1-profile1-crop1.psd",
+          "sha256": "fae012f56accda4e0fef3a60d569a4c8745dcc433d58ff2e2d34521328b0767b",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded1-scope2-profile0-crop0.psd",
+          "sha256": "e7049fbd1cf5f38d2e9158bc50d71574aa111ff94725898e4d0d85f4bb2956bf",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded1-scope2-profile0-crop1.psd",
+          "sha256": "e7049fbd1cf5f38d2e9158bc50d71574aa111ff94725898e4d0d85f4bb2956bf",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded1-scope2-profile1-crop0.psd",
+          "sha256": "fae012f56accda4e0fef3a60d569a4c8745dcc433d58ff2e2d34521328b0767b",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth16-embedded1-scope2-profile1-crop1.psd",
+          "sha256": "fae012f56accda4e0fef3a60d569a4c8745dcc433d58ff2e2d34521328b0767b",
+          "exactSourceBytes": 1254,
+          "depth": 16
+        },
+        {
+          "file": "depth32-embedded0-scope0-profile0-crop0.psd",
+          "sha256": "50e1af8f21bbbe426527025cc886ba64dbdd605a92b41bb0350c1a4b91e9c761",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded0-scope0-profile0-crop1.psd",
+          "sha256": "50e1af8f21bbbe426527025cc886ba64dbdd605a92b41bb0350c1a4b91e9c761",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded0-scope0-profile1-crop0.psd",
+          "sha256": "e0ffa37171bcfbb85245a4284240f22f1e754e3261e58c22495268e13aa511ff",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded0-scope0-profile1-crop1.psd",
+          "sha256": "e0ffa37171bcfbb85245a4284240f22f1e754e3261e58c22495268e13aa511ff",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded0-scope1-profile0-crop0.psd",
+          "sha256": "50e1af8f21bbbe426527025cc886ba64dbdd605a92b41bb0350c1a4b91e9c761",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded0-scope1-profile0-crop1.psd",
+          "sha256": "50e1af8f21bbbe426527025cc886ba64dbdd605a92b41bb0350c1a4b91e9c761",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded0-scope1-profile1-crop0.psd",
+          "sha256": "e0ffa37171bcfbb85245a4284240f22f1e754e3261e58c22495268e13aa511ff",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded0-scope1-profile1-crop1.psd",
+          "sha256": "e0ffa37171bcfbb85245a4284240f22f1e754e3261e58c22495268e13aa511ff",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded0-scope2-profile0-crop0.psd",
+          "sha256": "50e1af8f21bbbe426527025cc886ba64dbdd605a92b41bb0350c1a4b91e9c761",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded0-scope2-profile0-crop1.psd",
+          "sha256": "50e1af8f21bbbe426527025cc886ba64dbdd605a92b41bb0350c1a4b91e9c761",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded0-scope2-profile1-crop0.psd",
+          "sha256": "e0ffa37171bcfbb85245a4284240f22f1e754e3261e58c22495268e13aa511ff",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded0-scope2-profile1-crop1.psd",
+          "sha256": "e0ffa37171bcfbb85245a4284240f22f1e754e3261e58c22495268e13aa511ff",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded1-scope0-profile0-crop0.psd",
+          "sha256": "50e1af8f21bbbe426527025cc886ba64dbdd605a92b41bb0350c1a4b91e9c761",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded1-scope0-profile0-crop1.psd",
+          "sha256": "50e1af8f21bbbe426527025cc886ba64dbdd605a92b41bb0350c1a4b91e9c761",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded1-scope0-profile1-crop0.psd",
+          "sha256": "e0ffa37171bcfbb85245a4284240f22f1e754e3261e58c22495268e13aa511ff",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded1-scope0-profile1-crop1.psd",
+          "sha256": "e0ffa37171bcfbb85245a4284240f22f1e754e3261e58c22495268e13aa511ff",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded1-scope1-profile0-crop0.psd",
+          "sha256": "50e1af8f21bbbe426527025cc886ba64dbdd605a92b41bb0350c1a4b91e9c761",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded1-scope1-profile0-crop1.psd",
+          "sha256": "50e1af8f21bbbe426527025cc886ba64dbdd605a92b41bb0350c1a4b91e9c761",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded1-scope1-profile1-crop0.psd",
+          "sha256": "e0ffa37171bcfbb85245a4284240f22f1e754e3261e58c22495268e13aa511ff",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded1-scope1-profile1-crop1.psd",
+          "sha256": "e0ffa37171bcfbb85245a4284240f22f1e754e3261e58c22495268e13aa511ff",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded1-scope2-profile0-crop0.psd",
+          "sha256": "50e1af8f21bbbe426527025cc886ba64dbdd605a92b41bb0350c1a4b91e9c761",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded1-scope2-profile0-crop1.psd",
+          "sha256": "50e1af8f21bbbe426527025cc886ba64dbdd605a92b41bb0350c1a4b91e9c761",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded1-scope2-profile1-crop0.psd",
+          "sha256": "e0ffa37171bcfbb85245a4284240f22f1e754e3261e58c22495268e13aa511ff",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        },
+        {
+          "file": "depth32-embedded1-scope2-profile1-crop1.psd",
+          "sha256": "e0ffa37171bcfbb85245a4284240f22f1e754e3261e58c22495268e13aa511ff",
+          "exactSourceBytes": 2508,
+          "depth": 32
+        }
+      ]
+    },
+    "packages": {
+      "passed": 1152,
+      "currentEpubcheckRuns": 96,
+      "previousValidatedPayloadsUnchanged": 1056,
+      "reopenPairs": 576,
+      "ledger": "/private/tmp/apscribe-epub-psd-depth-2026-12-02-QIpWEz/proofs/validation.json",
+      "normalization": "OPF dcterms:modified value only, current UTC format/calendar independently checked"
+    },
+    "reader": {
+      "reader": "Thorium 3.5.1 on macOS",
+      "date": "2026-12-02",
+      "source": "Synthetic exports from rebuilt Apscribe, after SLA save/reopen; imported through Thorium's file chooser",
+      "samples": [
+        {
+          "file": "depth16-embedded0-scope0-profile1-crop0-pass1.epub",
+          "rendered": true,
+          "observed": "Full colour image, caption, Before/After visible; exact After selected by pointer drag."
+        },
+        {
+          "file": "depth32-embedded1-scope1-profile1-crop1-pass1.epub",
+          "rendered": true,
+          "observed": "Cropped colour image and inline caption visible; exact After selected by pointer drag."
+        },
+        {
+          "file": "depth32-embedded1-scope2-profile1-crop0-pass1.epub",
+          "rendered": true,
+          "observed": "Grouped image/caption and Grouped selectable text render; selected selectable word, advanced page and selected exact After continuation."
+        }
+      ],
+      "state": "Returned to bookshelf. Reader CSS reports DEFAULT font,100% text,neutral theme,paginated throughout. TTS button remains Activate; no settings/VoiceOver/TTS/clipboard/annotations/user-document changes.",
+      "limits": "Synthetic visual/selectability samples only. Not screen-reader,measured-colour,Apple Books,real Photoshop corpus,Windows/Linux or all-reader certification. Native AX selectText is unsupported on reader text; pointer drag and AX Selected text plus screenshot verified the selections."
+    },
+    "mac": {
+      "targets": 141,
+      "failed": 0,
+      "log": "/private/tmp/apscribe-epub-psd-depth-2026-12-02-QIpWEz/full-mac.log",
+      "seconds": 735.8,
+      "coverage": {
+        "allQtTestFunctions": 104,
+        "epubFunctions": 62,
+        "shardA": [
+          "bodyParagraphDefault",
+          "epubArtworkConversion",
+          "epubArtworkInspector",
+          "epubChapterPlanning",
+          "epubConvertedImageProfiles",
+          "epubDecodedImageCrops",
+          "epubDropCapStyles",
+          "epubExportPresets",
+          "epubGrayIccPsdGuards",
+          "epubHeadingImages",
+          "epubImageEffects",
+          "epubImageMasks",
+          "epubPsdGuards",
+          "epubPublicationDialog",
+          "epubRectangleAndNaturalOrder",
+          "epubSourceNavigation",
+          "epubTableCellAppearance",
+          "epubTableLists",
+          "epubTextLanguages",
+          "epubVectorBorderPixels",
+          "preflightNavigation"
+        ],
+        "shardB": [
+          "epubAnchoredGroupValidation",
+          "epubAppearanceDialog",
+          "epubCmykPsdGuards",
+          "epubConvertedImageSources",
+          "epubCoverWorkflow",
+          "epubDropCapStyleGuards",
+          "epubFontDialog",
+          "epubGrayPsdGuards",
+          "epubHatchArtwork",
+          "epubHigherDepthSources",
+          "epubImageDecodeFailures",
+          "epubListAnchoredBlocks",
+          "epubMultitoneKernels",
+          "epubParagraphShading",
+          "epubReadingOrderUndo",
+          "epubRelativeLeading",
+          "epubStyleMappings",
+          "epubTableBorders",
+          "epubVariableText",
+          "epubWorkflowDialog",
+          "liveDocumentPreflight"
+        ],
+        "shardC": [
+          "epubAnchoredGroupOrderUndo",
+          "epubCustomBullets",
+          "epubDropCaps",
+          "epubGroupedNativeNotes",
+          "epubImageDescriptionReview",
+          "epubIndexedPsdGuards",
+          "epubJpegOrientation",
+          "epubNativeNotes",
+          "epubNeutralCharacterMapping",
+          "epubParagraphFontBase",
+          "epubPatternImageMasks",
+          "epubPsdSources",
+          "epubPublicationInclusion",
+          "epubResponsiveDialog",
+          "epubSegmentedTableBorders",
+          "epubSessionSetup",
+          "epubSharpenLimits",
+          "epubTextContainers",
+          "epubTransformedImageCrops",
+          "liveEpubPreflight"
+        ],
+        "disjoint": true,
+        "completeEpubCoverage": true,
+        "dataAndLifecycle": "QtTest invokes original data and lifecycle slots in each process; native matrix separately verified"
+      }
+    },
+    "portable": {
+      "targets": 27,
+      "failed": 0,
+      "host": "macOS;not native Windows/Linux certification"
+    },
+    "build": {
+      "allTargets": true,
+      "repeatBuild": "ninja: no work to do.",
+      "temporaryStage": "/private/tmp/apscribe-epub-2026-11-20-stage/Apscribe.app",
+      "firstBuild": "New test had an ambiguous QString insertChars literal;fixed to QStringLiteral before successful rebuild/tests. No feature assertion failure. Initial140-target run hit EPUB shardA180s without assertion failure;cancelled that run after recording timeout. Repartitioned complete EPUB metadata into three proven-disjoint shards,keeping180s;final141-target run is the post-fix verification."
+    }
+  },
+  "remaining": [
+    "Higher-depth Gray/CMYK/Lab and other modes",
+    "Higher-depth raw/RLE,layered data,extra/alpha channels,PSB",
+    "HDR/negative/non-finite32-bit and ambiguous/nonlinear transfer profiles require explicit preparation,not hidden clipping",
+    "Broader real Photoshop files,ICC/colour and Apple Books/other-reader/native Windows/Linux verification",
+    "All P7-R01–R06/RFL-23 remain partial;Phase7 not complete"
+  ],
+  "references": [
+    {
+      "title": "Adobe PSD file format",
+      "url": "https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/"
+    },
+    {
+      "title": "Maintainer PSD prediction implementation (algorithm verification only)",
+      "url": "https://raw.githubusercontent.com/psd-tools/psd-tools/main/src/psd_tools/compression/__init__.py"
+    },
+    {
+      "title": "Maintainer depth/sample interpretation",
+      "url": "https://raw.githubusercontent.com/psd-tools/psd-tools/main/src/psd_tools/api/numpy_io.py"
+    },
+    {
+      "title": "Qt colour transfer API",
+      "url": "https://doc.qt.io/qt-6/qcolorspace.html"
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/psdzip.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/tests/testWorkspaceVerification.h",
+    "scribus/tests/CMakeLists.txt",
+    "scribus/tests/workspacepartition.h",
+    "scribus/tests/workspacepartitiontests.cpp",
+    "scribus/tests/runtests.cpp",
+    "scribus/imagedataloaders/scimgdataloader_psd.cpp"
+  ],
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "8eae2f20f77bfe3c07764f28f871bba58060ef94f5f5975d65396072e089a5b1",
+    "scribus/epubdocument.h": "7b0ab6462e73555b1e06e9688ecb843d0de4b5b47bc505b5b79189fce0e0ec42",
+    "scribus/epubpsd.h": "c03e477b77eacebbb94e8ac9c77587400bf1bfef75dd86e211a5f5455c053d6d",
+    "scribus/psdzip.h": "09c8b31db2370fae89501ae63bfc81d27b2e4d8afd427eedd29f24ed3922fcb8",
+    "scribus/tests/epubpsdfixture.h": "d2e449cb117eecc86e6cb99ce8c92deaad257f7844b03fd57717abf5b9b02ef8",
+    "scribus/tests/epubpsdtests.cpp": "b2a231c655143ba6ac6a2e170b1ec38b6b3a3687d7548e88e9ff02d5b3781e49",
+    "scribus/tests/testWorkspaceVerification.cpp": "311838dbda8d66e0ae1eeaa7b55226f6bad607c809eaffefa47d30f4aa49071b",
+    "scribus/tests/testWorkspaceVerification.h": "feb96c7ac7053dfb8508934d930d3813d81e6a75e9271bed1834f7312ac625c2",
+    "scribus/tests/CMakeLists.txt": "81df766807b24f33fb2ad3281261339d9b5b6311c33211624bc4ee75a57a065b",
+    "scribus/tests/workspacepartition.h": "51de6ea88cb088fd58dfef8a67954ae1413d41ebe70ca5d186b69bafbdb51f34",
+    "scribus/tests/workspacepartitiontests.cpp": "187840522b23f75390292ba4b86fcd7822be09c398339c1f0fd066d6ad6701a3",
+    "scribus/tests/runtests.cpp": "133af13e590ffebf7900425fd04a9f9fbb3f135a897a2fac9604db474468793a",
+    "ci/portable/CMakeLists.txt": "fff96817da6def4417b23565aede9a64301b04d5871364cbbcb08d7cef47e0d1",
+    "scribus/imagedataloaders/scimgdataloader_psd.cpp": "100fc15681f5bd4e76150b29d38b7c2358999fa20d485d8a201894ef8b35c986",
+    ".github/workflows/cross-platform-portability.yml": "a56919b14dfeb4d0e57c159f1b22edd71430efb69e24702b0d8d9b40103cf435"
+  },
+  "qaDirectory": "/private/tmp/apscribe-epub-psd-depth-2026-12-02-QIpWEz",
+  "localOnly": true,
+  "suggestedCommits": [
+    "Support bounded16/32-bit RGB PSD ZIP and precision-preserving EPUB conversion",
+    "Add higher-depth decoder/native persistence and rejection regressions",
+    "Record RFL-56 verified scope and remaining P7-R04 gaps"
+  ]
+}

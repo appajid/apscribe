@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "date": "2026-11-27",
+  "applicationVersion": "2.0.1",
+  "status": "verified-supported-static-face-workflow",
+  "checkpoints": ["P7-F02", "P7-F03"],
+  "scope": "Explicit permitted standalone static TTF/OpenType-CFF full-face snapshots: 400/700 normal/italic, actual native body/table/note bindings, initialized application export dialog, SLA reopening, bounded advisory character/fallback checks and source safety. Not universal font/shaping/fallback certification or final platform/phase acceptance.",
+  "implementation": [
+    "Adjacent runs share variation-map inspection only when full text appearance and text position match. Font/style/position changes, objects, paragraphs, cells and notes flush the span. Existing 1,048,576-scalar, 16,384-distinct-scalar/face, 4,096-variation-pair/face and eight-example bounds remain.",
+    "U+2028 exports as an XHTML br, not a drawn font glyph; the false missing-glyph warning is removed without deleting source text or ignoring visible combining/format characters.",
+    "Internal per-face findings carry bounded example scalars. A separate bounded read-only source scan supplies one matching body/note position or table owner. Unmatched/expanded/aggregate findings remain document-wide, not guessed. Existing guarded Go to Source and stale-link handling are reused.",
+    "A new opt-in native test suite exercises explicit font selection/permission in the actual Qt export dialog. Fixtures are registered in the isolated application process only, never installed in the OS or added to user font-path preferences. No font payload is added to the repository.",
+    "No automatic source font substitution, collection/variable-font support, subsetting or obfuscation is introduced; existing unsupported-format, permission, duplicate/unused-face and bounded-size validation remains."
+  ],
+  "fixtures": {
+    "sourceSerif": "Same pinned original Source Serif 4 four TTF/four OpenType-CFF files and complete upstream OFL/copyright as doc/epub-real-font-acceptance-2026-11-20.json and epubrealfonttests.cpp. Those independent real-font tests passed in the final full suite.",
+    "noto": "Same pinned Noto Sans Telugu 2.005 / Noto Naskh Arabic 2.021 Regular payloads and full OFL notices as doc/epub-indic-screenreader-2026-11-22.json. Native workflow asserts original font/licence hashes; independent script-reader proofs also pass.",
+    "nativeRegistration": "In-process ScFonts::addScalableFonts on explicit prepared fixture directories; no OS installation or automatic download.",
+    "noticePolicy": "Full human-readable original copyright/licence text is authored into every synthetic proof. Embedding permission remains explicit; technical flags are not a licence grant."
+  },
+  "tests": {
+    "allTargetBuild": "Passed after meaningful changes; final cmake --build has no work to do.",
+    "fullMac": {"passed": 117, "failed": 0, "seconds": 382.60, "nativeEpubWorkspaceSeconds": 31.05, "realFontWorkflowSeconds": 6.34},
+    "portableOnMac": {"passed": 26, "failed": 0, "seconds": 1.45},
+    "focusedWriterAndNativePlusSetup": {"passed": 3, "failed": 0, "seconds": 8.29},
+    "strengthenedSourceActionPlusSetup": {"passed": 2, "failed": 0, "seconds": 8.20},
+    "nativeWorkflowDataRows": ["native-ttf-gui", "native-otf-gui", "native-mixed-gui", "native-telugu-gui", "native-arabic-gui"],
+    "assertions": [
+      "Actual native family/bold/italic bindings match selected export snapshots, including all four Source Serif faces in body and cells and bold italic in a live native note.",
+      "Telugu/Arabic native body, semantic cell and live note text preserve the exact conjunct/mark/joiner/non-joiner/mixed-number sample through export and SLA reopening. These codepoint assertions are not a linguistic review.",
+      "Adding a known missing character to ordinary story text, a table cell or a live note gives a non-blocking per-face warning and the correct bounded source location. The actual report action navigates to the TTF story sample without document mutation.",
+      "Omitting a face leaves explicit reader-fallback/appearance warnings and does not replace native fonts. Supplying a mismatched face blocks export. No-font defaults remain unchanged.",
+      "GUI permission is explicit per selected snapshot. Exactly the selected approved font resources and original payload bytes appear; four TTF, four OTF, two of each in mixed, or one Noto face. Correct deterministic font-N names, manifest font/ttf or font/otf types, CSS family/weight/style/src and Apple specified-fonts declaration are present.",
+      "Full original licence text survives XHTML. No private source path, unrelated font resource or encryption/obfuscation resource is inserted.",
+      "Styled native text, frame geometry, native/export font files and modified state remain unchanged by preflight/export. SLA save/reopen exports preserve bindings; existing output is never overwritten.",
+      "Compatible cross-run variation checks cover body, cells and notes; changed size/position and independent paragraphs retain context warnings. Ordinary base occurrences are still checked independently. U+2028 no longer generates a false font warning.",
+      "Independent package inspection compared GUI/reopened resources. The only differing entry in the mixed pair is the expected dcterms:modified export timestamp; font/CSS/content resources are identical."
+    ]
+  },
+  "validator": {"name": "EPUBCheck", "version": "5.4.0", "packages": 10, "fatals": 0, "errors": 0, "warnings": 0, "infos": 0, "reports": "Adjacent gui.epubcheck.json / reopened.epubcheck.json in the exact retained proof directories below; hashes, empty messages, manifest references and media types independently inspected."},
+  "proofRoot": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_real_workflow",
+  "proofs": [
+    {"directory": "ttf-nTAfvc", "fonts": 4, "guiSha256": "743a669333cf9e90882a24f32cc9176f10e2bcb0ab3b97f094555918f9d14975", "reopenedSha256": "743a669333cf9e90882a24f32cc9176f10e2bcb0ab3b97f094555918f9d14975"},
+    {"directory": "otf-XiKgSu", "fonts": 4, "guiSha256": "b3032ebf56fca9e8ec9aa0ee75d063c633c0a22cbbde6595eb941ee20338306e", "reopenedSha256": "b3032ebf56fca9e8ec9aa0ee75d063c633c0a22cbbde6595eb941ee20338306e"},
+    {"directory": "mixed-LYFSCL", "fonts": 4, "guiSha256": "a66b1fddbf4cc43ca8a50b0ff99540c1398fdc0951b43869ce42750b8080a514", "reopenedSha256": "5aaf5b5fe3f2cd4bf8bbb3a32fe860910f0431d249c509ba114655f48b691339"},
+    {"directory": "telugu-sAPiYQ", "fonts": 1, "guiSha256": "fc48da8b384a802453edca4bcad8e8d9708b6f8617a6fb47d05a227c2f07453a", "reopenedSha256": "fc48da8b384a802453edca4bcad8e8d9708b6f8617a6fb47d05a227c2f07453a"},
+    {"directory": "arabic-Ufbrlk", "fonts": 1, "guiSha256": "f376e201570cca15927a6908e93a9d77ffbd4ca54d2d45a9df3520724bac70a6", "reopenedSha256": "f376e201570cca15927a6908e93a9d77ffbd4ca54d2d45a9df3520724bac70a6"}
+  ],
+  "readerReview": {
+    "environment": "macOS 27.0.1 ARM64; temporary official Thorium 3.5.1 and existing Books 9.0 (6655). Exact gui.epub files identified above; native/GUI exports, not writer-only reconstructions.",
+    "thoriumMixed": "Regular/bold/italic/bold-italic differences visible in Latin/Greek/Cyrillic body and all four table rows. Native note popup visibly bold italic and complete; backlink navigates to its own noteref. No per-glyph engine font tracing claimed.",
+    "booksMixed": "All four body and table face differences visible across pages 1–3, full native bold-italic note popup and readable full OFL notice. Backlink pointer attempt returned AXError.noValue and did not visibly close popup, so it is not counted as a new Books backlink pass. Escape restored the original reading pages. Prior user-confirmed Books backlink acceptance remains historical, not replaced.",
+    "thoriumScripts": "Native Telugu and Arabic body/cell/note samples display without visible missing-glyph boxes; Telugu conjunct/vowel marks and Arabic joining/marks/mixed numbers were inspected as bounded agent visual samples. Both popup backlinks restored their call focus. This is not a new specialist or VoiceOver certification; named user-approved linguistic/speech evidence remains E19.",
+    "settings": "No reader/system preference or VoiceOver change. TTS was off. One new synthetic mixed proof imported into Books under prior explicit iCloud/library permission; mixed, Telugu and Arabic native proofs imported into temporary Thorium. No existing user books edited/deleted."
+  },
+  "developmentFindings": [
+    "Initial native test stored raw LF in a StoryText licence fixture; corrected to native LINEBREAK, preserving exact licence text after XHTML br extraction.",
+    "This exposed the genuine U+2028 missing-glyph false positive, corrected in production with writer and native regressions.",
+    "Initial synthetic table frame was 481 pt wide inside a 480 pt source, pushing the note call out of layout. Fixture now explicitly resizes its table below the source width, disables overlapping note/notice wrap and asserts materialized note layout. No production note validation was weakened.",
+    "Existing Homebrew deployment-target and unused-lambda warnings remain. Fontconfig unwritable-cache and charpalette write-denied diagnostics occur in isolated offscreen runs; all 117 configured tests pass. These are not a public package/platform certification."
+  ],
+  "remainingSeparateGates": [
+    "Arbitrary fonts/scripts, actual sequence validity, reader-selected fallback outcome and generated/transformed text are not certified by bounded character maps. Advisory/incomplete warnings remain explicit.",
+    "Final complete content/settings/reader matrix and normal macOS desktop, Windows/Linux runtime and portable acceptance remain P7-V/P gates. Mac offscreen application tests are not a normal native desktop walkthrough.",
+    "Other reflowable content, accessibility/closure work and all fixed-layout gates remain open. Phase 7 is not complete."
+  ],
+  "publication": "All source/tests/docs local. No commit, push, CI, release, version/dependency upgrade, font installation or installed application replacement.",
+  "checklist": "F02/F03 complete for their supported static-face contract; 19/44 phase gates, eight implementation slices, declaredComplete remains false."
+}

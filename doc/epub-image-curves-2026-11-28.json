@@ -1,0 +1,460 @@
+{
+  "schema": 1,
+  "date": "2026-11-28",
+  "applicationVersion": "2.0.1",
+  "status": "implementation-and-regressions-pass-reader-acceptance-partial",
+  "qaRoot": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke",
+  "scope": "Export-local native RGB tone curves for the existing opt-in image-frame crop/effect conversion path; no new authoring UI/API, native kernel, package schema or persistent settings.",
+  "capability": {
+    "accepted": "Native EF_GRADUATE curves:2–32 finite normalized (x,y) points; x strictly increasing with numeric separation>=0.000001; y may reverse; native spline0/linear1 flags. Authored endpoint holding and spline clamping retained, not a resampled replacement curve.",
+    "limits": "Curve parameter input<=4096UTF16 units, exact token count, flags0/1 and strict finite/range/spacing checks. Existing other-effect128-unit limit,8effect/16million-source-pixel caps and sharpening/blur limits unchanged. Entire effect list validates before any native kernel call.",
+    "sourceSafety": "Canonicalize a local effect copy only, not the document's raw parameters. Original pixels/cache/effect list/modified flag and original-byte opt-out retained. Source objects, anchors/group members/prose and no-overwrite preserved through SLA reopening.",
+    "excluded": "One-point/oversized/near-coincident/malformed curves, colourize/duotone/tritone/quadtone and assigned/print-CMYK colour-policy claims remain outside this slice. This guards EPUB processing, not every legacy native document-load/authoring parser.",
+    "colourPolicy": "Use existing export sRGB normalization and ScImage RGB processing; no user CMS/profile preference changes or print-colour equivalence claim."
+  },
+  "sourceSha256": {
+    "scribus/epubdocument.cpp": "a04dc636dff54ae83eb18f669ba86a2e7f09f88cf0005cd1ffde03fdbe46045e",
+    "scribus/tests/testWorkspaceVerification.cpp": "c620ba137897386ccce386c139c1c5843043df8c0d1b891b366d40cdf958c4af",
+    "scribus/tests/scripts/test_epub_image_effects.py": "f420c58ffdb7356f9a4c85dadb17b6785e5c3d81c6474f9e28375a6084fc56d9"
+  },
+  "tests": {
+    "build": "All-target build/install succeeds before final tests; no source edits after full-suite start.",
+    "native": {
+      "passed": 68,
+      "failed": 0,
+      "seconds": 3.123,
+      "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-tests.log",
+      "scope": "65data rows+sharpen-limit method+2Qt lifecycle.26new curve rows include9accepted and17negative cases, alongside existing effect/limit coverage. Full pixel/alpha comparison with native ScImage, independent inverted/constant and chained-invert/flip goldens; identity, spline/y-reversal, endpoint holding,32points>old128bytes, normalized scientific/whitespace numbers, invalid count/flag/range/nonfinite/duplicates/reversed/tiny-spacing/oversized/truncated/trailing inputs; cache/effects/rawparameters/modified/opt-out preserved."
+    },
+    "production": {
+      "passed": 2,
+      "failed": 0,
+      "seconds": 7.54,
+      "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-tests.log",
+      "scope": "App-install fixture+production test.24contexts:page/anchor/group x invert/sharpen/linear-curve/spline-curve x plain/mask, each initial+SLA reopened.48retained EPUBs. Nonempty exact native snapshots, semantic prose/group member text, no-overwrite, dimensions/alpha and per-effect consistency checked. Existing invert/sharpen assertions retained; curve-linear has independent per-pixel inversion oracle, spline uses native oracle plus cross-context non-noop reference."
+    },
+    "portable": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 0.31,
+      "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/portable-tests.log",
+      "scope": "Rebuilt portable suite on Mac ARM64; not native Windows/Linux runtime acceptance."
+    },
+    "fullMac": {
+      "passed": 125,
+      "failed": 0,
+      "seconds": 415.25,
+      "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/full-mac.log",
+      "scope": "All configured CTests on final Mac app/test source. No app/test edits after full run started; not native Windows/Linux runtime acceptance."
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedConsistency": "Pass; phase19/44,Books7/10,21complete slices out of24; RFL22/23/24 remain partial."
+    }
+  },
+  "validation": {
+    "validator": "EPUBCheck5.4.0",
+    "passed": 70,
+    "failed": 0,
+    "packages": [
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/blur.epub",
+        "sha256": "d41ebd268f3dd89d645ac1434113ce70b2f570aaa346543caed1317ddee63c7c",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-blur-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/brightness.epub",
+        "sha256": "64429f2ce79051e3d0ba7c2df38e2c3550089538a2c88228c9f95cf57333d653",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-brightness-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/contrast.epub",
+        "sha256": "9927951928e56ce1653d3dd12c36501729131429c62b7efaecf6b7e18b310970",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-contrast-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/curves-chain-flipped.epub",
+        "sha256": "0e9fc68aac3899c85a986c59c63347cd2d1d73d0f110659ad129b103b340590f",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-curves-chain-flipped-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/curves-constant.epub",
+        "sha256": "6c79ea909cbc2cc1dea0d2bf4774cd7b8040f676bc717aa4f39b35aa146e0efb",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-curves-constant-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/curves-endpoint-holding.epub",
+        "sha256": "435b1a888868ae1d71d802d72dbdff330cfd7e37a13b364b6412a5db7b931b3c",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-curves-endpoint-holding-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/curves-identity.epub",
+        "sha256": "82bbcaff27a2631351073cbd562f9e3ed00a56db342ddbb25a49ebf1513aaed5",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-curves-identity-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/curves-linear-invert.epub",
+        "sha256": "9f66fa5bf699e9f173f0efe8bdcba0216041c4b65e8ddb10184c8e85711935e4",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-curves-linear-invert-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/curves-max-points.epub",
+        "sha256": "32f911f0f6a886264149e011754363e748367265d38e19cf9cfdb02eea2def0a",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-curves-max-points-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/curves-normalized-numbers.epub",
+        "sha256": "ceabcb4d872e12a56211cd5804292f535d99a71d383d6ea9c0f6bfcb1844f5a1",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-curves-normalized-numbers-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/curves-spline-reversal.epub",
+        "sha256": "e3def8d3e28f034bff9686039414f0564db8665d79d27ee082efc50b6c1c212d",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-curves-spline-reversal-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/curves-spline.epub",
+        "sha256": "499a382ab432de023a7ee64b16626ceefda5bdf99c796f5555af51b15194eb46",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-curves-spline-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/fractional-blur.epub",
+        "sha256": "f2ce08339be3bac3107f3835554c3d9ba10cd560afe84cc8994ef32daf006ef7",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-fractional-blur-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/fractional-sharpen.epub",
+        "sha256": "5c04c9d4d8edaaa7f9eee1b7ca2f524826a258c9249904fe663140b73786d302",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-fractional-sharpen-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/grayscale.epub",
+        "sha256": "b43ef64f1433b338bdb00b769c01c8524e89d40cd550ce64c276fe923f4f23e1",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-grayscale-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/invert.epub",
+        "sha256": "dae19257cf3ffdfbc7227d9cac12911b794df34425d2c394205c9c8006f838e9",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-invert-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/ordered-chain-flipped.epub",
+        "sha256": "39dfc5e2e12948a19ed5b097b82b29aff80376d5341a10dc4750b818a2029ec6",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-ordered-chain-flipped-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/posterize.epub",
+        "sha256": "46cf7ff367798d6e9c28332e21b1fee0cdf96db7e988288219c3ee5adc4c3098",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-posterize-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/sharpen-chain-flipped.epub",
+        "sha256": "e33a214dd305ca7131b73aca91fae08c54a4b53b63bfa9efa72617464612dba1",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-sharpen-chain-flipped-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/sharpen-small-image-noop.epub",
+        "sha256": "aeb66c79949e1412a6818f0776add7f32a30a46ce48ecbbe35d1a34b9587fa40",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-sharpen-small-image-noop-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/sharpen-zero-sigma.epub",
+        "sha256": "0638ba93d7a5f7f8919cf46aac02ac60f339fb14e9e1202e3c476d3cae8b5919",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-sharpen-zero-sigma-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native/sharpen.epub",
+        "sha256": "4e6770bf7cf3d33e82ba7ab604dee378190ab1512ac28ee64a9f13c6cad236f0",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/native-sharpen-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-effect-curve-linear-initial.epub",
+        "sha256": "f6be1f6b4365a7df337ff757c1c18485d1075e020e15ad9c5a14824e3d87e8e9",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-effect-curve-linear-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-effect-curve-linear-reopened.epub",
+        "sha256": "f6be1f6b4365a7df337ff757c1c18485d1075e020e15ad9c5a14824e3d87e8e9",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-effect-curve-linear-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-effect-curve-spline-initial.epub",
+        "sha256": "9964fca66fff20a3daee3c3efc290681db5c76b7f8c8fe07a9b8e869202f5d73",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-effect-curve-spline-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-effect-curve-spline-reopened.epub",
+        "sha256": "9964fca66fff20a3daee3c3efc290681db5c76b7f8c8fe07a9b8e869202f5d73",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-effect-curve-spline-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-effect-initial.epub",
+        "sha256": "f107247679460b23277c419b12d42296e160095569b5dc8b37a3555f67b7cfe1",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-effect-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-effect-reopened.epub",
+        "sha256": "f107247679460b23277c419b12d42296e160095569b5dc8b37a3555f67b7cfe1",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-effect-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-effect-sharpen-initial.epub",
+        "sha256": "ee8c0f72de02d9b7ea0bca269f35cb74f15999c9366bc25b76b3e8c8af7a33ba",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-effect-sharpen-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-effect-sharpen-reopened.epub",
+        "sha256": "ee8c0f72de02d9b7ea0bca269f35cb74f15999c9366bc25b76b3e8c8af7a33ba",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-effect-sharpen-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-mask-curve-linear-initial.epub",
+        "sha256": "3516d02b5d3c5ebd05051bd1c0ac5f3aa72acadf8f11c5623a6cfcf42964a817",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-mask-curve-linear-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-mask-curve-linear-reopened.epub",
+        "sha256": "650c328026a301ecf4c4c8ed7d4bdf5b6dd2e207c8097e950ea93f721095cb20",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-mask-curve-linear-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-mask-curve-spline-initial.epub",
+        "sha256": "fef906c8fe3bcbcb9779653e45c9e0099d36b284f58af49baa30d051844a4f49",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-mask-curve-spline-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-mask-curve-spline-reopened.epub",
+        "sha256": "fef906c8fe3bcbcb9779653e45c9e0099d36b284f58af49baa30d051844a4f49",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-mask-curve-spline-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-mask-initial.epub",
+        "sha256": "d8a01cf1b571ae88754751ec02ee2ad1126a792976065e169c839a5ca20d318a",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-mask-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-mask-reopened.epub",
+        "sha256": "d8a01cf1b571ae88754751ec02ee2ad1126a792976065e169c839a5ca20d318a",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-mask-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-mask-sharpen-initial.epub",
+        "sha256": "22e38458b09e6b2c7e62aedf4ebf45817af2e38af37aece84492c96da31d2028",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-mask-sharpen-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/anchor-mask-sharpen-reopened.epub",
+        "sha256": "22e38458b09e6b2c7e62aedf4ebf45817af2e38af37aece84492c96da31d2028",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-anchor-mask-sharpen-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-effect-curve-linear-initial.epub",
+        "sha256": "fec9b536e789bd3f8acc02926faa2cbe915d191c266430e5a56c522c16583024",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-effect-curve-linear-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-effect-curve-linear-reopened.epub",
+        "sha256": "fec9b536e789bd3f8acc02926faa2cbe915d191c266430e5a56c522c16583024",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-effect-curve-linear-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-effect-curve-spline-initial.epub",
+        "sha256": "6fb423fe9449c9a7bcfcc2b18b8a35bf036733d5834487b0de7f37fd093c0b68",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-effect-curve-spline-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-effect-curve-spline-reopened.epub",
+        "sha256": "6fb423fe9449c9a7bcfcc2b18b8a35bf036733d5834487b0de7f37fd093c0b68",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-effect-curve-spline-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-effect-initial.epub",
+        "sha256": "a5497c560b4ee808a15f8cd51890e2e55d9da05cefaf09920221049755a04556",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-effect-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-effect-reopened.epub",
+        "sha256": "a5497c560b4ee808a15f8cd51890e2e55d9da05cefaf09920221049755a04556",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-effect-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-effect-sharpen-initial.epub",
+        "sha256": "cb5f69136f11ded2bb40e616a2c6636160d3bae5833b7f98ff0598544b8b5c1a",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-effect-sharpen-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-effect-sharpen-reopened.epub",
+        "sha256": "8da442df6a3e7a07eea1c29c4a97d143d98236c8a0e47f0a334575915b56d032",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-effect-sharpen-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-mask-curve-linear-initial.epub",
+        "sha256": "f4ae42a7a291fe25654a0c03a4a6001f36e3679bef3c441a7c3bec9e5c01c35f",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-mask-curve-linear-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-mask-curve-linear-reopened.epub",
+        "sha256": "f4ae42a7a291fe25654a0c03a4a6001f36e3679bef3c441a7c3bec9e5c01c35f",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-mask-curve-linear-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-mask-curve-spline-initial.epub",
+        "sha256": "296955f51aec458e782c0051b30f96825718ff3ad6c1d57cbb377c1826f0c703",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-mask-curve-spline-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-mask-curve-spline-reopened.epub",
+        "sha256": "296955f51aec458e782c0051b30f96825718ff3ad6c1d57cbb377c1826f0c703",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-mask-curve-spline-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-mask-initial.epub",
+        "sha256": "5f0aab08ffaa1614dba9ef9254da8c307335bbb08bc9f4b38fc5a3e80bfbc7ad",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-mask-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-mask-reopened.epub",
+        "sha256": "5f0aab08ffaa1614dba9ef9254da8c307335bbb08bc9f4b38fc5a3e80bfbc7ad",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-mask-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-mask-sharpen-initial.epub",
+        "sha256": "122af2963de6ce958153131a6cfe3e0f4d38d41c52a9db5519f922e5ae7e4289",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-mask-sharpen-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/group-mask-sharpen-reopened.epub",
+        "sha256": "122af2963de6ce958153131a6cfe3e0f4d38d41c52a9db5519f922e5ae7e4289",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-group-mask-sharpen-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-effect-curve-linear-initial.epub",
+        "sha256": "0363b14eb1e0b5cd08c8e42d8c5be859be0916c82713e088b28f99028207ccf6",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-effect-curve-linear-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-effect-curve-linear-reopened.epub",
+        "sha256": "0363b14eb1e0b5cd08c8e42d8c5be859be0916c82713e088b28f99028207ccf6",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-effect-curve-linear-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-effect-curve-spline-initial.epub",
+        "sha256": "80244b83cca3b518efa425ee4bc59f4ae065e444d79738b79c5718d912d966a0",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-effect-curve-spline-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-effect-curve-spline-reopened.epub",
+        "sha256": "80244b83cca3b518efa425ee4bc59f4ae065e444d79738b79c5718d912d966a0",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-effect-curve-spline-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-effect-initial.epub",
+        "sha256": "a237d1b4185e0a86060d2979601a8ea5bebf415fd1330aa3dc98a2a0ef4f69d8",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-effect-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-effect-reopened.epub",
+        "sha256": "a237d1b4185e0a86060d2979601a8ea5bebf415fd1330aa3dc98a2a0ef4f69d8",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-effect-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-effect-sharpen-initial.epub",
+        "sha256": "949fe7ccc8d9e57fb43d383e4fa43eb13ee0f08fe832ae73fd5346948187deb8",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-effect-sharpen-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-effect-sharpen-reopened.epub",
+        "sha256": "949fe7ccc8d9e57fb43d383e4fa43eb13ee0f08fe832ae73fd5346948187deb8",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-effect-sharpen-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-mask-curve-linear-initial.epub",
+        "sha256": "1c9c52203c0714b4c23820e77e55054a7c0276989b1ce8bc1d486d04bbb2da31",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-mask-curve-linear-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-mask-curve-linear-reopened.epub",
+        "sha256": "1c9c52203c0714b4c23820e77e55054a7c0276989b1ce8bc1d486d04bbb2da31",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-mask-curve-linear-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-mask-curve-spline-initial.epub",
+        "sha256": "5473edc80733930507f4b48af59821ada6929a2105543d666917d9af73cf9912",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-mask-curve-spline-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-mask-curve-spline-reopened.epub",
+        "sha256": "5473edc80733930507f4b48af59821ada6929a2105543d666917d9af73cf9912",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-mask-curve-spline-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-mask-initial.epub",
+        "sha256": "d81734cc8cb41d92725a756782f07364a10aa7817354b58c0d573a1815d509f5",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-mask-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-mask-reopened.epub",
+        "sha256": "d81734cc8cb41d92725a756782f07364a10aa7817354b58c0d573a1815d509f5",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-mask-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-mask-sharpen-initial.epub",
+        "sha256": "8bb1ec0c0a42d78fbc1ed12836b5d893d633147401075fcc85a81e2c0806e28b",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-mask-sharpen-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production/page-mask-sharpen-reopened.epub",
+        "sha256": "8bb1ec0c0a42d78fbc1ed12836b5d893d633147401075fcc85a81e2c0806e28b",
+        "log": "/private/tmp/apscribe-epub-curves-2026-11-28-yO0lke/production-page-mask-sharpen-reopened-epubcheck.log"
+      }
+    ]
+  },
+  "reader": {
+    "status": "not-verified",
+    "scope": "No reader/browser/VoiceOver/TTS/system settings actions this pass. Earlier E42Thorium initialization failure and E43local-file browser-policy denial remain historical unresolved constraints, not newly retested failures. No alternate-browser/local-HTTP/data/blob/native-app workaround attempted. PNG/schema/prose and native-pixel correctness are not fresh reader visual/selection acceptance."
+  },
+  "warnings": [
+    "Existing macOS framework deployment-target/offscreen/font and denied charpalette user-library-write warnings retained. No old-macOS compatibility or successful user-library write claim.",
+    "No intermediate failing run was needed in this slice; native and production focused tests pass first run. Full-suite outcome recorded separately once complete."
+  ],
+  "checklist": {
+    "evidence": "E44",
+    "slice": "RFL-24 partial pending visual-reader acceptance",
+    "parent": "P7-R05 partial",
+    "phaseComplete": 19,
+    "phaseTotal": 44,
+    "booksComplete": 7,
+    "booksTotal": 10,
+    "declaredComplete": false
+  },
+  "localOnly": "Three source/test files plus local documentation. GPL notices, unrelated dirty tree and user documents preserved. No Git commit/push/CI/release/version/dependency change, installed main-app replacement or font/reader/profile preference change.",
+  "integrity": {
+    "sourceFiles": 3,
+    "packages": 70,
+    "stableProductionAssetGroups": 8,
+    "result": "Final post-regression audit passes source/proof hashes, zero-finding validator logs, PNG dimensions and identical assets across six placement/reopen outputs per effect/mask group, retaining semantic prose/group text."
+  },
+  "review": "Scoped product/test baseline diff reviewed and git diff --check clean. Existing validation, source-state, masks, no-overwrite and opt-out assertions retained; no unrelated refactor/GPL removal.",
+  "modifiedFiles": {
+    "product": [
+      "scribus/epubdocument.cpp"
+    ],
+    "tests": [
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/scripts/test_epub_image_effects.py"
+    ],
+    "documents": [
+      "doc/epub-image-curves-2026-11-28.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.html",
+      "doc/PHASE_7_EPUB_CHECKLIST.md",
+      "doc/phase7-epub.md"
+    ]
+  },
+  "suggestedCommits": [
+    "Preserve bounded native RGB tone curves during EPUB image conversion with strict parser validation",
+    "Verify tone-curve pixels, alpha, effect order and masked page/anchor/group SLA round trips",
+    "Record local E44 regression evidence and pending visual acceptance"
+  ]
+}

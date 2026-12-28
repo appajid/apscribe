@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "date": "2026-11-20",
+  "applicationVersion": "2.0.1",
+  "scope": "Shared EPUB writer: actual static full-font snapshots, package references and validator acceptance. Not native GUI, reader appearance, general glyph coverage, Indic/RTL shaping or platform certification.",
+  "fontSource": {
+    "repository": "https://github.com/adobe-fonts/source-serif",
+    "commit": "80d3f8894c09c937bebfa9011247d2e1c79fd6f4",
+    "family": "Source Serif 4",
+    "formats": ["TTF", "OpenType-CFF"],
+    "faces": ["Regular", "Bold", "Italic", "Bold Italic"],
+    "licence": "SIL Open Font License 1.1",
+    "licenceSource": "https://github.com/adobe-fonts/source-serif/blob/80d3f8894c09c937bebfa9011247d2e1c79fd6f4/LICENSE.md",
+    "licenceSha256": "c21d7293d87b6d7ab1d0229a2f55b77f33a7613a6a4e66f6693d68d7d8d09464",
+    "fixtureHashes": "Pinned individually in scribus/tests/epubrealfonttests.cpp; eight unmodified upstream files.",
+    "notices": "Every proof contains the full upstream copyright/licence as human-readable XHTML in its Font licence chapter; a separate unchanged licence copy is retained alongside the proofs.",
+    "installed": false,
+    "fontFilesAddedToRepository": false
+  },
+  "validator": {
+    "name": "EPUBCheck",
+    "version": "5.4.0",
+    "source": "https://github.com/w3c/epubcheck/releases/tag/v5.4.0",
+    "archiveSha256": "33350c61038e71dfb3d45a76aed04bf5481e6d5500cb780f6e98db8bbd15a28c",
+    "runtime": "Homebrew OpenJDK 26.0.2.1; existing runtime, not installed by this slice",
+    "automaticApplicationIntegration": false
+  },
+  "tests": {
+    "phase7AndRequiredSetup": {"passed": 44, "failed": 0, "seconds": 182.34},
+    "focusedAndRequiredSetup": {"passed": 8, "failed": 0, "seconds": 12.62},
+    "strengthenedRealFontRerun": {"passed": 1, "failed": 0, "seconds": 1.32},
+    "portableOnMacOnly": {"passed": 26, "failed": 0, "seconds": 2.51},
+    "missingFixtureNegativeCheck": "Expected exit 1, hash assertion before proof output, zero skipped cases.",
+    "fullSuite": "Previous slice passed 108/108. This slice ran the complete Phase 7-labelled selection plus setup, not a new whole-application 109-check run."
+  },
+  "proofDirectory": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_real_fonts/source-serif-TYbtOU",
+  "proofs": [
+    {"file": "static-ttf.epub", "sha256": "b6eef9566ed60b839e0bc02edb702b585a2e17c1f092d82179e27e6fec5224e9", "fontCount": 4, "fatals": 0, "errors": 0, "warnings": 0, "infos": 0},
+    {"file": "static-cff-otf.epub", "sha256": "2bc99bf1b2d7abf24585932022310103d3f7ae332170e7daa5dd7038d4f425e0", "fontCount": 4, "fatals": 0, "errors": 0, "warnings": 0, "infos": 0},
+    {"file": "mixed-formats.epub", "sha256": "d1dcbd34897f073bfe5fb612ec5c42912f54dc542cbbc391981d8dec84f2607e", "fontCount": 4, "fatals": 0, "errors": 0, "warnings": 0, "infos": 0}
+  ],
+  "asserted": [
+    "All eight upstream font files and the upstream licence match pinned SHA-256 values.",
+    "FreeType opens actual outlines and finds glyphs for each scalar in the selected Latin/Greek/Cyrillic sample; no broad coverage or shaping inference.",
+    "All four face bindings occur in body text and semantic table cells; bold italic is also used in a native-model footnote.",
+    "Every packaged font matches its original bytes; source files remain unchanged.",
+    "Exactly four font resources per EPUB, correct manifest media types and corresponding CSS family/weight/style/src references.",
+    "Full copyright/licence text survives inside each EPUB, with two readable spine chapters.",
+    "No encryption/obfuscation resource or private source path is inserted in CSS.",
+    "Repeating export to an existing output returns OutputExists and leaves its bytes unchanged.",
+    "EPUBCheck detects four embedded faces in each proof and returns zero findings."
+  ],
+  "remaining": [
+    "Independent EPUB-reader appearance, navigation and font-setting tests.",
+    "Real-font document-adapter/normal GUI authoring workflow without affecting installed fonts or documents.",
+    "Additional families, glyph-coverage/fallback diagnostics, permitted Telugu/Indic and RTL proofs.",
+    "Native Windows/Linux and normal macOS GUI acceptance; accessibility and screen-reader review.",
+    "Final full-content reflowable/fixed-layout matrices and Phase 7 sign-off."
+  ],
+  "storage": "Proofs, downloaded fonts and validator remain temporary local test assets, not release artifacts. Regeneration uses a new unique proof directory; the hashes above identify this exact validated set. Removing temporary files does not turn this historical record into final phase acceptance.",
+  "publication": "No commit, push, GitHub workflow, release, application replacement or font installation."
+}

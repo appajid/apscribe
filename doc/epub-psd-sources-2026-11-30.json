@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "applicationVersion": "2.0.1",
+  "evidence": "E60",
+  "slice": "RFL-38",
+  "parent": "P7-R04",
+  "scope": "Export-local full-source conversion of bounded flattened three-channel 8-bit RGB PSD version 1, raw and PackBits/RLE, to sRGB PNG. Not completion of the PSD/layered/vector/multipage gate or Phase 7.",
+  "implementation": [
+    "A small header-only EPUB source decoder reads bounded RGB planes directly from the inspected bytes. It neither rewrites the existing layered PSD importer nor uses its preview/thumbnail cache. No optional PSD codec, new linked library, dependency install or version change is introduced; the existing compiled document adapter includes the helper on all platforms.",
+    "Validate signature/version/reserved fields, channels/depth/mode, dimensions, section lengths, resource structure/count, empty layer/mask sections, compression, exact composite length and independently bounded RLE scan lines before accepting source pixels. Never feed malformed test data into the legacy editor importer.",
+    "Retain one valid RGB ICC resource for shared sRGB conversion. Reject duplicate/invalid/non-RGB/oversized ICC data and contradictory untagged-profile flags; untagged RGB uses the existing declared sRGB assumption. Document/display/print profile overrides and other PSD metadata are not reproduced.",
+    "Reuse the existing PNG encoding, frame crop, image-effect and semantic-image pipeline. Standalone, inline and anchored-group images can be linked or embedded; descriptions, captions and surrounding story/group text remain semantic. No source text/table rasterization, layer-visibility guess or silent alpha-channel interpretation.",
+    "Require an explicit prepared copy for active custom layer requests, nonempty layer/mask data, PSB, CMYK/gray/indexed/other colour modes, extra/alpha channels, higher depth and ZIP/prediction compression. These remain pending capabilities, not phase-closure waivers."
+  ],
+  "bounds": {
+    "inputBytes": 134217728,
+    "sourcePixels": 16000000,
+    "maximumSide": 30000,
+    "resourceBytes": 4194304,
+    "resources": 4096,
+    "iccBytes": 1048576,
+    "rleRowBytes": "At most 2 * width + 2; every row must expand to exactly width. Noncanonical excessive no-ops require a prepared copy.",
+    "globalSettings": "No process-wide QImageReader allocation limit or colour-management settings changed."
+  },
+  "verification": {
+    "build": "Complete Mac all-target build and temporary stage install passed. No installed main app replaced.",
+    "checklist": {"passed": 10, "failed": 0, "generatedDocumentsConsistent": true, "implementationSlices": "37/38", "phase": "19/44", "books": "7/10", "parents": "All six P7-R01–R06 and RFL-23 remain partial; declaredComplete=false.", "audit": "Prior gate/slice/reader statuses and evidence preserved; only RFL-38 newly completed. All nine source/test hashes match the tested snapshot; scoped whitespace review passes.", "log": "/private/tmp/apscribe-epub-psd-2026-11-30-PtmcPi/checklist-final.log"},
+    "decoder": {"passed": 43, "failed": 0, "scope": "36 plane/profile/compression cases, resource/header/row/truncation tests and 4000 deterministic bit mutations. Input/ICC/dimension/work bounds included. Mutation smoke is not exhaustive fuzzing or a security certification."},
+    "sanitizers": {"passed": 43, "failed": 0, "milliseconds": 112, "instrumentation": "Clang address and undefined-behaviour sanitizers on the Debug standalone decoder target; same truncation and 4000-mutation cases. No sanitizer diagnostics.", "limits": "Existing Qt frameworks are not instrumented; leak checking disabled (ASAN_OPTIONS=detect_leaks=0). This is not exhaustive fuzzing or a security certification.", "log": "/private/tmp/apscribe-epub-psd-2026-11-30-PtmcPi/sanitized-tests.log"},
+    "native": {"passed": 51, "failed": 0, "milliseconds": 5265, "contexts": 48, "guardCases": 10, "log": "/private/tmp/apscribe-epub-psd-2026-11-30-PtmcPi/native-first.log", "matrix": "Raw/RLE x linked/embedded x standalone/inline/anchored-group x untagged/Display-P3 x full-source/frame-crop, each before and after SLA reopen. The ten malformed/custom-selection cases are assertions within one test case, not extra counted QtTest rows.", "oracles": "Source-plane pixels compared with original authored QImage and independently loaded native editor pixels for untagged RGB. Profile output compared with original tagged QImage converted to sRGB; not an independent ICC colour proof. Crops compare every output pixel with the expected source rectangle. Original source bytes, path, embed flag, cache, object attributes, geometry, scale/offset, owner SAX text, dirty state and no-overwrite are checked."},
+    "portable": {"passed": 27, "failed": 0, "seconds": 4.70, "log": "/private/tmp/apscribe-epub-psd-2026-11-30-PtmcPi/portable-tests.log", "scope": "Rebuilt portable target set on Mac; not native Windows/Linux runtime certification."},
+    "fullMac": {"status": "passed", "passed": 138, "failed": 0, "seconds": 646.59, "scope": "Complete configured Mac CTest suite on the retained source snapshot; includes both new PSD fixtures and the combined native EPUB workspace test (106.16 seconds).", "log": "/private/tmp/apscribe-epub-psd-2026-11-30-PtmcPi/full-mac.log"},
+    "packages": {"validator": "EPUBCheck 5.4.0, existing checksum-verified temporary runtime", "passed": 96, "failed": 0, "completePayloadReopenPairs": 48, "normalization": "Only OPF dcterms:modified value. All resource names and remaining bytes match; physical-first stored mimetype/XML/EPUBCheck checked, no messages.", "ledger": "/private/tmp/apscribe-epub-psd-2026-11-30-PtmcPi/proofs-first/validation.json", "note": "The inherited QA script initially recognized only -pass0- file names. Its final comparison also recognizes -pass0.epub; all prior validator records were reused only after checking unchanged package SHA-256 values. Native XHTML/CSS/PNG comparisons independently passed too."}
+  },
+  "reader": {
+    "name": "Thorium 3.5.1 temporary official app",
+    "settings": "Existing DEFAULT font, 100%, paginated neutral theme. No settings, TTS, VoiceOver, clipboard, annotations or existing user books touched. Returned to bookshelf.",
+    "proofRoot": "/private/tmp/apscribe-epub-psd-2026-11-30-PtmcPi/proofs-first",
+    "samples": [
+      {"file": "rle0-embedded0-scope0-profile0-crop0-pass1.epub", "observed": "Full RGB raster, description and caption resolve in Before/image/After order. Exact After selection passes."},
+      {"file": "rle1-embedded1-scope1-profile1-crop1-pass1.epub", "observed": "Cropped embedded RLE/P3 source resolves as PNG at the inline anchor with caption and exact After selection. Reading order is Before/image/caption/After; print baseline geometry is not claimed."},
+      {"file": "rle1-embedded1-scope2-profile1-crop0-pass1.epub", "observed": "Full embedded RLE/P3 raster, caption and grouped text resolve. Exact selectable-word selection passes; forward navigation shows the After continuation on the next page and exact After selection passes."}
+    ],
+    "limits": "Tiny authored 19x11/10x7 fixtures are enlarged for structural inspection, not resolution/colour proofing. No Books, screen-reader, multilingual speech, production PSD corpus, native Windows/Linux or cross-monitor colour certification inferred."
+  },
+  "source": "https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/",
+  "sourceUse": "Format facts from the official Adobe specification; implementation and synthetic fixtures authored here. No Adobe artwork, icons, plugin or decoder source copied.",
+  "sourceSnapshot": "/private/tmp/apscribe-epub-psd-2026-11-30-PtmcPi/verified-source",
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "c9a0caa727b61f4bd095ee8de40a2b6498636df0a737163bf6872ddbd5c6a0f2",
+    "scribus/epubdocument.h": "2a8514c0f2e52d02f3b923b61a2b639cbbc1c40fb2b778bcefd739fe1eced126",
+    "scribus/epubpsd.h": "c2dce29c6f4fefa6adc943d8179eb814caace92de5facdade4e3d1aa5b39a59d",
+    "scribus/tests/epubpsdfixture.h": "47ece68dcc56044254fc7e355c00e2e9122c3b0814bb63bd27354b8bd955624a",
+    "scribus/tests/epubpsdtests.cpp": "595df3a3e1e52e52b8d047be9bb48f6dd9d55ebb2bd2e925dbae5742cb076c2f",
+    "scribus/tests/testWorkspaceVerification.cpp": "7ab468f02cef307d0b2cff204d4b41fee56ec436fce646f0bf2000e62d0a3149",
+    "scribus/tests/testWorkspaceVerification.h": "c1a4580e1b449cca7380c5c508430a2eb4fccbd61b47b1f3b33a2e6fca70d1ce",
+    "scribus/tests/CMakeLists.txt": "3bbe42a5fbd006f569c9da377e21d7911ab7a232586452fcac4ad295a97e8c0b",
+    "ci/portable/CMakeLists.txt": "7b95e080441df21d18dfef3d4a0ed3550c2ca6e0853ad1aff1cf3a0cee996cff"
+  },
+  "suggestedCommitsOnly": ["EPUB: convert bounded flattened RGB PSD sources to PNG", "Tests: cover PSD planes, profiles, row bounds and native persistence", "Docs: record E60 and tick the verified PSD slice locally"],
+  "publication": "Local only. No commit/push, GitHub write, CI dispatch, release, version/dependency change, system font install or main-app replacement. GPL notices and unrelated dirty work preserved."
+}

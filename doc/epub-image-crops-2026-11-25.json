@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-25",
+  "scope": "Export-local transformed rectangular-frame crops, not general page-layout preservation",
+  "implementation": {
+    "supported": ["Horizontal/vertical/both image flips", "Image rotation", "Nonuniform positive scale", "Fractional crop offsets", "Image clipping path", "Transparent uncovered area", "IDML-style custom rectangular frame paths"],
+    "colour": "Generated assets are sRGB PNG. Valid file profiles are converted, untagged sources explicitly assumed sRGB. Uncropped PNG/JPEG retains original bytes/profile. Document assigned profiles, proofing and print intents are not reproduced.",
+    "sampling": "Existing ScPainter/Cairo image sampler; integer source-aligned crops retain exact decoded samples. Output dimensions use source-resolution density and are bounded to 8192 per side / 16 million pixels.",
+    "remaining": ["Frame rotation", "Masks/effects", "Frame decorations/backgrounds", "Broader format and native-platform matrix"]
+  },
+  "verification": {
+    "focused": "6/6 Mac CTests pass in 36.48s: install fixture, epub_inline_images, epub_image_language, epub_image_frame_preflight, epub_mixed_reading_order, workspace_verification_epub.",
+    "nativePixelMatrix": "Ten rows: horizontal, vertical and both flips; quarter turn; nonuniform scale; fractional offset; image clip; Display-P3 to sRGB; transparent overhang; IDML-style custom rectangle. Tests compare source pixel mappings, transformed dimensions, sRGB tag, unchanged native cache/offsets/scale/rotation and full-resolution native page drawing where colour policy matches.",
+    "negativeCases": "Masks, blur effect, malformed image clipping path, nonrectangular frame, frame rotation, oversized crop. Existing unreadable/animated/oversized-source checks remain.",
+    "developmentFindings": "Tests caught QPainter translation-only fractional rounding and flipped-sample interpolation; replaced with existing native image sampler. Full-page comparison initially used the downsampled editor preview; corrected fixture to full-resolution input before accepting results. No failed iteration was counted as completion.",
+    "proofDirectory": "/private/tmp/apscribe-crop-2026-11-25-qFPu0w",
+    "readerProofSha256": {
+      "quarter-turn.epub": "52be4b365adb0849e33a4e2589cc95127e34df2e3910949ef2bc2f7fa8b2b564",
+      "fractional-offset.epub": "9ea44ca89f4282b059cadeaa2b0318b81846e0c58a58da7c424af98ef272da3d",
+      "image-clip.epub": "a77fc2f29fead707653027a4af9eb942f91d29ecc8d0f73989bab2728ba9e418"
+    },
+    "validator": "All ten .epub production-writer proofs pass EPUBCheck 5.4.0 with zero findings; adjacent JSON reports retained.",
+    "visual": "Source/native/output PNG comparisons reviewed for fractional offset, rotation and clipping. Native Thorium 3.5.1 import/open/screenshots confirm quarter-turn orientation, fractional edge transparency and clipping. The quarter-turn image appears on the following reader page and is reachable with Go forward. Only these three books were imported; the attempted multi-select imported just the selected rotation proof, not all ten.",
+    "preferences": "No reader/system/font/VoiceOver setting changed; no external link opened.",
+    "limits": "Named synthetic Mac samples, not complete physical colour matching, every reader/format, real IDML import round-trip, or Windows/Linux runtime certification."
+  },
+  "completion": "P7-R05 remains partial; reflowable content gates must close before fixed-layout work. No GitHub write, installed app replacement, source document or font installation."
+}

@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "date": "2026-11-27",
+  "applicationVersion": "2.0.1",
+  "status": "scoped-interleaved-merged-border-slice-verified-parent-still-partial",
+  "scope": "Local P7-R03 interleaved row/column merged-border support, without scripts, print-height percentages or rasterized table text. Other Phase 7 gates remain independent.",
+  "architecture": {
+    "resolution": "Reuse native TableUtils precedence and the existing whole-cell-side cover when possible. Only a failed full-side cover enables shared CSS Grid tracks. Choose one native origin for each visible unit seam, coalesce equal adjacent runs and snapshot logical offset/span units, never PageItem geometry.",
+    "validation": "Bound origin, side, logical offset/span, layers, widths, canonical colours, exact native point dash arrays and total paint. Reject overlapping fragments, duplicate shared-seam paint, invalid reservations and segments outside their origin span. Partial segments require explicit grid mode. Covered cells, header boundaries, runs and appearance opt-in remain validated.",
+    "layout": "The outer div is the actual responsive grid, including RTL direction. Native HTML table/thead/tbody/tr/th/td elements remain, with display:contents only inside a feature query. Separate normal-flow content wrappers use logical grid placement, native padding plus half the widest incident stroke, fills and vertical justification. Text sizes track rows; minmax(1em,auto) prevents covered tracks collapsing to zero. No native width/height proportions.",
+    "paint": "Decorative, aria-hidden, pointer-transparent grid items paint layered CSS gradients. Reverse widest-first native layers for CSS front-to-back order, centre each in a half-width expanded margin and express all widths/dash stops in points. Repeating gradients retain exact point dash periods. Normal-flow background painting survives the tested reader's page fragmentation. Whole-side tables retain the prior SVG/CSS path unchanged; chapters using gradients alone do not falsely declare SVG content.",
+    "semanticsAndFallback": "Keep source cell order, actual spans, header ids/associations and explicit table/rowgroup/row/header/cell ARIA roles, counts and indices. No duplicate text or graphic accessibility nodes. Unsupported grid/display:contents readers see an explicit compatibility caption and native semantic table text, without the decorative border approximation. Preflight warns that this layout requires reader support and navigation/pagination review.",
+    "standardsReferences": [
+      "https://www.w3.org/TR/css-grid-1/#abspos-items",
+      "https://www.w3.org/TR/css-display-3/#box-generation"
+    ]
+  },
+  "implementationFailuresFoundAndCorrected": [
+    "Two absolute-SVG prototypes displaced decorative borders outside the table in Thorium. A normal-flow wrapper aligned the short table, but its SVG disappeared after page one of a tall merged cell. The final grid path uses fragment-aware CSS background gradients instead. No internal reader-engine cause is asserted.",
+    "The first native matrix passed all 24 one-tier cases but its test oracle incorrectly required scope=col on multi-tier headers. Existing production semantics intentionally use explicit id/headers associations for multiple tiers. Corrected the oracle to require ids and two applicable headers per logical column; all 28 contexts then passed, without changing header semantics.",
+    "The first synthetic fallback negative-control repack put mimetype after other entries and failed EPUBCheck. Actual exporter packages were clean. Corrected the test-only generator to put mimetype first; the newly repacked control has identical entry names and resource bytes to the visually observed control. No exporter ZIP logic changed.",
+    "One proof-retention run failed because its requested destination directory had not been created. Created the explicit temporary directory and reran successfully; no output overwrite or weakened assertion."
+  ],
+  "tests": {
+    "allTargetMacBuild": "Passed after meaningful batches, including build-9/full regression and final build-10 after a header comment-only correction. Qt/QtTest 6.11.2, macOS 27.0.1 ARM64 Release; existing Homebrew deployment-target warnings remain. No dependency/minimum-Qt/version change or older-macOS compatibility claim.",
+    "fullMac": {"passed":124,"failed":0,"skipped":0,"seconds":448.81,"nativeEpubWorkspaceCases":321,"neutralCases":64,"writerCases":64,"log":"/private/tmp/apscribe-interleaved-2026-11-27-7KROoj/full-1.log","sourceStability":"No executable implementation or test changes after build-9/full-run start. One header comment was corrected afterward; build-10/focused rerun follows, without changed behavior or resources."},
+    "finalFocused": {"passed":5,"failed":0,"seconds":53.00,"scope":"Writer, neutral reading order, stage installation fixture, 28-context native production matrix and 321-case native EPUB workspace; follows final all-target build-10. No later application/test edits.","log":"/private/tmp/apscribe-interleaved-2026-11-27-7KROoj/focused-final.log"},
+    "checklist": {"passed":7,"failed":0,"generation":"Clickable HTML/Markdown regenerated; consistency check passed. RFL-20 checked, all R parents partial; 19/44 phase gates, twenty bounded slices."},
+    "portableOnMac": {"passed":26,"failed":0,"seconds":1.45,"scope":"Rebuilt portable model/neutral tests on Mac, not native Windows/Linux runtime acceptance."},
+    "nativeProduction": "28 contexts: row/column interleaving x LTR/RTL x direct/grouped x anchor modes 0/1/2 = 24; four additional direct row/column x LTR/RTL two-tier-header contexts. Each verifies initial, appearance opt-out and SLA-reopened exports, exact nonempty native table subtree/story/anchor snapshots, original text once per origin, real spans/header associations, point gradient stops/colours, reading order, no scripts/rasterized cells, no overwrite and no native height substitution. Existing two actual-export interleaved rejections become positive exports with capability warnings; ordinary/advanced full-side tests remain.",
+    "writer": "Four LTR/RTL x authored-caption/no-caption variants; exact layered/point-dash CSS, explicit roles, spans, safe wrapper placement, visible fallback and no unnecessary SVG manifest flag. Nine malformed segment/ownership variants per direction/caption reject with no output. One additional 320-numbered-word tall merged-cell proof. Existing vector and ordinary table tests remain.",
+    "neutralAndNative": "Neutral reading-order tests retain grid flag, segment span and strokes through direct/group snapshots, and reject segments without grid mode. Eight native aligned/interleaved x row/column x LTR/RTL rows now all extract valid tables, preserve source border/text/dimensions/modified state and retain opt-out behavior. Existing native border/pixel cases are unchanged.",
+    "epubCheck": {"passed":34,"failed":0,"findings":0,"version":"5.4.0","scope":"28 native production packages, four short writer variants, long writer proof and one repaired test-only fallback control; package hashes below.","log":"/private/tmp/apscribe-interleaved-2026-11-27-7KROoj/validation-final.log"},
+    "review": "Scoped model, seam ownership/coalescing, CSS safety/geometry, manifest, ARIA/header structure, source snapshot and no-overwrite paths reviewed. Scoped git diff whitespace check passes. Existing unrelated dirty changes preserved."
+  },
+  "reader": {
+    "engine":"Temporary official Thorium 3.5.1, existing approved synthetic-proof workflow. No font/theme/TTS/VoiceOver/Books/system setting changed. Synthetic imports remain in its local library.",
+    "observations":[
+      "Final writer RTL caption proof: columns mirror and compound top/red/blue-dash-dot/green seams align with actual text-sized tracks.",
+      "320-word LTR merged-cell proof: traversed all five reader pages. The red seam continues on page two; the red-to-blue transition occurs with the next logical row on page three; point dash-dot paint continues on page four; word320, end marker, final green seam and last origin cell remain visible on page five.",
+      "Native grouped horizontal RTL custom-anchor proof: green/dash-dot/red interleaved colspan seam follows actual columns; the next reader page shows the remaining table text, Group tail and After, with side/bottom borders continuing.",
+      "Native LTR two-header-tier rowspan proof: accessibility exposes six column headers, table rows and origin cells, with no decorative graphic nodes. Actual drag selection returns exactly Cell 2,0 తెలుగు.",
+      "The test-only forced-unsupported-CSS proof visibly displays its compatibility caption, semantic headers/text and no decorative paint. This exercises fallback behavior in Thorium, not a real old-reader certification."
+    ],
+    "resourceEquivalence": "The five-page proof observed from writer-5 has exactly the same interleaved table subtree and styles.css as final writer-6. Only publication labels and corrected manifest metadata differ. The repaired fallback archive has exactly the same resource bytes as the visually observed fallback control; only ZIP entry order changes.",
+    "limits":"No new screen-reader speech/keyboard-table-navigation approval, actual narrow-window resize, Books or second-reader acceptance, exhaustive theme/font/zoom combinations, all long-table pagination patterns or native Windows/Linux runtime certification. A resize drag produced no observed width change. display:contents accessibility and grid fragmentation vary by engine; parents remain partial. Previous whole-side SVG long-cell fragmentation is separate and still unverified. Exact continuous print dash phase, corner joins, print geometry, complex effects and colour proofing are not claimed."
+  },
+  "localOnly": "No commit, push, GitHub/CI/release action, installed-app replacement or user document edit. GPL notices retained. Craft Anything was considered/used for bounded Clean-room investigation memory; no internal reader inspection tool was exposed, no Deep mode or instrumentation enabled. External reader conclusions come from CUA observations, not invented Craft evidence ids.",
+  "proofRoot":"/private/tmp/apscribe-interleaved-2026-11-27-7KROoj",
+  "proofs": [
+  {
+    "file": "writer-6/fallback-control-validated.epub",
+    "sha256": "f11b3454a2bf05e586e83869dc83aa380f630e1596da099fd22c6dfae1af1036"
+  },
+  {
+    "file": "writer-6/writer-long.epub",
+    "sha256": "8d7de85c3105e26d8fb0610bf827401bfe10e18f1e2f7c6546849aeafad5bc76"
+  },
+  {
+    "file": "writer-6/writer-ltr-caption.epub",
+    "sha256": "6eca6d78c4450d228fdd1b13c83b514127dc848d1ca470e6441831e07a6b7fe9"
+  },
+  {
+    "file": "writer-6/writer-ltr-plain.epub",
+    "sha256": "9914e72a2aeeab3f2b559e279a428b747cbb399fdaa6c2e4f9563f286f7018a1"
+  },
+  {
+    "file": "writer-6/writer-rtl-caption.epub",
+    "sha256": "4c859794af579fc5a664e214515ede122ea663fe80769691f9b4fd1ea56b2242"
+  },
+  {
+    "file": "writer-6/writer-rtl-plain.epub",
+    "sha256": "6d1b69dcf8c46e9c3dd217561eb96ad8c600463ac834649a934fd214740c6adf"
+  },
+  {
+    "file": "native-final/horizontal-ltr-direct-0-h1.epub",
+    "sha256": "82751ded737f87ddd7d375a817605d469cc15c5da262876126175fe96d714363"
+  },
+  {
+    "file": "native-final/horizontal-ltr-direct-1-h1.epub",
+    "sha256": "dc394860f0f3373c407a2c0e0762dbf4dfa3f4a88e1ad0bed356f24f73fbe0a5"
+  },
+  {
+    "file": "native-final/horizontal-ltr-direct-1-h2.epub",
+    "sha256": "d72b3137b4e99f67fb65467cee10112cdcf6e497923622b095c9cf3bebee8095"
+  },
+  {
+    "file": "native-final/horizontal-ltr-direct-2-h1.epub",
+    "sha256": "e28818bf6c76ffc785a3b9dd50e5d62f01139da2f42de262da6391ed15934829"
+  },
+  {
+    "file": "native-final/horizontal-ltr-group-0-h1.epub",
+    "sha256": "97d4abdfcbbfd7e15feb588cd4f7ceb0b6dc603ec7c7ef797909d9f98eef42bb"
+  },
+  {
+    "file": "native-final/horizontal-ltr-group-1-h1.epub",
+    "sha256": "49890adde5f01ad671b41da7f03c25da26b2d812a8c32ef34ea060d2632b2732"
+  },
+  {
+    "file": "native-final/horizontal-ltr-group-2-h1.epub",
+    "sha256": "ae9e86783048aba7448404ed429a9d854296861ba7a73f6fcc109f198f30ab72"
+  },
+  {
+    "file": "native-final/horizontal-rtl-direct-0-h1.epub",
+    "sha256": "e954ff32909064b9b3b041792d003153f02a81ccf44c720aa3842fd210a99e68"
+  },
+  {
+    "file": "native-final/horizontal-rtl-direct-1-h1.epub",
+    "sha256": "41b02a30e2fc8588600a8713294cbec1a38c3e87236120c2f885caebb700f9e0"
+  },
+  {
+    "file": "native-final/horizontal-rtl-direct-1-h2.epub",
+    "sha256": "1d2e38ac4a57add14e863773564dcc106e3f83311dba1c1d153fa4cdbec48352"
+  },
+  {
+    "file": "native-final/horizontal-rtl-direct-2-h1.epub",
+    "sha256": "13700345680b9025ebef172134340f8c052c090d537c5a787f3a7b8e5b4a29f8"
+  },
+  {
+    "file": "native-final/horizontal-rtl-group-0-h1.epub",
+    "sha256": "72607a759bb67b6f4ed0645eceaf1d20e49b71841c2a83b63a28d7313d243290"
+  },
+  {
+    "file": "native-final/horizontal-rtl-group-1-h1.epub",
+    "sha256": "24647916589930bf457d452d54b3cc4325c179dac0b438464cb4762481c88246"
+  },
+  {
+    "file": "native-final/horizontal-rtl-group-2-h1.epub",
+    "sha256": "13c2f2c4651d2ec10ac861090b04dcfc5c54e5cba043fe5639dfdcdf32da350f"
+  },
+  {
+    "file": "native-final/vertical-ltr-direct-0-h1.epub",
+    "sha256": "826a48332cd8c736ca6595583ed1431fa3cda86f61b9b597b15f80300152f4a9"
+  },
+  {
+    "file": "native-final/vertical-ltr-direct-1-h1.epub",
+    "sha256": "1ad254f7f00483b2381c5911181ed1ecf8ac2dd375ec417600d50918f8bcf10d"
+  },
+  {
+    "file": "native-final/vertical-ltr-direct-1-h2.epub",
+    "sha256": "c1b080e560929af9aea4cc667876d3d28867a72625681ee0391bd6ddd67d2f72"
+  },
+  {
+    "file": "native-final/vertical-ltr-direct-2-h1.epub",
+    "sha256": "984c7b41339a8f408e78f06c13f31d288ca27c76773599c6b68f02fed34eb07a"
+  },
+  {
+    "file": "native-final/vertical-ltr-group-0-h1.epub",
+    "sha256": "57b43ec0665bb16c1b7b1fdf23c2ff7d6fdc48714703eb6b2eee4d187f0320ac"
+  },
+  {
+    "file": "native-final/vertical-ltr-group-1-h1.epub",
+    "sha256": "41f17c37a12d73518838edbfa5263d622bd3318160326a5094b4b0cf8776499b"
+  },
+  {
+    "file": "native-final/vertical-ltr-group-2-h1.epub",
+    "sha256": "15f64b4cfc806370bf23feeef98a4869548d5a545269e6be62c018f8a7cbedef"
+  },
+  {
+    "file": "native-final/vertical-rtl-direct-0-h1.epub",
+    "sha256": "bf1f3480f17967e55f3bea509c2bc46be283b46fb92cc3b029a531a1e0881fdc"
+  },
+  {
+    "file": "native-final/vertical-rtl-direct-1-h1.epub",
+    "sha256": "4fcc4a0b139bedaa354e2a40e450960a611c5f721915d339a09289c5c775aa30"
+  },
+  {
+    "file": "native-final/vertical-rtl-direct-1-h2.epub",
+    "sha256": "f8441bbbda3fbd94d621f419a916d495e016c8d6290f46bb6743cda76883e768"
+  },
+  {
+    "file": "native-final/vertical-rtl-direct-2-h1.epub",
+    "sha256": "20f5fbca8b15e61fc18030b110d5c04fc0a4120a5042e7afba359e1d8edbfdf0"
+  },
+  {
+    "file": "native-final/vertical-rtl-group-0-h1.epub",
+    "sha256": "08b958a6ca07b71dc5b7e3887c0f89dbb19699f2053ceb66ea50c1f5013bcf5a"
+  },
+  {
+    "file": "native-final/vertical-rtl-group-1-h1.epub",
+    "sha256": "23aaed809468887f570946566493b347d4766f0571f34170f627deae441f05e0"
+  },
+  {
+    "file": "native-final/vertical-rtl-group-2-h1.epub",
+    "sha256": "99fabf7e37845862ff3d7cc2096e1b375d359067c5a6169245f1808f528f5fea"
+  }
+]
+}

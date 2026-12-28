@@ -193,6 +193,14 @@ void PageItem_ImageFrame::DrawObj_Item(ScPainter *p, const QRectF& /*e*/)
 				ScMaskTransform patternMaskTrans = patternMaskTransfrm;
 				patternMaskTrans.scaleX *= mscalex;
 				patternMaskTrans.scaleY *= mscaley;
+				// The preview cache adds a uniform low-resolution scale to the
+				// image transform. Keep authored mask offsets independent of it,
+				// just as the mask scale above already is. Full-resolution and
+				// print rendering (lowResScale == 1) remain unchanged.
+				if (pixm.imgInfo.lowResType != 0 && pixm.imgInfo.lowResScale > 0) {
+					patternMaskTrans.offsetX /= pixm.imgInfo.lowResScale;
+					patternMaskTrans.offsetY /= pixm.imgInfo.lowResScale;
+				}
 				p->setPatternMask(&m_Doc->docPatterns[patternMaskVal], patternMaskTrans, patternMaskMirrorX, patternMaskMirrorY);
 				if (GrMask == GradMask_Pattern)
 					p->setMaskMode(2);

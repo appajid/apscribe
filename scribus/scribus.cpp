@@ -49,6 +49,7 @@ for which a new license (GPL+exception) is in place.
 #include <QFrame>
 #include <QFont>
 #include <QFormLayout>
+#include <QTabWidget>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QIcon>
@@ -58,12 +59,14 @@ for which a new license (GPL+exception) is in place.
 #include <QLabel>
 #include <QLineEdit>
 #include <QList>
+#include <QListWidget>
 #include <QLocale>
 #include <QMap>
 #include <QMdiArea>
 #include <QMdiSubWindow>
 #include <QMessageBox>
 #include <QMouseEvent>
+#include <QPainter>
 #include <QMultiMap>
 #include <QPixmap>
 #include <QPointer>
@@ -72,18 +75,23 @@ for which a new license (GPL+exception) is in place.
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScopedPointer>
+#include <QScopeGuard>
+#include <QtMath>
 #include <QScreen>
 #include <QSignalBlocker>
 #include <QStringList>
+#include <QStackedWidget>
 #include <QStyleFactory>
 #include <QStyleHints>
 #include <QTableWidget>
 #include <QTemporaryFile>
 #include <QTextEdit>
+#include <QTextBrowser>
 #include <QTransform>
 #include <QTranslator>
 #include <QToolButton>
 #include <QUuid>
+#include <QVariantMap>
 #include <QVBoxLayout>
 #include <QWindow>
 #include <QWheelEvent>
@@ -135,7 +143,13 @@ for which a new license (GPL+exception) is in place.
 #include "documentchecker.h"
 #include "documentlogmanager.h"
 #include "epubdocument.h"
+#include "ui/epubreadingorderdialog.h"
+#include "ui/epubexportresultdialog.h"
+#include "ui/epubfontpanel.h"
 #include "epubexport.h"
+#include "epubexportpresets.h"
+#include "ui/epubfixedpresetpanel.h"
+#include "ui/epubfixedorderdialog.h"
 #include "fileloader.h"
 #include "filewatcher.h"
 #include "fpoint.h"
@@ -159,6 +173,7 @@ for which a new license (GPL+exception) is in place.
 #include "pageitem_latexframe.h"
 #include "pageitem_table.h"
 #include "pageitem_textframe.h"
+#include "pageitemiterator.h"
 #include "text/textlayout.h"
 #include "text/boxes.h"
 #include "text/textshaper.h"
@@ -370,7 +385,9 @@ int ScribusMainWindow::initScMW(bool primaryMainWindow)
 	CDockManager::setConfigFlag(CDockManager::DockAreaHasUndockButton, false);
 	CDockManager::setConfigFlag(CDockManager::DockAreaHideDisabledButtons, true);
 	CDockManager::setConfigFlag(CDockManager::FocusHighlighting, true);
-	CDockManager::setConfigFlag(CDockManager::DisableTabTextEliding, true);
+	// Narrow inspector stacks abbreviate long titles; the panels menu retains
+	// their complete names. Keep the user's inactive-label preference below.
+	CDockManager::setConfigFlag(CDockManager::DisableTabTextEliding, false);
 	CDockManager::setConfigFlag(CDockManager::ShowTabTextOnlyForActiveTab, !m_prefsManager.appPrefs.uiPrefs.showLabelsOfInactiveTabs);
 	CDockManager::setConfigFlag(CDockManager::FloatingContainerForceQWidgetTitleBar, m_prefsManager.appPrefs.uiPrefs.forceFloatingContainerTitleBar);
 
@@ -839,6 +856,11 @@ void ScribusMainWindow::initPalettes()
 	connect( scrActions["toolsMeasurements"], SIGNAL(toggledData(bool,int)) , this, SLOT(setAppModeByToggle(bool,int)) );
 
 	// Preflight
+	// The status bar is constructed before ActionManager::init creates actions.
+	statusPreflightButton->setEnabled(scrActions["toolsPreflightVerifier"]->isEnabled());
+	connect(scrActions["toolsPreflightVerifier"], &QAction::changed, this, [this]() {
+		statusPreflightButton->setEnabled(scrActions["toolsPreflightVerifier"]->isEnabled());
+	});
 	docCheckerPalette = new CheckDocument(this, false);
 	connect( scrActions["toolsPreflightVerifier"], SIGNAL(toggled(bool)) , docCheckerPalette, SLOT(setPaletteShown(bool)) );
 	connect( scrActions["toolsPreflightVerifier"], SIGNAL(toggled(bool)) , this, SLOT(docCheckToggle(bool)) );
@@ -846,6 +868,28 @@ void ScribusMainWindow::initPalettes()
 	connect( docCheckerPalette, SIGNAL(paletteShown(bool)), this, SLOT(docCheckToggle(bool)));
 	docCheckerPalette->installEventFilter(this);
 	docCheckerPalette->hide();
+	connect(docCheckerPalette, &CheckDocument::preflightStatusChanged, this,
+		[this](const QString& summary, const QString& detail, int severity) {
+			if (!statusPreflightButton)
+				return;
+			statusPreflightButton->setText(summary);
+			statusPreflightButton->setAccessibleName(summary);
+			statusPreflightButton->setToolTip(detail + QStringLiteral("\n") + tr("Click or double-click to inspect issues by page and object."));
+			const qreal scale = statusPreflightButton->devicePixelRatioF();
+			QPixmap dot(qRound(16 * scale), qRound(16 * scale));
+			dot.setDevicePixelRatio(scale);
+			dot.fill(Qt::transparent);
+			QPainter painter(&dot);
+			painter.setRenderHint(QPainter::Antialiasing);
+			QColor edge = statusPreflightButton->palette().color(QPalette::Text);
+			edge.setAlpha(110);
+			painter.setPen(QPen(edge, 1));
+			painter.setBrush(severity == 3 ? QColor("#d92d20") : severity == 2 ? QColor("#8a8f98") : QColor("#16803c"));
+			painter.drawEllipse(QRectF(3, 3, 10, 10));
+			painter.end();
+			statusPreflightButton->setIcon(QIcon(dot));
+			statusPreflightButton->setProperty("preflightState", severity == 3 ? "error" : severity == 2 ? "pending" : "ok");
+		});
 
 	// DocumentLog
 	documentLogViewer = new DocumentLogViewer(this, false);
@@ -1563,7 +1607,12 @@ void ScribusMainWindow::initStatusBar()
 	statusPreflightButton = new QToolButton(statusBar());
 	statusPreflightButton->setObjectName("statusPreflightButton");
 	statusPreflightButton->setAutoRaise(true);
-	statusPreflightButton->setDefaultAction(scrActions["toolsPreflightVerifier"]);
+	// Opening the report is idempotent: a double-click must never toggle it closed.
+	statusPreflightButton->setEnabled(false);
+	connect(statusPreflightButton, &QToolButton::clicked, this, &ScribusMainWindow::showPreflightReport);
+	statusPreflightButton->installEventFilter(this);
+	statusPreflightButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+	statusPreflightButton->setText(tr("Preflight: no document"));
 	statusSaveButton = new QToolButton(statusBar());
 	statusSaveButton->setObjectName("statusSaveButton");
 	statusSaveButton->setAutoRaise(true);
@@ -1898,8 +1947,17 @@ void ScribusMainWindow::specialActionKeyEvent(int unicodevalue)
 		currItem->update();
 }
 
-bool ScribusMainWindow::eventFilter( QObject* /*o*/, QEvent *e )
+bool ScribusMainWindow::eventFilter( QObject* o, QEvent *e )
 {
+	if (o == statusPreflightButton && e->type() == QEvent::MouseButtonDblClick)
+	{
+		const auto* mouse = static_cast<QMouseEvent*>(e);
+		if (mouse->button() == Qt::LeftButton)
+		{
+			showPreflightReport();
+			return true;
+		}
+	}
 	if (e->type() == QEvent::ToolTip)
 		return (!m_prefsManager.appPrefs.displayPrefs.showToolTips);
 
@@ -4303,6 +4361,11 @@ bool ScribusMainWindow::DoFileClose()
 		storyEditor->close();
 	actionManager->disconnectNewDocActions();
 	actionManager->disconnectNewViewActions();
+	// The MDI window owns the view and may defer deleting it until after its
+	// document is gone. Do not let the next document's Undo redraw that view.
+	disconnect(m_undoManager, SIGNAL(undoRedoBegin()), doc, SLOT(undoRedoBegin()));
+	disconnect(m_undoManager, SIGNAL(undoRedoDone()), doc, SLOT(undoRedoDone()));
+	disconnect(m_undoManager, SIGNAL(undoRedoDone()), view, SLOT(DrawNew()));
 	m_undoManager->removeStack(doc->documentFileName());
 	closeActiveWindowMasterPageEditor();
 	slotSelect();
@@ -6271,6 +6334,11 @@ void ScribusMainWindow::deletePage(int from, int to)
 			ss->set("PAGENAME",   doc->Pages->at(a)->pageName());
 			ss->set("MASTERPAGE", doc->Pages->at(a)->masterPageName());
 			ss->set("MASTER_PAGE_MODE",  doc->masterPageMode());
+			if (!doc->masterPageMode())
+			{
+				ss->set("EPUB_PAGE_ID", doc->Pages->at(a)->epubOrderId());
+				ss->set("EPUB_STORY_ORDER", doc->Pages->at(a)->epubStoryOrder());
+			}
 			// replace the deleted page in the undostack by a dummy object that will
 			// replaced with the "undone" page if user choose to undo the action
 			auto *duo = new DummyUndoObject();
@@ -6648,7 +6716,10 @@ void ScribusMainWindow::selectItemFromOutlines(PageItem *ite, bool single, int c
 	{
 		view->requestMode(modeEdit);
 		currItem->itemText.setCursorPosition(cPos);
-		currItem->update();
+		setTBvals(currItem);
+		// Moving a caret is not a content edit. PageItem::update() notifies the
+		// document's change observer; request a canvas redraw instead.
+		doc->regionsChanged()->update(currItem->getVisualBoundingRect());
 	}
 }
 
@@ -6706,7 +6777,10 @@ void ScribusMainWindow::slotPrefsOrg()
 
 		// ADS reloads its bundled stylesheet after the palette change. Reapply
 		// the Scribus stylesheet after that queued palette-change handling.
-		QMetaObject::invokeMethod(this, [this]() { setStyleSheet(); }, Qt::QueuedConnection);
+		QMetaObject::invokeMethod(this, [this]() {
+			setStyleSheet();
+			editToolBar->updateAppearanceButtons();
+		}, Qt::QueuedConnection);
 	}
 #endif
 
@@ -7650,34 +7724,290 @@ void ScribusMainWindow::reallySaveAsEps()
 	}
 }
 
+void ScribusMainWindow::SaveAsFixedEpub()
+{
+	if (!doc || !HaveDoc) return;
+	const QPointer<ScribusDoc> source(doc);
+	// Document-lifetime UI state only; never serialize paths or font permissions.
+	const char setupProperty[] = "apscribeFixedEpubSetup";
+	const auto setup = source->property(setupProperty).toMap();
+	const auto remembered = [&](const QString& key, const QVariant& fallback, const QVariant& baseline) {
+		const auto entry = setup.value(key).toMap();
+		return setup.value(QStringLiteral("schema")).toInt() == 1 && entry.contains(QStringLiteral("value")) && entry.value(QStringLiteral("base")) == baseline
+			? entry.value(QStringLiteral("value")) : fallback;
+	};
+	const auto defaultTitle = source->documentInfo().title().isEmpty() ? QFileInfo(source->documentFileName()).completeBaseName() : source->documentInfo().title();
+	const auto defaultAuthor = source->documentInfo().author();
+	const auto defaultLanguage = source->documentInfo().langInfo().isEmpty() ? QStringLiteral("en") : source->documentInfo().langInfo();
+	const auto documentIdentifier = source->documentInfo().ident();
+	const auto defaultIdentifier = documentIdentifier.isEmpty() ? QStringLiteral("urn:uuid:") + QUuid::createUuid().toString(QUuid::WithoutBraces) : documentIdentifier;
+	QDialog dialog(this);
+	dialog.setObjectName(QStringLiteral("epubFixedExportDialog"));
+	dialog.setWindowTitle(tr("Export Fixed-Layout EPUB — Initial Native Support"));
+	dialog.resize(850, 650);
+	connect(source.data(), &QObject::destroyed, &dialog, &QDialog::reject);
+	auto* layout = new QVBoxLayout(&dialog);
+	auto* hint = new QLabel(tr("Preserves physical pages with live selectable text, native images and solid rectangle paint. Applied masters retain native layer order; isolated per-page layouts resolve section folios/counts, supported variables, running headers and anchored images without changing your source. Linked master stories share one native layout story per page and retain flow order independently of paint order. Page/spread anchors in groups use their composed transforms. Complete master flow instances retain non-printing wrap geometry with native sibling, layer, contour and image-clip rules. Normal-page, grouped and anchored tables retain live cell text, solid fills and native collapsed solid borders, including merged cells. Nested groups and all three anchor modes use native canvas placement and ancestor clipping. Master tables receive isolated per-page cell layouts, including supported section folios, variables and running headers. Table/header accessibility requires further work. Image frame crops apply automatically without changing your reflowable crop preference. Broken, cross-master or hidden chain members, invalid wrap geometry, unsupported marks, cell objects, normal-page cell fields, non-solid borders, nonrectangular clips and additional effects still require mapping; preflight blocks them instead of losing or repeating content. Refresh body-text layout before resolving running headers."), &dialog);
+	hint->setWordWrap(true); layout->addWidget(hint);
+	auto* tabs = new QTabWidget(&dialog); layout->addWidget(tabs, 1);
+	auto* general = new QWidget(tabs); auto* form = new QFormLayout(general);
+	form->setRowWrapPolicy(QFormLayout::WrapAllRows);
+	form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+	auto* generalScroll = new QScrollArea(tabs); generalScroll->setWidgetResizable(true); generalScroll->setWidget(general);
+	tabs->addTab(generalScroll, tr("Pages & Metadata"));
+	const auto field = [&](const QString& name, const QString& label, const QString& value) {
+		auto* edit = new QLineEdit(value, general); edit->setObjectName(name); form->addRow(label, edit); return edit;
+	};
+	auto* title = field(QStringLiteral("fxlTitle"), tr("Title"), remembered("title",defaultTitle,defaultTitle).toString());
+	auto* author = field(QStringLiteral("fxlAuthor"), tr("Author"), remembered("author",defaultAuthor,defaultAuthor).toString());
+	auto* language = field(QStringLiteral("fxlLanguage"), tr("Language tag"), remembered("language",defaultLanguage,defaultLanguage).toString());
+	auto* identifier = field(QStringLiteral("fxlIdentifier"), tr("Identifier"), remembered("identifier",defaultIdentifier,documentIdentifier).toString());
+	auto* destination = field(QStringLiteral("fxlDestination"), tr("New EPUB file (existing files are never replaced)"), remembered("destination",QString(),QString()).toString());
+	auto* browse = new QPushButton(tr("Choose Destination…"), general); browse->setAutoDefault(false); form->addRow(browse);
+	connect(browse, &QPushButton::clicked, &dialog, [&]() {
+		const auto path = QFileDialog::getSaveFileName(&dialog, tr("New Fixed-Layout EPUB"), destination->text(), tr("EPUB publications (*.epub)"));
+		if (!path.isEmpty()) destination->setText(path);
+	});
+	auto* progression = new QComboBox(general); progression->setObjectName(QStringLiteral("fxlProgression")); progression->addItems({tr("Left to right"),tr("Right to left")}); form->addRow(tr("Page progression"),progression);
+	auto* spread = new QComboBox(general); spread->setObjectName(QStringLiteral("fxlSpread")); spread->addItems({tr("Reader default"),tr("Single pages"),tr("Facing pages"),tr("Facing in landscape")}); form->addRow(tr("Spread"),spread);
+	auto* orientation = new QComboBox(general); orientation->setObjectName(QStringLiteral("fxlOrientation")); orientation->addItems({tr("Reader default"),tr("Portrait"),tr("Landscape")}); form->addRow(tr("Orientation preference"),orientation);
+	auto* orderPage=new QComboBox(general);orderPage->setObjectName("fxlOrderPage");for(int page=0;page<source->DocPages.size();++page)orderPage->addItem(tr("Page %1").arg(page+1));form->addRow(tr("Reading-order page"),orderPage);
+	if(source->currentPage()&&!source->DocPages.isEmpty())orderPage->setCurrentIndex(qBound(0,source->currentPage()->pageNr(),int(source->DocPages.size())-1));
+	auto* orderButton=new QPushButton(tr("Review Fixed-Layout Page Reading Order…"),general);orderButton->setObjectName("fxlReadingOrder");orderButton->setAutoDefault(false);form->addRow(orderButton);
+	auto* groupChoice=new QComboBox(general);groupChoice->setObjectName("fxlOrderGroup");groupChoice->setToolTip(tr("Source groups referenced by the selected page and its linked stories, including nested and anchored groups."));
+	auto* groupButton=new QPushButton(tr("Review Group Order…"),general);groupButton->setObjectName("fxlGroupReadingOrder");groupButton->setAutoDefault(false);auto* groupRow=new QHBoxLayout;groupRow->addWidget(groupChoice,1);groupRow->addWidget(groupButton);form->addRow(tr("Group Contents"),groupRow);
+	QVector<QPointer<PageItem>> groupPointers;
+	auto* storyButton=new QPushButton(tr("Review Stories Across Groups…"),general);storyButton->setObjectName("fxlCrossGroupReadingOrder");storyButton->setAutoDefault(false);form->addRow(storyButton);
+	auto* storyScope=new QLabel(general);storyScope->setObjectName("fxlStoryOrderScope");storyScope->setWordWrap(true);storyScope->setTextFormat(Qt::PlainText);form->addRow(storyScope);
+	const auto refreshGroups=[&](){const auto* orderPageObject=source?source->DocPages.value(orderPage->currentIndex(),nullptr):nullptr;storyScope->setText(orderPageObject&&!orderPageObject->epubStoryOrder().isEmpty()?tr("Cross-group story order is active on this page. Page/structural-group orders are retained but inactive until you reset Story Order. Anchored group internals retain their own order."):tr("Page/group reading orders are active. Stories Across Groups can override them without changing paint stacking."));const auto selected=groupPointers.value(groupChoice->currentIndex());groupChoice->clear();groupPointers.clear();if(source&&doc==source.data()&&HaveDoc)for(auto* group:EpubDocument::fixedPageGroups(*source,orderPage->currentIndex())){QStringList path;for(auto* parent=group;parent&&path.size()<17;parent=parent->Parent)if(parent->isGroup())path.prepend(parent->itemName());groupChoice->addItem(path.join(QStringLiteral(" / ")));groupPointers.append(group);}if(selected)for(int n=0;n<groupPointers.size();++n)if(groupPointers[n]==selected){groupChoice->setCurrentIndex(n);break;}groupChoice->setEnabled(!groupPointers.isEmpty());groupButton->setEnabled(!groupPointers.isEmpty());};
+	connect(orderPage,&QComboBox::currentIndexChanged,&dialog,[&](){refreshGroups();});refreshGroups();
+	for (const auto& choice : {qMakePair(QStringLiteral("progression"),progression),qMakePair(QStringLiteral("spread"),spread),qMakePair(QStringLiteral("orientation"),orientation)})
+	{
+		bool ok=false;const int index=remembered(choice.first,0,0).toInt(&ok);
+		if(ok && index>=0 && index<choice.second->count()) choice.second->setCurrentIndex(index);
+	}
+	auto* sessionHint = new QLabel(tr("Ordinary settings are remembered for this document until it closes, after export or Go to source. Cancel discards this dialog's edits. Font snapshots, licence consent and substitution approval must be supplied again each time."),general);
+	sessionHint->setWordWrap(true);form->addRow(sessionHint);
+	auto* fallback = new QCheckBox(tr("Explicitly allow font substitution (supplied or reader fonts; appearance may differ)"),general); fallback->setObjectName(QStringLiteral("fxlAllowReaderFonts")); form->addRow(fallback);
+	auto* fontPanel = new EpubFontPanel(&dialog,true); auto* fontScroll = new QScrollArea(tabs);fontScroll->setWidgetResizable(true);fontScroll->setWidget(fontPanel); tabs->addTab(fontScroll,tr("Licensed Font Snapshots"));
+	auto* report = new QTextBrowser(&dialog);report->setObjectName(QStringLiteral("fxlPreflightReport"));report->setOpenLinks(false);report->setOpenExternalLinks(false);report->setAccessibleName(tr("Fixed-layout preflight findings"));tabs->addTab(report,tr("Preflight"));
+	auto* refresh = new QPushButton(tr("Refresh Fixed-Layout Preflight"),&dialog);refresh->setObjectName(QStringLiteral("fxlRefresh"));refresh->setAutoDefault(false);layout->addWidget(refresh,0,Qt::AlignLeft);
+	auto* buttons = new QDialogButtonBox(QDialogButtonBox::Save|QDialogButtonBox::Cancel,&dialog);layout->addWidget(buttons);
+	auto* exportButton = buttons->button(QDialogButtonBox::Save);exportButton->setObjectName(QStringLiteral("fxlExport"));exportButton->setText(tr("Export Fixed-Layout EPUB"));
+	connect(buttons,&QDialogButtonBox::accepted,&dialog,&QDialog::accept);connect(buttons,&QDialogButtonBox::rejected,&dialog,&QDialog::reject);
+	auto publication = [&]() {
+		EpubExport::FixedLayoutBook book;book.title=title->text();book.author=author->text();book.identifier=identifier->text();book.language=language->text();
+		if(source)book.details=EpubDocument::publicationDetails(*source);
+		book.progression=static_cast<EpubExport::TextDirection>(progression->currentIndex());book.spread=static_cast<EpubExport::FixedSpread>(spread->currentIndex());book.orientation=static_cast<EpubExport::FixedOrientation>(orientation->currentIndex());
+		book.allowReaderFonts=fallback->isChecked();book.fonts=fontPanel->selectedFonts();return book;
+	};
+	QVector<QPointer<PageItem>> sourceLinks;QPointer<PageItem> requestedSource;
+	const auto refreshReport = [&]() {
+		if(!source||doc!=source.data()||!HaveDoc){exportButton->setEnabled(false);return;}
+		const auto snapshot=EpubDocument::extractFixedLayout(*source,publication());
+		EpubExport::Book faces;faces.identifier=QStringLiteral("urn:apscribe:fixed-font-plan");faces.title=title->text();faces.language=language->text();faces.preserveTextAppearance=true;
+		for(const auto& page:snapshot.book.pages)for(const auto& element:page.elements)if(const auto* text=std::get_if<EpubExport::FixedText>(&element.content)){EpubExport::Block block;block.text=text->text;EpubExport::InlineRun run;run.text=text->text;run.appearance=text->appearance;block.runs.append(run);faces.blocks.append(block);}
+		fontPanel->setPublication(faces,true);
+		QString html=QStringLiteral("<h2>%1</h2><p>%2</p>").arg(tr("Fixed-layout preflight").toHtmlEscaped(),tr("This is not EPUBCheck or accessibility certification. Export never refreshes layout, modifies the source, or falls back to reflowable.").toHtmlEscaped());
+		sourceLinks.clear();
+		for(const auto& issue:snapshot.issues){
+			html+=QStringLiteral("<p><strong>%1 [%2]</strong>: %3").arg(issue.severity==EpubDocument::PreflightSeverity::Error?tr("Error"):tr("Warning"),issue.code.toHtmlEscaped(),issue.detail.toHtmlEscaped());
+			if(issue.location.item&&(source->DocItems.contains(const_cast<PageItem*>(issue.location.item.data()))||source->MasterItems.contains(const_cast<PageItem*>(issue.location.item.data())))){sourceLinks.append(const_cast<PageItem*>(issue.location.item.data()));html+=QStringLiteral(" <a href=\"fxl-source:%1\">%2</a>").arg(sourceLinks.size()-1).arg(tr("Go to source").toHtmlEscaped());}
+			html+=QStringLiteral("</p>");
+		}
+		const QFileInfo output(destination->text());const bool validDestination=!destination->text().trimmed().isEmpty()&&!output.exists()&&!output.isSymLink()&&output.absoluteDir().exists();
+		if(!validDestination)html+=QStringLiteral("<p><strong>%1</strong></p>").arg(tr("Choose an unused file in an existing output folder.").toHtmlEscaped());
+		exportButton->setEnabled(snapshot.ready()&&validDestination);report->setHtml(html);
+	};
+	QTimer timer(&dialog);timer.setSingleShot(true);timer.setInterval(150);connect(&timer,&QTimer::timeout,&dialog,refreshReport);
+	for(auto* edit:{title,author,language,identifier,destination})connect(edit,&QLineEdit::textChanged,&dialog,[&](){exportButton->setEnabled(false);timer.start();});
+	for(auto* choice:{progression,spread,orientation})connect(choice,&QComboBox::currentIndexChanged,&dialog,[&](){exportButton->setEnabled(false);timer.start();});
+	connect(fallback,&QCheckBox::toggled,&dialog,[&](){exportButton->setEnabled(false);timer.start();});
+	fontPanel->fontsChanged=[&](){exportButton->setEnabled(false);timer.start();};connect(refresh,&QPushButton::clicked,&dialog,refreshReport);
+	connect(orderButton,&QPushButton::clicked,&dialog,[&](){
+		if(!source||doc!=source.data()||!HaveDoc)return;timer.stop();const int page=orderPage->currentIndex();const auto plan=EpubDocument::fixedPageOrder(*source,page);
+		const auto* pageObject=source->DocPages.value(page,nullptr);const auto pageKey=pageObject?pageObject->epubOrderId():QString();
+		QStringList labels;QVector<QVector<QPointer<PageItem>>> pointers;
+		for(const auto& unit:plan.units){QVector<QPointer<PageItem>> members;QStringList names;bool master=false,linked=unit.size()>1;for(auto* item:unit){members.append(item);names.append(item->itemName());master|=source->MasterItems.contains(item);linked|=item->isInChain();}pointers.append(members);auto* item=unit.first();labels.append(tr("%1%2 — %3").arg(master?tr("Master: "):QString(),linked?tr("Linked story on this page (%1 roots)").arg(unit.size()):item->isGroup()?tr("Group"):item->isTable()?tr("Table"):item->isImageFrame()?tr("Image"):item->isTextFrame()?tr("Text frame"):tr("Artwork"),names.join(QStringLiteral(" → "))));}
+		const auto detail=!plan.problem.isEmpty()?plan.problem:plan.custom&&!plan.validSavedOrder?tr("Saved fixed-page ranks are incomplete or invalid. This is the default proposal; Save Page Order to repair them,or Use Default Order to remove them."):plan.validSavedOrder?tr("Showing the saved fixed-layout page order."):tr("Showing the existing default order. Save only to make a separate custom fixed-layout order. Review columns and RTL content; no direction is guessed.");
+		EpubFixedOrderDialog editor(labels,detail,plan.ready(),plan.custom,&dialog);connect(source.data(),&QObject::destroyed,&editor,&QDialog::reject);const int answer=editor.exec();
+		if(!source||doc!=source.data()||!HaveDoc)return;
+		if(answer==QDialog::Accepted||answer==2){QVector<PageItem*> ordered;bool valid=source->DocPages.value(page,nullptr)==pageObject&&pageObject&&pageObject->epubOrderId()==pageKey;if(answer!=2)for(int index:editor.orderedIndices()){if(index<0||index>=pointers.size()){valid=false;break;}for(const auto& pointer:pointers[index]){if(!pointer){valid=false;break;}ordered.append(pointer.data());}}
+			if(!valid||!EpubDocument::assignFixedPageOrder(*source,page,ordered))ScMessageBox::warning(&dialog,CommonStrings::trWarning,tr("The page objects changed or this ordering context is unsupported. No fixed-page ranks were saved; reopen the order editor."));}
+		refreshReport();
+	});
+	connect(groupButton,&QPushButton::clicked,&dialog,[&](){
+		if(!source||doc!=source.data()||!HaveDoc)return;timer.stop();const int page=orderPage->currentIndex();auto group=groupPointers.value(groupChoice->currentIndex());const auto* pageObject=source->DocPages.value(page,nullptr);const auto key=pageObject?pageObject->epubOrderId():QString();
+		const auto plan=EpubDocument::fixedGroupOrder(*source,page,group.data());QStringList labels;QVector<QVector<QPointer<PageItem>>> pointers;
+		for(const auto& unit:plan.units){QStringList names;QVector<QPointer<PageItem>> members;for(auto* item:unit){members.append(item);names.append(item->itemName());}pointers.append(members);labels.append((unit.size()>1?tr("Linked story: "):unit.first()->isGroup()?tr("Nested group: "):QString())+names.join(QStringLiteral(" → ")));}
+		const auto detail=!plan.problem.isEmpty()?plan.problem:plan.custom&&!plan.validSavedOrder?tr("Saved member order is malformed, stale or splits a story. This is the native-flow proposal; Save to repair it,or Use Default Order."):plan.master?tr("Master group: changes affect only this physical page."):tr("Normal group: changes follow the source group, not its current page number. Native member order is the default; no RTL order is guessed.");
+		EpubFixedOrderDialog editor(labels,detail,plan.ready(),plan.custom,&dialog,true);connect(source.data(),&QObject::destroyed,&editor,&QDialog::reject);const int answer=editor.exec();
+		if(!source||doc!=source.data()||!HaveDoc)return;
+		if(answer==QDialog::Accepted||answer==2){bool valid=group&&source->DocPages.value(page,nullptr)==pageObject&&pageObject&&pageObject->epubOrderId()==key;QVector<PageItem*> ordered;if(answer!=2)for(int index:editor.orderedIndices()){if(index<0||index>=pointers.size()){valid=false;break;}for(const auto& item:pointers[index]){if(!item){valid=false;break;}ordered.append(item.data());}}if(!valid||!EpubDocument::assignFixedGroupOrder(*source,page,group.data(),ordered))ScMessageBox::warning(&dialog,CommonStrings::trWarning,tr("The group/page context changed or this order is unsupported. No group sequence was saved; reopen the editor."));}
+		refreshGroups();refreshReport();
+	});
+	connect(storyButton,&QPushButton::clicked,&dialog,[&](){
+		if(!source||doc!=source.data()||!HaveDoc)return;timer.stop();const int page=orderPage->currentIndex();const auto* pageObject=source->DocPages.value(page,nullptr);const auto key=pageObject?pageObject->epubOrderId():QString();
+		const auto plan=EpubDocument::fixedStoryOrder(*source,page);QStringList labels;QVector<QVector<QPointer<PageItem>>> pointers;
+		for(const auto& unit:plan.units){QStringList names;QVector<QPointer<PageItem>> members;for(auto* item:unit){members.append(item);QStringList path;for(auto* parent=item;parent&&path.size()<17;parent=parent->Parent)path.prepend(parent->itemName());names.append(path.join(QStringLiteral(" / ")));}pointers.append(members);labels.append((unit.size()>1?tr("Linked story: "):QString())+names.join(QStringLiteral(" → ")));}
+		const auto detail=!plan.problem.isEmpty()?plan.problem:plan.custom&&!plan.validSavedOrder?tr("Saved cross-group order is stale or malformed. Save this complete source-flow proposal to repair it, or Use Default Order."):tr("This order belongs only to the selected physical page, including its applied master content. Structural group boundaries do not split a linked story. No RTL order is guessed.");
+		EpubFixedOrderDialog editor(labels,detail,plan.ready()&&!plan.items.isEmpty(),plan.custom,&dialog,false,true);connect(source.data(),&QObject::destroyed,&editor,&QDialog::reject);const int answer=editor.exec();
+		if(!source||doc!=source.data()||!HaveDoc)return;
+		if(answer==QDialog::Accepted||answer==2){bool valid=source->DocPages.value(page,nullptr)==pageObject&&pageObject&&pageObject->epubOrderId()==key;QVector<PageItem*> ordered;if(answer!=2)for(int index:editor.orderedIndices()){if(index<0||index>=pointers.size()){valid=false;break;}for(const auto& item:pointers[index]){if(!item){valid=false;break;}ordered.append(item.data());}}if(!valid||!EpubDocument::assignFixedStoryOrder(*source,page,ordered))ScMessageBox::warning(&dialog,CommonStrings::trWarning,tr("The page/story graph changed or this order is unsupported. No story order was saved; reopen the editor."));}
+		refreshGroups();refreshReport();
+	});
+	auto* presetPanel=new EpubFixedPresetPanel(m_prefsManager.prefsFile->getContext("epubFixedExportPresets"),
+		[&](){return source && doc==source.data() && HaveDoc;},
+		[&](){return EpubFixedExportPresets::Preset{progression->currentIndex(),spread->currentIndex(),orientation->currentIndex()};},
+		[&](const EpubFixedExportPresets::Preset& preset){
+			const QSignalBlocker p(progression),s(spread),o(orientation);
+			progression->setCurrentIndex(preset.progression);spread->setCurrentIndex(preset.spread);orientation->setCurrentIndex(preset.orientation);
+			timer.stop();refreshReport();
+		},&dialog);
+	auto* presetScroll=new QScrollArea(tabs);presetScroll->setWidgetResizable(true);presetScroll->setWidget(presetPanel);tabs->addTab(presetScroll,tr("Page Presets"));
+	connect(report,&QTextBrowser::anchorClicked,&dialog,[&](const QUrl& url){bool ok=false;const int index=url.path().toInt(&ok);if(url.scheme()!=QLatin1String("fxl-source")||!ok||index<0||index>=sourceLinks.size())return;requestedSource=sourceLinks[index];dialog.done(2);});
+	refreshReport();const int result=dialog.exec();timer.stop();
+	if(!source||doc!=source.data()||!HaveDoc)return;
+	if(result==2 || result==QDialog::Accepted)
+	{
+		QVariantMap captured {{QStringLiteral("schema"),1}};
+		const auto remember = [&](const QString& key,const QVariant& value,const QVariant& baseline) { captured.insert(key,QVariantMap{{QStringLiteral("base"),baseline},{QStringLiteral("value"),value}}); };
+		remember("title",title->text(),defaultTitle);remember("author",author->text(),defaultAuthor);remember("language",language->text(),defaultLanguage);
+		remember("identifier",identifier->text(),documentIdentifier);remember("destination",destination->text(),QString());
+		remember("progression",progression->currentIndex(),0);remember("spread",spread->currentIndex(),0);remember("orientation",orientation->currentIndex(),0);
+		source->setProperty(setupProperty,captured);
+	}
+	if(result==2){if(requestedSource){if(source->MasterItems.contains(requestedSource.data())){const int master=requestedSource->OwnPage;if(master>=0&&master<source->MasterPages.size()){editMasterPagesStart(source->MasterPages[master]->pageName());selectItemsFromOutlines(requestedSource,true);}}else if(source->DocItems.contains(requestedSource.data()))selectItemsFromOutlines(requestedSource,true);}return;}
+	if(result!=QDialog::Accepted)return;
+	const auto snapshot=EpubDocument::extractFixedLayout(*source,publication());
+	if(!snapshot.ready()){QStringList errors;for(const auto& issue:snapshot.issues)if(issue.severity==EpubDocument::PreflightSeverity::Error)errors.append(issue.detail);ScMessageBox::warning(this,CommonStrings::trWarning,errors.join(QLatin1Char('\n')));return;}
+	const auto written=EpubExport::writeFixedLayoutBook(snapshot.book,destination->text());
+	if(!written.exported()){ScMessageBox::warning(this,CommonStrings::trWarning,written.detail);return;}
+	auto* receipt=new EpubExportResultDialog(destination->text(),this);receipt->setAttribute(Qt::WA_DeleteOnClose);receipt->show();
+	statusBar()->showMessage(tr("Fixed-layout EPUB exported. Reader-font, page and accessibility verification may still be required."),15000);
+}
+
 void ScribusMainWindow::SaveAsEpub()
 {
 	if (!doc)
 		return;
+	// Session-only UI state belongs to the QObject lifetime, not SLA serialization.
+	const char setupProperty[] = "apscribeEpubExportSetup";
+	const char draftProperty[] = "apscribeEpubExportDraft";
+	const QPointer<ScribusDoc> exportDocument(doc);
+	auto validDocument = [&]() { return exportDocument && doc == exportDocument.data() && HaveDoc && view; };
+	const QVariantMap draftSetup = doc->property(draftProperty).toMap();
+	const bool resumingDraft = draftSetup.value(QStringLiteral("schema")).toInt() == 1;
+	const QVariantMap rememberedSetup = resumingDraft ? draftSetup : doc->property(setupProperty).toMap();
+	auto remembered = [&](const QString& key, const QVariant& fallback, const QVariant& baseline) {
+		const auto entry = rememberedSetup.value(key).toMap();
+		return rememberedSetup.value(QStringLiteral("schema")).toInt() == 1 &&
+			entry.contains(QStringLiteral("value")) && entry.value(QStringLiteral("base")) == baseline
+			? entry.value(QStringLiteral("value")) : fallback;
+	};
 	QDialog dialog(this);
+	connect(exportDocument.data(), &QObject::destroyed, &dialog, &QDialog::reject);
+	dialog.setObjectName(QStringLiteral("epubExportDialog"));
 	dialog.setWindowTitle(tr("Export Limited Reflowable EPUB"));
-	dialog.resize(680, 560);
+	dialog.resize(800, 600);
 	auto* layout = new QVBoxLayout(&dialog);
-	auto* explanation = new QLabel(tr("This export supports ranked text stories and linked PNG/JPEG images. "
-		"Unsupported document content blocks export; image-frame appearance is not preserved."), &dialog);
+	auto* explanation = new QLabel(tr("Export ordered text stories, supported inline images and tables, and an optional cover. "
+		"Review Preflight for unsupported content, image conversion and layout differences. Print page layout is not preserved in reflowable EPUB. "
+		"Successful exports remember setup until this document is closed. Go to Source keeps a temporary draft; reopen EPUB export to resume it. Font snapshots and embedding permission are never remembered."), &dialog);
 	explanation->setWordWrap(true);
 	layout->addWidget(explanation);
+	auto* sectionRow = new QHBoxLayout;
+	auto* sections = new QListWidget(&dialog);
+	sections->setObjectName(QStringLiteral("epubExportSections"));
+	sections->setAccessibleName(tr("EPUB export sections"));
+	sections->addItems({tr("General"), tr("Text & Styles"), tr("Cover"), tr("Metadata"), tr("Preflight"), tr("Presets"), tr("Fonts")});
+	sections->setMaximumWidth(190);
+	sectionRow->addWidget(sections);
+	auto* pages = new QStackedWidget(&dialog);
+	pages->setObjectName(QStringLiteral("epubExportPages"));
+	sectionRow->addWidget(pages, 1);
+	layout->addLayout(sectionRow, 1);
+	class ExportSectionWidget final : public QWidget
+	{
+	public:
+		using QWidget::QWidget;
+	protected:
+		void resizeEvent(QResizeEvent* event) override
+		{
+			QWidget::resizeEvent(event);
+			// Keep the layout within the final content rectangle when scrollbar
+			// appearance resizes the viewport during height-for-width layout.
+			if (layout() && layout()->geometry() != contentsRect())
+				layout()->setGeometry(contentsRect());
+		}
+	};
+	auto addPage = [&](const QString& title, const QString& name) {
+		auto* scroll = new QScrollArea(pages);
+		scroll->setObjectName(name);
+		scroll->setAccessibleName(title);
+		scroll->setFrameShape(QFrame::NoFrame);
+		scroll->setWidgetResizable(true);
+		scroll->setFocusPolicy(Qt::NoFocus);
+		auto* page = new ExportSectionWidget(scroll);
+		auto* content = new QVBoxLayout(page);
+		content->setSizeConstraint(QLayout::SetMinAndMaxSize);
+		auto* heading = new QLabel(title, page);
+		auto font = heading->font();
+		font.setBold(true);
+		heading->setFont(font);
+		content->addWidget(heading);
+		scroll->setWidget(page);
+		pages->addWidget(scroll);
+		return content;
+	};
+	auto* generalPage = addPage(tr("General"), QStringLiteral("epubGeneralPage"));
+	auto* textPage = addPage(tr("Text & Styles"), QStringLiteral("epubTextPage"));
+	auto* coverPage = addPage(tr("Cover"), QStringLiteral("epubCoverPage"));
+	auto* metadataPage = addPage(tr("Publication Metadata"), QStringLiteral("epubMetadataPage"));
+	auto* preflightPage = addPage(tr("Preflight"), QStringLiteral("epubPreflightPage"));
+	auto* presetsPage = addPage(tr("Reusable Export Presets"), QStringLiteral("epubPresetsPage"));
+	auto* fontsPage = addPage(tr("Optional Font Embedding"), QStringLiteral("epubFontsPage"));
+	auto* fontPanel = new EpubFontPanel(&dialog);
+	fontsPage->addWidget(fontPanel);
+	fontsPage->addStretch();
+	connect(sections, &QListWidget::currentRowChanged, pages, &QStackedWidget::setCurrentIndex);
+	sections->setCurrentRow(resumingDraft ? qBound(0, draftSetup.value(QStringLiteral("section")).toInt(), 6) : 0);
+	auto* format = new QLabel(tr("EPUB 3.3 — Reflowable\nText adapts to the reader. For physical page geometry, choose the separate fixed-layout workflow below."), &dialog);
+	format->setWordWrap(true);
+	generalPage->addWidget(format);
+	auto* fixedMode = new QPushButton(tr("Switch to Fixed-Layout EPUB…"), &dialog);
+	fixedMode->setObjectName(QStringLiteral("epubFixedLayoutMode"));
+	fixedMode->setAutoDefault(false);
+	fixedMode->setToolTip(tr("Separate pre-paginated export with its own settings and preflight. Supports ordinary laid-out text, native image placement/cropping and solid rectangle paint. Unsupported objects block export; they are never silently dropped."));
+	generalPage->addWidget(fixedMode, 0, Qt::AlignLeft);
+	connect(fixedMode, &QPushButton::clicked, &dialog, [&dialog]() { dialog.done(3); });
 	auto* fields = new QFormLayout;
+	fields->setRowWrapPolicy(QFormLayout::WrapAllRows);
+	fields->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 	const QString documentName = QFileInfo(doc->documentFileName()).completeBaseName();
-	auto* titleEdit = new QLineEdit(doc->documentInfo().title().isEmpty()
-		? (documentName.isEmpty() ? tr("Untitled") : documentName) : doc->documentInfo().title(), &dialog);
-	auto* authorEdit = new QLineEdit(doc->documentInfo().author(), &dialog);
-	auto* languageEdit = new QLineEdit(doc->documentInfo().langInfo().isEmpty()
-		? QStringLiteral("en") : doc->documentInfo().langInfo(), &dialog);
-	auto* identifierEdit = new QLineEdit(doc->documentInfo().ident().isEmpty()
-		? QStringLiteral("urn:uuid:") + QUuid::createUuid().toString(QUuid::WithoutBraces)
-		: doc->documentInfo().ident(), &dialog);
+	const QString defaultTitle = doc->documentInfo().title().isEmpty()
+		? (documentName.isEmpty() ? tr("Untitled") : documentName) : doc->documentInfo().title();
+	const QString defaultAuthor = doc->documentInfo().author();
+	const QString defaultLanguage = doc->documentInfo().langInfo().isEmpty() ? QStringLiteral("en") : doc->documentInfo().langInfo();
+	const QString documentIdentifier = doc->documentInfo().ident();
+	const QString defaultIdentifier = documentIdentifier.isEmpty()
+		? remembered("generatedIdentifier", QStringLiteral("urn:uuid:") +
+			QUuid::createUuid().toString(QUuid::WithoutBraces), documentIdentifier).toString() : documentIdentifier;
+	auto* titleEdit = new QLineEdit(remembered("title", defaultTitle, defaultTitle).toString(), &dialog);
+	auto* authorEdit = new QLineEdit(remembered("author", defaultAuthor, defaultAuthor).toString(), &dialog);
+	auto* languageEdit = new QLineEdit(remembered("language", defaultLanguage, defaultLanguage).toString(), &dialog);
+	auto* identifierEdit = new QLineEdit(remembered("identifier", defaultIdentifier, documentIdentifier).toString(), &dialog);
 	const QFileInfo sourceFile(doc->documentFileName());
 	const QString outputName = (documentName.isEmpty() ? tr("Untitled") : documentName) + QStringLiteral(".epub");
 	const QString defaultPath = doc->documentFileName().isEmpty() || sourceFile.isRelative()
 		? QDir::home().filePath(outputName)
 		: sourceFile.absoluteDir().filePath(outputName);
-	auto* pathEdit = new QLineEdit(defaultPath, &dialog);
+	auto* pathEdit = new QLineEdit(remembered("path", defaultPath, defaultPath).toString(), &dialog);
+	pathEdit->setObjectName(QStringLiteral("epubOutputPath"));
+	titleEdit->setObjectName(QStringLiteral("epubTitle"));
+	authorEdit->setObjectName(QStringLiteral("epubAuthor"));
+	languageEdit->setObjectName(QStringLiteral("epubLanguage"));
+	identifierEdit->setObjectName(QStringLiteral("epubIdentifier"));
 	auto* browse = new QPushButton(tr("Browse…"), &dialog);
 	auto* pathRow = new QHBoxLayout;
 	pathRow->addWidget(pathEdit);
@@ -7686,20 +8016,115 @@ void ScribusMainWindow::SaveAsEpub()
 	fields->addRow(tr("Author"), authorEdit);
 	fields->addRow(tr("Language"), languageEdit);
 	fields->addRow(tr("Identifier"), identifierEdit);
-	fields->addRow(tr("Output file"), pathRow);
-	layout->addLayout(fields);
+	metadataPage->addLayout(fields);
+	auto* outputFields = new QFormLayout;
+	outputFields->setRowWrapPolicy(QFormLayout::WrapAllRows);
+	outputFields->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+	outputFields->addRow(tr("Output file"), pathRow);
+	auto* chapterSplit = new QComboBox(&dialog);
+	chapterSplit->setObjectName(QStringLiteral("epubChapterSplitLevel"));
+	chapterSplit->addItem(tr("Single content file"), 0);
+	chapterSplit->addItem(tr("Heading 1 (default)"), 1);
+	for (int level = 2; level <= 6; ++level)
+		chapterSplit->addItem(tr("Headings 1–%1").arg(level), level);
+	chapterSplit->setCurrentIndex(chapterSplit->findData(remembered("chapterSplit", 1, 1).toInt()));
+	outputFields->addRow(tr("Split content at"), chapterSplit);
+	generalPage->addLayout(outputFields);
+	auto* chapterHint = new QLabel(tr("Chapter splitting applies only to this export and does not change the document. Leading content stays with the first section. Review the planned content files in Preflight; these are not reader page counts."), &dialog);
+	chapterHint->setWordWrap(true);
+	generalPage->addWidget(chapterHint);
+	auto* orderHint = new QLabel(tr("Natural page order is used unless a custom order is saved. Linked stories stay continuous; inline objects follow their text anchors. Review multi-column and RTL layouts. Saving a custom order changes the document; cancelling this export does not undo that explicit assignment. Edit > Undo restores the previous order in one step."), &dialog);
+	orderHint->setWordWrap(true);
+	generalPage->addWidget(orderHint);
+	auto* orderButton = new QPushButton(tr("Manage EPUB Content and Order…"), &dialog);
+	orderButton->setObjectName(QStringLiteral("epubManageReadingOrder"));
+	generalPage->addWidget(orderButton, 0, Qt::AlignLeft);
+	auto* imageDescriptions = new QPushButton(tr("Review Image Descriptions…"), &dialog);
+	imageDescriptions->setObjectName(QStringLiteral("epubReviewImageDescriptions"));
+	imageDescriptions->setToolTip(tr("Optional accessibility descriptions for linked, anchored and grouped images. Saving changes the document; Cancel discards drafts."));
+	generalPage->addWidget(imageDescriptions, 0, Qt::AlignLeft);
+	generalPage->addStretch();
+	auto* useCover = new QCheckBox(tr("Include a precomposed cover image"), &dialog);
+	useCover->setObjectName(QStringLiteral("epubUseCover"));
+	useCover->setChecked(remembered("useCover", false, false).toBool());
+	coverPage->addWidget(useCover);
+	auto* coverHint = new QLabel(tr("Choose a finished PNG/JPEG cover and describe its relevant text and artwork. This is export-only: the print document and reading-order objects are not changed or removed. Review existing cover artwork for duplication. Original file bytes, including embedded metadata, are included; colour and orientation are not normalized."), &dialog);
+	coverHint->setWordWrap(true);
+	coverPage->addWidget(coverHint);
+	auto* coverFields = new QWidget(&dialog);
+	auto* coverForm = new QFormLayout(coverFields);
+	coverForm->setRowWrapPolicy(QFormLayout::WrapAllRows);
+	coverForm->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+	coverForm->setContentsMargins(0, 0, 0, 0);
+	auto* coverPath = new QLineEdit(coverFields);
+	coverPath->setObjectName(QStringLiteral("epubCoverPath"));
+	coverPath->setText(remembered("coverPath", QString(), QString()).toString());
+	auto* coverBrowse = new QPushButton(tr("Browse…"), coverFields);
+	coverBrowse->setObjectName(QStringLiteral("epubCoverBrowse"));
+	auto* coverPathRow = new QHBoxLayout;
+	coverPathRow->addWidget(coverPath);
+	coverPathRow->addWidget(coverBrowse);
+	coverForm->addRow(tr("Cover image"), coverPathRow);
+	auto* coverAlt = new QLineEdit(coverFields);
+	coverAlt->setObjectName(QStringLiteral("epubCoverAltText"));
+	coverAlt->setText(remembered("coverAlt", QString(), QString()).toString());
+	coverAlt->setPlaceholderText(tr("Optional — defaults to the linked filename"));
+	coverForm->addRow(tr("Description (optional)"), coverAlt);
+	coverFields->setEnabled(useCover->isChecked());
+	connect(useCover, &QCheckBox::toggled, coverFields, &QWidget::setEnabled);
+	coverPage->addWidget(coverFields);
+	auto* coverStatus = new QLabel(tr("No cover included."), &dialog);
+	coverStatus->setObjectName(QStringLiteral("epubCoverStatus"));
+	coverStatus->setWordWrap(true);
+	coverPage->addWidget(coverStatus);
+	auto* coverPreview = new QLabel(&dialog);
+	coverPreview->setObjectName(QStringLiteral("epubCoverPreview"));
+	coverPreview->setAccessibleName(tr("Cover thumbnail"));
+	coverPreview->setAlignment(Qt::AlignCenter);
+	coverPreview->setMinimumSize(200, 160);
+	coverPreview->setMaximumSize(300, 240);
+	coverPage->addWidget(coverPreview, 0, Qt::AlignHCenter);
+	coverPage->addStretch();
+	std::optional<EpubExport::Cover> selectedCover;
+	QString coverError;
+	QByteArray previewBytes;
+	const auto defaultDetails = EpubDocument::publicationDetails(*doc);
+	auto details = defaultDetails;
+	details.publisher = remembered("publisher", details.publisher, details.publisher).toString();
+	details.description = remembered("description", details.description, details.description).toString();
+	details.rights = remembered("rights", details.rights, details.rights).toString();
+	details.subject = remembered("subject", details.subject, details.subject).toString();
+	auto* detailsButton = new QPushButton(tr("Publication details…"), &dialog);
+	detailsButton->setObjectName(QStringLiteral("epubPublicationDetails"));
+	detailsButton->setToolTip(tr("Review publisher, description, rights and subject for this export. Document information is not changed."));
+	metadataPage->addWidget(detailsButton, 0, Qt::AlignLeft);
+	metadataPage->addStretch();
+	auto* preserveText = new QCheckBox(tr("Preserve supported text appearance"), &dialog);
+	preserveText->setObjectName(QStringLiteral("epubPreserveTextAppearance"));
+	preserveText->setToolTip(tr("Use supported CSS for text appearance and paragraph shading and drop caps, solid table/cell fills, padding, vertical alignment and resolved single solid/dashed/dotted table borders. Compound strokes, changing merged-edge segments and print dimensions are unsupported. Font embedding is optional in Fonts; readers may override appearance."));
+	preserveText->setChecked(remembered("appearance", false, false).toBool());
+	textPage->addWidget(preserveText);
+	auto* appearanceHint = new QLabel(tr("Uses supported text CSS, paragraph shading and drop caps, table/cell fills, padding, vertical alignment and single solid/dashed/dotted borders. Drop caps use relative first-letter sizing, not exact print line counts. Shading follows reader paragraphs, not print columns or text-frame fills; review contrast. Shared edges follow native precedence. Compound/segmented merged borders and print dimensions are unsupported. No fonts are embedded by default. Reader settings may override colours and spacing."), &dialog);
+	appearanceHint->setWordWrap(true);
+	textPage->addWidget(appearanceHint);
 	QMap<QString, QComboBox*> paragraphChoices;
 	QMap<QString, QComboBox*> characterChoices;
-	const EpubDocument::StyleNames usedStyles = EpubDocument::usedStyleNames(*doc);
+	const auto savedParagraphMappings = EpubDocument::savedParagraphStyleMappings(*doc);
+	const auto savedCharacterMappings = EpubDocument::savedCharacterStyleMappings(*doc);
+	QPushButton* saveMappings = nullptr;
+	// Keep mappings available if an excluded story is re-included in this dialog.
+	const EpubDocument::StyleNames usedStyles = EpubDocument::usedStyleNames(*doc, true);
 	if (!usedStyles.paragraph.isEmpty() || !usedStyles.character.isEmpty())
 	{
 		auto* styleGroup = new QGroupBox(tr("Text style semantics"), &dialog);
 		auto* styleLayout = new QVBoxLayout(styleGroup);
-		auto* styleHint = new QLabel(tr("Map each used named style explicitly. Unmapped styles block export."), styleGroup);
+		auto* styleHint = new QLabel(tr("Body Paragraph (Default) is already EPUB body text; no mapping is needed. Styles from all candidate stories are available, including excluded content. Only included named styles need mappings; unmapped included styles block export. Neutral adds no emphasis; supported font/colour CSS requires Preserve supported text appearance."), styleGroup);
 		styleHint->setWordWrap(true);
 		styleLayout->addWidget(styleHint);
 		auto* styleRows = new QWidget(styleGroup);
 		auto* styleForm = new QFormLayout(styleRows);
+		styleForm->setRowWrapPolicy(QFormLayout::WrapAllRows);
+		styleForm->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 		for (const QString& name : usedStyles.paragraph)
 		{
 			auto* choice = new QComboBox(styleRows);
@@ -7707,49 +8132,232 @@ void ScribusMainWindow::SaveAsEpub()
 			choice->addItem(tr("Body paragraph"), 0);
 			for (int level = 1; level <= 6; ++level)
 				choice->addItem(tr("Heading %1").arg(level), level);
+			choice->setObjectName(QStringLiteral("epubParagraphMapping"));
+			choice->setProperty("styleName", name);
+			const int base = savedParagraphMappings.value(name, -1);
+			choice->setCurrentIndex(choice->findData(remembered("paragraph:" + name, base, base).toInt()));
 			styleForm->addRow(tr("Paragraph: %1").arg(name), choice);
 			paragraphChoices.insert(name, choice);
 		}
 		for (const QString& name : usedStyles.character)
 		{
 			auto* choice = new QComboBox(styleRows);
-			choice->addItem(tr("Unmapped"), 0);
+			choice->addItem(tr("Unmapped"), -1);
 			choice->addItem(tr("Emphasis"), 1);
 			choice->addItem(tr("Strong"), 2);
+			choice->addItem(tr("Neutral (no emphasis)"), 0);
+			choice->setToolTip(tr("Neutral adds no semantic emphasis. Enable Preserve supported text appearance for supported font/colour CSS; optional embedding is in Fonts."));
+			choice->setObjectName(QStringLiteral("epubCharacterMapping"));
+			choice->setProperty("styleName", name);
+			const int base = static_cast<int>(savedCharacterMappings.value(name, static_cast<EpubExport::InlineKind>(-1)));
+			choice->setCurrentIndex(choice->findData(remembered("character:" + name, base, base).toInt()));
 			styleForm->addRow(tr("Character: %1").arg(name), choice);
 			characterChoices.insert(name, choice);
 		}
-		if (usedStyles.paragraph.size() + usedStyles.character.size() > 6)
-		{
-			auto* styleScroll = new QScrollArea(styleGroup);
-			styleScroll->setWidgetResizable(true);
-			styleScroll->setMaximumHeight(190);
-			styleScroll->setFocusPolicy(Qt::NoFocus);
-			styleScroll->setWidget(styleRows);
-			styleLayout->addWidget(styleScroll);
-		}
-		else
-			styleLayout->addWidget(styleRows);
-		layout->addWidget(styleGroup);
+		// The whole section scrolls, so long style lists need no nested scrollbar.
+		styleLayout->addWidget(styleRows);
+		textPage->addWidget(styleGroup);
+		auto* saveHint = new QLabel(tr("Mappings start from document styles. Changes apply only to this export unless saved below. Saving is undoable and changes the document; cancelling export does not undo it. Unmapped explicitly clears the saved mapping, including an inherited one."), &dialog);
+		saveHint->setWordWrap(true);
+		textPage->addWidget(saveHint);
+		saveMappings = new QPushButton(tr("Save Style Mappings to Document"), &dialog);
+		saveMappings->setObjectName(QStringLiteral("epubSaveStyleMappings"));
+		textPage->addWidget(saveMappings, 0, Qt::AlignLeft);
 	}
-	layout->addWidget(new QLabel(tr("Document preflight"), &dialog));
-	auto* report = new QTextEdit(&dialog);
+	else
+	{
+		auto* hint = new QLabel(tr("Body Paragraph (Default) exports as body text automatically. No paragraph-style selection is required here. Supported lists and inline semantics are retained."), &dialog);
+		hint->setWordWrap(true);
+		textPage->addWidget(hint);
+	}
+	textPage->addStretch();
+	auto* presetHint = new QLabel(tr("Save chapter splitting, supported text appearance and style mappings for reuse across documents. Select a preset, then Apply; selection alone changes nothing. Only exact matching style names are applied. Other styles keep their current choices.\n\nPresets never store titles, identifiers, output paths, cover files, publication details, content or reading order. Applying changes this export only. Save and Delete explicitly change application preferences and are not undone by cancelling export. Presets are retained when application preferences are saved normally."), &dialog);
+	presetHint->setWordWrap(true);
+	presetsPage->addWidget(presetHint);
+	auto* presetChoice = new QComboBox(&dialog);
+	presetChoice->setObjectName(QStringLiteral("epubPresetChoice"));
+	presetChoice->setAccessibleName(tr("Saved EPUB export preset"));
+	presetsPage->addWidget(presetChoice);
+	auto* presetActions = new QVBoxLayout;
+	auto* applyPreset = new QPushButton(tr("Apply Preset"), &dialog);
+	applyPreset->setObjectName(QStringLiteral("epubApplyPreset"));
+	auto* savePreset = new QPushButton(tr("Save Current Setup As…"), &dialog);
+	savePreset->setObjectName(QStringLiteral("epubSavePreset"));
+	auto* deletePreset = new QPushButton(tr("Delete Preset…"), &dialog);
+	deletePreset->setObjectName(QStringLiteral("epubDeletePreset"));
+	for (auto* action : {applyPreset, savePreset, deletePreset})
+	{
+		action->setAutoDefault(false);
+		presetActions->addWidget(action, 0, Qt::AlignLeft);
+	}
+	presetsPage->addLayout(presetActions);
+	auto* presetStatus = new QLabel(&dialog);
+	presetStatus->setObjectName(QStringLiteral("epubPresetStatus"));
+	presetStatus->setTextFormat(Qt::PlainText);
+	presetStatus->setWordWrap(true);
+	presetsPage->addWidget(presetStatus);
+	presetsPage->addStretch();
+	auto* presetPreferences = m_prefsManager.prefsFile->getContext("epubExportPresets");
+	EpubExportPresets::Presets presets;
+	const bool presetsReadable = EpubExportPresets::decode(presetPreferences->get("namedPresets"), presets);
+	auto refreshPresets = [&](const QString& name = QString()) {
+		QSignalBlocker blocker(presetChoice);
+		presetChoice->clear();
+		presetChoice->addItem(tr("Select a saved preset"), QString());
+		for (auto it = presets.cbegin(); it != presets.cend(); ++it)
+			presetChoice->addItem(it.key(), it.key());
+		presetChoice->setCurrentIndex(qMax(0, presetChoice->findData(name)));
+		applyPreset->setEnabled(presetsReadable && presetChoice->currentIndex() > 0);
+		deletePreset->setEnabled(applyPreset->isEnabled());
+		savePreset->setEnabled(presetsReadable);
+	};
+	refreshPresets();
+	if (!presetsReadable)
+		presetStatus->setText(tr("Saved presets could not be read. They have not been changed; preset actions are disabled. Export remains available."));
+	connect(presetChoice, &QComboBox::currentIndexChanged, &dialog, [&](int index) {
+		applyPreset->setEnabled(presetsReadable && index > 0);
+		deletePreset->setEnabled(applyPreset->isEnabled());
+		if (index > 0)
+		{
+			const auto preset = presets.value(presetChoice->currentData().toString());
+			presetStatus->setText(tr("Selected, not applied: %1; supported text appearance %2; %3 style mappings. Click Apply Preset to change this export setup.")
+				.arg(chapterSplit->itemText(chapterSplit->findData(preset.chapterSplit)), preset.appearance ? tr("on") : tr("off"))
+				.arg(preset.paragraphs.size() + preset.characters.size()));
+		}
+		else if (presetsReadable)
+			presetStatus->clear();
+	});
+	auto* preflightHint = new QLabel(tr("Use Go to Source links (mouse or Tab/Return) to inspect a page, frame or text position. This closes export and keeps a temporary draft; reopen EPUB export to continue. Story-wide warnings point to their first occurrence, not every affected page. This is not EPUBCheck or accessibility certification."), &dialog);
+	preflightHint->setWordWrap(true);
+	preflightPage->addWidget(preflightHint);
+	auto* refreshPreflight = new QPushButton(tr("Refresh Preflight"), &dialog);
+	refreshPreflight->setObjectName(QStringLiteral("epubRefreshPreflight"));
+	refreshPreflight->setAutoDefault(false);
+	preflightPage->addWidget(refreshPreflight, 0, Qt::AlignLeft);
+	auto* report = new QTextBrowser(&dialog);
+	report->setObjectName(QStringLiteral("epubPreflightReport"));
 	report->setReadOnly(true);
-	layout->addWidget(report);
+	report->setOpenLinks(false);
+	report->setOpenExternalLinks(false);
+	report->setTextInteractionFlags(Qt::TextBrowserInteraction | Qt::TextSelectableByKeyboard);
+	report->setFocusPolicy(Qt::StrongFocus);
+	report->setAccessibleName(tr("EPUB preflight issues and chapter plan"));
+	preflightPage->addWidget(report, 1);
+	QVector<EpubDocument::PreflightLocation> sourceLinks;
+	quint64 reportGeneration = 0;
+	EpubDocument::PreflightLocation requestedSource;
+	constexpr int locateSourceResult = 2;
+	// Never navigate to a retained undo item, a master, a different document or a
+	// malformed parent/linked-story chain. No document object is owned by the UI.
+	auto documentSources = [&]() {
+		QSet<const PageItem*> items;
+		if (!validDocument())
+			return items;
+		QList<PageItem*> pending = doc->DocItems;
+		while (!pending.isEmpty())
+		{
+			auto* item = pending.takeLast();
+			if (!item || items.contains(item))
+				continue;
+			items.insert(item);
+			if (item->isGroup())
+				pending.append(item->groupItemList);
+		}
+		return items;
+	};
+	struct SourceTarget { QPointer<PageItem> item; int position {-1}; int page {-1}; };
+	auto resolveSource = [&](const EpubDocument::PreflightLocation& location, const QSet<const PageItem*>& items) -> SourceTarget {
+		if (!validDocument() || !location.item)
+			return {};
+		auto validItem = [&](const PageItem* item) {
+			QSet<const PageItem*> parents;
+			for (const auto* owner = item; owner; owner = owner->Parent)
+			{
+				if (!items.contains(owner) || parents.contains(owner) || (owner != item && !owner->isGroup()) ||
+					!doc->Layers.layerByID(owner->m_layerID))
+					return false;
+				parents.insert(owner);
+			}
+			return item && !item->isMasterItem();
+		};
+		auto* source = const_cast<PageItem*>(location.item.data());
+		if (!validItem(source))
+			return {};
+		int position = location.textPosition;
+		if (source->isTextFrame() && position >= 0)
+		{
+			QSet<PageItem*> seen;
+			auto* root = source;
+			while (root->prevInChain())
+			{
+				if (seen.contains(root) || !validItem(root->prevInChain()) || root->prevInChain()->nextInChain() != root)
+					return {};
+				seen.insert(root);
+				root = root->prevInChain();
+			}
+			seen.clear();
+			QVector<PageItem*> chain;
+			PageItem* previous = nullptr;
+			for (auto* frame = root; frame; frame = frame->nextInChain())
+			{
+				if (seen.contains(frame) || !validItem(frame) || !frame->isTextFrame() || frame->prevInChain() != previous)
+					return {};
+				seen.insert(frame);
+				chain.append(frame);
+				previous = frame;
+			}
+			position = qBound(0, position, root->itemText.length());
+			for (auto* frame : chain)
+			{
+				if (frame->invalid)
+					frame->layout();
+				source = frame;
+				if (position >= frame->firstInFrame() && position <= frame->lastInFrame())
+					break;
+			}
+		}
+		int page = source->OwnPage;
+		for (auto* owner = source->Parent; owner; owner = owner->Parent)
+			page = owner->OwnPage;
+		if (page < -1 || page >= doc->DocPages.size())
+			return {};
+		return {source, position, page};
+	};
+	auto* statusRow = new QHBoxLayout;
+	auto* status = new QLabel(&dialog);
+	status->setObjectName(QStringLiteral("epubExportStatus"));
+	status->setWordWrap(true);
+	statusRow->addWidget(status, 1);
+	auto* review = new QPushButton(tr("Review Preflight"), &dialog);
+	review->setObjectName(QStringLiteral("epubReviewPreflight"));
+	connect(review, &QPushButton::clicked, &dialog, [sections]() { sections->setCurrentRow(4); });
+	statusRow->addWidget(review);
+	layout->addLayout(statusRow);
 	auto* buttons = new QDialogButtonBox(&dialog);
+	auto* resetSetup = buttons->addButton(tr("Reset Export Setup"), QDialogButtonBox::ResetRole);
+	resetSetup->setObjectName(QStringLiteral("epubResetSetup"));
+	resetSetup->setAutoDefault(false);
+	resetSetup->setToolTip(tr("Restore current document defaults in this dialog. Successful exports remember setup for this open document only. Cancel discards export-only edits; explicit document changes remain undoable."));
 	auto* exportButton = buttons->addButton(tr("Export EPUB"), QDialogButtonBox::AcceptRole);
+	exportButton->setObjectName(QStringLiteral("epubExportButton"));
 	buttons->addButton(QDialogButtonBox::Cancel);
 	layout->addWidget(buttons);
 	auto publication = [&]() -> EpubExport::Book {
-		return { identifierEdit->text(), titleEdit->text(), languageEdit->text(), authorEdit->text(), {} };
+		EpubExport::Book book { identifierEdit->text(), titleEdit->text(), languageEdit->text(), authorEdit->text(), {} };
+		book.preserveTextAppearance = preserveText->isChecked();
+		if (book.preserveTextAppearance)
+			book.fonts = fontPanel->selectedFonts();
+		book.details = details;
+		book.chapterSplitLevel = chapterSplit->currentData().toInt();
+		book.cover = selectedCover;
+		return book;
 	};
 	auto paragraphMappings = [&]() {
 		EpubReadingOrder::ParagraphStyleMap mappings;
 		for (auto it = paragraphChoices.cbegin(); it != paragraphChoices.cend(); ++it)
 		{
 			const int semantic = it.value()->currentData().toInt();
-			if (semantic >= 0)
-				mappings.insert(it.key(), semantic);
+			mappings.insert(it.key(), semantic);
 		}
 		return mappings;
 	};
@@ -7758,34 +8366,255 @@ void ScribusMainWindow::SaveAsEpub()
 		for (auto it = characterChoices.cbegin(); it != characterChoices.cend(); ++it)
 		{
 			const int semantic = it.value()->currentData().toInt();
-			if (semantic > 0)
-				mappings.insert(it.key(), static_cast<EpubExport::InlineKind>(semantic));
+			mappings.insert(it.key(), static_cast<EpubExport::InlineKind>(semantic));
 		}
 		return mappings;
 	};
 	auto refresh = [&]() {
-		const EpubDocument::PreflightReport preflight = EpubDocument::preflightMixedSavedOrder(
+		++reportGeneration;
+		sourceLinks.clear();
+		if (!validDocument())
+		{
+			fontPanel->setPublication({}, false);
+			report->setPlainText(tr("The source document is no longer active. Cancel and reopen EPUB export for the intended document."));
+			status->setText(tr("Source document changed"));
+			exportButton->setEnabled(false);
+			return;
+		}
+		selectedCover.reset();
+		coverError.clear();
+		if (useCover->isChecked())
+		{
+			const auto loaded = EpubExport::readCover(coverPath->text(), coverAlt->text());
+			if (loaded.ready())
+			{
+				selectedCover = loaded.cover;
+				coverStatus->setText(tr("%1 — %2 × %3 pixels — %4 bytes").arg(selectedCover->image.mediaType)
+					.arg(loaded.pixelSize.width()).arg(loaded.pixelSize.height()).arg(selectedCover->image.data.size()));
+				if (previewBytes != selectedCover->image.data)
+				{
+					QPixmap thumbnail;
+					thumbnail.loadFromData(selectedCover->image.data);
+					coverPreview->setPixmap(thumbnail.scaled(280, 220, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+					previewBytes = selectedCover->image.data;
+				}
+			}
+			else
+			{
+				coverError = loaded.detail;
+				coverStatus->setText(coverError);
+				coverPreview->clear();
+				previewBytes.clear();
+			}
+		}
+		else
+		{
+			coverStatus->setText(tr("No cover included."));
+			coverPreview->clear();
+			previewBytes.clear();
+		}
+		auto preflight = EpubDocument::preflightMixedSavedOrder(
 			*doc, publication(), pathEdit->text(), true, paragraphMappings(), characterMappings());
+		// Read-only snapshot of included EPUB bindings; no document font scan.
+		auto fontPublication = preflight.extraction.book;
+		fontPublication.preserveTextAppearance = preserveText->isChecked();
+		fontPanel->setPublication(fontPublication, preflight.extraction.ready());
+		QVector<EpubExport::FontCoverageWarning> fontWarnings;
+		QString fontAssetError;
+		for (const auto& issue : preflight.issues)
+		{
+			if (issue.code == QLatin1String("font-assets") && issue.severity == EpubDocument::PreflightSeverity::Error)
+				fontAssetError = issue.detail;
+			else if (issue.code.startsWith(QLatin1String("font-")) && issue.severity == EpubDocument::PreflightSeverity::Warning)
+				fontWarnings.append({issue.code, issue.detail});
+		}
+		fontPanel->setFindings(fontWarnings, fontAssetError);
+		if (!coverError.isEmpty())
+			preflight.issues.append({EpubDocument::PreflightSeverity::Error, QStringLiteral("cover-source"), coverError});
+		else if (selectedCover && coverAlt->text().trimmed().isEmpty())
+			preflight.issues.append({EpubDocument::PreflightSeverity::Warning, QStringLiteral("image-description-fallback"),
+				tr("Cover: using the linked filename as its description. A meaningful description is recommended for accessibility, but is not required to export.")});
 		QStringList lines;
 		if (preflight.ready())
 		{
+			if (!preflight.extraction.book.fonts.isEmpty())
+				lines << tr("Fonts: %1 full-file snapshots included; other faces may use reader fallback. Review Fonts before sharing.").arg(preflight.extraction.book.fonts.size());
 			lines << tr("Ready: %1 content blocks, %2 linked images.")
 				.arg(preflight.extraction.book.blocks.size()).arg(preflight.extraction.book.images.size());
+			const auto chapters = EpubExport::chapterOutline(preflight.extraction.book);
+			lines << tr("Planned content files: %1 (endnotes may add a separate notes file).").arg(chapters.size());
+			for (const auto& chapter : chapters)
+				lines << tr("%1 — %2 — %3 blocks").arg(chapter.fileName, chapter.title).arg(chapter.blockCount);
+			if (selectedCover)
+				lines << tr("Cover: cover.xhtml precedes the content files; one cover image is identified for readers.");
 		}
 		else
 			lines << tr("Cannot export: resolve the errors below.");
+		const auto errors = std::count_if(preflight.issues.cbegin(), preflight.issues.cend(), [](const EpubDocument::PreflightIssue& issue) {
+			return issue.severity == EpubDocument::PreflightSeverity::Error;
+		});
+		status->setText(tr("%1 — %2 errors, %3 warnings")
+			.arg(preflight.ready() ? tr("Ready to export") : tr("Export blocked"))
+			.arg(errors).arg(preflight.issues.size() - errors));
+		QString html;
+		for (const auto& line : lines)
+			html += QStringLiteral("<p>%1</p>").arg(line.toHtmlEscaped());
+		const auto sources = documentSources();
 		for (const EpubDocument::PreflightIssue& issue : preflight.issues)
-			lines << QStringLiteral("%1 [%2] %3")
+		{
+			const QString detail = QStringLiteral("%1 [%2] %3")
 				.arg(issue.severity == EpubDocument::PreflightSeverity::Error ? tr("Error") : tr("Warning"), issue.code, issue.detail);
-		report->setPlainText(lines.join(QLatin1Char('\n')));
+			html += QStringLiteral("<p>%1<br>").arg(detail.toHtmlEscaped());
+			const auto target = resolveSource(issue.location, sources);
+			if (target.item)
+			{
+				const QString place = target.page >= 0 ? tr("Page %1").arg(target.page + 1) : tr("Outside pages");
+				QString label = tr("Go to Source: %1 — %2").arg(place, target.item->itemName());
+				if (issue.location.paragraph > 0)
+					label += tr(" — paragraph %1").arg(issue.location.paragraph);
+				if (issue.location.storyWide)
+					label += tr(" (first occurrence)");
+				const QString href = QStringLiteral("apscribe-epub-source:%1/%2").arg(reportGeneration).arg(sourceLinks.size());
+				sourceLinks.append(issue.location);
+				html += QStringLiteral("<a href=\"%1\">%2</a>").arg(href, label.toHtmlEscaped());
+			}
+			else
+				html += issue.location.item ? tr("Source unavailable; refresh preflight.").toHtmlEscaped() : tr("Document-wide — review the export settings and details.").toHtmlEscaped();
+			html += QStringLiteral("</p>");
+		}
+		report->setHtml(html);
 		exportButton->setEnabled(preflight.ready());
 	};
 	for (QLineEdit* edit : { titleEdit, authorEdit, languageEdit, identifierEdit, pathEdit })
 		connect(edit, &QLineEdit::textChanged, &dialog, [&refresh](const QString&) { refresh(); });
+	fontPanel->fontsChanged = [&refresh]() { refresh(); };
+	connect(refreshPreflight, &QPushButton::clicked, &dialog, [&]() { refresh(); });
 	for (QComboBox* choice : paragraphChoices)
 		connect(choice, &QComboBox::currentIndexChanged, &dialog, [&refresh](int) { refresh(); });
 	for (QComboBox* choice : characterChoices)
 		connect(choice, &QComboBox::currentIndexChanged, &dialog, [&refresh](int) { refresh(); });
+	connect(preserveText, &QCheckBox::toggled, &dialog, [&refresh](bool) { refresh(); });
+	connect(chapterSplit, &QComboBox::currentIndexChanged, &dialog, [&refresh](int) { refresh(); });
+	connect(useCover, &QCheckBox::toggled, &dialog, [&refresh](bool) { refresh(); });
+	for (auto* field : {coverPath, coverAlt})
+		connect(field, &QLineEdit::textChanged, &dialog, [&refresh](const QString&) { refresh(); });
+	connect(coverBrowse, &QPushButton::clicked, &dialog, [&]() {
+		const auto path = QFileDialog::getOpenFileName(&dialog, tr("Choose EPUB Cover"), coverPath->text(), tr("Cover images (*.png *.jpg *.jpeg);;All files (*)"));
+		if (!path.isEmpty())
+			coverPath->setText(path);
+	});
+	connect(imageDescriptions, &QPushButton::clicked, &dialog, [&]() {
+		if (!validDocument())
+			return;
+		EpubImageAccessibilityDialog review(doc, &dialog);
+		review.exec();
+		refresh();
+	});
+	connect(report, &QTextBrowser::anchorClicked, &dialog, [&](const QUrl& url) {
+		const auto parts = url.path().split(QLatin1Char('/'));
+		bool generationOk = false, indexOk = false;
+		const auto generation = parts.value(0).toULongLong(&generationOk);
+		const int index = parts.value(1).toInt(&indexOk);
+		if (url.scheme() != QLatin1String("apscribe-epub-source") || !url.authority().isEmpty() ||
+			url.hasQuery() || url.hasFragment() || parts.size() != 2 || !generationOk || !indexOk)
+			return; // Report text never dispatches external/file/script URLs.
+		if (generation != reportGeneration || index < 0 || index >= sourceLinks.size() ||
+			!resolveSource(sourceLinks.value(index), documentSources()).item)
+		{
+			status->setText(tr("This source link is no longer current. Refresh preflight or reopen export."));
+			return;
+		}
+		requestedSource = sourceLinks.at(index);
+		dialog.done(locateSourceResult);
+	});
+	if (saveMappings)
+		connect(saveMappings, &QPushButton::clicked, &dialog, [&]() {
+			if (!validDocument())
+				return;
+			QMap<QString, int> paragraphs, characters;
+			for (auto it = paragraphChoices.cbegin(); it != paragraphChoices.cend(); ++it)
+				paragraphs.insert(it.key(), it.value()->currentData().toInt());
+			for (auto it = characterChoices.cbegin(); it != characterChoices.cend(); ++it)
+				characters.insert(it.key(), it.value()->currentData().toInt());
+			if (!doc->setEpubStyleMappings(paragraphs, characters))
+				ScMessageBox::warning(&dialog, CommonStrings::trWarning, tr("The style mappings could not be saved. The styles may have changed."));
+			refresh();
+		});
+	connect(orderButton, &QPushButton::clicked, &dialog, [&]() {
+		if (!validDocument())
+			return;
+		const auto items = EpubDocument::publicationItems(*doc);
+		QVector<EpubStoryEntry> stories;
+		for (const auto* item : items)
+			stories.append({item->itemName(), (item->isImageFrame() ? EpubDocument::savedImageAltText(item) :
+				item->isTextFrame() ? item->itemText.plainText().simplified() : QString()).left(60),
+				item->OwnPage, EpubDocument::savedOrder(item), item->isImageFrame(), EpubDocument::savedExclusion(item) != 1,
+				EpubDocument::canRankStoryRoot(item) || EpubDocument::canRankImageFrame(item) || EpubDocument::canRankRectangleFrame(item) || EpubDocument::canRankArtwork(item),
+				EpubDocument::canRankRectangleFrame(item) || EpubDocument::canRankArtwork(item), item->xPos(), item->yPos()});
+		EpubReadingOrderDialog orderDialog(stories, &dialog);
+		if (orderDialog.exec() == QDialog::Accepted)
+		{
+			QVector<PageItem*> ordered, excluded;
+			for (const int index : orderDialog.orderedIndices())
+				ordered.append(items.at(index));
+			for (const int index : orderDialog.excludedIndices())
+				excluded.append(items.at(index));
+			if (!EpubDocument::assignPublication(*doc, ordered, excluded))
+				ScMessageBox::warning(&dialog, CommonStrings::trWarning,
+					tr("The EPUB reading order could not be saved because the text stories or images changed."));
+		}
+		refresh();
+	});
+	connect(detailsButton, &QPushButton::clicked, &dialog, [&]() {
+		QDialog editor(&dialog);
+		editor.setObjectName(QStringLiteral("epubPublicationDetailsDialog"));
+		editor.setWindowTitle(tr("EPUB Publication Details"));
+		editor.resize(480, 360);
+		auto* editorLayout = new QVBoxLayout(&editor);
+		auto* hint = new QLabel(tr("Defaults come from Document Information. Description uses document comments. Changes here apply only to this EPUB export. Rights are descriptive text, not verified licensing or DRM."), &editor);
+		hint->setWordWrap(true);
+		editorLayout->addWidget(hint);
+		auto* form = new QFormLayout;
+		auto* publisher = new QLineEdit(details.publisher, &editor);
+		publisher->setObjectName(QStringLiteral("epubPublisher"));
+		auto* description = new QTextEdit(&editor);
+		description->setObjectName(QStringLiteral("epubDescription"));
+		description->setAcceptRichText(false);
+		description->setPlainText(details.description);
+		auto* rights = new QLineEdit(details.rights, &editor);
+		rights->setObjectName(QStringLiteral("epubRights"));
+		auto* subject = new QLineEdit(details.subject, &editor);
+		subject->setObjectName(QStringLiteral("epubSubject"));
+		form->addRow(tr("Publisher"), publisher);
+		form->addRow(tr("Description"), description);
+		form->addRow(tr("Rights"), rights);
+		form->addRow(tr("Subject"), subject);
+		editorLayout->addLayout(form);
+		auto* validation = new QLabel(&editor);
+		validation->setWordWrap(true);
+		editorLayout->addWidget(validation);
+		auto* editorButtons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &editor);
+		editorLayout->addWidget(editorButtons);
+		auto edited = [&]() -> EpubExport::PublicationDetails {
+			return {publisher->text(), description->toPlainText(), rights->text(), subject->text()};
+		};
+		auto validate = [&]() {
+			const bool valid = EpubExport::validPublicationDetails(edited());
+			editorButtons->button(QDialogButtonBox::Ok)->setEnabled(valid);
+			validation->setText(valid ? QString() : tr("Use valid plain text: publisher, rights and subject up to 4096 characters; description up to 16384. Controls and object tokens are not supported."));
+		};
+		for (auto* field : {publisher, rights, subject})
+			connect(field, &QLineEdit::textChanged, &editor, [&](const QString&) { validate(); });
+		connect(description, &QTextEdit::textChanged, &editor, validate);
+		connect(editorButtons, &QDialogButtonBox::accepted, &editor, &QDialog::accept);
+		connect(editorButtons, &QDialogButtonBox::rejected, &editor, &QDialog::reject);
+		validate();
+		if (editor.exec() == QDialog::Accepted)
+		{
+			details = edited();
+			refresh();
+		}
+	});
 	connect(browse, &QPushButton::clicked, &dialog, [&]() {
 		QString path = QFileDialog::getSaveFileName(&dialog, tr("Export EPUB"), pathEdit->text(),
 			tr("EPUB publication (*.epub)"));
@@ -7798,25 +8627,234 @@ void ScribusMainWindow::SaveAsEpub()
 	});
 	connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
 	connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+	connect(resetSetup, &QPushButton::clicked, &dialog, [&]() {
+		if (!validDocument())
+			return;
+		QList<QObject*> inputs {titleEdit, authorEdit, languageEdit, identifierEdit, pathEdit,
+			chapterSplit, preserveText, useCover, coverPath, coverAlt};
+		for (auto* choice : paragraphChoices)
+			inputs.append(choice);
+		for (auto* choice : characterChoices)
+			inputs.append(choice);
+		std::vector<QSignalBlocker> blockers;
+		blockers.reserve(inputs.size());
+		for (auto* input : inputs)
+			blockers.emplace_back(input);
+		titleEdit->setText(defaultTitle);
+		authorEdit->setText(defaultAuthor);
+		languageEdit->setText(defaultLanguage);
+		identifierEdit->setText(defaultIdentifier);
+		pathEdit->setText(defaultPath);
+		chapterSplit->setCurrentIndex(chapterSplit->findData(1));
+		preserveText->setChecked(false);
+		fontPanel->clearFonts(false);
+		useCover->setChecked(false);
+		coverFields->setEnabled(false);
+		coverPath->clear();
+		coverAlt->clear();
+		details = defaultDetails;
+		const auto paragraphs = EpubDocument::savedParagraphStyleMappings(*doc);
+		const auto characters = EpubDocument::savedCharacterStyleMappings(*doc);
+		for (auto it = paragraphChoices.cbegin(); it != paragraphChoices.cend(); ++it)
+			it.value()->setCurrentIndex(it.value()->findData(paragraphs.value(it.key(), -1)));
+		for (auto it = characterChoices.cbegin(); it != characterChoices.cend(); ++it)
+			it.value()->setCurrentIndex(it.value()->findData(static_cast<int>(characters.value(it.key(), static_cast<EpubExport::InlineKind>(-1)))));
+		blockers.clear();
+		refresh();
+	});
+	connect(applyPreset, &QPushButton::clicked, &dialog, [&]() {
+		if (!validDocument() || !presetsReadable || !presets.contains(presetChoice->currentData().toString()))
+			return;
+		const auto preset = presets.value(presetChoice->currentData().toString());
+		QList<QObject*> inputs {chapterSplit, preserveText};
+		for (auto* choice : paragraphChoices)
+			inputs.append(choice);
+		for (auto* choice : characterChoices)
+			inputs.append(choice);
+		std::vector<QSignalBlocker> blockers;
+		blockers.reserve(inputs.size());
+		for (auto* input : inputs)
+			blockers.emplace_back(input);
+		chapterSplit->setCurrentIndex(chapterSplit->findData(preset.chapterSplit));
+		preserveText->setChecked(preset.appearance);
+		int matched = 0;
+		auto applyMappings = [&](const QMap<QString, int>& mappings, const QMap<QString, QComboBox*>& choices) {
+			for (auto it = mappings.cbegin(); it != mappings.cend(); ++it)
+			{
+				if (!choices.contains(it.key()))
+					continue;
+				auto* choice = choices.value(it.key());
+				choice->setCurrentIndex(choice->findData(it.value()));
+				++matched;
+			}
+		};
+		applyMappings(preset.paragraphs, paragraphChoices);
+		applyMappings(preset.characters, characterChoices);
+		blockers.clear();
+		presetStatus->setText(tr("Applied to this export: %1 style mappings matched; %2 preset style names were not present. Other style choices and publication fields are unchanged. Review Text & Styles and Preflight before exporting.")
+			.arg(matched).arg(preset.paragraphs.size() + preset.characters.size() - matched));
+		refresh();
+	});
+	connect(savePreset, &QPushButton::clicked, &dialog, [&]() {
+		if (!validDocument() || !presetsReadable)
+			return;
+		bool accepted = false;
+		const QString name = QInputDialog::getText(&dialog, tr("Save EPUB Preset"), tr("Preset name (up to 80 characters):"),
+			QLineEdit::Normal, presetChoice->currentData().toString(), &accepted).trimmed();
+		if (!accepted)
+			return;
+		if (!validDocument())
+			return;
+		if (!EpubExportPresets::validName(name))
+		{
+			presetStatus->setText(tr("Enter a nonempty name up to 80 characters without control characters. Nothing was saved."));
+			return;
+		}
+		if (presets.contains(name) && QMessageBox::question(&dialog, tr("Replace EPUB Preset"),
+			tr("Replace the existing preset with this name?"), QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
+			return;
+		if (!validDocument())
+			return;
+		EpubExportPresets::Preset preset;
+		preset.chapterSplit = chapterSplit->currentData().toInt();
+		preset.appearance = preserveText->isChecked();
+		for (auto it = paragraphChoices.cbegin(); it != paragraphChoices.cend(); ++it)
+			preset.paragraphs.insert(it.key(), it.value()->currentData().toInt());
+		for (auto it = characterChoices.cbegin(); it != characterChoices.cend(); ++it)
+			preset.characters.insert(it.key(), it.value()->currentData().toInt());
+		auto updated = presets;
+		updated.insert(name, preset);
+		const auto json = EpubExportPresets::encode(updated);
+		if (json.isEmpty())
+		{
+			presetStatus->setText(tr("Preset not saved: at most 32 presets and 256 styles of each kind are supported, with valid style names up to 256 characters. Existing presets are unchanged."));
+			return;
+		}
+		presets = updated;
+		presetPreferences->set("namedPresets", json);
+		refreshPresets(name);
+		presetStatus->setText(tr("Preset saved in application preferences. Publication fields and source document are unchanged. Cancelling export does not remove the saved preset."));
+	});
+	connect(deletePreset, &QPushButton::clicked, &dialog, [&]() {
+		const QString name = presetChoice->currentData().toString();
+		if (!validDocument() || !presetsReadable || !presets.contains(name))
+			return;
+		if (QMessageBox::question(&dialog, tr("Delete EPUB Preset"), tr("Delete the selected saved preset? This does not change the current export setup."),
+			QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes || !validDocument())
+			return;
+		auto updated = presets;
+		updated.remove(name);
+		const auto json = EpubExportPresets::encode(updated);
+		if (json.isEmpty())
+			return;
+		presets = updated;
+		presetPreferences->set("namedPresets", json);
+		refreshPresets();
+		presetStatus->setText(tr("Saved preset deleted. The current export setup and source document are unchanged."));
+	});
+	auto captureSetup = [&]() {
+		QVariantMap setup {{QStringLiteral("schema"), 1}};
+		auto remember = [&](const QString& key, const QVariant& value, const QVariant& baseline) {
+			setup.insert(key, QVariantMap {{QStringLiteral("base"), baseline}, {QStringLiteral("value"), value}});
+		};
+		remember("title", titleEdit->text(), defaultTitle);
+		remember("author", authorEdit->text(), defaultAuthor);
+		remember("language", languageEdit->text(), defaultLanguage);
+		remember("identifier", identifierEdit->text(), documentIdentifier);
+		remember("generatedIdentifier", defaultIdentifier, documentIdentifier);
+		remember("path", pathEdit->text(), defaultPath);
+		remember("chapterSplit", chapterSplit->currentData(), 1);
+		remember("appearance", preserveText->isChecked(), false);
+		remember("useCover", useCover->isChecked(), false);
+		remember("coverPath", coverPath->text(), QString());
+		remember("coverAlt", coverAlt->text(), QString());
+		remember("publisher", details.publisher, defaultDetails.publisher);
+		remember("description", details.description, defaultDetails.description);
+		remember("rights", details.rights, defaultDetails.rights);
+		remember("subject", details.subject, defaultDetails.subject);
+		const auto currentParagraphs = EpubDocument::savedParagraphStyleMappings(*doc);
+		const auto currentCharacters = EpubDocument::savedCharacterStyleMappings(*doc);
+		for (auto it = paragraphChoices.cbegin(); it != paragraphChoices.cend(); ++it)
+			remember("paragraph:" + it.key(), it.value()->currentData(), currentParagraphs.value(it.key(), -1));
+		for (auto it = characterChoices.cbegin(); it != characterChoices.cend(); ++it)
+			remember("character:" + it.key(), it.value()->currentData(), static_cast<int>(currentCharacters.value(it.key(), static_cast<EpubExport::InlineKind>(-1))));
+		return setup;
+	};
 	refresh();
-	if (dialog.exec() != QDialog::Accepted)
+	const int resultCode = dialog.exec();
+	if (resultCode == 3)
+	{
+		if (!validDocument()) return;
+		auto draft = captureSetup();
+		draft.insert(QStringLiteral("section"), sections->currentRow());
+		doc->setProperty(draftProperty, draft);
+		SaveAsFixedEpub();
 		return;
+	}
+	if (resultCode == locateSourceResult)
+	{
+		if (!resolveSource(requestedSource, documentSources()).item)
+			return;
+		auto draft = captureSetup();
+		draft.insert(QStringLiteral("section"), sections->currentRow());
+		doc->setProperty(draftProperty, draft);
+		closeActiveWindowMasterPageEditor();
+		const auto target = resolveSource(requestedSource, documentSources());
+		if (!target.item)
+			return;
+		view->requestMode(modeNormal);
+		doc->setActiveLayer(target.item->m_layerID);
+		changeLayer(doc->activeLayer());
+		bool editable = true;
+		for (const auto* owner = target.item.data(); owner; owner = owner->Parent)
+			editable &= !owner->locked() && !doc->layerLocked(owner->m_layerID) && doc->layerVisible(owner->m_layerID);
+		if (target.item->isTextFrame() && target.position >= 0 && editable)
+			selectItemFromOutlines(target.item, true, target.position);
+		else
+			selectItemsFromOutlines(target.item, true);
+		statusBar()->showMessage(tr("EPUB source selected. Reopen EPUB export to resume setup; font snapshots must be selected again. No file was exported."), 15000);
+		return;
+	}
+	if (resultCode != QDialog::Accepted)
+	{
+		if (exportDocument)
+			exportDocument->setProperty(draftProperty, QVariant());
+		return;
+	}
+	if (!validDocument())
+		return;
+	refresh(); // Re-read the cover after acceptance; a changed/missing file must not be silently omitted.
+	if (!coverError.isEmpty())
+	{
+		ScMessageBox::warning(this, CommonStrings::trWarning, coverError);
+		return;
+	}
 	const EpubDocument::PreflightReport preflight = EpubDocument::preflightMixedSavedOrder(
 		*doc, publication(), pathEdit->text(), true, paragraphMappings(), characterMappings());
 	if (!preflight.ready())
 	{
 		QStringList errors;
 		for (const EpubDocument::PreflightIssue& issue : preflight.issues)
-		{
 			if (issue.severity == EpubDocument::PreflightSeverity::Error)
 				errors << issue.detail;
-		}
 		ScMessageBox::warning(this, CommonStrings::trWarning, errors.join(QLatin1Char('\n')));
 		return;
 	}
 	const EpubExport::Result written = EpubExport::writeBook(preflight.extraction.book, pathEdit->text());
 	if (!written.exported())
+	{
 		ScMessageBox::warning(this, CommonStrings::trWarning, written.detail);
+		return;
+	}
+	doc->setProperty(setupProperty, captureSetup());
+	doc->setProperty(draftProperty, QVariant());
+	// Keep only the latest receipt, without blocking edits or opening a syncing
+	// reader library. Capture the path, never a pointer to the source document.
+	for (auto* previous : findChildren<QDialog*>(QStringLiteral("epubExportResultDialog")))
+		previous->close();
+	auto* result = new EpubExportResultDialog(pathEdit->text(), this);
+	result->setAttribute(Qt::WA_DeleteOnClose);
+	result->show();
 }
 
 bool ScribusMainWindow::getPDFDriver(const QString &filename, const std::vector<int> & pageNumbers,
@@ -8353,6 +9391,180 @@ void ScribusMainWindow::replaceAnchoredImage(int id)
 		inlinePalette->replaceAnchoredImage(id);
 }
 
+PageItem* ScribusMainWindow::releaseSelectedAnchoredObject()
+{
+	if (!HaveDoc || doc->inlineEditMode() || doc->symbolEditMode() || doc->masterPageMode()
+		|| doc->m_Selection->count() != 1)
+		return nullptr;
+	PageItem* selected = doc->m_Selection->itemAt(0);
+	PageItem_TextFrame* story = nullptr;
+	if (doc->appMode == modeEdit && selected->isTextFrame())
+		story = selected->asTextFrame();
+	else if (doc->appMode == modeEditTable && selected->isTable())
+		story = selected->asTable()->activeCell().textFrame();
+	PageItem* source = story ? story->selectedAnchoredObject() : nullptr;
+	if (!source || selected->locked() || story->locked() || source->locked()
+		|| doc->layerLocked(selected->m_layerID) || doc->layerLocked(source->m_layerID))
+		return nullptr;
+	for (PageItem* parent = selected->Parent; parent; parent = parent->Parent)
+		if (parent->locked() || doc->layerLocked(parent->m_layerID))
+			return nullptr;
+	story->layout();
+	const int position = story->itemText.startOfSelection();
+	QTransform painted, frame;
+	if (!story->anchoredObjectTransform(position, painted, &frame))
+		return nullptr;
+	for (double value : {painted.m11(), painted.m12(), painted.m21(), painted.m22(), painted.dx(), painted.dy()})
+		if (!std::isfinite(value))
+			return nullptr;
+	if (!std::isfinite(painted.determinant()))
+		return nullptr;
+	QPainterPath wrapPath;
+	if (source->anchorPosition().hasTextWrap())
+	{
+		const QRegion wrap = story->anchoredObjectInteractionRegion(source,
+			story->resolvedAnchoredObjectRect(source->inlineCharID, position));
+		for (const QRect& rect : wrap)
+			wrapPath.addRect(rect);
+		wrapPath = frame.map(wrapPath);
+	}
+	const FileFormat* writer = LoadSavePlugin::getFormatById(FORMATID_SLA171EXPORT);
+	const FileFormat* reader = LoadSavePlugin::getFormatById(FORMATID_SLA171IMPORT);
+	if (!writer || !reader)
+		return nullptr;
+	Selection selection(doc, false);
+	selection.addItem(source);
+	QByteArray preview;
+	writer->setupTargets(doc, nullptr, this, nullptr, &m_prefsManager.appPrefs.fontPrefs.AvailFonts);
+	const QString xml = writer->saveElements(0, 0, source->width(), source->height(), &selection, preview);
+	if (xml.isEmpty())
+		return nullptr;
+	const int previousCount = doc->Items->count();
+	const auto previousFrames = doc->FrameItems;
+	PageItem* released = nullptr;
+	{
+		// Assemble the complete, independent tree before recording one creation
+		// action. Group children must not acquire separate page ownership on Redo.
+		m_undoManager->setUndoEnabled(false);
+		const auto restoreUndo = qScopeGuard([&] { m_undoManager->setUndoEnabled(true); });
+		bool complete = false;
+		const auto rollback = qScopeGuard([&] {
+			if (complete)
+				return;
+			while (doc->Items->count() > previousCount)
+				delete doc->Items->takeLast();
+			for (int id : doc->FrameItems.keys())
+				if (!previousFrames.contains(id))
+					delete doc->FrameItems.take(id);
+		});
+		reader->setupTargets(doc, nullptr, this, nullptr, &m_prefsManager.appPrefs.fontPrefs.AvailFonts);
+		if (!reader->loadElements(xml, ScPaths::applicationDataDir(), selected->m_layerID, 0, 0, true)
+			|| doc->Items->count() != previousCount + 1)
+			return nullptr;
+		released = doc->Items->last();
+		released->isEmbedded = false;
+		released->inlineCharID = -1;
+		released->setXYPos(0, 0, true);
+		released->setLayer(selected->m_layerID);
+		const double a = painted.m11(), b = painted.m21(), c = painted.m12(), d = painted.m22();
+		const bool rigid = qAbs(a*a + c*c - 1) < 1e-8 && qAbs(b*b + d*d - 1) < 1e-8
+			&& qAbs(a*b + c*d) < 1e-8 && painted.determinant() > 0;
+		if (rigid)
+		{
+			released->setRotation(qRadiansToDegrees(std::atan2(c, a)), true);
+			released->setXYPos(painted.dx(), painted.dy(), true);
+		}
+		else
+		{
+			// A = R(theta) * diag(sx, sy) * R(-phi). An editable group
+			// preserves non-uniform scaling/reflection of strokes and table text,
+			// which changing an image/table's frame dimensions alone cannot do.
+			const double phi = 0.5 * std::atan2(2*(a*b + c*d), a*a + c*c - b*b - d*d);
+			const double ux = a*std::cos(phi) + b*std::sin(phi);
+			const double uy = c*std::cos(phi) + d*std::sin(phi);
+			const double sx = std::hypot(ux, uy);
+			if (sx < 1e-8)
+				return nullptr;
+			const double sy = painted.determinant() / sx;
+			if (qAbs(sy) < 1e-8)
+				return nullptr;
+			const double theta = std::atan2(uy, ux);
+			released->setRotation(-qRadiansToDegrees(phi), true);
+			QList<PageItem*> children { released };
+			released = doc->groupObjectsList(children);
+			if (!released)
+				return nullptr;
+			const double gx = released->xPos(), gy = released->yPos();
+			released->setWidthHeight(released->width()*sx, released->height()*qAbs(sy), true);
+			released->setImageFlippedV(sy < 0);
+			released->setGroupClipping(false);
+			released->setSizeLocked(source->sizeLocked());
+			released->setRotation(qRadiansToDegrees(theta), true);
+			QTransform rotation;
+			rotation.rotate(qRadiansToDegrees(theta));
+			const QPointF offset = rotation.map(QPointF(sx*gx, sy*gy - (sy < 0 ? released->height() : 0)));
+			released->setXYPos(painted.dx() + offset.x(), painted.dy() + offset.y(), true);
+			released->updateClip();
+			released->asGroupFrame()->adjustXYPosition();
+		}
+		released->setLayer(selected->m_layerID);
+		released->setTextFlowMode(PageItem::TextFlowDisabled);
+		if (!wrapPath.isEmpty())
+		{
+			QPainterPath contour = released->getTransform().inverted().map(wrapPath);
+			released->ContourLine.fromQPainterPath(contour, true);
+			released->setTextFlowMode(PageItem::TextFlowUsesContourLine);
+		}
+		released->OwnPage = doc->OnPage(released);
+		// Serialization and the transform assembly use drawing-only setters.
+		// Adopt the final geometry as the baseline while Undo is still disabled;
+		// otherwise the first normal drag/resize/rotate can undo back to the
+		// resource's import coordinates instead of its released page placement.
+		const QList<PageItem*> releasedItems { released };
+		for (PageItemIterator it(releasedItems, PageItemIterator::IterateInGroups | PageItemIterator::IterateInTables);
+			!it.isNull(); ++it)
+			it->checkChanges(true);
+		complete = true;
+	}
+	// Keep the former story's stacking level rather than putting the released
+	// object above unrelated page artwork. Group descendants use their page root.
+	PageItem* pageOwner = selected;
+	while (pageOwner->Parent)
+		pageOwner = pageOwner->Parent;
+	const int ownerIndex = doc->Items->indexOf(pageOwner);
+	if (ownerIndex >= 0)
+	{
+		doc->Items->removeAll(released);
+		doc->Items->insert(ownerIndex + 1, released);
+	}
+	UndoTransaction transaction;
+	if (UndoManager::undoEnabled())
+	{
+		transaction = m_undoManager->beginTransaction();
+		auto* state = new ScItemState<PageItem*>(tr("Release from Text"));
+		state->set("CREATE_ITEM");
+		state->set("CREATE_ITEM_INDEX", doc->Items->indexOf(released));
+		state->setItem(released);
+		m_undoManager->action(doc->Pages->at(qMax(0, released->OwnPage)), state);
+	}
+	// Retain the original resource: other occurrences and deletion Undo refer
+	// to it. Only this replacement character is removed from the shared story.
+	story->HasSel = true;
+	story->deleteSelectedTextFromFrame();
+	if (transaction)
+		transaction.commit(Um::Selection, nullptr, tr("Release from Text"));
+	view->requestMode(modeNormal);
+	view->deselectItems();
+	doc->m_Selection->addItem(released);
+	doc->invalidateAll();
+	doc->changed();
+	doc->changedPagePreview();
+	inlinePalette->updateItemList();
+	released->emitAllToGUI();
+	view->DrawNew();
+	return released;
+}
+
 void ScribusMainWindow::editInlineEnd()
 {
 	view->hideInlinePage();
@@ -8622,6 +9834,10 @@ void ScribusMainWindow::restoreDeletePage(SimpleState *state, bool isUndo)
 		else
 		{
 			addNewPages(wo, where, 1, doc->pageHeight(), doc->pageWidth(), doc->pageOrientation(), doc->pageSize(), true, &tmpl);
+			if (state->contains("EPUB_PAGE_ID"))
+				doc->DocPages.at(pagenr - 1)->setEpubOrderId(state->get("EPUB_PAGE_ID"));
+			if (state->contains("EPUB_STORY_ORDER"))
+				doc->DocPages.at(pagenr - 1)->setEpubStoryOrder(state->get("EPUB_STORY_ORDER"));
 		}
 		UndoObject *tmp =
 			m_undoManager->replaceObject(state->getUInt("DUMMY_ID"), doc->Pages->at(pagenr - 1));
@@ -8689,6 +9905,11 @@ void ScribusMainWindow::restoreAddPage(SimpleState *state, bool isUndo)
 	{
 		for (int i = delFrom - 1; i < delTo; ++i)
 		{
+			if (!savedMasterPageMode)
+			{
+				state->set(QString("EpubPageId%1").arg(i), doc->Pages->at(i)->epubOrderId());
+				state->set(QString("EpubStoryOrder%1").arg(i), doc->Pages->at(i)->epubStoryOrder());
+			}
 			auto *duo = new DummyUndoObject();
 			ulong did = duo->getUId();
 			m_undoManager->replaceObject(doc->Pages->at(i)->getUId(), duo);
@@ -8712,6 +9933,12 @@ void ScribusMainWindow::restoreAddPage(SimpleState *state, bool isUndo)
 		}
 		for (int i = delFrom - 1; i < delTo; ++i)
 		{
+			const auto key = QString("EpubPageId%1").arg(i);
+			if (!savedMasterPageMode && state->contains(key))
+				doc->DocPages.at(i)->setEpubOrderId(state->get(key));
+			const auto storyKey = QString("EpubStoryOrder%1").arg(i);
+			if (!savedMasterPageMode && state->contains(storyKey))
+				doc->DocPages.at(i)->setEpubStoryOrder(state->get(storyKey));
 			UndoObject *tmp = m_undoManager->replaceObject(state->getUInt(QString("Page%1").arg(i)), doc->Pages->at(i));
 			delete tmp;
 		}
@@ -9042,6 +10269,16 @@ QString ScribusMainWindow::fileCollect(bool compress, bool withFonts, const bool
 	return newFileName;
 }
 
+void ScribusMainWindow::showPreflightReport()
+{
+	if (!HaveDoc || !doc || !docCheckerPalette)
+		return;
+	scrActions["toolsPreflightVerifier"]->setChecked(true);
+	docCheckerPalette->show();
+	docCheckerPalette->raise();
+	docCheckerPalette->activateWindow();
+}
+
 void ScribusMainWindow::docCheckToggle(bool visible)
 {
 	if (!visible)
@@ -9065,8 +10302,7 @@ void ScribusMainWindow::docCheckToggle(bool visible)
 	{
 		if (HaveDoc)
 		{
-			scanDocument();
-			docCheckerPalette->buildErrorList(doc);
+			docCheckerPalette->refreshChecks();
 		}
 	}
 }
@@ -9393,7 +10629,7 @@ void ScribusMainWindow::statusBarLanguageChange()
 	mainWindowXPosDataLabel->setText("         ");
 	mainWindowYPosDataLabel->setText("         ");
 	m_mainWindowStatusLabel->setText( tr("Ready"));
-	statusPreflightButton->setToolTip(tr("Open the Preflight Verifier"));
+	statusPreflightButton->setToolTip(tr("Click or double-click to inspect preflight issues by page and object."));
 	statusSaveButton->setToolTip(tr("Save the current document"));
 	backgroundTaskLabel->setText(tr("Tasks"));
 	mainWindowProgressBar->setToolTip(tr("Background task progress"));
@@ -9633,15 +10869,20 @@ void ScribusMainWindow::slotInsertFrame()
 		return;
 
 	view->requestMode(modeNormal);
-	if (doc->m_Selection->isNotEmpty())
-		view->deselectItems(false);
 
 	InsertAFrame dia(this, doc);
 	if (dia.exec())
 	{
+		if (doc->m_Selection->isNotEmpty())
+			view->deselectItems(false);
 		InsertAFrameData iafData;
 		dia.getNewFrameProperties(iafData);
-		doc->itemAddUserFrame(iafData);
+		const int previousCount = doc->Items->count();
+		const int inserted = doc->itemAddUserFrame(iafData);
+		// A single new frame should immediately expose its inspector/editing
+		// commands. Leave the existing bulk-insertion selection policy intact.
+		if (doc->Items->count() == previousCount + 1 && inserted >= 0 && inserted < doc->Items->count())
+			view->selectItem(doc->Items->at(inserted));
 	}
 }
 

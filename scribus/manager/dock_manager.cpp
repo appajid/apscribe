@@ -55,6 +55,17 @@ to the COPYING file provided with the program.
 DockManager::DockManager(QWidget *parent)
 	: CDockManager(parent)
 {
+	// ADS defaults title-bar buttons to NoFocus. Keep the full panel list
+	// reachable by keyboard even when narrow tabs have abbreviated titles.
+	// Apply to new areas too (floating, moved and restored workspace stacks).
+	connect(this, &CDockManager::dockAreaCreated, this, [](CDockAreaWidget* area) {
+		if (auto* panels = area->titleBarButton(TitleBarButtonTabsMenu))
+		{
+			panels->setFocusPolicy(Qt::StrongFocus);
+			panels->setAccessibleName(tr("Show All Panels"));
+			panels->setAccessibleDescription(tr("Choose a panel in this group using its full name."));
+		}
+	});
 	dockCenter = new DockCentralWidget();
 	auto *areaCenter = CDockManager::setCentralWidget(dockCenter);
 	areaCenter->setAllowedAreas(LeftDockWidgetArea | RightDockWidgetArea);
@@ -205,8 +216,19 @@ bool DockManager::resetWorkspaceToDefault()
 
 CDockAreaWidget *DockManager::addDockFromPlugin(CDockWidget *dock, bool closed)
 {
-	CDockAreaWidget *a = addDockWidget(RightDockWidgetArea, dock, dockCenter->dockAreaWidget());
+	// Plugin utilities share the inspector stack, rather than opening a
+	// second narrow column beside the canvas.
+	dock->setProperty("workspacePluginDock", true);
+	// Startup plugins register before setupDocks()/initWorkspaces().
+	auto* a = propertiesPalette ? propertiesPalette->dockAreaWidget() : nullptr;
+	auto* previous = a ? a->currentDockWidget() : nullptr;
+	if (a)
+		addDockWidgetTabToArea(dock, a);
+	else
+		a = addDockWidget(RightDockWidgetArea, dock, dockCenter->dockAreaWidget());
 	dock->toggleView(!closed);	
+	if (closed && previous)
+		a->setCurrentDockWidget(previous);
 	updateIcon(dock);
 	configureDock(dock);
 	return a;
@@ -314,6 +336,18 @@ void DockManager::createDefaultWorkspace()
 	addDockWidgetTabToArea(scrapbookPalette, areaRight);
 	addDockWidgetTabToArea(bookPalette, areaRight);
 	addDockWidgetTabToArea(symbolPalette, areaRight);
+
+	// Rehome utilities registered before the standard inspector existed.
+	// Preserve their requested open/closed state in the Default perspective.
+	const auto registeredDocks = dockWidgetsMap();
+	for (auto* dock : registeredDocks)
+	{
+		if (!dock->property("workspacePluginDock").toBool())
+			continue;
+		const bool closed = dock->isClosed();
+		addDockWidgetTabToArea(dock, areaRight);
+		dock->toggleView(!closed);
+	}
 
 	const int workspaceWidth = qMax(areaCenter->width(), 900);
 	const int toolboxWidth = 64;

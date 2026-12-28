@@ -4,7 +4,7 @@
 #  Run ON THE WINDOWS MACHINE that holds the MSVC build of Scribus. Builds a
 #  self-contained, copy-and-run application tree into win32\deploy\dist:
 #
-#      Apscribe-2.0.0-win64\
+#      Apscribe-2.0.1-win64\
 #          Apscribe.exe
 #          *.dll                        (Qt6 + 3rd-party runtime DLLs)
 #          qtplugins\                   (Qt platform/plugin DLLs, windeployqt)
@@ -133,7 +133,7 @@ if (-not $Version) {
     $vm = [regex]::Match([string]$vc, 'SCRIBUS_FULL_VERSION_STRING\s+"([^"]+)"')
     if ($vm.Success) { $Version = $vm.Groups[1].Value }
 }
-if (-not $Version) { $Version = '2.0.0' }
+if (-not $Version) { $Version = '2.0.1' }
 
 $AppDir = Join-Path $DistDir "Apscribe-$Version-win64"
 

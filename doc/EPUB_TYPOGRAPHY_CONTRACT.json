@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "updatedOn": "2026-12-03",
+  "status": "verified-finite-contract",
+  "scope": "Finite R06 typography and semantic reflow contract; not universal print replication or whole Phase 7 certification.",
+  "initials": {
+    "content": "Native drop caps retain complete selectable Unicode. Export uses one bounded opening grapheme, including combining marks and joiner controls; joining Arabic uses its complete opening word in one shaping box. Text is neither duplicated nor converted to an image.",
+    "appearance": "Supported inherited/named effect font face, resolved colour/shade, tracking and automatic decorations, paragraph font base, spacing and shading. Enlarged size is on the floated outer unit, not an in-flow character wrapper. The remaining body retains its own font/style.",
+    "language": "Explicit initial/effect language is retained; only an unspecified effect-language chain falls back to authored paragraph language, in both appearance modes. An explicitly empty character-language override is not replaced. No language is guessed from the script.",
+    "hanging": "Positive leading margins are bounded to 10000pt. Export-local unhinted OpenType metrics, unit bidi direction and grapheme tracking provide an optical advance, clamped to that available margin. No shared native font scale, source text or style is changed.",
+    "limits": "Opening units are bounded to 256 UTF-16 units. Incompatible semantics, unresolved authored languages or painted-frame boundaries inside a unit require a consistent authored unit or appearance opt-out. Unsupported scaling, baseline shifts, custom decoration metrics and other unmapped effects are reported; they are not flattened."
+  },
+  "lists": {
+    "content": "Local decimal, Roman and A-Z numbering, starts/restarts and native hierarchical labels through eight levels; single Unicode punctuation/symbol bullets. Labels, body text and promoted images/tables/groups remain semantic content.",
+    "appearance": "Marker face, size, RGB colour, tracking, default decorations, superscript/subscript and language remain separate from body typography. Safe authored prefixes/suffixes retain current native generated labels. Missing, placeholder or mismatched label caches fail preflight rather than invent labels.",
+    "hanging": "A bounded CSS Grid marker/body column prevents absolute labels escaping narrow pages. Readers without Grid retain text/labels but may stack them; exact print marker placement is not promised.",
+    "limits": "Global/non-local counter semantics, unsupported formats, private/font-encoded bullets, malformed metadata and unmapped effects require separate author mapping. This contract does not claim every native numbering scheme."
+  },
+  "tabs": {
+    "content": "Tabs remain actual Unicode tab whitespace in body/group/cell/note text. Source tab stop/leader definitions survive native save/reopen unchanged.",
+    "preflight": "Located warnings identify the story paragraph/character, note position or owning table/cell. Print tab stops, leaders and alignment are not reproduced or silently advertised as preserved.",
+    "authorWorkflow": [
+      "For aligned data, use Insert > Table (the native Table tool), draw the table and choose rows/columns.",
+      "Put one logical value in each cell; author header rows and, where needed, EPUB row-header columns.",
+      "Review semantic table order and preflight before export. Existing R03 table editing, header metadata and save/reopen checks cover this authoring path.",
+      "For prose whitespace, retain tabs with the warning, or deliberately replace them in the source. Export never guesses columns or rewrites user text."
+    ]
+  },
+  "shared": {
+    "colour": "Resolved native text/marker RGB is converted from the selected valid document working-RGB profile to sRGB when colour management is active. Print/spot/HDR equivalence and every profile/font combination are not certified.",
+    "safety": "Native source/SLA style, text, anchor and dirty state are preserved by export. Derived unit/run normalization is export-local and skipped for books without explicit initials. Invalid output is blocked and existing archives are never overwritten.",
+    "qualification": "Named reader samples, structural/package checks and native tests are evidence for the stated cases only. Previous Books blank-view/assistive-technology failures, unperformed speech checks, broad reader/font settings and native Windows/Linux sign-off remain separate."
+  }
+}

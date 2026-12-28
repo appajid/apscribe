@@ -396,7 +396,9 @@ void CommonStrings::languageChange()
 	CommonStrings::DefaultObjectStyle        = "Default Object Style";
 	CommonStrings::DefaultTableStyle         = "Default Table Style";
 	CommonStrings::DefaultCellStyle          = "Default Cell Style";
-	CommonStrings::trDefaultParagraphStyle   = tr("Default Paragraph Style");
+	// Keep the stored style ID unchanged for SLA/script compatibility. The
+	// qualifier distinguishes the built-in base from imported styles named Body.
+	CommonStrings::trDefaultParagraphStyle   = tr("Body Paragraph (Default)");
 	CommonStrings::trDefaultCharacterStyle   = tr("Default Character Style");
 	CommonStrings::trDefaultLineStyle        = tr("Default Line Style");
 	CommonStrings::trDefaultObjectStyle      = tr("Default Object Style");

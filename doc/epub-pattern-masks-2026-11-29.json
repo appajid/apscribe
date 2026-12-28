@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "applicationVersion": "2.0.1",
+  "scope": "Selected frame crops with bounded native raster pattern alpha/luminance/inverted masks; native preview-offset repair. Not vector-pattern re-rendering, print-profile proofing or full P7-R05 completion.",
+  "status": "bounded-native-pattern-mask-slice-verified",
+  "implementation": [
+    "Validate native cached tile presence,32bit format,finite positive logical dimensions,8192px/side and16million pixels,finite bounded scale/offset/rotation/skew and a nonsingular transform before copying/painting.",
+    "Copy only tile pixels/dimensions to an export-owned ScPattern with painter-bounded lifetime; never clone/paint source pattern member items or alter document previews.",
+    "Use native alpha/luminance/inversion/mirror/transform kernels and full-resolution image-scale compensation. Frame crop must be selected; turning it off preserves exact original source PNG bytes.",
+    "Located image-pattern-mask warning explains cached tile resolution, vector members not being re-rendered, native alpha/luminance policy and absent print-profile proofing. Applies to ordinary, anchored and grouped images.",
+    "Fix native image-frame preview compensation: downsampled image caches already corrected pattern scale, but not offset. Divide the temporary drawing offset by lowResScale; authored metadata and full-resolution/print values remain unchanged."
+  ],
+  "motivation": {
+    "diagnostic": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/native-diagnostic.log",
+    "observed": "Native source fixture is16x12, preview12x9 withlowResScale1.33333. Fractional/skew mask offsets differed5alpha levels in initial independent comparison; preview-only offset compensation plus native full-resolution scale compensation fixes it.",
+    "failureRecord": "Initial32-context run had8fractional/skew failures. All60 checks passed after correction. Expanding to standalone images exposed fixture positions outside actual page origins; corrected fixture coordinates and explicit OwnPage assertions retain full exact-reopen-output acceptance, not a source reading-order change.",
+    "tolerances": "Exact alpha and existing <=1black/white composited-channel bound retained; no tolerance relaxation."
+  },
+  "tests": {
+    "focusedNative": {
+      "passed": 108,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 14278,
+      "log": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/native-rgba.log",
+      "coverage": "96positive contexts:72RGB and24semitransparent RGBA, spanning4mask modes,6transforms andordinary/anchored/grouped placement.10malformed negatives and2lifecycle. Initial/reopen ×appearanceoff/on=384expanded packages. Preview/full-resolution native drawing, exact alpha and <=1black/white compositing pass; source alpha128 caps output alpha at128."
+    },
+    "existingNativeRegression": {
+      "passed": 50,
+      "failed": 0,
+      "milliseconds": 3575,
+      "log": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/native-existing-regression.log",
+      "coverage": "Existing gradient-mask,crop-transform andhatch persistence tests on identical product code; no retained artifact changes."
+    },
+    "sourceIntegrity": "Image cache/path,source SAX,pattern pixels,authored transform,document modified state,no-overwrite and retained-source SLA checked. Native raster-source/full-resolution override is test-only and restored before export. Crop-off controls retain exact original PNG bytes.",
+    "packages": {
+      "checkedByEPUBCheck": 384,
+      "originalRGBPackages": 288,
+      "additionalRGBAPackages": 96,
+      "expandedOutputFiles": 384,
+      "nativeContexts": 96,
+      "exactNormalizedCompleteReopenPairs": 192,
+      "unchangedNormalizedRGBPayloadSets": 288,
+      "unchangedEarlierImagePayloadSets": 192,
+      "findings": 0,
+      "validator": "EPUBCheck5.4.0",
+      "manifest": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/validation-rgba.json",
+      "originalManifest": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/validation.json",
+      "normalization": "Only valid UTC dcterms:modified timestamps omitted for complete archive/OPF graph comparisons; all other payload bytes retained. Original288RGB output already had144exact raw XHTML/CSS/image reopenpairs."
+    },
+    "fullMac": {
+      "passed": 135,
+      "failed": 0,
+      "seconds": 565.4,
+      "log": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/full-mac.log",
+      "workspaceEpubPassedSeconds": 102.61,
+      "fixtureExpansion": "Full135 ran before adding24RGBA data rows, on identical product source. The final expanded108-case fixture separately passes after rebuilding. No production source changed after the full run began.",
+      "testSourceSnapshot": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/full-regression-testWorkspaceVerification.cpp",
+      "testSourceSha256": "edf3237736a929eac460746a46d9b3b6bd6424732e366e8f6ae0639a2ee46228"
+    },
+    "portableOnMac": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 1.27,
+      "log": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/portable.log"
+    },
+    "review": "Five incremental source/test files reviewed; scoped git diff --no-index --check yields no whitespace diagnostics. Existing GPL/copyright notices and unrelated dirty tree preserved.",
+    "existingWarnings": "Homebrew deployment targets,font/OpenType/offscreen and sandbox-denied legacy charpalette writes remain; no permission/font/dependency change.",
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocuments": "JSON/HTML/Markdown consistent after regeneration;10/10 checklist tests pass"
+    }
+  },
+  "reader": {
+    "name": "Official temporary Thorium3.5.1 ARM64",
+    "samples": [
+      {
+        "file": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/proofs-verified/mask3-transform2-scope0-pass1-css1.epub",
+        "sha256": "ae7e3db24ab93d69dbb0a7f23ec9f957cc246ea1a8dcab85f24fbca7d35eb542",
+        "observed": "Fractional/skewed alpha mask resolves between Before and After across pages; exact 'After' selection."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/proofs-verified/mask7-transform4-scope1-pass1-css1.epub",
+        "sha256": "8ca64774e61228ef5704ba6cd8880edefe85e7ccfa7c733509e196a233d5e19d",
+        "observed": "Nonuniform-scale inverted-luminance mask resolves with group tail andAfter onnextpage. Double-click selects exact 'group'. A longer drag selected only 'Selectable m', so whole-tail selection is not claimed."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/proofs-verified/mask8-transform3-scope2-pass1-css1.epub",
+        "sha256": "fa68938f704c5507e6d27f3b1f4776592b4b82cecd54f89c0cd73250b079ff00",
+        "observed": "Independent inverted-alpha portrait rotation resolves in a fitted full image onpage2,then natural-order Before After onpage3."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/proofs-verified/mask6-transform5-scope2-pass1-css0.epub",
+        "sha256": "77a957cd382616067ac4f9270d813d88cc58ec0f7d07d60c22a958c6aea9bb4a",
+        "observed": "Distinct-ID text-appearance opt-out keeps selected luminance mask with image-content rotation; reader-default serif continuation remains onnextpage."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v/rgba-recheck/proofs-verified/mask3-transform2-scope0-alpha-pass1-css1.epub",
+        "sha256": "5c39d19f123b253934bb8605de8b72572eb7c0fb9da7eed4c9a5085e799a6c2f",
+        "observed": "Semitransparent source + fractional/skewed alpha mask visibly resolves as the lighter combined image; Before/After flow retained and exact 'After' selection verified. Pixel fidelity is established by native checks, not this enlarged tiny-image view."
+      }
+    ],
+    "limits": "Tiny synthetic8x6/11x8/6x8resources deliberately enlarged to75%; visible interpolation is not a high-resolution quality/print-colour claim. No Books/speech/AT/native Windows/Linux approval inferred.",
+    "preferences": "DEFAULTfont/100%/paginated/neutral unchanged; no VoiceOver/TTS/settings/clipboard/annotations/external links. Returned to bookshelf."
+  },
+  "sourceSha256": {
+    "scribus/epubdocument.cpp": "ad835a09658a5c0b4a8c91d3f20dec94984a1228a4da3387f1360ca874dadbd5",
+    "scribus/pageitem_imageframe.cpp": "df6b805c464a1d9c0c83f2c169ce2c9a5ecfab81efcfae7ac7632546c2c4cb52",
+    "scribus/tests/testWorkspaceVerification.cpp": "a518b903ae4b6a2c646b6f7cbd514a3b70cf1d4e081357b89284ead09c6d1ce7",
+    "scribus/tests/testWorkspaceVerification.h": "8571d55ba22b6ef680c015d55e88491cd57dd5735ef95ef5b8997431763ed370",
+    "scribus/tests/CMakeLists.txt": "b1661cbbacd059a21b846ad3d833a4ab555826906ce6694f472c97b8b468cabc"
+  },
+  "qaRoot": "/private/tmp/apscribe-epub-pattern-masks-2026-11-29-VTug0v",
+  "localOnly": true,
+  "noChangesTo": [
+    "GitHub/CI/releases/commits",
+    "version/dependencies/fonts/security permissions",
+    "main installed app/user documents",
+    "VoiceOver/TTS/reader preferences/clipboard"
+  ],
+  "remaining": "All six P7-R01–R06, first-initial boundary and wider profile/compositing/format/typography/reader/platform gates remain partial. Native cached raster pattern support is not source-resolution vector pattern re-rendering or colour proofing.",
+  "suggestedCommit": "fix(epub): preserve bounded pattern masks and preview offsets",
+  "checklist": {
+    "evidence": "E58",
+    "completedSlice": "RFL-36",
+    "implementationSlices": "35/36",
+    "phase": "19/44",
+    "Books": "7/10",
+    "allSixReflowableParents": "partial",
+    "RFL23": "partial"
+  },
+  "PSDReadOnlyReview": {
+    "implemented": false,
+    "sources": [
+      "scribus/imagedataloaders/scimgdataloader_psd.cpp",
+      "scribus/scimage.cpp"
+    ],
+    "finding": "Native code has RGB/CMYK/gray/duotone, layers and embedded-profile handling. EPUB source conversion still needs explicit export bounds, layer-selection and output-profile tests; display preview caches are not full-resolution source assets. No PSD conversion was enabled in this step."
+  }
+}

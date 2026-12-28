@@ -40,6 +40,7 @@ for which a new license (GPL+exception) is in place.
 #include "selection.h"
 #include "undomanager.h"
 #include "undostate.h"
+#include <QUuid>
 
 #include "ui/guidemanager.h"
 #include "ui/nodeeditpalette.h"
@@ -58,6 +59,14 @@ ScPage::ScPage(const double x, const double y, const double b, const double h) :
 	m_initialHeight(h)
 {
 	guides.setPage(this);
+	m_epubOrderId=QUuid::createUuid().toString(QUuid::WithoutBraces);
+}
+
+bool ScPage::setEpubOrderId(const QString& id)
+{
+	if(id.size()!=36)return false;const QUuid uuid(id);
+	if(uuid.isNull()||uuid.toString(QUuid::WithoutBraces)!=id)return false;
+	m_epubOrderId=id;return true;
 }
 
 ScPage::~ScPage()
@@ -146,7 +155,14 @@ void ScPage::restore(UndoState* state, bool isUndo)
 	auto* ss = dynamic_cast<SimpleState*>(state);
 	if (!ss)
 		return;
-	if (ss->contains("ADD_V"))
+	if (ss->contains("EPUB_STORY_ORDER"))
+	{
+		auto* order = dynamic_cast<ScOldNewState<QString>*>(state);
+		if (!order) return;
+		setEpubStoryOrder(isUndo ? order->getOldState() : order->getNewState());
+		m_Doc->changed();
+	}
+	else if (ss->contains("ADD_V"))
 	{
 		double position = ss->getDouble("ADD_V");
 		if (isUndo)
@@ -383,7 +399,11 @@ void ScPage::restorePageItemCreation(ScItemState<PageItem*> *state, bool isUndo)
 	{
 		if ((stateCode == 0) || (stateCode == 1))
 			m_Doc->view()->deselectItems(true);
-		m_Doc->Items->append(ite);
+		// Release from Text records a specific stacking position. Other creation
+		// actions retain their existing append-on-Redo behaviour.
+		const int index = state->contains("CREATE_ITEM_INDEX")
+			? qBound(0, state->getInt("CREATE_ITEM_INDEX"), m_Doc->Items->count()) : m_Doc->Items->count();
+		m_Doc->Items->insert(index, ite);
 		ite->OwnPage = m_Doc->OnPage(ite);
 	}
 	if ((stateCode == 0) || (stateCode == 2))

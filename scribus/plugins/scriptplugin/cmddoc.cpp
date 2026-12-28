@@ -96,6 +96,14 @@ PyObject* recordsToPython(const DataMergeSource& source, qsizetype limit)
 }
 }
 
+PyObject* scribus_updatedocument(PyObject*, PyObject*)
+{
+	if (!checkHaveDocument())
+		return nullptr;
+	ScCore->primaryMainWindow()->updateDocument();
+	Py_RETURN_NONE;
+}
+
 PyObject *scribus_newdocument(PyObject* /* self */, PyObject* args)
 {
 	double topMargin, bottomMargin, leftMargin, rightMargin;
@@ -847,6 +855,7 @@ void cmddocdocwarnings()
 {
 	QStringList s;
 	s << scribus_applymasterpage__doc__
+	  << scribus_updatedocument__doc__
 	  << scribus_closedoc__doc__
 	  << scribus_closemasterpage__doc__
 	  << scribus_createmasterpage__doc__

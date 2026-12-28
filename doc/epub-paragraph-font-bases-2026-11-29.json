@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "applicationVersion": "2.0.1",
+  "scope": "Authored paragraph font-size bases for relative leading and first-letter initials, only when Preserve supported text appearance is enabled. Does not fix or certify first-initial AX/copy/speech behavior.",
+  "motivation": {
+    "observed": "Original exported heading carried its authored 12pt font size only on child character spans, not h1. A font-size-only diagnostic control visibly corrected the initial scale while the selection-summary disagreement remained.",
+    "diagnostic": "doc/epub-initial-selection-controls-2026-11-29.json",
+    "rejected": "Isolated-letter and whole-word wrappers did not fix selection; the isolated-letter span also removed O from the exposed heading. Neither wrapper shipped."
+  },
+  "implementation": [
+    "Append bounded 0.1–1000pt font-base fields to Block, TableParagraph and NoteParagraph; zero means reader default. Keep aggregate field order compatible.",
+    "Carry native paragraph-style font bases through ordinary/heading/linked/grouped text, semantic table cells, live notes and split text fragments. Clear font fields on promoted image/table blocks.",
+    "Write the authored base on the actual p/h1–h6/li element; retain independently styled inline runs. Appearance opt-out exports zero/no font-size base.",
+    "Validate bounds, ownership/count, non-text fields and appearance opt-out; preserve source text/styles/geometry/note state and existing-output protection."
+  ],
+  "tests": {
+    "neutral": {
+      "passed": 163,
+      "failed": 0,
+      "log": "font-base-neutral.log"
+    },
+    "writer": {
+      "passed": 69,
+      "failed": 0,
+      "log": "font-base-writer-final.log"
+    },
+    "native": {
+      "passed": 58,
+      "failed": 0,
+      "milliseconds": 7327,
+      "contexts": "24 paragraph cases (body,heading,cell,anchored group ×8/12/24pt ×cap off/on) and32 grouped-note cases, plus2 lifecycle. Initial/reopen ×appearance off/on.",
+      "log": "font-base-native-final.log"
+    },
+    "portableOnMac": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 0.39,
+      "log": "font-base-portable.log"
+    },
+    "negativeCoverage": "Non-finite/out-of-range font bases; mismatched paragraph vector, follower-owned data, non-text base field, forbidden appearance opt-out; no overwrite. Existing rich text/links/notes/list/drop-cap regressions retained.",
+    "sourceSafety": "SLA reopening retains paragraph font size; native SAX/geometry/styles/note cache/labels/modified state checked. No user documents used. Sandbox-denied existing charpalette write warnings recorded, not permission-escalated.",
+    "packages": {
+      "epubs": 225,
+      "findings": 0,
+      "nativeFontContexts": 24,
+      "noteContexts": 32,
+      "exactReopenPairs": 112,
+      "validator": "EPUBCheck5.4.0",
+      "manifest": "validation-font-base.json",
+      "audit": "Actual parent element bases/caps/leading, appearance opt-out, all XHTML well formed, first physical uncompressed mimetype; byte-identical complete XHTML sets for112initial/reopened pairs."
+    },
+    "fullMac": {
+      "passed": 132,
+      "failed": 0,
+      "seconds": 648.54,
+      "log": "font-base-full-mac.log",
+      "configuration": "Full run used the original90s workspace timeout. Product code/test assertions unchanged by subsequent CTest-only headroom increase."
+    },
+    "timeoutHeadroom": {
+      "passed": 3,
+      "failed": 0,
+      "seconds": 70.42,
+      "log": "font-base-headroom-regression.log",
+      "coverage": "Fixture install, all24font-base rows and fullEPUB workspace; workspace65.23s. Bounded180s timeout configured; no assertion removed."
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocuments": "consistent",
+      "log": "font-base-checklist-final.log"
+    },
+    "proofHashAudit": "All225 validated proof hashes match retained current packages."
+  },
+  "reader": {
+    "name": "Temporary official Thorium3.5.1 ARM64",
+    "samples": [
+      {
+        "file": "proofs-font-base-final/context1-size12-cap1-pass1-css1.epub",
+        "observed": "Visible 12pt heading with its initial using the paragraph font base; full heading remains exposed. Double-click highlight shows selectable but AX says ' selectabl', so no exact selection/copy approval.",
+        "sha256": "7611014574d05542fd7819e8abdac951550e3dbe5c2cbbaa97366ebc42497f18"
+      },
+      {
+        "file": "proofs-font-base-final/context3-size24-cap1-pass1-css1.epub",
+        "observed": "Before,24pt grouped text and scaled initial,normal tail,After remain visibly ordered without overlap.",
+        "sha256": "587b7f15985e5bf3ba4482d50acf37c03e952eea2023b20ddf80f54863b0abaa"
+      },
+      {
+        "file": "proofs-font-base-final/context2-size8-cap1-pass1-css1.epub",
+        "observed": "Before,semantic table with8pt cell text/initial,After visible; AX retains table/row/cell structure, not speech certification.",
+        "sha256": "ecd6e85d120a3cd3c9336f05779a8bb817b731c5dc97a5e052aef88888d07274"
+      }
+    ],
+    "excludedAttempt": "Importing the appearance-off group proof reused the already-open title/identifier and displayed the previous appearance-on book. This attempt is not counted as opt-out reader acceptance; opt-out is independently checked in all native/DOM proofs.",
+    "preferences": "DEFAULT font,100% size,paginated andneutral theme unchanged. No VoiceOver/TTS/clipboard/annotations/external links/settings. Reader returned to bookshelf."
+  },
+  "review": {
+    "baseline": "font-base-baseline",
+    "scopedFiles": [
+      "scribus/epubexport.h",
+      "scribus/epubexport.cpp",
+      "scribus/epubreadingorder.h",
+      "scribus/epubreadingorder.cpp",
+      "scribus/epubdocument.cpp",
+      "scribus/tests/epubexporttests.cpp",
+      "scribus/tests/epubreadingordertests.cpp",
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/testWorkspaceVerification.h",
+      "scribus/tests/CMakeLists.txt"
+    ],
+    "whitespace": "Scoped git diff --no-index --check produced no diagnostics for all10 touched source/test files; exit1 denotes differences. Existing unrelated dirty tree preserved. Final timeout-only change rechecked without diagnostics."
+  },
+  "status": "bounded-font-base-fix-verified",
+  "phaseStatus": "P7-R01–R06 remain partial; RFL23 remains partial. This is a bounded font-base fix, not all print typography, all reader/AT/platform acceptance or phase completion.",
+  "qaRoot": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm",
+  "localOnly": true,
+  "noChangesTo": [
+    "GitHub/CI/releases/commits",
+    "application version",
+    "dependencies/fonts/security permissions",
+    "main installed app",
+    "user documents",
+    "VoiceOver/TTS/reader preferences/clipboard"
+  ],
+  "sourceSha256": {
+    "scribus/epubexport.h": "c0c8ecd47e4fbb9dcad731508ef554e07378155b549d389782f18f0965e56a4d",
+    "scribus/epubexport.cpp": "995cfcdf2044d78939986616ce2c0170750473b65bc45317ffd8c21a5fd38c79",
+    "scribus/epubreadingorder.h": "9623ac10bf0dce031c1130f7336e0868589be5829ea3801081c718f45f672728",
+    "scribus/epubreadingorder.cpp": "5cec02abbd2cf076c98768d98760f2d99be48962a1a24ae54c220c42e67450bd",
+    "scribus/epubdocument.cpp": "8fd9d232bc1a13cc2a1701429bac44e943e3ee84bfdfb18b7e3e4e4f8c5ff751",
+    "scribus/tests/epubexporttests.cpp": "ecef681cde3c67baf9c1b592eb605bb331a448c0455fe4ca86937a7602b88db8",
+    "scribus/tests/epubreadingordertests.cpp": "0cf3ede373391b947951e647099e8fea5e4439123db7e3eb645bdb6df7cf5af2",
+    "scribus/tests/testWorkspaceVerification.cpp": "1c018e30ba3cd53f526f8796561da5d32db109db1afb0c8806c7b1388d174885",
+    "scribus/tests/testWorkspaceVerification.h": "bf90d03378f03b3e46d3b318c1066456217d5cac3ef0eb4792c8171fb6b51244",
+    "scribus/tests/CMakeLists.txt": "cd4ac6887bcd808ffac79ef9a15c68b691f6d3d6710bf3f968d3ae2f0422d4ce"
+  },
+  "checklist": {
+    "evidence": "E54",
+    "completedSlice": "RFL-32",
+    "implementationSlices": "31/32",
+    "phase": "19/44",
+    "Books": "7/10",
+    "allSixReflowableParentGates": "partial",
+    "RFL23": "partial"
+  },
+  "suggestedCommit": "fix(epub): preserve authored paragraph font bases for relative typography"
+}

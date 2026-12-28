@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "scope": "Reflowable EPUB image-source contract for P7-R04; not a claim of universal image/profile or print-proof support.",
+  "sourcePolicy": [
+    "Read linked/embedded source bytes afresh; never substitute the editor preview or select the first page/layer silently.",
+    "PNG/JPEG without explicit frame crop retain original bytes/profile; raster conversion uses export-local sRGB PNG. EXIF orientation is applied before explicit JPEG crop coordinates.",
+    "Frame crop is an explicit saved option; otherwise print offsets/scale/rotation/effects/masks are not applied. Source frames, profiles, caches, anchors and native documents are unchanged.",
+    "Text and tables remain semantic/selectable; static vector conversion is limited to non-text artwork."
+  ],
+  "formats": [
+    {
+      "format": "PNG/JPEG",
+      "support": "Content-sniffed source bytes; linked/embedded and explicit rectangular crop. Original bytes retained without crop.",
+      "limits": "128 MiB compressed input, 32768 pixels per side and 64 million decoded pixels; explicit crop/effects use tighter output limits."
+    },
+    {
+      "format": "BMP, static GIF, static WebP, single-directory TIFF",
+      "support": "Decode original source to sRGB PNG, preserving supported alpha/ICC policy.",
+      "limits": "Installed decoder must actually read the file. Animation/indeterminate frame counts, multi-directory TIFF and custom layer selections require an explicit flattened copy; no first-frame/page guess."
+    },
+    {
+      "format": "PSD version 1, flattened",
+      "support": "8-bit RGB/indexed/Gray/Lab/CMYK; 16-bit RGB/Gray/Lab/CMYK; finite SDR 32-bit RGB/Gray. All supported combinations accept raw, PackBits RLE, ZIP and ZIP prediction with exact plane/row lengths.",
+      "limits": "128 MiB input; 30000 pixels per side; 16 million pixels at 8-bit, 4 million at higher depths; no nonempty layer/mask data (except empty eight-byte section), PSB, extra alpha/spot/multichannel channels, duotone, bitmap, custom layer selection or 32-bit CMYK/Lab. Prepare a flattened colour-managed PNG copy."
+    },
+    {
+      "format": "Static SVG source artwork",
+      "support": "Bundled QtSvg renderer, not optional QImageReader SVG delegate. Validated paths, basic shapes, transforms, groups and local linear/radial gradients render afresh to sRGB PNG.",
+      "limits": "4 MiB XML; 4096 elements; 64 nesting; 512 KiB geometry; 32000 numeric tokens; 2048 weighted path segments. Intrinsic and sampled grids <=8192 pixels per side/16 million pixels. Sharp sampling targets a 2048-pixel longest source/crop extent with bounded integer scale, preserves natural CSS display width separately and respects an authored percentage width. No visible text, image/use references, scripts, external resources, DTD/entities/processing instructions, stylesheets, filters, masks, patterns or animation. Unsupported inputs get actionable preflight; prepare a self-contained supported SVG or colour-managed PNG copy."
+    },
+    {
+      "format": "PDF/EPS/PSB, multipage and other unavailable delegates",
+      "support": "Not silently accepted by this reflowable image source path.",
+      "limits": "Prepare a source-preserving, deliberately selected page/artwork copy in a supported format. The explicit native non-text artwork converter is a separate R02 workflow, not a license to flatten story text."
+    }
+  ],
+  "colourPolicy": {
+    "rgb": "Valid supported embedded RGB ICC converted in local Qt colour context when conversion is required; no invalid-profile relabelling. Untagged 8/16-bit RGB/indexed assumes encoded sRGB; untagged 32-bit assumes linear sRGB. Indexed transparency is retained.",
+    "gray": "Untagged 8/16-bit expands to neutral encoded sRGB; untagged 32-bit to linear sRGB. Embedded Gray profile conversion consumes original precision in LittleCMS. Tagged 32-bit requires explicit identity kTRC, XYZ PCS and input/display/output class; no nonlinear/HDR/LUT-float guessing.",
+    "cmyk": "Matching embedded v2/v4 CMYK ICC required (up to2MiB). PSD complements normalized once at original ink precision; local LittleCMS relative-colorimetric conversion without BPC to8-bit sRGB. Untagged/dot-gain/default print-profile substitution is not allowed.",
+    "lab": "8/16-bit full-range unsigned Photoshop Lab; untagged uses D50 Lab. Matching bounded v2/v4 Lab ICC up to1MiB uses declared AToB/selected v4 DToB1 policy and retains source precision through local CMM. Not signed chroma or legacy ICCv2 PCS sample codes; unsupported profile pipelines fail explicitly. No32-bit Lab.",
+    "profiles": "RGB/indexed/Gray/Lab profile cap1MiB; CMYK2MiB. Duplicate, mismatched, incomplete and unsupported profiles fail; details remain in epubpsd.h/epubdocument.h. These are individual resource bounds, not a claim of a single global resident-memory cap.",
+    "proofing": "Output is reader-oriented sRGB, not measured press matching, ink separations, monitor/soft proof, HDR tone mapping or universal ICC support."
+  },
+  "effects": "Explicit frame crops <=8192 pixels per side/16 million pixels; at most8 declared effects and bounded sharpening work. Pointwise SVG effects can use sharp samples; intrinsic-radius blur/sharpen on oversampled SVG needs a prepared PNG copy instead of silently changing radius. Original-source pattern/effect fidelity remains R05.",
+  "validation": "Finite R04 evidence is recorded separately; unperformed native Windows/Linux, other-reader, assistive-technology and production colour qualification remain unticked."
+}

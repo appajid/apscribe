@@ -501,7 +501,7 @@ ads--CDockWidget QComboBox:disabled,
 ads--CDockWidget QLineEdit:disabled,
 ads--CDockWidget QSpinBox:disabled,
 ads--CDockWidget QDoubleSpinBox:disabled {
-   color: palette(mid);
+   /* Keep the theme's Disabled Text/ButtonText roles, not a border colour. */
    background: palette(window);
 }
 
@@ -681,7 +681,7 @@ QDialog[modernDialog="true"] QToolButton:hover {
    background: palette(midlight);
 }
 
-QDialog[modernDialog="true"] QPushButton[primaryAction="true"] {
+QDialog[modernDialog="true"] QPushButton[primaryAction="true"]:enabled {
    color: palette(highlighted-text);
    background: palette(highlight);
    border-color: palette(highlight);
@@ -703,7 +703,7 @@ QDialog[modernDialog="true"] QComboBox:disabled,
 QDialog[modernDialog="true"] QLineEdit:disabled,
 QDialog[modernDialog="true"] QSpinBox:disabled,
 QDialog[modernDialog="true"] QDoubleSpinBox:disabled {
-   color: palette(mid);
+   /* Native disabled foregrounds remain readable and distinct from enabled. */
    background: palette(window);
 }
 
@@ -1316,7 +1316,7 @@ QDialog[modernDialogRole="commandPalette"] QLabel[commandPaletteSection="true"] 
 QDialog[modernDialogRole="commandPalette"] QLabel#descriptionLabel,
 QDialog[modernDialogRole="commandPalette"] QLabel#resultCountLabel,
 QDialog[modernDialogRole="commandPalette"] QLabel[commandPaletteHint="true"] {
-   color: palette(mid);
+   color: palette(window-text);
 }
 
 QDialog[modernDialogRole="commandPalette"] QLineEdit#filterLineEdit {
@@ -1356,7 +1356,8 @@ QDialog[modernDialogRole="commandPalette"] QListWidget#actionsListWidget::item:s
 }
 
 QDialog[modernDialogRole="commandPalette"] QListWidget#actionsListWidget::item:disabled {
-   color: palette(mid);
+   color: palette(window-text);
+   font-style: italic;
 }
 
 /* Find & Replace */

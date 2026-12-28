@@ -21,7 +21,7 @@ SetCompressorDictSize 64
 ; /DVERSION=..., e.g. from deploy.ps1)
 ;--------------------------------------------------------------------------
 !ifndef VERSION
-  !define VERSION "2.0.0"
+  !define VERSION "2.0.1"
 !endif
 
 !define PRODUCT_NAME "Apscribe ${VERSION}"

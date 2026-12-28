@@ -15,10 +15,13 @@ for which a new license (GPL+exception) is in place.
 #include <QDateTime>
 // #include <QDebug>
 #include <QDir>
+#include <QDomDocument>
 #include <QFileInfo>
 #include <QList>
 #include <QRegularExpression>
 #include <QScopedPointer>
+#include <QScopedValueRollback>
+#include <QScopeGuard>
 #include <QStringView>
 
 #include "../../formatidlist.h"
@@ -44,6 +47,7 @@ for which a new license (GPL+exception) is in place.
 #include "scconfig.h"
 #include "sccolorengine.h"
 #include "scpattern.h"
+#include "scpaths.h"
 #include "scribuscore.h"
 #include "scribusdoc.h"
 #include "sctextstream.h"
@@ -80,7 +84,7 @@ Scribus171Format::~Scribus171Format()
 void Scribus171Format::languageChange()
 {
 	FileFormat* fmt = getFormatByID(FORMATID_SLA171IMPORT);
-	fmt->trName = tr("Scribus 1.7.1+ Document");
+	fmt->trName = tr("Apscribe Document (Scribus 1.7.1+ SLA)");
 	fmt->filter = fmt->trName + " (*.sla *.SLA *.sla.gz *.SLA.GZ *.scd *.SCD *.scd.gz *.SCD.GZ)";
 }
 
@@ -114,7 +118,7 @@ void Scribus171Format::deleteAboutData(const AboutData* about) const
 void Scribus171Format::registerFormats()
 {
 	FileFormat fmt(this);
-	fmt.trName = tr("Scribus 1.7.1+ Document");
+	fmt.trName = tr("Apscribe Document (Scribus 1.7.1+ SLA)");
 	fmt.formatId = FORMATID_SLA171IMPORT;
 	fmt.load = true;
 	fmt.save = true;
@@ -261,6 +265,8 @@ void Scribus171Format::getReplacedFontData(bool & getNewReplacement, QMap<QStrin
 
 bool Scribus171Format::loadElements(const QString& data, const QString& fileDir, int toLayer, double Xp_in, double Yp_in, bool loc)
 {
+	QScopedValueRollback<bool> inlineImport(importingInlineFrames, true);
+	QScopedValueRollback<QMap<int, int>> inlineRemap(inlineImportRemap, QMap<int, int>());
 	isNewFormat = false;
 	LayerToPaste = toLayer;
 	Xp = Xp_in;
@@ -622,7 +628,8 @@ bool Scribus171Format::loadElements(const QString& data, const QString& fileDir,
 				{
 					PageItem * Its = LinkID[lc.key()];
 					PageItem * Itn = LinkID[lc.value()];
-					if (!Its->canBeLinkedTo(Itn))
+					if(Its&&Its->isTableCell()&&(!Itn||!Its->canBeLinkedTo(Itn))){setDomParsingError(tr("Invalid linked table cell target"),0,0);return false;}
+					if (!Its || !Its->canBeLinkedTo(Itn))
 					{
 						qDebug() << "scribus171format: corruption in linked textframes detected";
 						continue;
@@ -852,6 +859,15 @@ bool Scribus171Format::loadElements(const QString& data, const QString& fileDir,
 
 bool Scribus171Format::loadStory(const QByteArray& data, StoryText& story, PageItem* item)
 {
+	// Clipboard IDs belong to the source document. Never replace an existing
+	// anchored item when importing a story, even when pasting into that same doc.
+	QScopedValueRollback<bool> storyImport(importingInlineFrames, true);
+	QScopedValueRollback<QMap<int, int>> inlineRemap(inlineImportRemap, QMap<int, int>());
+	// The caller records insertion of the imported StoryText as one paste.
+	// Recording the embedded item's temporary page creation separately makes
+	// Redo put it in both DocItems and FrameItems, causing a double deletion.
+	UndoManager::instance()->setUndoEnabled(false);
+	const auto restoreUndo = qScopeGuard([]() { UndoManager::instance()->setUndoEnabled(true); });
 	isNewFormat = false;
 
 	parStyleMap.clear();
@@ -878,7 +894,9 @@ bool Scribus171Format::loadStory(const QByteArray& data, StoryText& story, PageI
 	bool success = true;
 
 	ReadObjectParams readObjectParams;
-	readObjectParams.baseDir = QString() /*fileDir*/; //FIXME
+	// saveStory() writes image links relative to the application data directory,
+	// not to the process working directory left by the last open/save dialog.
+	readObjectParams.baseDir = ScPaths::applicationDataDir();
 	readObjectParams.itemKind = PageItem::InlineItem;
 	readObjectParams.loadingPage = true;
 
@@ -1379,7 +1397,8 @@ bool Scribus171Format::loadPalette(const QString & fileName)
 				{
 					PageItem * Its = LinkID[lc.key()];
 					PageItem * Itn = LinkID[lc.value()];
-					if (!Its->canBeLinkedTo(Itn))
+					if(Its&&Its->isTableCell()&&(!Itn||!Its->canBeLinkedTo(Itn))){setDomParsingError(tr("Invalid linked table cell target"),0,0);return false;}
+					if (!Its || !Its->canBeLinkedTo(Itn))
 					{
 						qDebug() << "scribus171format: corruption in linked textframes detected";
 						continue;
@@ -1711,6 +1730,7 @@ bool Scribus171Format::loadFile(const QString & fileName, const FileFormat & /* 
 	m_Doc->Layers.clear();
 
 	ReadObjectParams readObjectParams;
+	readObjectParams.restoreInlineMaster=true;
 	readObjectParams.baseDir = fileDir;
 	readObjectParams.itemKind = PageItem::StandardItem;
 	readObjectParams.loadingPage = false;
@@ -2185,7 +2205,8 @@ bool Scribus171Format::loadFile(const QString & fileName, const FileFormat & /* 
 				{
 					PageItem * Its = LinkID[lc.key()];
 					PageItem * Itn = LinkID[lc.value()];
-					if (!Its->canBeLinkedTo(Itn))
+					if(Its&&Its->isTableCell()&&(!Itn||!Its->canBeLinkedTo(Itn))){setDomParsingError(tr("Invalid linked table cell target"),0,0);return false;}
+					if (!Its || !Its->canBeLinkedTo(Itn))
 					{
 						qDebug() << "scribus171format: corruption in linked textframes detected";
 						continue;
@@ -3330,6 +3351,12 @@ bool Scribus171Format::readGradient(ScribusDoc *doc, VGradient &gra, ScXmlStream
 
 void Scribus171Format::readCharacterStyleAttrs(ScribusDoc *doc, const ScXmlStreamAttributes& attrs, CharStyle & newStyle) const
 {
+	if (attrs.hasAttribute("EpubSemantic"))
+	{
+		bool valid = false;
+		const int semantic = attrs.valueAsString("EpubSemantic").toInt(&valid);
+		newStyle.setEpubSemantic(valid && semantic >= -1 && semantic <= 2 ? semantic : -2);
+	}
 	//Remove uppercase in 1.8 format
 
 	static const QString CPARENT("CPARENT");
@@ -3688,6 +3715,12 @@ void Scribus171Format::readParagraphStyle(ScribusDoc *doc, ScXmlStreamReader& re
 		newStyle.setPeCharStyleName(attrs.valueAsString(ParagraphEffectCharStyle));
 	if (attrs.hasAttribute("GrepStyleRules"))
 		newStyle.setGrepStyleRulesJson(attrs.valueAsString("GrepStyleRules"));
+	if (attrs.hasAttribute("EpubHeadingLevel"))
+	{
+		bool valid = false;
+		const int level = attrs.valueAsString("EpubHeadingLevel").toInt(&valid);
+		newStyle.setEpubHeadingLevel(valid && level >= -1 && level <= 6 ? level : -2);
+	}
 
 	static const QString ParagraphEffectOffset("ParagraphEffectOffset");
 	if (attrs.hasAttribute(ParagraphEffectOffset))
@@ -4703,7 +4736,22 @@ bool Scribus171Format::readNotes(ScribusDoc* /*doc*/, ScXmlStreamReader& reader)
 		{
 			ScXmlStreamAttributes attrs = reader.scAttributes();
 			TextNote* note = m_Doc->newNote(nullptr);
-			note->setSaxedText(attrs.valueAsString("Text"));
+			QString text = attrs.valueAsString("Text");
+			if (m_Doc->isLoading() && text.contains(QLatin1String("inline-reference")))
+			{
+				// Native loading restores this file's FrameItems in the new document.
+				// Rebind its note caches only here; cross-document clipboard/undo
+				// caches must never alias an unrelated item with the same integer ID.
+				QDomDocument cache;
+				if (cache.setContent(text))
+				{
+					const auto references = cache.elementsByTagName(QStringLiteral("inline-reference"));
+					for (int index = 0; index < references.size(); ++index)
+						references.at(index).toElement().setAttribute(QStringLiteral("document"), m_Doc->uuidString());
+					text = cache.toString(-1);
+				}
+			}
+			note->setSaxedText(text);
 			//temporarily insert names of master mark and notes style into maps with note pointer
 			//will be resolved to pointers by updateNames2Ptr() after all will read
 			notesMasterMarks.insert(attrs.valueAsString("Master"), note);
@@ -4969,6 +5017,12 @@ bool Scribus171Format::readPage(ScribusDoc* doc, ScXmlStreamReader& reader)
 	bool savedMasterPageMode = m_Doc->masterPageMode();
 	m_Doc->setMasterPageMode(!pageName.isEmpty());
 	ScPage* newPage = pageName.isEmpty() ? doc->addPage(pageNum) : doc->addMasterPage(pageNum, pageName);
+	if (pageName.isEmpty()) newPage->setEpubStoryOrder(attrs.valueAsString("EPUBSTORYORDER"));
+	if(pageName.isEmpty()&&attrs.hasAttribute("EPUBORDERID")&&!newPage->setEpubOrderId(attrs.valueAsString("EPUBORDERID")))
+	{
+		m_Doc->setMasterPageMode(savedMasterPageMode);
+		return false;
+	}
 
 	//Remove uppercase in 1.8
 	if (attrs.hasAttribute("LEFT"))
@@ -5111,6 +5165,16 @@ bool Scribus171Format::readObject(ScribusDoc* doc, ScXmlStreamReader& reader, co
 {
 	QString tagName(reader.nameAsString());
 	ScXmlStreamAttributes attrs = reader.scAttributes();
+	// Keep undo for pasted page frames, but not the temporary page creation
+	// of their imported inline resources. Those belong to FrameItems only.
+	const bool importedFrame = importingInlineFrames
+		&& (tagName == QLatin1String("FRAMEOBJECT") || tagName == QLatin1String("FrameObject"));
+	if (importedFrame)
+		UndoManager::instance()->setUndoEnabled(false);
+	const auto restoreInlineUndo = qScopeGuard([importedFrame]() {
+		if (importedFrame)
+			UndoManager::instance()->setUndoEnabled(true);
+	});
 
 	bool savedMasterPageMode = doc->masterPageMode();
 	if (!readObjectParams.loadingPage)
@@ -5145,6 +5209,10 @@ bool Scribus171Format::readObject(ScribusDoc* doc, ScXmlStreamReader& reader, co
 	clipPath.clear();
 
 	PageItem* newItem = pasteItem(doc, attrs, readObjectParams.baseDir, itemKind, pageNr);
+	if(readObjectParams.restoreInlineMaster&&itemKind==PageItem::InlineItem&&!masterPageName.isEmpty()){
+		if(!doc->MasterNames.contains(masterPageName)){reader.raiseError("Missing inline master context");return false;}
+		newItem->setMasterPage(-1,masterPageName);
+	}
 	newItem->setRedrawBounding();
 	if (tagName == QLatin1String("MASTEROBJECT") || tagName == QLatin1String("MasterObject"))
 		newItem->setOwnerPage(doc->OnPage(newItem));
@@ -5191,6 +5259,12 @@ bool Scribus171Format::readObject(ScribusDoc* doc, ScXmlStreamReader& reader, co
 	{
 		if (newItem->inlineCharID == -1)
 			FrameItems.append(m_Doc->Items->takeAt(m_Doc->Items->indexOf(newItem)));
+		else if (importingInlineFrames)
+		{
+			const int sourceId = newItem->inlineCharID;
+			doc->Items->removeOne(newItem);
+			inlineImportRemap.insert(sourceId, doc->addToInlineFrames(newItem));
+		}
 		else
 			doc->FrameItems.insert(newItem->inlineCharID, doc->Items->takeAt(doc->Items->indexOf(newItem)));
 		newItem->setLayer(doc->firstLayerID());
@@ -5497,12 +5571,23 @@ bool Scribus171Format::readObject(ScribusDoc* doc, ScXmlStreamReader& reader, co
 			//	bool success = true;
 				QList<PageItem*>* docItems = doc->Items;
 				QList<PageItem*> groupItems;
+				// The pasted group's creation action owns its complete child tree.
+				// Separate child creation actions would put children on the page
+				// again during Redo, duplicating their group ownership.
+				const bool importedGroup = importingInlineFrames;
+				if (importedGroup)
+					UndoManager::instance()->setUndoEnabled(false);
+				const auto restoreChildUndo = qScopeGuard([importedGroup]() {
+					if (importedGroup)
+						UndoManager::instance()->setUndoEnabled(true);
+				});
 				doc->Items = &groupItems;
 				ItemInfo itemInfo;
 				// #12313: set the 'loadPage' parameter to true in order to
 				// avoid the change of page mode and the doc item lists switch
 				// when loading groups in masterpages
 				ReadObjectParams readObjectParams2;
+				readObjectParams2.restoreInlineMaster=readObjectParams.restoreInlineMaster;
 				readObjectParams2.baseDir = readObjectParams.baseDir;
 				readObjectParams2.itemKind = (itemKind == PageItem::PatternItem) ? PageItem::PatternItem : PageItem::StandardItem;
 				readObjectParams2.loadingPage = true;
@@ -5513,8 +5598,9 @@ bool Scribus171Format::readObject(ScribusDoc* doc, ScXmlStreamReader& reader, co
 					newItem->groupItemList.append(currItem);
 					currItem->Parent = newItem;
 					currItem->m_layerID = newItem->m_layerID;
-					currItem->OwnPage = newItem->OwnPage;
-					currItem->OnMasterPage = newItem->OnMasterPage;
+					// Nested groups and table cells inherit the same page/master
+					// identity before chains are relinked, not only their wrapper.
+					currItem->setMasterPage(newItem->OwnPage, newItem->OnMasterPage);
 				}
 				doc->Items = docItems;
 			}
@@ -6180,7 +6266,9 @@ bool Scribus171Format::readItemText(StoryText& story, const ScXmlStreamAttribute
 		int pos = story.length();
 		if (ch == SpecialChars::OBJECT)
 		{
-			if (LinkID.contains(iobj))
+			if (importingInlineFrames && inlineImportRemap.contains(iobj))
+				story.insertObject(pos, inlineImportRemap.value(iobj));
+			else if (LinkID.contains(iobj))
 			{
 				if (FrameItems.contains(LinkID[iobj]))
 				{
@@ -7753,7 +7841,7 @@ PageItem* Scribus171Format::pasteItem(ScribusDoc *doc, const ScXmlStreamAttribut
 		bool mirrorX = attrs.valueAsBool("pMirrorXS", false);
 		bool mirrorY = attrs.valueAsBool("pMirrorYS", false);
 		bool atPath = attrs.valueAsBool("pAtPathS", false);
-		currItem->setPatternFlip(mirrorX, mirrorY);
+		currItem->setStrokePatternFlip(mirrorX, mirrorY);
 		currItem->setStrokePatternToPath(atPath);
 	}
 	else
@@ -7772,7 +7860,7 @@ PageItem* Scribus171Format::pasteItem(ScribusDoc *doc, const ScXmlStreamAttribut
 		bool mirrorX = attrs.valueAsBool("StrokePatternXMirror", false);
 		bool mirrorY = attrs.valueAsBool("StrokePatternYMirror", false);
 		bool atPath = attrs.valueAsBool("StrokePatternToPath", false);
-		currItem->setPatternFlip(mirrorX, mirrorY);
+		currItem->setStrokePatternFlip(mirrorX, mirrorY);
 		currItem->setStrokePatternToPath(atPath);
 	}
 	//Remove uppercase in 1.8
@@ -7940,7 +8028,7 @@ PageItem* Scribus171Format::pasteItem(ScribusDoc *doc, const ScXmlStreamAttribut
 	return currItem;
 }
 
-bool Scribus171Format::readItemTableData(PageItem_Table* item, ScXmlStreamReader& reader, ScribusDoc* doc) const
+bool Scribus171Format::readItemTableData(PageItem_Table* item, ScXmlStreamReader& reader, ScribusDoc* doc)
 {
 	ScXmlStreamAttributes attrs = reader.scAttributes();
 	QString fColor = attrs.valueAsString("FillColor");
@@ -8057,7 +8145,7 @@ bool Scribus171Format::readItemTableData(PageItem_Table* item, ScXmlStreamReader
 	return !reader.hasError();
 }
 
-bool Scribus171Format::readItemTableCell(PageItem_Table* item, ScXmlStreamReader& reader, ScribusDoc *doc) const
+bool Scribus171Format::readItemTableCell(PageItem_Table* item, ScXmlStreamReader& reader, ScribusDoc *doc)
 {
 	QString tagName(reader.nameAsString());
 	ScXmlStreamAttributes tAtt = reader.scAttributes();
@@ -8073,7 +8161,9 @@ bool Scribus171Format::readItemTableCell(PageItem_Table* item, ScXmlStreamReader
 				item->cellAt(row, col).setStyle(Style);
 		}
 		QString fColor = tAtt.valueAsString("FillColor");
-		if ((fColor != CommonStrings::None) && (!fColor.isEmpty()))
+		// An explicit None is a direct no-fill override, not an absent value.
+		// Dropping it would expose a coloured parent style after reopening.
+		if (tAtt.hasAttribute("FillColor") && !fColor.isEmpty())
 			item->cellAt(row, col).setFillColor(fColor);
 		double fShade = tAtt.valueAsDouble("FillShade", -1.0);
 		if (fShade >= 0 && fShade <= 100)
@@ -8101,6 +8191,20 @@ bool Scribus171Format::readItemTableCell(PageItem_Table* item, ScXmlStreamReader
 		}
 
 		PageItem* newItem = item->cellAt(row, col).textFrame();
+		if(tAtt.hasAttribute("NextItem")&&!tAtt.hasAttribute("TextFrameID")){reader.raiseError("Missing linked cell identity");return false;}
+		// Cell stories are not page objects, but may own live note frames.
+		// Resolve their optional persisted identity through the same map as
+		// ordinary stories; never infer an owner from a non-unique cell name.
+		if (doc->isLoading() && newItem && tAtt.hasAttribute("TextFrameID"))
+		{
+			const int id=tAtt.valueAsInt("TextFrameID",-1);
+			if(id>=0 && !LinkID.contains(id)) LinkID.insert(id,newItem);
+			if(tAtt.hasAttribute("NextItem")){
+				const int next=tAtt.valueAsInt("NextItem",-2);
+				if(id<0||LinkID.value(id)!=newItem||next<0||next==id){reader.raiseError("Invalid linked cell identity");return false;}
+				itemNext[id]=next;
+			}
+		}
 		newItem->m_columns = tAtt.valueAsInt("TextColumns", 1);
 		newItem->m_columnGap = tAtt.valueAsDouble("TextColGap", 0.0);
 		newItem->setTextToFrameDist(tAtt.valueAsDouble("TextDistLeft", 0.0),
@@ -8858,7 +8962,8 @@ bool Scribus171Format::loadPage(const QString & fileName, int pageNumber, bool M
 				{
 					PageItem * Its = LinkID[lc.key()];
 					PageItem * Itn = LinkID[lc.value()];
-					if (!Its->canBeLinkedTo(Itn))
+					if(Its&&Its->isTableCell()&&(!Itn||!Its->canBeLinkedTo(Itn))){setDomParsingError(tr("Invalid linked table cell target"),0,0);return false;}
+					if (!Its || !Its->canBeLinkedTo(Itn))
 					{
 						qDebug() << "scribus171format: corruption in linked textframes detected";
 						continue;

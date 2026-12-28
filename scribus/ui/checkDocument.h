@@ -27,6 +27,8 @@ class QVBoxLayout;
 #include "ui/scrpalettebase.h"
 
 class QComboBox;
+class QCheckBox;
+class QTimer;
 class ScribusDoc;
 class ScPage;
 
@@ -59,7 +61,7 @@ public:
 	- - - warning X etc.
 	- another item...
 	\param doc a reference to the ScribusDoc */
-	void buildErrorList(ScribusDoc *doc);
+	void buildErrorList(ScribusDoc *doc, bool consumeMarksNotice = true);
 	/*! \brief Enable/disable "ignore" button and noButton property
 	\param state true to enable the button */
 	void setIgnoreEnabled(bool state);
@@ -88,8 +90,13 @@ public slots:
 	/*! \brief Process error checking itself.
 	\param name a QString with P.V. profile name */
 	void newScan(const QString& name);
+	void scheduleLiveCheck();
+	void refreshChecks();
 
 signals:
+	// 0=current/no issues, 1=warnings or native issues, 2=pending/paused, 3=error.
+	void preflightStatusChanged(const QString& summary, const QString& detail, int severity);
+	void liveCheckFinished();
 	//void rescan();
 	//! \brief Signal emitted when user selects any page item in error list.
 	void selectElement(PageItem *, bool, int);
@@ -124,7 +131,16 @@ protected:
 	QMap<QTreeWidgetItem*, int> posMap;
 
 	//! \brief a reference to the current document
-	ScribusDoc* m_Doc {nullptr};
+	QPointer<ScribusDoc> m_Doc;
+	QTimer* m_liveTimer {nullptr};
+	QCheckBox* m_liveEnabled {nullptr};
+	QComboBox* m_checkTarget {nullptr};
+	QLabel* m_liveSummary {nullptr};
+	QLabel* m_scopeHint {nullptr};
+	bool m_checkRunning {false};
+	int m_outputPreviousTarget {-1};
+	void runChecks(bool manual);
+	void publishStatus(const QString& summary, const QString& detail, int severity);
 	//! \brief Icon for fatal error
 	QPixmap graveError;
 	//! \brief Icon for warning

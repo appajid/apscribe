@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "applicationVersion": "2.0.1",
+  "evidence": "E68",
+  "slice": "RFL-46",
+  "parent": "P7-R04",
+  "scope": "Bounded non-identity output curves in explicit Gray colour-space A2B1 lut16 Lab PCS profiles for flattened8bit PSD v1 raw/RLE EPUB conversion. Not general Gray/Lab/profile/press/PSD, P7-R04 or Phase7 completion.",
+  "implementation": [
+    "Replace the identity-output-only Lab restriction with an exact64bit bound on the final L output over the entire CLUT L min/max interval. Check piecewise-linear output-table knots inside that interval and interpolated endpoints; a degenerate interval is handled. Internal CLUT indices may span0..65535 when the output curve maps them to valid legacy Lab L*0..100 (code0..65280). No silent clipping, curve sorting or normalization.",
+    "Retain existing one-input/three-output mft2, explicit relative A2B1/noD2B override, class/PCS/matrix/reserved/directory/size checks. Input/output table entries remain2..4096; all source/profile/resource/pixel/RLE bounds unchanged. Chroma tables retain their authored legacy16bit values. The conservative full-CLUT interval can reject an unsafe region even if a narrower input curve would not reach it; no unsupported reachability inference.",
+    "Reuse unchanged isolated native LittleCMS conversion, intent/noBPC/no optimization, source-location notices and image/crop/caption/semantic pipeline. Five source files changed; production CMM conversion code, dependencies, version, attributes, editor importer and global CMS settings/cache unchanged.",
+    "Author squared, reversed, triangular/non-monotone lightness and constant a*=12/b*=-8 tint diagnostics with2/17/4096output entries and v2/v4 profiles. These are forward-only synthetic fixtures, not measured device characterizations, complete inverse profiles or ICC-conformance certificates. No third-party code/artwork/profile copied."
+  ],
+  "bounds": {
+    "grayIccBytes": 1048576,
+    "cmykIccBytes": 2097152,
+    "profileTags": 4096,
+    "lutInputChannels": 1,
+    "lutOutputChannels": 3,
+    "gridPoints": "2–255",
+    "tableEntries": "2–4096 input and output entries in each channel",
+    "lutBytes": "Exactly52 +2*inputEntries +6*gridPoints +6*outputEntries",
+    "maxInputBytes": 134217728,
+    "maxPixels": 16000000,
+    "maxSide": 30000,
+    "totalResourceBytes": 4194304,
+    "labLightness": "Exact final-output bound0..65280 (L*0..100) across conservative full-CLUT min/max interval; internal indices are not final Lab values",
+    "labNeutral": "a*=b*=0 encodes32768, in v2 AND v4 mft2",
+    "rangeWork": "At most255CLUT points +4096output knots +two endpoint evaluations; qint64 weighted arithmetic, no unbounded sampling or per-pixel policy work"
+  },
+  "verification": {
+    "build": {
+      "status": "passed",
+      "scope": "All-target Mac build and temporary stage install on final eight-source snapshot. Five source files changed; native CMM conversion implementation unchanged. Main installed app untouched.",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-11-30-SgCfSV/app-build.log"
+    },
+    "decoder": {
+      "passed": 699,
+      "failed": 0,
+      "milliseconds": 360,
+      "scope": "Prior410 results plus288output-curve width/raw-RLE/mode/entries/v2-v4 rows and one range guard method. Original source/sample/ICC bytes retained. Interior peaks, reached versus unreached knots, interpolated endpoints, constant interval, exact ceiling and overrange,2/17/4096entries. Every source/profile truncation;32000source plus12000policy deterministic mutations. Five formerly identity-only rejected perturbations are now verified positive; an endpoint perturbation with a tiny true overrange remains rejected.",
+      "log": "/private/tmp/apscribe-epub-gray-psd-2026-11-30-N1mzLE/portable/Testing/Temporary/LastTest.log"
+    },
+    "sanitizers": {
+      "passed": 699,
+      "failed": 0,
+      "milliseconds": 1278,
+      "scope": "Clang ASan/UBSan Debug standalone decoder/policy suite,44000deterministic mutations, no diagnostics. Qt/CMM internals uninstrumented, leaks off; not exhaustive fuzzing/security certification.",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-11-30-SgCfSV/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 319,
+      "failed": 0,
+      "milliseconds": 38278,
+      "contexts": 312,
+      "newCurveContexts": 24,
+      "priorContexts": 288,
+      "scope": "Newv2 17-entry squared-lightness raw/RLE x linked/embedded x standalone/inline/group x full/crop cases before/after SLA reopen. Existing five guard methods and lifecycle rows retained.48new direct mode/entries/v2-v4/raw-RLE CMM combinations plus retained24XYZ/Lab combinations are assertions inside the Gray guard method, not extra QtTest rows. Five new interior/endpoint-overrange profiles fail with item-located preflight; valid previously blocked output perturbations now succeed.",
+      "oracle": "Neutral cases compare original-sample independently quantized/interpolated authored curves, Lab L*→D50 luminance→sRGB within1code/channel. Tint cases compare separately built physical Lab-double→RGB16 transform (no fixture LUT parser), within1code/channel. Tint reference uses the SAME LittleCMS2.19, so it checks precision/encoding/plumbing, not independent colour science or measured print/monitor fidelity. Same-name profile replacement preserves cache/source/owner text/geometry/attributes/dirty state; raw/RLE/v2/v4 agree per authored case.",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-11-30-SgCfSV/native-verified.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 0.49,
+      "scope": "Existing Qt-only portable suite rebuilt/run on Mac; no new dependency or separate Qt6.5/native Windows/Linux runtime certification.",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-11-30-SgCfSV/portable-tests.log"
+    },
+    "fullMac": {
+      "passed": 138,
+      "failed": 0,
+      "seconds": 632.72,
+      "scope": "Complete configured Mac suite, original timeouts/assertions/coverage, after current Java validation completed.",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-11-30-SgCfSV/full-mac.log"
+    },
+    "packages": {
+      "checked": 624,
+      "failed": 0,
+      "currentEpubcheckRuns": 48,
+      "unchangedPreviouslyValidatedPayloads": 576,
+      "validator": "EPUBCheck5.4.0",
+      "jarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93",
+      "completePayloadReopenPairs": 312,
+      "scope": "All48new output-curve EPUBs pass current validator without messages. All576prior current normalized complete payloads match retained validated baselines; recursively verify baseline archive hashes/reports/payload provenance through E67/E66/E65. NOT624fresh EPUBCheck executions. All624current archives check unique names, physical-first stored mimetype, XML and valid current UTC modification timestamp. Normalize OPF modification time only.",
+      "ledger": "/private/tmp/apscribe-epub-lab-curves-2026-11-30-SgCfSV/proofs/validation.json",
+      "baselineLedger": "/private/tmp/apscribe-epub-gray-lab-2026-11-30-WfvJeU/proofs/validation.json"
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "45/46",
+      "phase": "19/44",
+      "books": "7/10",
+      "scope": "Tick RFL-46 only. All six P7-R01–R06/RFL-23 remain partial; declaredComplete=false. Prior evidence/gate/reader/slice records preserved.",
+      "log": "/private/tmp/apscribe-epub-lab-curves-2026-11-30-SgCfSV/checklist-final.log"
+    }
+  },
+  "reader": {
+    "name": "Thorium3.5.1 temporary official app",
+    "proofRoot": "/private/tmp/apscribe-epub-lab-curves-2026-11-30-SgCfSV/proofs",
+    "settings": "DEFAULT font100%,paginated neutral retained. No VoiceOver/TTS/preferences/clipboard/annotations/user books used or changed. Returned to bookshelf.",
+    "samples": [
+      {
+        "file": "gray-lut-lab-curves-rle0-embedded0-scope0-profile1-crop0-pass1.epub",
+        "observed": "Linked raw full squared-lightness raster/caption/description and Before/image/After order render; exact next-page After selection passes."
+      },
+      {
+        "file": "gray-lut-lab-curves-rle1-embedded1-scope1-profile1-crop1-pass1.epub",
+        "observed": "Embedded RLE squared-lightness crop/caption resolves at inline anchor; exact After selection passes."
+      },
+      {
+        "file": "gray-lut-lab-curves-rle1-embedded1-scope2-profile1-crop0-pass1.epub",
+        "observed": "Embedded RLE squared-lightness group full image/caption and group text render; exact selectable-word and next-page After selections pass."
+      }
+    ],
+    "limits": "Three v2 17-entry squared-lightness19x11/full and10x7/crop structural proofs, not calibrated colour/resolution/press. Reversed/non-monotone/tinted and v4 cases verified natively, not a new complete reader corpus. No Books/AT/older macOS/native Windows/Linux certification."
+  },
+  "sourceUse": {
+    "specification": "https://www.color.org/specifications/ICC.1-2022-05.pdf",
+    "interpolationReference": "https://raw.githubusercontent.com/mm2/Little-CMS/master/src/cmsintrp.c",
+    "sections": "ICC lut16 input/CLUT/output processing and legacy Lab encoding, plus official default1D interpolation behaviour. Facts only, no external implementation copied; installed native CMM reports2.19.",
+    "fixtures": "Authored forward-only profiles/pixels; not measured/invertible device corpus or ICC-conformance certification. Existing GPL notices and real profile/credit files unchanged."
+  },
+  "profiles": [
+    {
+      "file": "resources/profiles/ISOcoated_v2_300_bas.icc",
+      "bytes": 1052612,
+      "sha256": "b424c77f40c3423c925536f8ae08634985ccd0fe80eb253d5d229197ded7e886",
+      "notice": "resources/profiles/ISOcoated_v2_300_bas.txt",
+      "noticeSha256": "5fb00845e419b9a456d8febbb3977a369e01959f56e62004b3b95307384e2452",
+      "credit": "Copyright 2007–2010 basICColor GmbH; bundled zlib/libpng notice preserved."
+    },
+    {
+      "file": "resources/profiles/GenericCMYK.icm",
+      "bytes": 225824,
+      "sha256": "110f20b80a4b04614a1f340c2134770bfe9e70dc5287d8d8195c4308850c023d",
+      "notice": "resources/profiles/GenericCMYK.txt",
+      "noticeSha256": "d2bdd1cbe5ae4d83e0b7461fdac0e7486a137f71212a69ac7aec45550f70a7ab",
+      "credit": "Graeme Gill/Argyll CMS; repository documents public domain and generic/not exacting colour precision."
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp"
+  ],
+  "sourceSnapshot": "/private/tmp/apscribe-epub-lab-curves-2026-11-30-SgCfSV/verified-source",
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "25eb37c52203f6e6e0be0be05419c42a922502611e2a9d0653fe19d5c5db9345",
+    "scribus/epubdocument.h": "27cefa591331bd0e4e4049d41318fade17ce991b75c56073524756037ebfcc7b",
+    "scribus/epubpsd.h": "adcafbcc24b9d0954bcb35cb38890ad3833d5252cc5bb1ec2d76954652ed1ea1",
+    "scribus/tests/epubpsdfixture.h": "87f268e38b9234a686a7fb5340b568db292169fa2271d0e0e8d0be2df31fa1cf",
+    "scribus/tests/epubpsdtests.cpp": "a786eeb75bd9fc48702a7ec2a27ea5b4836a44c42876680c071674db755ced90",
+    "scribus/tests/testWorkspaceVerification.cpp": "637f255655a81c67f9b91bfbd7a9473b9af6af3c19f1081082e222b175a3fb83",
+    "scribus/tests/testWorkspaceVerification.h": "a295f6e89155536eca44824f0672accbe34997bd0f723d7180c76622b618c0de",
+    "scribus/tests/CMakeLists.txt": "c33d3c2d580ed1f15b58fd48a318b66ca96e1c251ca351858094c71d070f55ca"
+  },
+  "warnings": "Existing Qt deprecation/deployment, offscreen/font and sandbox-denied character-palette cache warnings remain. No permission expansion/user preferences changed. Initial standalone development run had two failing fixture expectations: an alleged interpolated overshoot was actually below the ceiling, and a tiny positive endpoint perturbation really exceeded it. Corrected the expected cases and overshoot fixture before final699/ASan/native/full-suite checks; not a hidden timeout/assertion retry of the final full run.",
+  "remaining": "Broader nonneutral/measured colour/press/monitor corpus and reader/platform matrix, reachability exceptions beyond conservative full-CLUT interval, other Gray LUT types/classes/intent/floating/parametric variants; untagged/above2MiB/other CMYK; three-channel Lab-mode and other PSD modes/depths/channels/ZIP/PSB/layers/selections, vector/multipage and codec deployment remain open.",
+  "localOnly": "GPL/unrelated dirty work preserved; no commit/push/GitHub/CI/release/version/dependency/system-font or installed-main-app replacement.",
+  "suggestedCommitsOnly": [
+    "EPUB: retain bounded non-identity Lab output curves",
+    "Tests: verify curve extrema, analytic pixels, tint precision and persistence",
+    "Docs: record E68 and tick verified RFL-46 locally"
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "applicationVersion": "2.0.1",
+  "evidence": "E62",
+  "slice": "RFL-40",
+  "parent": "P7-R04",
+  "scope": "Bounded flattened one-channel 8-bit indexed-colour PSD v1 raw/PackBits-RLE conversion, with a planar RGB palette, valid declared palette count and optional single transparent entry, to sRGB PNG. Not completion of P7-R04 or Phase 7.",
+  "implementation": [
+    "Extend the export-local source-byte decoder to indexed mode 2 with exactly 768 planar RGB palette bytes and one 8-bit index channel. Expand source indices before applying the existing RGB ICC-to-sRGB/PNG pipeline. Untagged palettes use the existing declared sRGB assumption. No optional PSD codec, new library/dependency, version change or native-importer rewrite.",
+    "Accept an absent palette count as the complete 256-entry table, or one two-byte count from 1 through 256. Reject malformed/duplicate counts and pixels that refer beyond the declared defined palette. Do not invent missing colours or fall back to an editor thumbnail.",
+    "Accept an absent transparent-index resource as opaque, or one two-byte index in 0 through 255 within the declared palette. Preserve that single transparent entry as PNG alpha; malformed, duplicate and out-of-range values (including an ambiguous 65535 sentinel) require a prepared copy rather than guessing. This is palette transparency, not support for additional alpha/spot channels.",
+    "Use the existing source-resolution/crop, RGB-profile, semantic-image/caption and anchored-group pipeline. Source bytes, embedded/linked state, editor cache, geometry, text and document state remain unchanged across extraction and SLA reopen. Text/tables remain semantic and selectable.",
+    "Preserve previous RGB and untagged-gray results, including source-byte grayscale-warning classification. CMYK/Lab/duotone/bitmap/multichannel, Gray ICC/dot-gain, extra channels, high depth, ZIP/prediction, PSB, layered/custom selections and vector/multipage conversion remain pending."
+  ],
+  "bounds": {
+    "inputBytes": 134217728,
+    "sourcePixels": 16000000,
+    "maximumSide": 30000,
+    "resourceBytes": 4194304,
+    "resources": 4096,
+    "iccBytes": 1048576,
+    "rleRowBytes": "At most 2 * width + 2; every row must expand to exactly width. Noncanonical excessive no-ops require a prepared copy.",
+    "globalSettings": "No process-wide QImageReader allocation limit or colour-management settings changed."
+  },
+  "verification": {
+    "build": "Complete all-target Mac build and temporary stage install passed; installed main app unchanged. Existing deployment-target/Qt deprecation warnings remain; this build is not older-macOS certification.",
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "39/40",
+      "phase": "19/44",
+      "books": "7/10",
+      "parents": "All six P7-R01–R06 and RFL-23 remain partial; declaredComplete=false.",
+      "audit": "Prior evidence/gate/reader/slice statuses preserved; only RFL-40 newly completed. Eight source/test hashes match the tested snapshot; scoped whitespace checked.",
+      "log": "/private/tmp/apscribe-epub-indexed-psd-2026-11-30-wsmfSu/checklist-final.log"
+    },
+    "decoder": {
+      "passed": 165,
+      "failed": 0,
+      "milliseconds": 76,
+      "scope": "Retained 56 results plus 108 indexed width/compression/profile/transparency rows and one indexed-policy method. Widths 1/2/127/128/129/257; raw/RLE; untagged/sRGB/Display-P3; opaque/index0/index255 alpha. Defined-count 1/2/129/256, exact palette bytes, duplicates/undefined entries/profile conflicts, truncations and 12000 deterministic mutations across RGB/gray/indexed. Mutation smoke, not exhaustive fuzzing/security certification."
+    },
+    "sanitizers": {
+      "passed": 165,
+      "failed": 0,
+      "milliseconds": 271,
+      "instrumentation": "Clang address and undefined-behaviour sanitizers on the Debug standalone decoder; all truncations/12000 deterministic mutations and palette guard cases, no diagnostics.",
+      "limits": "Qt frameworks uninstrumented; ASAN_OPTIONS=detect_leaks=0. Not exhaustive fuzzing/security certification.",
+      "log": "/private/tmp/apscribe-epub-indexed-psd-2026-11-30-wsmfSu/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 173,
+      "failed": 0,
+      "milliseconds": 19187,
+      "contexts": 168,
+      "rgbContexts": 48,
+      "grayscaleContexts": 24,
+      "indexedContexts": 96,
+      "guardCases": "Twelve indexed malformed-source assertions plus retained ten RGB, six gray and two stale-preview replacement directions, within three guard methods rather than extra QtTest rows.",
+      "log": "/private/tmp/apscribe-epub-indexed-psd-2026-11-30-wsmfSu/native-first.log",
+      "matrix": "Indexed raw/RLE x linked/embedded x standalone/inline/anchored-group x untagged/Display-P3 x full/crop x opaque/declared-transparent, plus retained RGB/gray cases. Export each before/after SLA reopen.",
+      "oracles": "Exact authored visible RGBA pixels, sRGB tagging, crop and source/cache/path/embed/attributes/geometry/scale/offset/owner-SAX/dirty-state/no-overwrite. Cropped zero-alpha hidden RGB may canonicalize, so alpha alone is checked there. Independent native editor pixels validate untagged opaque palette/RGB/gray; native legacy PSD preview ignores palette transparency and is NOT an alpha oracle. ICC checks use original QImage sRGB conversion, not independent colour proof.",
+      "warnings": "Existing offscreen plugin/font messages and sandbox-denied global character-palette cache writes remain in native logs; no permission expansion or user preferences write was made."
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 0.83,
+      "log": "/private/tmp/apscribe-epub-indexed-psd-2026-11-30-wsmfSu/portable-tests.log",
+      "scope": "Rebuilt portable suite on Mac; not native Windows/Linux runtime certification."
+    },
+    "fullMac": {
+      "status": "passed-after-targeted-rerun",
+      "passed": 138,
+      "failed": 0,
+      "seconds": 824.8,
+      "scope": "All 138 unique configured Mac CTest checks passed on the final source snapshot, including combined workspace and all PSD regression methods. If present, the explicit retry record qualifies the initial full-run result; not a clean first pass.",
+      "retry": {
+        "reason": "The first combined EPUB test hit its original 180-second limit without an assertion failure while package validation was also running. Reran with the unchanged source and original timeout, after other work ended.",
+        "initialPassed": 137,
+        "initialTimeouts": 1,
+        "originalLimitSeconds": 180,
+        "seconds": 133.6,
+        "log": "/private/tmp/apscribe-epub-indexed-psd-2026-11-30-wsmfSu/workspace-retry.log"
+      },
+      "log": "/private/tmp/apscribe-epub-indexed-psd-2026-11-30-wsmfSu/full-mac.log"
+    },
+    "packages": {
+      "validator": "EPUBCheck 5.4.0, retained checksum-verified temporary runtime",
+      "passed": 336,
+      "failed": 0,
+      "completePayloadReopenPairs": 168,
+      "normalization": "OPF dcterms:modified value only; all resource names and remaining bytes match. Physical-first stored mimetype, XML and EPUBCheck checked without messages.",
+      "ledger": "/private/tmp/apscribe-epub-indexed-psd-2026-11-30-wsmfSu/proofs/validation.json",
+      "priorRegression": "All 144 previous E61 RGB/gray normalized complete package payloads are unchanged."
+    }
+  },
+  "reader": {
+    "name": "Thorium 3.5.1 temporary official app",
+    "settings": "Existing DEFAULT font,100%,paginated neutral theme unchanged. No VoiceOver/TTS/clipboard/annotations/user books. Returned to bookshelf.",
+    "proofRoot": "/private/tmp/apscribe-epub-indexed-psd-2026-11-30-wsmfSu/proofs",
+    "samples": [
+      {
+        "file": "indexed-alpha0-rle0-embedded0-scope0-profile0-crop0-pass1.epub",
+        "observed": "Opaque full linked raw palette raster, caption/description and Before/image/After flow visible; exact After selection passes."
+      },
+      {
+        "file": "indexed-alpha1-rle1-embedded1-scope1-profile1-crop1-pass1.epub",
+        "observed": "Embedded cropped RLE/Display-P3 palette image with transparent bands/caption visible at inline anchor; exact After selection passes."
+      },
+      {
+        "file": "indexed-alpha1-rle1-embedded1-scope2-profile1-crop0-pass1.epub",
+        "observed": "Embedded RLE/Display-P3 full palette image with transparent bands/caption and grouped selectable text visible; exact selectable-word selection and next-page After selection pass."
+      }
+    ],
+    "limits": "Tiny 19x11/full and 10x7/crop fixtures enlarged for structural inspection, not colour/resolution proofing. White-background reader observations are combined with exact pixel alpha assertions, not independent screen alpha measurement. No Apple Books, speech/AT, production PSD corpus, cross-monitor colour or native Windows/Linux certification."
+  },
+  "source": "https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/",
+  "sourceUse": "Official Adobe file-format facts: indexed mode 2, 768-byte noninterleaved RGB palette and resource IDs1046/1047. Implementation and synthetic fixtures authored here; no third-party decoder code/artwork copied.",
+  "sourceSnapshot": "/private/tmp/apscribe-epub-indexed-psd-2026-11-30-wsmfSu/verified-source",
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "eea9abf5dae996b3944e1b88ddf0167782251b3bcb0f041976a94e93358af06b",
+    "scribus/epubdocument.h": "6caaacfc35eb3410dca276172dc75fece482f55c3d4a5671a80d3764f34ae1e0",
+    "scribus/epubpsd.h": "a77e37e772b51bcd12f3f2bce4c76369695649643ef08a9324b86c167af05ca1",
+    "scribus/tests/epubpsdfixture.h": "26983996b9edac7f31a46f4344c081b7268ef90560631c78bfce87576ebaf2bc",
+    "scribus/tests/epubpsdtests.cpp": "4b7fa71c89d7c838fcde875a5ffd44e71338b2b8c543ad9f9228e030dc2c1124",
+    "scribus/tests/testWorkspaceVerification.cpp": "f165b1dc96877d2fc337f970bf98946c156ecf3d4b091ea3aa1e31facb9d9b79",
+    "scribus/tests/testWorkspaceVerification.h": "46cd3b7acef8b3d8c02c622016920ecf58166cc5cec3a483759583e34f0eb741",
+    "scribus/tests/CMakeLists.txt": "5c31ab900a401aafba82b2430800da6c7bbdf5bc96979feeeda7f36dcb48d01b"
+  },
+  "suggestedCommitsOnly": [
+    "EPUB: decode bounded indexed PSD palettes and declared transparency",
+    "Tests: cover palette/profile/alpha guards and 168 native PSD persistence contexts",
+    "Docs: record E62 and tick only the verified indexed PSD slice"
+  ],
+  "publication": "Local only. No commit/push, GitHub write, CI dispatch, release, version/dependency change, system font install or main-app replacement. GPL notices and unrelated dirty work preserved."
+}

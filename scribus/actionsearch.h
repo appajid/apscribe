@@ -34,6 +34,7 @@ public:
 		QString shortcut;
 		QIcon icon;
 		bool enabled {false};
+		QString searchKeywords;
 	};
 
 	ActionSearch(QMenuBar *menuBar);

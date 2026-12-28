@@ -359,6 +359,7 @@ public slots:
 	void editAnchoredImage(int id);
 	void editAnchoredObjectOptions(int id);
 	void replaceAnchoredImage(int id);
+	PageItem* releaseSelectedAnchoredObject();
 	void editInlineEnd();
 	void editMasterPagesStart(const QString& temp = "");
 	void editMasterPagesEnd();
@@ -548,6 +549,7 @@ public slots:
 	void reallySaveAsEps();
 	void SaveAsPDF();
 	void SaveAsEpub();
+	void SaveAsFixedEpub();
 	void doSaveAsPDF();
 	void setMainWindowActive();
 	void setItemEffects(int h);
@@ -578,6 +580,7 @@ public slots:
 	/*! \brief call gimp and wait upon completion */
 	void callImageEditor();
 	void docCheckToggle(bool visible);
+	void showPreflightReport();
 	//! \brief Scan a document for errors, return true on errors found
 	bool scanDocument();
 	void setUndoMode(bool isObjectSpecific);

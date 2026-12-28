@@ -120,7 +120,7 @@ SideBar::SideBar(QWidget *pa) : QLabel(pa)
 	setAutoFillBackground(true);
 	setPalette(pal);
 	pmen = new QMenu(this);
-	setMinimumWidth(fontMetrics().horizontalAdvance( tr("No Style") )+30);
+	setMinimumWidth(fontMetrics().horizontalAdvance(tr("Inherit frame style")) + 30);
 }
 
 void SideBar::setEditor(SEditor* editor)
@@ -207,7 +207,7 @@ void SideBar::paintEvent(QPaintEvent *e)
 	p.begin(this);
 	if ((m_editor != nullptr) && noUpdt)
 	{
-		QString trNoStyle = tr("No Style");
+		const QString inheritedStyle = tr("Inherit frame style");
 		for (int pa = 0; pa < paraList.count(); ++pa)
 		{
 			QPair<int,int> paraInfo = paraList[pa];
@@ -227,7 +227,9 @@ void SideBar::paintEvent(QPaintEvent *e)
 				{
 					QString parname = m_editor->StyledText.paragraphStyle(paraInfo.first).parent();
 					if (parname.isEmpty())
-						parname = trNoStyle;
+						parname = inheritedStyle;
+					else if (parname == CommonStrings::DefaultParagraphStyle)
+						parname = CommonStrings::trDefaultParagraphStyle;
 					p.drawText(re, Qt::AlignLeft | Qt::AlignTop, parname);
 				}
 			}

@@ -142,6 +142,10 @@ public:
 	/// Construct a new table item with @a numRows rows and @a numColumns columns.
 	PageItem_Table(ScribusDoc *pa, double x, double y, double w, double h, double w2, const QString& fill, const QString& outline, int numRows = 1, int numColumns = 1);
 
+	/// Bounded deep copy into an export-only document. Never shares cell data,
+	/// stories or selection and never invokes ordinary table edit/undo APIs.
+	static PageItem_Table* createExportSnapshot(const PageItem_Table& source, ScribusDoc* destination, bool allowLinkedCells = false);
+
 	/// Destructor.
 	~PageItem_Table();
 
@@ -858,6 +862,7 @@ private:
 
 private:
 	//<<Data we need to save
+	PageItem_Table(const PageItem_Table& source, ScribusDoc* destination);
 	/// List of rows of cells in the table.
 	QList<QList<TableCell> > m_cellRows;
 

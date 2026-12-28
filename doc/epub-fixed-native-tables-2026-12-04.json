@@ -1,0 +1,293 @@
+{
+  "schema": 1,
+  "id": "E96",
+  "date": "2026-12-04",
+  "status": "native-normal-page-table-subcheck-verified",
+  "qaRoot": "/private/tmp/apscribe-fxl-tables-2026-12-04-ic0VGi",
+  "scope": "Normal-page native tables in fixed-layout EPUB: live positioned cell text, solid table/cell fills and native collapsed solid borders. This is not semantic table/header accessibility, master/grouped/anchored table support, arbitrary font fidelity, or a complete fixed-layout/Phase 7 certification.",
+  "implemented": [
+    "Reuse the existing collapsed-table painter's vertical/horizontal segment traversal through a read-only subclass hook. Ordinary native paint order, collapse and joins are unchanged; no duplicate border-precedence algorithm is introduced.",
+    "Expose resolved native cell content geometry without updating layout. Extract immutable table/cell fills, exact native collapsed segment endpoints and compound solid border layers as clipped SVG rectangles; live native cell text remains selectable, not rasterized.",
+    "Respect effective table direction in logical cell DOM order, independent of native row/column positions and z-order. Preserve merged/interleaved spans, padding, vertical alignment, inherited/direct cell fills, grid offset, root rotation and physical page placement.",
+    "Validate ownership/spans, geometry, budgets, clips, stale/overset layout, colors and solid border lines before traversal. Grouped/anchored/master tables, cell objects/fields/marks/generated lists/drop caps and non-solid borders fail with containing-table/group/frame locations. Export never refreshes source layout.",
+    "Fix a real native SLA loader defect found by whole-resource comparison: explicit FillColor=None must remain a direct no-fill override of a colored parent cell style. Attribute absence remains inheritance; no SLA schema change.",
+    "Add an isolated serial native test suite and update in-app fixed-layout help plus an explicit fixed-table-semantics warning; ordinary reflowable settings remain unchanged."
+  ],
+  "modifiedFiles": {
+    "production": [
+      "scribus/epubdocument.cpp",
+      "scribus/scribus.cpp",
+      "scribus/collapsedtablepainter.cpp",
+      "scribus/collapsedtablepainter.h",
+      "scribus/tablecell.cpp",
+      "scribus/tablecell.h",
+      "scribus/plugins/fileloader/scribus171format/scribus171format.cpp"
+    ],
+    "tests": [
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/testWorkspaceVerification.h",
+      "scribus/tests/CMakeLists.txt"
+    ],
+    "documentation": [
+      "doc/epub-fixed-native-tables-2026-12-04.json",
+      "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.html",
+      "doc/PHASE_7_EPUB_CHECKLIST.md",
+      "doc/phase7-epub.md"
+    ]
+  },
+  "testRuns": {
+    "build": {
+      "status": "passed",
+      "log": "no-fill-build.log",
+      "scope": "All-target local Mac build after final loader repair and fixture changes; temporary test-stage app only."
+    },
+    "nativeTables": {
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 19.929,
+      "log": "verified-detail.log",
+      "scope": "32 positive rows,20 guard/control rows and Qt lifecycle. Eight paint/content profiles x rotation x effective LTR/RTL; each has two physical pages and exports before/after complete native SLA reopening. Guard matrix has19 rejections and one valid control."
+    },
+    "focused": {
+      "passed": 2,
+      "failed": 0,
+      "seconds": 23.45,
+      "log": "verified-test.log",
+      "scope": "Native table suite and app-install fixture after final all-target build."
+    },
+    "fullMac": {
+      "status": "passed",
+      "passed": 157,
+      "failed": 0,
+      "notRun": 0,
+      "seconds": 1208.39,
+      "log": "full-verified.log",
+      "detailLog": "full-detail.log",
+      "scope": "Complete local Mac suite after the final all-target build,explicit None loader repair,fit-frame and strengthened style fixtures. No subsequent production/test-code change. Includes previous native fixed images/masters/anchors/wrap,ordinary native tables/styles,SLA/reflowable tables/borders,workspace/undo/Scripter/shaping regressions. Not native Windows/Linux or older-macOS qualification."
+    },
+    "writer": {
+      "passed": 415,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.519,
+      "log": "writer.log",
+      "scope": "Writer/model source unchanged by the final native loader repair; final complete CTest suite reruns this executable."
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 3.5,
+      "log": "portable.log",
+      "scope": "Local Mac portable guards only, not native Windows/Linux runtime certification."
+    },
+    "epubcheck": {
+      "passed": true,
+      "packages": 64,
+      "failed": 0,
+      "fatal": 0,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0,
+      "usage": 0,
+      "validator": "Official EPUBCheck5.4.0 API/default rules",
+      "logs": [
+        "epubcheck-verified.json",
+        "epubcheck-verified.log"
+      ]
+    },
+    "independent": {
+      "passed": true,
+      "packages": 64,
+      "physicalPages": 128,
+      "liveTextElements": 1072,
+      "svgRectanglesIncludingClips": 7312,
+      "completeReopenPairs": 32,
+      "timestampOnlyExactPairs": 32,
+      "numericGeometryRoundedPairs": 0,
+      "maxNumericDelta": 0,
+      "rasterImages": 0,
+      "logs": [
+        "inspect_tables.py",
+        "independent-tables.json"
+      ],
+      "checks": "First stored uncompressed mimetype, unique resources/XML IDs, valid manifest/spine/nav/clip references, pre-paginated metadata, exact literal per-cell logical text for all profiles/RTL/merges and all archive resources through32 complete native SLA reopen pairs. Only dcterms:modified timestamps normalized; no geometry/text/style/color/resource waiver."
+    },
+    "checklist": {
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "log": "checklist-final.log",
+      "scope": "Generated HTML/Markdown consistency and all Node invariants after completing bounded X02-10. Broad phase/gates remain incomplete."
+    }
+  },
+  "acceptanceControls": [
+    "Every emitted cell run matches exact native run text, full world baseline and native horizontal advance within1e-7. Test transforms are independently composed from literal physical table placement, rotation, grid offset and native cell-frame coordinates.",
+    "Every border rectangle's start/end midpoint matches the actual native collapsed line endpoints, thickness and emitted integer CSS color exactly, retaining native vertical-before-horizontal and widest-first compound paint.",
+    "Direct ordinary native Cairo table decoration versus output-rectangle QPainter raster compares more than5000 stable3x3 interior pixels per page, with exact alpha and at most one RGB quantization level per channel. The one-level allowance is not a geometry or font/screenshot acceptance tolerance; exact endpoint/color checks are separate.",
+    "Inherited blue fill, direct gold fill and explicit None on a colored parent style all retain exact values, inheritance flags and padding through SLA reopening.",
+    "Native fixtures cover absent/zero borders, fill shade/conflict precedence, merged2x2 and interleaved merged spans, compound solid overlays, multiple paragraphs, empty cells and middle/bottom vertical alignment.",
+    "Positive export snapshots retain source text, positions/sizes, first/maxChar, cursor/selection, layout-box identity/invalid flags, current page/item count, used fonts/file watches, undo and dirty state. Negative snapshots retain text/positions/layout identity/undo/item count/dirty state. Do not infer exhaustive unmeasured cache or table-selection certification.",
+    "The extracted vertical/horizontal native traversal block is verified verbatim against the pre-edit backup; normal native table rendering retains the original collapse/join code and order."
+  ],
+  "failedControlsRetained": [
+    "Initial exact native/CSS raster comparison failed28 positive rows solely from existing high-depth/Cairo versus integer CSS quantization by one RGB level. Diagnosed separately, added exact endpoint/thickness/CSS-color assertions, then limited stable-interior RGB tolerance to one level with exact alpha. Geometry assertions were not weakened.",
+    "Independent reopen comparison caught a synthetic grid/frame mismatch: grid360x180 inside a400x240 frame is refitted by native SLA load. Fixture now uses normal native adjustFrameToTable before saving; export itself never fits or relayouts source objects.",
+    "After fitting, the inherited-style profile still differed on reopening. Inspection confirmed the native loader discarded explicit None fills. The final narrow loader fix plus stronger inherited/direct/None assertions correct this real defect; all32 final archive pairs now match.",
+    "Two exploratory full CTest runs were interrupted to correct the persistence fixture and then the loader defect. Their partial passing output is retained but not counted as completed regression runs."
+  ],
+  "readerChecks": [
+    {
+      "reader": "Thorium3.5.1",
+      "file": "proofs-final/table4-turn1-rtl1-pass1.epub",
+      "result": "Both physical pages render rotated interleaved merged cells, fills and blue collapsed borders. Actual cell text P1 cell 1-3 selects (with spaces exactly as displayed). DOM exposes row-major reversed-column logical order. Returned to library.",
+      "finalGeneration": "All archive resources match proofs-verified counterpart after timestamp normalization."
+    },
+    {
+      "reader": "Apple Books",
+      "file": "proofs-final/table4-turn1-rtl1-pass1.epub",
+      "result": "After generated-cover/loading transition, actual page2 and then page1 display rotated interleaved spans, fills,borders and complete cell text; exposed text order is effective RTL. No selection/speech/cell keyboard claim.",
+      "finalGeneration": "All archive resources match proofs-verified counterpart after timestamp normalization."
+    },
+    {
+      "reader": "Thorium3.5.1",
+      "file": "proofs-verified/table5-turn0-rtl0-pass1.epub",
+      "result": "Both physical pages display compound solid overlays, outer and internal joins,fills and live cell text. Actual P1 cell 2-2 selection succeeds; returned to library."
+    },
+    {
+      "reader": "Apple Books",
+      "file": "proofs-verified/table5-turn0-rtl0-pass1.epub",
+      "result": "Actual page2 then page1 display compound solid overlays/joins and all cell text after loading. Returned to library; no selection/speech claim."
+    },
+    {
+      "reader": "Thorium3.5.1",
+      "file": "proofs-verified/table7-turn0-rtl0-pass1.epub",
+      "result": "Both physical pages show inherited blue, direct shaded gold and explicit no-fill first-row cells after native reopening. Actual no-fill cell text P1 cell 1-3 selection succeeds; returned to library."
+    },
+    {
+      "reader": "Apple Books",
+      "file": "proofs-verified/table7-turn0-rtl0-pass1.epub",
+      "result": "Both actual pages show the three inherited/direct/no-fill cells and complete text after loading. Returned to library; no selection/speech claim."
+    }
+  ],
+  "safety": "Synthetic proofs only. No VoiceOver,TTS,settings,clipboard,annotations,bookmarks,user documents or main installed-app changes. Authorized synthetic Books imports may sync via iCloud. All source changes local; no Git commit/push/CI/release/version/dependency changes.",
+  "knownLimits": [
+    "Nested/master/grouped/anchored tables and cell objects/fields/marks/lists/drop caps remain blocked.",
+    "Solid native collapsed borders only; dashed/dotted/preset-style mapping remains separate.",
+    "Positioned live text is not a semantic HTML table; header associations and cell-by-cell keyboard/screen-reader navigation are explicitly unverified.",
+    "Reader-font substitution explicitly allowed by these fixtures; licensed native font snapshots, complex scripts,selection/search/zoom across full matrix and broader readers/platforms remain open.",
+    "Existing Homebrew dependency deployment-target warnings (app macOS11 versus Qt/frameworks macOS14/27),offscreen fontconfig cache errors and denied test-environment preference writes are not repaired by this slice; no older-macOS production claim.",
+    "The direct table-decoration oracle uses custom RGB colors/shades with CMS disabled in the synthetic fixture. It is not press-profile,spot-color,overprint or print-proof certification."
+  ],
+  "suggestedCommits": [
+    "Expose native collapsed-border traversal and read-only cell geometry",
+    "Export bounded normal-page fixed-layout tables as live text and native solid paint",
+    "Preserve explicit no-fill cell overrides through native SLA load",
+    "Add table persistence/native/reader acceptance evidence and checklist"
+  ],
+  "sourceSha256": {
+    "scribus/epubdocument.cpp": "014258913ce499f6960e6b4e364eb4ec7ea2ef93b10c897de20d6a8d2a4217cb",
+    "scribus/scribus.cpp": "412e3f7101e4fc42c4621faee65354fb8f9331fb7e5334557a3f37a666e3715a",
+    "scribus/collapsedtablepainter.cpp": "bf99a2215bcc11bc8aaee9a7f2b42fde712ebc7eefd75a91dbc741b88aceda5e",
+    "scribus/collapsedtablepainter.h": "95cad3fd076b142ebde385eb41cd9d6f99d95894bd87b4e1d7336a911f0ceb5b",
+    "scribus/tablecell.cpp": "9e47e8eba6ce8072e1f9f26a1d1e868abc84d80dec088ba7aa0c1e94959ed847",
+    "scribus/tablecell.h": "6dea55330414492ebd3e88a1481806a7fa6bcc4fee8a3fe240da661f29ecc0c7",
+    "scribus/plugins/fileloader/scribus171format/scribus171format.cpp": "404058fff60fbfbe1d6d034dee36da828d6ff057794819992b9e313acbb250f2",
+    "scribus/tests/testWorkspaceVerification.cpp": "c0ba73ceba61667335965164694f82d3ad31f9628c08665c7061da270d0da677",
+    "scribus/tests/testWorkspaceVerification.h": "3c904cc1723229b94b2bce84c8f3b594ae1c0e8f18236cae006f6172bca443e3",
+    "scribus/tests/CMakeLists.txt": "f74800ce1c99661ac3450163f94f3e419f58eb6e61750efaf07265f3f02f1b37"
+  },
+  "proofSha256": {
+    "table0-turn0-rtl0-pass0.epub": "7e59f6ea047e3aca152a1d11ca555435ce624242812a33fd85c1749769fcb998",
+    "table0-turn0-rtl0-pass1.epub": "7e59f6ea047e3aca152a1d11ca555435ce624242812a33fd85c1749769fcb998",
+    "table0-turn0-rtl1-pass0.epub": "e406c4894dd8bd36a15e7d1cfa193431fe79b17d337fa2f3f94388d5be383224",
+    "table0-turn0-rtl1-pass1.epub": "e406c4894dd8bd36a15e7d1cfa193431fe79b17d337fa2f3f94388d5be383224",
+    "table0-turn1-rtl0-pass0.epub": "b80db32e71c98a0b52834a04faff4e115ddb2fa61a7c373491b623e26307f487",
+    "table0-turn1-rtl0-pass1.epub": "b80db32e71c98a0b52834a04faff4e115ddb2fa61a7c373491b623e26307f487",
+    "table0-turn1-rtl1-pass0.epub": "a1f56372282f8f047e84a036b18a6c2fdf36b426e688c4267b24fe519ae4d03c",
+    "table0-turn1-rtl1-pass1.epub": "98df5154180171565584591c1ba861b76492a45eb5b37ad0966e51c1524148a5",
+    "table1-turn0-rtl0-pass0.epub": "4bc8eb8ce7285805a8a709b1fb3a8645f667d95a99bed5e635dfa03e2250ab54",
+    "table1-turn0-rtl0-pass1.epub": "4bc8eb8ce7285805a8a709b1fb3a8645f667d95a99bed5e635dfa03e2250ab54",
+    "table1-turn0-rtl1-pass0.epub": "1ecf17b360733592cc476f55fcdb50dd367827706ca2924487bffe7f4ed6da10",
+    "table1-turn0-rtl1-pass1.epub": "d9f1d9efc58699b2c068e6bec2e2b96374c2437555793d2006209066d3217033",
+    "table1-turn1-rtl0-pass0.epub": "7ec9d3220a317cab8554295ee3435750d93799e251d9ea32e4445fe02b0f8215",
+    "table1-turn1-rtl0-pass1.epub": "7ec9d3220a317cab8554295ee3435750d93799e251d9ea32e4445fe02b0f8215",
+    "table1-turn1-rtl1-pass0.epub": "2da0e00a6ab655fe9331233ab1b2290a829c7653097d46f67d1323bddaa23b45",
+    "table1-turn1-rtl1-pass1.epub": "2da0e00a6ab655fe9331233ab1b2290a829c7653097d46f67d1323bddaa23b45",
+    "table2-turn0-rtl0-pass0.epub": "655b9ff041f564566cc682c6c5833ffe9d3d02fb9e61f67bdad5da2a1d7c53b1",
+    "table2-turn0-rtl0-pass1.epub": "655b9ff041f564566cc682c6c5833ffe9d3d02fb9e61f67bdad5da2a1d7c53b1",
+    "table2-turn0-rtl1-pass0.epub": "8132e6c4a5af55d3b252becf5578c10939f1e6e48775a3da7f1257ef7e6ecd60",
+    "table2-turn0-rtl1-pass1.epub": "8132e6c4a5af55d3b252becf5578c10939f1e6e48775a3da7f1257ef7e6ecd60",
+    "table2-turn1-rtl0-pass0.epub": "5cb791d66a948e5fb788347b991e4825fa4a0d229195a73ca3edefa0e5654272",
+    "table2-turn1-rtl0-pass1.epub": "d774fb234fe4c1b51bf331c80724fc47160e5fb74cf167b125609325e9ea275b",
+    "table2-turn1-rtl1-pass0.epub": "f0b0982b7eb1fc11192d5a597954823d1d97ba7cb623b1f93b003f12d3241f62",
+    "table2-turn1-rtl1-pass1.epub": "f0b0982b7eb1fc11192d5a597954823d1d97ba7cb623b1f93b003f12d3241f62",
+    "table3-turn0-rtl0-pass0.epub": "41851432366d7286d2381705ff2e62b68738685fa5113871d0bcf6fd0d904ed4",
+    "table3-turn0-rtl0-pass1.epub": "9687d45f7c71417829a49385e82d6bc0954196a9cd7037e68a7c2aa845a30d3b",
+    "table3-turn0-rtl1-pass0.epub": "0152045fc4a0c76cd5af0c172f7ee513de4549a5a13049e11f4bea1d77959253",
+    "table3-turn0-rtl1-pass1.epub": "0152045fc4a0c76cd5af0c172f7ee513de4549a5a13049e11f4bea1d77959253",
+    "table3-turn1-rtl0-pass0.epub": "6e775b8f221a7635a12833501f9a6182e565774dc71a7d8417f6d698b766b606",
+    "table3-turn1-rtl0-pass1.epub": "6e775b8f221a7635a12833501f9a6182e565774dc71a7d8417f6d698b766b606",
+    "table3-turn1-rtl1-pass0.epub": "101fbe4b37688071fe749ca670ab58c04dd01542fcd1e1cf88a81c62b3532ddd",
+    "table3-turn1-rtl1-pass1.epub": "101fbe4b37688071fe749ca670ab58c04dd01542fcd1e1cf88a81c62b3532ddd",
+    "table4-turn0-rtl0-pass0.epub": "c1fcf91a44ed2cd3799de2e6dcc38ba56b67b5f5ad510ad38dda92247578b6c0",
+    "table4-turn0-rtl0-pass1.epub": "c1fcf91a44ed2cd3799de2e6dcc38ba56b67b5f5ad510ad38dda92247578b6c0",
+    "table4-turn0-rtl1-pass0.epub": "5163c0d3a11cd84870c0d021744c303f9e8b72ddd228bf485e6b11d9becc917f",
+    "table4-turn0-rtl1-pass1.epub": "e52752f973b6a6686d78984f88e31d1210c2645a3156fab91408179fa2fb5295",
+    "table4-turn1-rtl0-pass0.epub": "ec3e060e3f956ef8908afdf85748b64a5a428cc03cd504cc4c5fd24690be45ac",
+    "table4-turn1-rtl0-pass1.epub": "ec3e060e3f956ef8908afdf85748b64a5a428cc03cd504cc4c5fd24690be45ac",
+    "table4-turn1-rtl1-pass0.epub": "34c7a3352c247e0398bbca125500c5c584910c274ec930132061b892ead06ecc",
+    "table4-turn1-rtl1-pass1.epub": "34c7a3352c247e0398bbca125500c5c584910c274ec930132061b892ead06ecc",
+    "table5-turn0-rtl0-pass0.epub": "00fb3a1db2ec04ed7ff81e8e74034b31420ed57b6490a42a78e795bfc539cf07",
+    "table5-turn0-rtl0-pass1.epub": "00fb3a1db2ec04ed7ff81e8e74034b31420ed57b6490a42a78e795bfc539cf07",
+    "table5-turn0-rtl1-pass0.epub": "9e3922fdcb77d7bae5bdf9c827b6c1cf84285fdd6132ba4d67faecf5da90e1e9",
+    "table5-turn0-rtl1-pass1.epub": "9e3922fdcb77d7bae5bdf9c827b6c1cf84285fdd6132ba4d67faecf5da90e1e9",
+    "table5-turn1-rtl0-pass0.epub": "cee2f6045dc3afe1420e6deb8616a1aac1fd20107287a935843981bf045dda79",
+    "table5-turn1-rtl0-pass1.epub": "22bbc45750c8cbd553b4fb9038d7cda184f9e4c55cdc70aeac1b853d91ebbc2c",
+    "table5-turn1-rtl1-pass0.epub": "7af6433d6cef9cf6fd71e0c5e9efa15a15457018e93c1d845a336a1561d2ccaa",
+    "table5-turn1-rtl1-pass1.epub": "7af6433d6cef9cf6fd71e0c5e9efa15a15457018e93c1d845a336a1561d2ccaa",
+    "table6-turn0-rtl0-pass0.epub": "63b454c53fd6d31bcfed9ab6bedf71ab508c0b1ab65f0064f8aecc240515b5dc",
+    "table6-turn0-rtl0-pass1.epub": "d912e4831203a5463c1330f4a474b7b6d7c313317e21b45ccb7131db3b3cb7e2",
+    "table6-turn0-rtl1-pass0.epub": "19b83f4c4d5833d15f587a299b7e21c03b3a7a5b5cc7997e3f0f8df300a5463f",
+    "table6-turn0-rtl1-pass1.epub": "19b83f4c4d5833d15f587a299b7e21c03b3a7a5b5cc7997e3f0f8df300a5463f",
+    "table6-turn1-rtl0-pass0.epub": "8f6f27b23ba493cb0f690d740500d973289b9024698892572aebf2374e8160f0",
+    "table6-turn1-rtl0-pass1.epub": "8f6f27b23ba493cb0f690d740500d973289b9024698892572aebf2374e8160f0",
+    "table6-turn1-rtl1-pass0.epub": "7d8947093373349bd000e9654a81bfcdb4d78d2f3601053a2a5f4047082590be",
+    "table6-turn1-rtl1-pass1.epub": "7d8947093373349bd000e9654a81bfcdb4d78d2f3601053a2a5f4047082590be",
+    "table7-turn0-rtl0-pass0.epub": "e07d617bf382743167030eda78da57d3aeea432d22384be4252d4ea3894bf161",
+    "table7-turn0-rtl0-pass1.epub": "e07d617bf382743167030eda78da57d3aeea432d22384be4252d4ea3894bf161",
+    "table7-turn0-rtl1-pass0.epub": "ca1399b4d5d9575c6fa6db48d0857527db03d6494bdfc0edb1075c3cbd0adfe7",
+    "table7-turn0-rtl1-pass1.epub": "90eb2f57b9f5cc2e34b85acd30509eace94e955728d9ff279d2fbb6719cc19aa",
+    "table7-turn1-rtl0-pass0.epub": "f1186330e11479e8a998cb55e84150a19046221b765c82c3e480cfff4ef6c1b0",
+    "table7-turn1-rtl0-pass1.epub": "f1186330e11479e8a998cb55e84150a19046221b765c82c3e480cfff4ef6c1b0",
+    "table7-turn1-rtl1-pass0.epub": "bd12afed087e749a9e9b2b606e0e48fb526dd2b22c5a7d3517752710da84cfac",
+    "table7-turn1-rtl1-pass1.epub": "1f5adfa85207e673f7b285a26bd0e69f89c328e05615376420a30eb7ec1aec3f"
+  },
+  "stagedExecutableSha256": "0d6eda1be6e5090bcc4932977ff1c01ee73366389d9840a2d46052f1b56b148c",
+  "commands": {
+    "build": "cmake --build /private/tmp/apscribe-epub-2026-11-20-build -j 6",
+    "nativeProofs": "APSCRIBE_EPUB_FIXED_TABLE_PROOFS=/private/tmp/apscribe-fxl-tables-2026-12-04-ic0VGi/proofs-verified ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build -R '^epub_fixed_tables$' --output-on-failure",
+    "fullMac": "ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build --output-on-failure -j 4",
+    "writer": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/epubexporttests",
+    "portable": "ctest --test-dir /private/tmp/apscribe-epub-gray-psd-2026-11-30-N1mzLE/portable --output-on-failure",
+    "epubcheck": "/opt/homebrew/opt/openjdk/bin/java -cp /private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM:/private/tmp/apscribe-epub-press-icc-2026-11-30-SbcDnL/validator/epubcheck-5.4.0/epubcheck.jar BatchEpubCheck /private/tmp/apscribe-fxl-tables-2026-12-04-ic0VGi/proofs-verified /private/tmp/apscribe-fxl-tables-2026-12-04-ic0VGi/epubcheck-verified.json 64",
+    "independent": "/opt/homebrew/bin/python3 /private/tmp/apscribe-fxl-tables-2026-12-04-ic0VGi/inspect_tables.py",
+    "checklist": [
+      "node ci/render-epub-checklist.mjs",
+      "node ci/render-epub-checklist.mjs --check",
+      "node --test ci/epub-checklist-tests.mjs"
+    ],
+    "diffReview": "git -c core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol diff --check -- <scoped modified files>; current-turn diffs compared with QA-root pre-edit backups"
+  },
+  "checklist": {
+    "fixedCasesVerified": 11,
+    "fixedCasesTotal": 20,
+    "fixedGatesVerified": 1,
+    "fixedGatesTotal": 5,
+    "phaseCheckpointsVerified": 26,
+    "phaseCheckpointsTotal": 44,
+    "declaredComplete": false
+  }
+}

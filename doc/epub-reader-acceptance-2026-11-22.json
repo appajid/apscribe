@@ -1,0 +1,87 @@
+{
+  "date": "2026-11-22",
+  "status": "partial",
+  "scope": "Apple Books original-font interoperability correction and focused footnote review; not full reader/accessibility/Phase 7 acceptance.",
+  "reader": {"name": "Apple Books", "version": "9.0", "build": "6655", "platform": "macOS", "method": "Native accessibility text and inline screenshots; no memory tracing or screenshot files retained"},
+  "guidance": [
+    "https://help.apple.com/itc/booksassetguide/en.lproj/itc74d42b31e.html",
+    "https://help.apple.com/itc/booksassetguide/en.lproj/itc2cf4d26eb.html",
+    "https://help.apple.com/itc/booksassetguide/en.lproj/itccf8ecf5c8.html"
+  ],
+  "correction": {"observed": "The prior packages carried CSS/manifest/fonts but no ibooks:specified-fonts metadata. Apple's guidance requires it for embedded fonts.", "change": "Emit the ibooks vocabulary prefix and one true specified-fonts meta only when the validated book has embedded font assets. Do not emit it for no-font exports, even with preserveTextAppearance enabled.", "testCoverage": "Approved font payload/CSS integrity, metadata presence and absence, unchanged no-font defaults, note reference/target/backlink IDs and EPUB semantic types"},
+  "proofRun": "a8a7dd6a",
+  "proofDirectory": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_real_fonts/source-serif-DduOgC",
+  "packages": [
+    {"file": "static-ttf.epub", "title": "Apscribe Font QA a8a7dd6a — static-ttf", "identifier": "urn:uuid:5160f355-9abf-48d6-8a01-4430cf5fd8bc", "sha256": "dcca5cb215a8c19546ee22a301f08ce567a71777b7e4c9682d82b6371fc83a22"},
+    {"file": "static-cff-otf.epub", "title": "Apscribe Font QA a8a7dd6a — static-cff-otf", "identifier": "urn:uuid:5a9d32ef-3445-4191-862f-8ef7c0f5c75c", "sha256": "8b53376df18f477f54762a2a40f9488db5fa6330c5f2394a6259811266cbf06e"},
+    {"file": "mixed-formats.epub", "title": "Apscribe Font QA a8a7dd6a — mixed-formats", "identifier": "urn:uuid:c9933204-b8b8-4d79-9981-616c76d7ce2d", "sha256": "1a4f7683c3551f3a1c775843f80ae451d5fb2a7ffe81b2fcfbba025fa29c3ba3"}
+  ],
+  "fontObservations": [
+    "All three fresh publications imported as separate local entries and displayed four readable style variants and styled table rows. They show the corrected six-page layout rather than the baseline seven-page layout.",
+    "For the fresh TTF book, Customise Theme explicitly showed Font: Original selected. The original theme remained selected, Bold Text was off and layout customisation off before changing the font.",
+    "With user approval, Avenir Next was selected and applied. Both the preview and full book visibly changed to sans-serif with different line wrapping. Original was then selected and applied; the prior serif appearance and wrapping returned.",
+    "Dark appearance showed readable white text and blue note call on black; Light was restored and visibly confirmed. No font-size setting was changed.",
+    "A filename-only search of the usual user/system font directories found no Source Serif filename. This is not a complete inventory of font activation or proof of the reader's internal resource selection."
+  ],
+  "fontConclusion": "The missing Apple declaration is corrected and the intended Original-font/reader-override behaviour is observed on these samples. Exact packaged bytes/CSS bindings are automated assertions. Per-glyph native font identity was not traced; this is not general shaping, fallback or face-coverage certification.",
+  "noteObservations": [
+    "One native popup in the fresh TTF book visibly showed note number 1, the 1-return-arrow backlink and the expected bold-italic Latin/Greek/Cyrillic sample text after keyboard focus/activation attempts. The popup's accessibility web area did not expose its children.",
+    "Escape dismissed that popup and visibly returned to the unchanged source spread, pages 2–3, with note call 1 still present.",
+    "Pointer/index clicks and subsequent keyboard attempts were not consistently successful. A later Space advanced the page rather than reopening the note. No repeatable keyboard or screen-reader acceptance is claimed.",
+    "The visible backlink could not be activated through the automation surface; coordinate attempts returned AXError.noValue. Direct backlink interaction remains unverified.",
+    "An attempted browser check of the extracted local chapter was rejected by browser URL policy before it opened. No alternate server, browser surface or policy workaround was used. Static package tests verify target IDs/hrefs, not browser interaction."
+  ],
+  "verification": {"focused": "3/3 passed in 2.92 seconds", "phase7": "44/44 including setup passed in 134.84 seconds on the corrected production writer", "portable": "26/26 locally on Mac passed in 3.11 seconds", "external": "Each exact package listed above passed EPUBCheck 5.4.0 with zero messages; JSON/log sidecars retained", "finalAssertionRerun": "Final stronger note-target/type assertions pass writer 1/1 in 3.03 seconds; no production changes after the 44-check run"},
+  "backlinkKeyboardFollowup": {
+    "date": "2026-11-22",
+    "package": "static-cff-otf.epub; SHA-256 rechecked against the exact package above",
+    "observed": [
+      "The OTF proof opened at page 1; Right moved to the note spread, pages 2–3.",
+      "After a fresh reference-index click established reading-area focus, Option-Tab visibly outlined call 1. Return alone showed no popup; the following Space showed the expected native footnote popup, styled text and 1-return-arrow link.",
+      "The popup again exposed only an empty accessibility web area. Clicking that area dismissed the popup rather than establishing an inspectable backlink target.",
+      "A later batched replay advanced to pages 4–5 rather than opening the note. Returning Left restored pages 2–3, but the accessibility text still described licence content from another page and omitted the visibly present call 1.",
+      "The screenshot is 1024 by 768; a direct click on the visible source reference at 68,303 returned AXError.noValue. This is a control-surface limit, not proof of a defective document link.",
+      "During the retry, the control session lost its active Books binding; reacquisition showed Home. No crash or cause is inferred. Only the named synthetic proof was reopened."
+    ],
+    "conclusion": "Popup opening has now been observed in both the earlier TTF and this OTF proof. The sequence uses pointer focus and is not a verified keyboard-only workflow. Direct backlink activation and consistent keyboard activation/return remain unverified; no production defect is established.",
+    "nextManualCheck": [
+      "In the already imported Apscribe Font QA a8a7dd6a — static-cff-otf, click call 1 on page 2.",
+      "Click the 1-return-arrow link inside the popup and confirm return to the same source spread, rather than another page or a blank view. Repeat three times.",
+      "Separately test keyboard focus, activation, return and a second activation without a pointer step. Record keys and visible focus; do not infer keyboard acceptance from the pointer-assisted sequence."
+    ],
+    "finalState": "Books left on the synthetic OTF source spread, pages 2–3, with call 1 visible; no preferences changed or new books imported in this follow-up.",
+    "verificationScope": "Reader observations and proof hash check only. No source edits, build/test/EPUBCheck rerun or GitHub update; the preceding test results remain historical evidence, not new passes."
+  },
+  "manualBacklinkVerification": {
+    "date": "2026-11-22",
+    "status": "passed-for-reported-sample",
+    "reportedBy": "user",
+    "procedure": "The preceding request was to click call 1 and the popup's 1-return-arrow link in Apscribe Font QA a8a7dd6a — static-cff-otf three times and confirm return to the same page.",
+    "response": "Yes, it returns to the same page every time. Continue with keyboard navigation verification.",
+    "scope": "User-reported repeated pointer/backlink acceptance for that synthetic sample. Not agent-observed clicks, every EPUB reader, or keyboard-only/screen-reader acceptance.",
+    "supersedes": "The direct-backlink unknown in the earlier observations/follow-up for this reported sample; those earlier observations remain historical."
+  },
+  "keyboardVerification": {
+    "date": "2026-11-22",
+    "status": "unverified",
+    "testBook": "Apscribe Font QA a8a7dd6a — static-cff-otf, pages 2–3",
+    "observations": [
+      "After opening the reader, Control-F4, Tab, Option-Tab and Control-F5 did not visibly focus call 1. Raising the reader window and activating its title before Tab/Option-Tab did not establish a usable note focus path either. No reference/content click was substituted for the keyboard-only test.",
+      "Command-F opened the book search field with confirmed keyboard focus. Two Escape presses closed the transient search panel and returned to the visible source spread, but subsequent Option-Tab still did not visibly focus the note. This proves that some keyboard commands work, not note activation/return.",
+      "With separate explicit user approval, System Settings > Keyboard > Keyboard navigation was inspected as off, temporarily switched on, and confirmed on. Books Tab/Control-F5 and window activation/Tab still did not show usable note focus in this limited retry.",
+      "Keyboard navigation was switched back off; the native settings tree explicitly confirmed off. No Full Keyboard Access, VoiceOver, key-repeat, input-source, dictation or Books appearance settings were changed."
+    ],
+    "conclusion": "The manual backlink check passes, but keyboard-only note focus, activation, return and repeatability remain unverified through this desktop-control session. Do not attribute the result to the exporter or Books alone; focus/input delivery and environment settings are not fully characterized.",
+    "next": "Native manual keyboard review or a separately approved, inspectable reader/accessibility test. Do not add speculative tabindex or rewrite note semantics to mask an unproven defect.",
+    "verificationScope": "Reader/settings observations and documentation only; no source changes, new EPUB imports, builds, automated test/EPUBCheck reruns, GitHub updates or new whole-phase acceptance."
+  },
+  "secondReaderKeyboardResult": {
+    "date": "2026-11-22",
+    "reader": "Thorium Desktop 3.5.1, macOS arm64",
+    "status": "passed-for-exact-proof",
+    "record": "doc/epub-thorium-keyboard-acceptance-2026-11-22.json",
+    "summary": "The same OTF proof passed initial keyboard-only content/call focus, three consecutive note/backlink round trips with focus restored, and two Escape returns plus reopening. No pointer action inside the reader and no preference changes. Books-specific keyboard acceptance remains unknown; the broad two-reader matrix is not closed."
+  },
+  "remaining": ["Books-specific keyboard-only note focus/activation/return remains unverified; the Thorium sample subcheck passes", "Full independent-reader content/mode matrix beyond the short synthetic proof", "Real-font document-adapter/GUI workflow and full content/settings matrix", "Indic/RTL specialist, assistive-technology and native Windows/Linux acceptance", "Fixed-layout EPUB and remaining Phase 7 checklist gates"],
+  "safety": ["Only previously approved synthetic EPUBs imported/opened; three new entries may sync through Books", "Avenir Next override restored to Original; Dark restored to Light; no font-size change", "No user source documents, existing books or installed fonts changed", "Only the temporary Apscribe stage updated; installed app not replaced", "Version 2.0.1, Qt 6.11.2 and existing dependencies unchanged; no commit, push or release"]
+}

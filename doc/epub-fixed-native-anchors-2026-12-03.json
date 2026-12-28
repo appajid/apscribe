@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "E91",
+  "date": "2026-12-03",
+  "status": "native-anchor-group-subcheck-verified",
+  "qaRoot": "/private/tmp/apscribe-fxl-anchors-2026-12-03-7cOAyN",
+  "scope": "Fixed-layout native inline, above-line and custom-positioned images; ordinary/nested groups of live text, images and solid rectangles; images anchored in grouped text. Rectangular native ancestor clips remain live SVG clips. Does not close the full fixed-layout/native typography/master/table/compositing gate.",
+  "implementation": [
+    "Bounded recursive scene extraction uses actual native ObjectBox positions, character scale/baseline offset, frame/group affine transforms and native member order. It does not invoke native DrawObj or relayout a source document.",
+    "Group clipping uses its actual native rectangular PoLine bounds, including offsets and resizing, with group flips applied before the clip and scale. Clip wrappers intersect in page coordinates; text remains SVG text rather than raster artwork.",
+    "Logical before/object/after order is assembled from source positions independently of native painter z-order. Glyph-run paint stamps are reserved during rendering, so anchored images do not acquire an incorrect text stacking order afterward.",
+    "Curved image-crop and static SVG sampling density accounts for the largest affine group stretch. Existing image source/colour/crop guards and reflowable crop preferences are retained.",
+    "Located preflight rejects stale anchored references, duplicate/inconsistent ownership, cyclic or excessive graphs, invalid transforms/groups, nonrectangular group clips, unsupported effects and cross-physical-page painting. Nested failures locate the top-level owning source object.",
+    "Fixed-layout export help now names supported anchors/groups and explicitly retains unsupported masters, tables, clips and effects. No document/SLA format, version, dependency, branding or release changes."
+  ],
+  "regressionsFoundAndCorrected": [
+    "Initial test fixture compile failures were corrected; no production behavior was weakened to make a fixture compile.",
+    "Initial native matrix:23 passed/40 failed. Native groups use Qt::NoPen; the ordinary stroke-style gate incorrectly rejected them. Group strokes are not painted by the native canvas, so their inactive pen setting no longer blocks the group.",
+    "Second matrix:41 passed/22 failed. Real resized group clips need not equal width/height; native clip bounds and flip order must be preserved. The source-geometry mapper now reads the actual rectangular path. An oracle also omitted outer group clips around a text-frame anchor; that fixture expectation was corrected.",
+    "Third matrix:53 passed/10 failed retained the group path/frame mismatch control; fourth matrix:67 passed/0 failed after the actual clip fix and expanded guards.",
+    "Archive comparison initially required timestamp-only byte equality. Existing SLA path serialization rounds some coordinates; all resources are now compared, retaining exact text and image bytes and allowing only named SVG numeric geometry attributes within0.001. The maximum observed change is0.00038593957899024645; exporter geometry matches native canvas independently on both sides of reopening. No global SLA precision change or silent geometry rounding was added."
+  ],
+  "testRuns": {
+    "build": {"status":"passed","log":"final-build.log","installLog":"final-install.log","scope":"All Mac targets and temporary QA stage only"},
+    "newNative": {"passed":67,"failed":0,"skipped":0,"seconds":6.376,"log":"final-anchors.log","cases":"52 positive contexts with two extraction/SLA passes each,13 negative cases and lifecycle. Five scopes; three anchor modes except ordinary page groups; four crop/affine/flip/ellipse profiles. Native geometry and every object's source coordinates,path,cache,text,metadata,anchor,parent and dirty state are checked."},
+    "writer": {"passed":415,"failed":0,"skipped":0,"seconds":4.176,"log":"final-writer.log","newCoverage":"Nested clip IDs/references/matrices/live text and eight invalid-input/no-output/no-overwrite controls"},
+    "portable": {"passed":27,"failed":0,"seconds":3.35,"log":"portable-tests.log","scope":"Local Mac portable target suite; not a Windows/Linux runtime run"},
+    "sanitizedPortable": {"status":"passed","passed":27,"failed":0,"seconds":15.35,"log":"sanitized-tests.log","scope":"Local portable ASan/UBSan configuration; not a sanitizer run of the full native app"},
+    "fullMac": {"status":"passed","passed":152,"failed":0,"notRun":0,"seconds":1091.00,"log":"full-ctest.log","scope":"Complete current Mac CTest run after the final implementation,including setup,native/workflow/Scripter/reflowable/fixed-layout/PSD/regression tests"},
+    "epubcheck": {"packages":104,"failed":0,"fatal":0,"errors":0,"warnings":0,"info":0,"usage":0,"validator":"Official EPUBCheck5.4.0 API/default rules","jarSha256":"2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93","logs":["epubcheck.json","epubcheck.log"]},
+    "independent": {"passed":true,"packages":104,"decodedPngs":104,"pixelProbes":936,"liveTextElements":324,"ancestorClipPaths":280,"allResourceSlaReopenComparisons":52,"timestampOnlyExactPairs":42,"geometryTolerance":0.001,"maximumReopenedSvgNumericDelta":0.00038593957899024645,"log":"independent-anchors.json","script":"inspect_anchors.py","checks":"ZIP physical mimetype placement/uncompressed payload; XML/ID/reference safety; one native image per expected occurrence; source-order live text; physical image matrices; nested clips; pixel crop colours/alpha; all archive resources across save/reopen with only explicit existing SLA numeric precision tolerance."}
+  },
+  "readerChecks": [
+    {"reader":"Thorium3.5.1","file":"proofs/scope3-mode1-profile2-pass1.epub","status":"passed-scoped-visual-and-selection","observed":"Actual body page displays the nested resized/rotated/flipped anchored group and its cropped image, with surrounding text and clipping. Native owner text is intentionally flipped in this fixture. Exact Group caption stays selectable. selected by triple click. No rasterized text or duplicated image observed. Returned to library."},
+    {"reader":"Apple Books","file":"proofs/scope1-mode2-profile3-pass1.epub","status":"passed-scoped-visual","observed":"After actual body loading, the custom-positioned group, clean elliptical image crop, visible caption and before/after text appear. Native selection automation failed with offscreen/AX errors; no Books selection or search pass is inferred. No annotation was created."},
+    {"reader":"Apple Books","file":"proofs/scope3-mode1-profile2-pass1.epub","status":"passed-scoped-visual","observed":"Same transformed nested-group fixture used in Thorium displays with its intentional owner flips, group rotation/scaling, cropped image and caption. Actual body and image description are exposed; returned to library. Initial generated cover/loading transition was not counted as content verification."}
+  ],
+  "proofHashes": {
+    "proofs/scope3-mode1-profile2-pass1.epub":"8ced3ff62ecd5ea46989d4fd5fc615ec06de5463bfa67ada1ab52958ce583168",
+    "proofs/scope1-mode2-profile3-pass1.epub":"081dfed1d28070f1d031ee1ee734fb132633c3bca6ce767d92bf1cd16c0588be",
+    "inspect_anchors.py":"da8ec4e274ed9340d89c26236ff0cfb6c712f7fa928be3c3c4de85364712bd63"
+  },
+  "sourceHashes": {
+    "scribus/epubdocument.cpp":"554d21089e9091d24129322c8cca30cf9b5890bc1eb49a7f1d51fa9615fee6c2",
+    "scribus/epubdocument.h":"5e78f46f98145ea26b04e5d6e3cb5f589c6d0748e5b8056c4f52bd4a60220b0e",
+    "scribus/epubexport.cpp":"9b2334201c59e4a648a99c52c533f53476831a69a5461b89c77113dd1665a60d",
+    "scribus/epubexport.h":"9c7991caf708643e6346246fab746fbd72c706b6260d803876dd672c995ee0df",
+    "scribus/scribus.cpp":"0b82f00a22c2ed9525db0f01bdeccfcddace099a73df2ac6d3407721d9f62e48",
+    "scribus/tests/testWorkspaceVerification.cpp":"519394003251b55871bba5a317f5b24037315ebb27379c9123903fb37861b33b",
+    "scribus/tests/testWorkspaceVerification.h":"2525d17641ba175c156adcd2d0b81e82dbe2fdf42dba56ba31b3f379119e0b29",
+    "scribus/tests/epubexporttests.cpp":"f26cb8334d8d3cd834f78b0b052f62d8839ea712fda5ae1696409f18999af159",
+    "scribus/tests/CMakeLists.txt":"34ac2e99882e1f989cec53441825abfc7bcea5dd65f9c33083eaeee80916a525"
+  },
+  "reproduce": [
+    "cmake --build /private/tmp/apscribe-epub-2026-11-20-build -j6",
+    "cmake --install /private/tmp/apscribe-epub-2026-11-20-build",
+    "ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build -R '^epub_fixed_anchored_images$' --output-on-failure",
+    "For new proof output, create an unused absolute directory and set APSCRIBE_EPUB_FIXED_ANCHOR_PROOFS for the direct --document-tests --suite=workspace epubFixedAnchoredImages epubFixedAnchoredGuards run. It must not overwrite existing proof files.",
+    "Run the configured epubexporttests target, the complete CTest suite, official EPUBCheck on all104 generated packages and inspect_anchors.py on the same proof set. Reader observations must be repeated on actual loaded body pages, not inferred from EPUBCheck."
+  ],
+  "review": {"scopedDiffCheck":"passed; scoped-diff-check.log is empty","preserved":"Unrelated dirty-worktree changes and GPL notices; existing standalone/reflowable behavior and main installed application","suggestedCommitsOnly":["epub: model bounded affine ancestor clips in fixed pages","epub: preserve native anchored and grouped image placement with live text","test: cover fixed anchors/groups, persistence, guards and reader evidence"]},
+  "limitations": [
+    "Printable masters, native tables, nonrectangular group clips, opacity/blending/masks/shadows and more complex fixed-layout text/marks still require mapping and remain explicit blockers.",
+    "Cross-physical-page nested content is rejected rather than silently clipped away. Native Windows/Linux runtime, all-reader zoom/keyboard/search, authoritatively embedded native fonts and specialist typography/colour/accessibility qualification are not certified by these checks.",
+    "Existing native SLA path precision causes tiny measured reopen differences; no byte-identical geometry claim for all52 pairs. Existing macOS deployment-target/dependency linker warnings and sandbox-blocked charpalette writes are recorded in test/build logs, not new exporter failures.",
+    "No VoiceOver,TTS,system/reader preference changes,clipboard use,bookmarks,annotations,real-document edits,Git commits/push,CI,release,version/dependency updates or main installed-app replacement. Only authorized synthetic reader entries were imported."
+  ]
+}

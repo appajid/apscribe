@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "date": "2026-11-27",
+  "applicationVersion": "2.0.1",
+  "status": "partial-resolution-safe-reader-workaround-and-local-help-not-a-Books-engine-fix",
+  "scope": "Resolve remaining Books blank-view and note-navigation findings where safely possible. Independent baseline reproduced; bounded reader workarounds and app-side help verified. Default Books short-book reliability, actual backlinks and keyboard-only entry remain open.",
+  "reader": {
+    "name": "Apple Books",
+    "version": "9.0",
+    "build": "6655",
+    "platform": "macOS 27.0.1 ARM64",
+    "method": "Native CUA accessibility state and inline screenshots; user confirms original short proof is actually blank. No internal reader analysis or actual screen-reader speech in this pass."
+  },
+  "guidance": [
+    {
+      "url": "https://support.apple.com/en-mz/guide/books/ibks8923126d/mac",
+      "use": "Apple documents resizing/column controls, text-size changes and restoration. Current Books exposes a Columns/Auto Set picker under Customise, not the older Allow Multiple Columns switch; picker choice was not automated successfully."
+    },
+    {
+      "url": "https://help.apple.com/itc/booksassetguide/en.lproj/itccf8ecf5c8.html",
+      "use": "Review documented anchor/aside noteref/footnote semantics; retained those semantics and return targets."
+    },
+    {
+      "url": "https://www.w3.org/TR/epub-33/",
+      "use": "Check diagnostic layout/navigation semantics; no speculative spread/identity/font/content rewrite shipped."
+    },
+    {
+      "url": "https://github.com/w3c/epub-tests/tree/7239bc4bc286f2392f1b7100ee8d5aa1b24c8274/tests/nav-access",
+      "use": "Independent minimal nav-access control from W3C, credited to Dan Lazin in its unmodified metadata. Five resource bytes match pinned upstream Git blob hashes. Packaged locally with stored first mimetype; source test resources not copied into product code."
+    }
+  ],
+  "qaRoot": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ",
+  "blankRendering": {
+    "userReport": "I see a blank page",
+    "controls": [
+      {
+        "label": "center",
+        "result": "Valid OPF-only first-spine center-placement control remains blank."
+      },
+      {
+        "label": "landmark",
+        "result": "Valid bodymatter/main and start-of-content landmark control remains blank."
+      },
+      {
+        "label": "doctype",
+        "result": "Valid explicit HTML DOCTYPE control remains blank."
+      },
+      {
+        "label": "spread-none",
+        "result": "Valid global rendition:spread=none metadata-only control remains blank."
+      },
+      {
+        "label": "w3c-nav-access",
+        "result": "Unchanged independent W3C one-paragraph/one-spine body is also captured blank while its expected sentence is exposed in AX. No Apscribe-generated chapter/CSS/font classes are involved."
+      }
+    ],
+    "observedWorkaround": "On the unchanged original short table, one text-size increase still leaves it blank; four real Increase Font Size actions show the entire heading/table in a full-width single-page view. This is a bounded reader-layout/text-size workaround, not added content or a production EPUB fix. Fresh default-size controls remain blank; no durable default-size recovery is claimed.",
+    "interpretation": "Independent reproduction and size-dependent visibility point away from an Apscribe-only markup defect. A Books/environment rendering boundary is observed; exact internal root cause and generality across versions/devices remain unknown. Never manufacture chapters, fonts, scripts, IDs or blank pages to hide it.",
+    "columns": "Auto Set was observed. Customise was temporarily enabled with approval; sliders read 1.20 leading and 0% character/word/margins, justify off. The picker did not open reliably through native automation. Manual check requested but no reply; then explicitly parked and panel canceled. No single-column picker pass or permanent preference change claimed.",
+    "remaining": "ABK-06 stays partial because reliable default first opening is not repaired. New ABK-09 ticks only the independent diagnosis and observed size-based workaround."
+  },
+  "notes": {
+    "structure": {
+      "file": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_notes/notes-epub-notes-rc_3qjq1.epub",
+      "sha256": "061edbd178b3279493c7bf7b16440fc4836755aa624df96817286e0dec1dc083",
+      "uniqueIds": 11,
+      "completeRoundTripGraphs": 3,
+      "refs": [
+        {
+          "label": "(3)",
+          "call": [
+            "OEBPS/chapter.xhtml",
+            "epub-noteref-1"
+          ],
+          "note": [
+            "OEBPS/chapter.xhtml",
+            "epub-note-1"
+          ],
+          "return": [
+            "OEBPS/chapter.xhtml",
+            "epub-noteref-1"
+          ],
+          "noteElement": "aside"
+        },
+        {
+          "label": "[7]",
+          "call": [
+            "OEBPS/chapter.xhtml",
+            "epub-noteref-2"
+          ],
+          "note": [
+            "OEBPS/notes.xhtml",
+            "epub-note-2"
+          ],
+          "return": [
+            "OEBPS/chapter.xhtml",
+            "epub-noteref-2"
+          ],
+          "noteElement": "li"
+        },
+        {
+          "label": "(4)",
+          "call": [
+            "OEBPS/chapter.xhtml",
+            "epub-noteref-3"
+          ],
+          "note": [
+            "OEBPS/chapter.xhtml",
+            "epub-note-3"
+          ],
+          "return": [
+            "OEBPS/chapter.xhtml",
+            "epub-noteref-3"
+          ],
+          "noteElement": "aside"
+        }
+      ],
+      "scope": "Structural/XML verification only; not reader activation/focus/backlink acceptance."
+    },
+    "readerObservations": [
+      "Current rich source page displays (3), [7], (4), with three exact internal noteref destinations. Activating the actual fresh source link (3) opens the expected rich footnote popup.",
+      "An attempted click specifically on the visible (3)-return link returns AXError.noValue. Option-Tab establishes no usable visible focus path. Manual three-return check requested but no reply; explicitly left unverified, and later prompt parked before resuming automation.",
+      "Escape from (3) closes the popup and restores the original source page 1. No same-call keyboard focus restoration claim.",
+      "Source link (4) opens a distinct Another footnote body / Leading numbered child popup. Its lower list content is clipped in the captured view; a scroll attempt returns AXError.noValue and is not a full-body reading pass. Escape returns to source page 1.",
+      "Source link [7] opens the distinct Live endnote తెలుగు popup with expected nested/list content. Escape returns to source page 1.",
+      "No observed Books crash during the controlled actual-reference/Escape path. No claim the older SIGABRT root cause is fixed; that earlier report remains recorded in E37.",
+      "Rich note-body blue links are intentional external HTTP/mailto annotations in this fixture, as confirmed in original XHTML. They were not activated. Avoid generic popup WebArea clicks, which do not reliably target the internal return link."
+    ],
+    "scope": "ABK-10 checks only actual source-reference activation and Escape viewport return for both footnotes and endnote. Not backlink activation, keyboard-only entry/focus, all popup scrolling, external URI handling, actual speech or specialist RTL/shaping approval.",
+    "remaining": "ABK-05 stays partial. Historical user-reported Books pointer results and Thorium keyboard results are not substituted for current-proof acceptance."
+  },
+  "applicationChange": {
+    "files": [
+      "scribus/ui/epubexportresultdialog.cpp",
+      "scribus/tests/epubexportresultdialogtests.cpp"
+    ],
+    "behavior": "Add initially collapsed, explicit Reader troubleshooting to the saved-EPUB receipt. Plain, selectable, wrapping text explains the observed Books workaround, restoration, note return/Escape, external links and limits of validator success. No auto-open, remote link, prefs write, reader control or export-data change.",
+    "ui": "Checkable keyboard Space toggle, no autoDefault; scroll to the help heading after layout, retaining visible focus and bottom actions. Existing Return=Close and explicit file/folder-open guards remain tested.",
+    "verification": "Four Light/Dark x normal/doubled-font rows verify initial hidden state, expansion/collapse, plain text, keyboard selection flag, full label height, heading scroll position/visible toggle/start, always-visible bottom controls, no URL activation and unchanged close/open semantics. Eight final screenshots retained; all four expanded views inspected inline.",
+    "testCorrection": "Added a stronger wait for the actual scrollbar position before final screenshots. Earlier shots were transient, before queued scrolling; final verified screenshots wait for the intended heading position. No production behavior edited after the final all-target build.",
+    "notARepair": "This is app-side troubleshooting assistance, not a claim that Apscribe can repair Books' renderer or that current backlink/keyboard acceptance is complete."
+  },
+  "tests": {
+    "allTargetBuild": "Passed after final product UI change; final check reports ninja: no work to do. Existing Homebrew minimum-deployment warnings remain, not older-macOS runtime acceptance.",
+    "fullMac": {
+      "passed": 125,
+      "failed": 0,
+      "seconds": 392.02,
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/full-final.log",
+      "scope": "Final product UI implementation; an extra GUI-test scroll-position assertion was added during this run after its GUI slot had run, then that final updated test and final focused suite were rerun separately. No product/source XML changes after the full run began."
+    },
+    "finalFocused": {
+      "passed": 6,
+      "failed": 0,
+      "seconds": 6.32,
+      "writerCases": 65,
+      "neutralCases": 64,
+      "receiptQtCases": 8,
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/focused-final.log"
+    },
+    "finalReceiptScreenshots": {
+      "ctestPassed": 1,
+      "ctestFailed": 0,
+      "seconds": 0.37,
+      "directory": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/screenshots-verified",
+      "files": [
+        "light.png",
+        "dark.png",
+        "light-large.png",
+        "dark-large.png",
+        "light-reader-help.png",
+        "dark-reader-help.png",
+        "light-large-reader-help.png",
+        "dark-large-reader-help.png"
+      ]
+    },
+    "realFontWriter": {
+      "passed": 5,
+      "failed": 0,
+      "proofRun": "5cafe723",
+      "scope": "Three fresh actual-writer TTF/CFF/mixed proofs retain approved font/licence bytes and plain styled note graphs. Not opened in Books this pass; not additional reader/font passes."
+    },
+    "portableOnMac": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 1.54,
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/portable-tests.log",
+      "scope": "Built/tested on Mac, not native Windows/Linux UI/runtime."
+    },
+    "epubcheck": {
+      "version": "EPUBCheck 5.4.0",
+      "passed": 10,
+      "failed": 0,
+      "findings": 0,
+      "scope": "Four diagnostics, one unchanged upstream control and five actual-writer/native inputs. Structural validity is not reader acceptance."
+    },
+    "checklist": {
+      "passed": 9,
+      "failed": 0,
+      "artifacts": "JSON source and generated HTML/Markdown consistent after E38 update; all nine validation/offline-interaction tests pass. Reader sample ticks remain separate from unchanged phase/slice counts."
+    }
+  },
+  "independentControl": {
+    "repository": "https://github.com/w3c/epub-tests",
+    "commit": "7239bc4bc286f2392f1b7100ee8d5aa1b24c8274",
+    "test": "nav-access",
+    "unchangedResourceGitHashes": {
+      "mimetype": "57ef03f24a4351df334da53af3b9161bdeac6b1b",
+      "META-INF/container.xml": "6f306506fce2d455c3d3ae658ea28ca8b1709e0d",
+      "EPUB/content_001.xhtml": "d7f01bea666c151910870897657568869090230e",
+      "EPUB/nav.xhtml": "8cb49a4f0ebdbea4dc10845e45b136c65a5893c8",
+      "EPUB/package.opf": "6fb469f6faf5745652a32a8383417e3cb2aa0204"
+    },
+    "file": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/w3c-nav-access.epub",
+    "sha256": "d095453c6f0caa98d5ae75c291ff2215735cbd18c8509dee9af28623ffde2c4d"
+  },
+  "packages": [
+    {
+      "label": "center",
+      "kind": "diagnostic",
+      "file": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/center.epub",
+      "title": "Books Fix center wuSmUJ",
+      "sha256": "d509a1cd3983a46d8587f7a1fcc69f925c8af5406bf4c7348e141cc2351ffb20",
+      "epubcheck": "zero-findings",
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/center-epubcheck.log"
+    },
+    {
+      "label": "landmark",
+      "kind": "diagnostic",
+      "file": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/landmark.epub",
+      "title": "Books Fix landmark wuSmUJ",
+      "sha256": "f117f9c4b6424648f255546bb6768c77d639df3011c588fd573905d0b432f704",
+      "epubcheck": "zero-findings",
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/landmark-epubcheck.log"
+    },
+    {
+      "label": "doctype",
+      "kind": "diagnostic",
+      "file": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/doctype.epub",
+      "title": "Books Fix doctype wuSmUJ",
+      "sha256": "c78c38981fbe01720c54be1d5c853c7c7960f949465e0db359ddaaa22870a9db",
+      "epubcheck": "zero-findings",
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/doctype-epubcheck.log"
+    },
+    {
+      "label": "spread-none",
+      "kind": "diagnostic",
+      "file": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/spread-none.epub",
+      "title": "Books Fix spread-none wuSmUJ",
+      "sha256": "cccbf9b141e54a891b051eb39342947be6183394691d65696613b8f2824c7ab2",
+      "epubcheck": "zero-findings",
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/spread-none-epubcheck.log"
+    },
+    {
+      "label": "w3c-nav-access",
+      "kind": "independent-upstream-control",
+      "file": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/w3c-nav-access.epub",
+      "title": "nav-access",
+      "sha256": "d095453c6f0caa98d5ae75c291ff2215735cbd18c8509dee9af28623ffde2c4d",
+      "epubcheck": "zero-findings",
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/w3c-nav-access-epubcheck.log"
+    },
+    {
+      "label": "static-ttf",
+      "kind": "production-writer",
+      "file": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/font-proofs/source-serif-jDMEds/static-ttf.epub",
+      "title": "Apscribe Font QA 5cafe723 — static-ttf",
+      "sha256": "9c1e26797ee125ee86611e6fac3b8f57ad72e63c18abaa9cdf7e4623d18b42a8",
+      "epubcheck": "zero-findings",
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/static-ttf-epubcheck.log"
+    },
+    {
+      "label": "static-cff-otf",
+      "kind": "production-writer",
+      "file": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/font-proofs/source-serif-jDMEds/static-cff-otf.epub",
+      "title": "Apscribe Font QA 5cafe723 — static-cff-otf",
+      "sha256": "e96af97bb0b9b6ff85d81479f6e56d6006828800f165d59380a666fdd45e44a7",
+      "epubcheck": "zero-findings",
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/static-cff-otf-epubcheck.log"
+    },
+    {
+      "label": "mixed-formats",
+      "kind": "production-writer",
+      "file": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/font-proofs/source-serif-jDMEds/mixed-formats.epub",
+      "title": "Apscribe Font QA 5cafe723 — mixed-formats",
+      "sha256": "a262ce3733036f7a7d56cf950eb51783715b31471702b7a8af32f003394e5bde",
+      "epubcheck": "zero-findings",
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/mixed-formats-epubcheck.log"
+    },
+    {
+      "label": "original-short",
+      "kind": "production-writer",
+      "file": "/private/tmp/apscribe-whole-borders-2026-11-27-kaqMLU/verified/writer-fixed/ltr-rowspan-short.epub",
+      "title": "Whole Borders ltr-rowspan-short writer-fixed",
+      "sha256": "3eaa0db42768c6dc5eff8897759dfa2c6fc45d48d2d9674514d7c8d741db3094",
+      "epubcheck": "zero-findings",
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/original-short-epubcheck.log"
+    },
+    {
+      "label": "rich-notes",
+      "kind": "production-native",
+      "file": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_notes/notes-epub-notes-rc_3qjq1.epub",
+      "title": "Footnotes and Endnotes",
+      "sha256": "061edbd178b3279493c7bf7b16440fc4836755aa624df96817286e0dec1dc083",
+      "epubcheck": "zero-findings",
+      "log": "/private/tmp/apscribe-books-fix-2026-11-27-wuSmUJ/rich-notes-epubcheck.log"
+    }
+  ],
+  "sourceSha256": {
+    "scribus/epubexport.cpp": "f5125edb0a6433ad82b4edc9c2e193c0b19b1e282db9d7473dd5f99edb43211a",
+    "scribus/epubexport.h": "5dd8946eca045d5566749c2134a0231ce0a33864cd62b8b1fa763bfd43a22eb0",
+    "scribus/epubdocument.cpp": "6aa3139efba8f13ffc163f949b971d388be2c4faa26821742ad5a408d4528c4f",
+    "scribus/tests/epubexporttests.cpp": "6804db9ba2a96b4e353186ca99831ebce08804d8651b5d9b746280bbe857b474",
+    "scribus/tests/testWorkspaceVerification.cpp": "4e12373faf286da47436b43990139aaa86260032b1b3a67e86fc9d6ac2d80fa5",
+    "scribus/tests/scripts/test_epub_table_borders.py": "8ebaebbe22c4fe381c6aa3245a725860709f57040ccdf32c56f4e576028fa48c",
+    "scribus/tests/scripts/test_epub_whole_side_borders.py": "119698b945481630768ef48010f3fc6c298e742daa058f64abf7edb2b8e491c1",
+    "scribus/tests/CMakeLists.txt": "ef572e2159221b979bc81083a77b719dfe6285cd9bfaaa8b8b2dffff2f8bcfb7",
+    "scribus/ui/epubexportresultdialog.cpp": "4713a59e24230a05e79dedbaa4f5517ef4cc9cbfe7bac739f31a94d1983b8d85",
+    "scribus/tests/epubexportresultdialogtests.cpp": "404227f6b2634da4735961547615ab9b850acc5b259defe129540edd00d6a5f3"
+  },
+  "unchangedExporterSource": true,
+  "settings": {
+    "authority": "Current user explicitly approved temporary reader layout/font/size/theme changes and restoration.",
+    "baseline": {
+      "theme": "Original (customised label)",
+      "font": "Original",
+      "appearance": "Light",
+      "size": "Default; Reset Font Size disabled",
+      "bold": false,
+      "customise": false,
+      "columns": "Auto Set when customization was enabled for inspection"
+    },
+    "changed": "One-step and four-step size tests, Quiet theme, temporary Customise enable. Columns/spacing/justify never changed.",
+    "restoration": "Original theme/font reselected; Reset Font Size to Default invoked and later confirmed disabled. Reopened final Customize sheet confirms Font Original, Bold off and Customise off. Light appearance was never changed directly; final preview black-on-white. Original native window size remains 1024x768; no resizing succeeded. Books left at All library.",
+    "notChanged": "No VoiceOver/TTS, macOS keyboard-navigation, security, network/library sync setting, installed font or user-book/document edit."
+  },
+  "checklist": {
+    "booksComplete": 6,
+    "booksSamples": 10,
+    "phaseComplete": 19,
+    "phaseTotal": 44,
+    "reflowableSlices": 21,
+    "declaredComplete": false,
+    "newTicks": [
+      "ABK-09 independent blank-view diagnosis and bounded size workaround",
+      "ABK-10 current note popup activation and Escape page return"
+    ],
+    "stillOpen": [
+      "ABK-05 actual backlink/keyboard-only acceptance",
+      "ABK-06 reliable default short-book rendering",
+      "ABK-07 broader settings matrix",
+      "ABK-08 actual Books selection/assistive/Indic-RTL matrix"
+    ]
+  },
+  "localOnly": "No commit/push/CI/release/version/dependency change or installed-app replacement. Temporary staged test app updated through normal local tests only. GPL notices and unrelated dirty changes preserved; no arbitrary source/EPUB rewrite. Synthetic library imports can sync through Books as previously approved. Craft Anything Clean-room tracked external hypotheses; no internal-reader access, Deep mode or unsupported formal Craft evidence findings.",
+  "suggestedLaterCommits": [
+    "EPUB: add local reader troubleshooting to export receipt",
+    "Tests: cover receipt help keyboard, wrapping and scroll state",
+    "Docs: record Books control comparison and scoped navigation workarounds"
+  ]
+}

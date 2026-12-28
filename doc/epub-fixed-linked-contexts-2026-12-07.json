@@ -1,0 +1,672 @@
+{
+  "schema": 1,
+  "id": "E116",
+  "date": "2026-12-07",
+  "status": "bounded-cross-anchor-table-cell-order-verified",
+  "qaRoot": "/private/tmp/apscribe-linked-contexts-2026-12-07-LxXBbq",
+  "scope": "Fixed-layout linked stories crossing native anchor and table-cell containment, with connected source contexts, preserved native paint and complete full-document SLA reopening.",
+  "implemented": [
+    "Resolve anchored/table-cell chain members through validated native ownership, not embedded OwnPage=-1. Union connected leaf owners and prefer complete host contexts before exterior continuation roots, including empty leading host frames.",
+    "Keep complete atomic connected units in existing page JSON and separate leaf identities; reject split/reversed/incomplete proposals before any writes. No new publication schema, checklist IDs or preference-storage namespace.",
+    "Track deepest text-frame paint ownership plus native nested calls. Expand each source chain once, recursively retaining host before/object/after order, with cycle/depth/duplicate/missing-paint checks. Original z-stamps,clips,transforms,styles,resources and text remain live and unchanged.",
+    "Require explicit reviewed story order for new cross-anchor/cell contexts. Existing internal anchored-group/default behavior is retained; reflowable linked cells now reject explicitly rather than duplicate full source stories.",
+    "Extend isolated table snapshot creation with an opt-in linked-cell flag; default callers still reject linked cells. Validate the complete master graph, install clone-only links and settle invalid cloned chain frames after parent placement.",
+    "Preserve inline master identity on full native171/170 loads, propagated through nested group readers. Clipboard/pattern imports retain their existing default context policy.",
+    "Write TextFrameID/NextItem for cell chains, save shared story text once, account for predecessors in separate full-save Frame/Master/Page passes and register/relink cell identities in both native171 and compatibility170.",
+    "Reject malformed/self/missing cell identities and missing/invalid cell targets. Guard generic null source lookups before canBeLinkedTo, avoiding a corruption-triggered dereference.",
+    "Explain connected host/table units and remaining cross-page host scope in the existing authoring dialog. Saving remains undoable even if export is cancelled."
+  ],
+  "matrix": {
+    "geometries": 10,
+    "sourceScopes": 2,
+    "nativeFormats": 2,
+    "positiveRows": 40,
+    "guardRows": 24,
+    "uiTests": 1,
+    "qtestLifecycle": 2,
+    "newResults": 67,
+    "contexts": [
+      "inline anchored head to exterior tail",
+      "exterior head to above-line anchored tail",
+      "linked child in an anchored group with independent caption",
+      "anchor in a linked host continuation on the same physical page",
+      "table-cell head to exterior tail",
+      "exterior head to cell tail",
+      "linked cells within one table",
+      "linked cells across two tables with independent cells",
+      "a story leaving and revisiting one table",
+      "linked cell inside an above-line anchored table"
+    ],
+    "guardCoverage": [
+      "reversed/split connected units reject transactionally",
+      "hidden cell and wrong parent ownership",
+      "stale page order requires explicit repair/reset",
+      "host chain across physical pages blocks without guessed anchor ownership",
+      "negative,self,missing,malformed outgoing cell targets;negative/missing cell identity in both native formats",
+      "probe loaders reject corrupt files without modifying their bytes"
+    ],
+    "lifecycle": [
+      "known authored source text,shared-story frame counts and full chain identity through complete171/170 reopen",
+      "Save/Undo/Redo and page-scoped master independence",
+      "dirty state and last undo unchanged by extraction",
+      "all SVG payloads compared before/after reorder and native reopening",
+      "actual connected-unit modal Save,Cancel,Default and readable offscreen capture"
+    ]
+  },
+  "tests": {
+    "build": {
+      "status": "passed",
+      "scope": "All-target Mac builds with unchanged Qt6.11.2; final source frozen before regression.",
+      "logs": [
+        "build-contexts.log",
+        "build-tests.log",
+        "build-flow.log",
+        "build-persistence.log",
+        "build-guards.log",
+        "build-verified.log",
+        "build-final.log",
+        "build-regression.log",
+        "build-audit.log"
+      ]
+    },
+    "regression": {
+      "status": "passed",
+      "targets": 43,
+      "includesInstallFixture": true,
+      "qtestSuites": 37,
+      "qtestResults": 2730,
+      "newResults": 67,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 578.86,
+      "log": "regression-final.log",
+      "chronology": "Final frozen model,loader,UI and test source. Only evidence/checklist documents change after this run began; not a full169-target or Windows/Linux runtime claim."
+    },
+    "packages": {
+      "passed": true,
+      "packages": 80,
+      "slaPairs": 40,
+      "pages": 160,
+      "blankPages": 40,
+      "resources": 560,
+      "svgElements": 1932,
+      "liveTextElements": 1344,
+      "images": 0,
+      "epubcheck": "5.4.0",
+      "validatorMessages": 0,
+      "normalization": "OPF modification timestamps only",
+      "proofs": [
+        {
+          "name": "context0-master0-format0-pass0.epub",
+          "sha256": "ce34cc1de44c93af261be85603127ec4972379784f39fbecbecca179311f3fe4",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context0-master0-format0-pass1.epub",
+          "sha256": "195e205ffe026c330b5b3776a52091d7e29fd11f3a23b8ccd7cec2d42009376c",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context0-master0-format1-pass0.epub",
+          "sha256": "33e9172bb70249985d572e32e2bb07a4a67d69003a1cd26aa8dca43627c9fe0a",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context0-master0-format1-pass1.epub",
+          "sha256": "33e9172bb70249985d572e32e2bb07a4a67d69003a1cd26aa8dca43627c9fe0a",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context0-master1-format0-pass0.epub",
+          "sha256": "ea0cb129922aa117f531ee5f87a14ebce130435238f084a5e33a59043f0d5bcb",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context0-master1-format0-pass1.epub",
+          "sha256": "ea0cb129922aa117f531ee5f87a14ebce130435238f084a5e33a59043f0d5bcb",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context0-master1-format1-pass0.epub",
+          "sha256": "1a241a250805f7731e4dcc5de00d2b698dcb6cb04c640245414ec96c6ce7ae8f",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context0-master1-format1-pass1.epub",
+          "sha256": "1a241a250805f7731e4dcc5de00d2b698dcb6cb04c640245414ec96c6ce7ae8f",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context1-master0-format0-pass0.epub",
+          "sha256": "f70885299739749cf74c37c175197370274ced79352e159f0f413e821cb4ec18",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context1-master0-format0-pass1.epub",
+          "sha256": "f70885299739749cf74c37c175197370274ced79352e159f0f413e821cb4ec18",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context1-master0-format1-pass0.epub",
+          "sha256": "6ee8101eb0c88899bf47812964755a4329c4dbfe2cdd771583fd1afe011d7f95",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context1-master0-format1-pass1.epub",
+          "sha256": "6ee8101eb0c88899bf47812964755a4329c4dbfe2cdd771583fd1afe011d7f95",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context1-master1-format0-pass0.epub",
+          "sha256": "1c7e7871274fa26924e0f74be8f0675882ec4b146c425b775e67948965b3a06c",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context1-master1-format0-pass1.epub",
+          "sha256": "7b15a720aa5daa554ec7a8081b37a3a44dff4b9476e139a109e9738846b1520c",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context1-master1-format1-pass0.epub",
+          "sha256": "9f9d5873fd6aeb309618f70fa88446c2a1e7923bfcf57772ac35421f670fc4ac",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context1-master1-format1-pass1.epub",
+          "sha256": "9f9d5873fd6aeb309618f70fa88446c2a1e7923bfcf57772ac35421f670fc4ac",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context2-master0-format0-pass0.epub",
+          "sha256": "795bc19e5e7e01bdc2ddf0d84d6866d7b5c8cbcd8538942892f8facb20b8792a",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context2-master0-format0-pass1.epub",
+          "sha256": "795bc19e5e7e01bdc2ddf0d84d6866d7b5c8cbcd8538942892f8facb20b8792a",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context2-master0-format1-pass0.epub",
+          "sha256": "ed3852fdb0d6f7bb74446b8366e5419a4d5f56ed35a334f396a7a2bed4edb741",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context2-master0-format1-pass1.epub",
+          "sha256": "ed3852fdb0d6f7bb74446b8366e5419a4d5f56ed35a334f396a7a2bed4edb741",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context2-master1-format0-pass0.epub",
+          "sha256": "93cd2b5eea8c795cfc6435e5c2224399e66eddce2d961aae8d86175319025db1",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context2-master1-format0-pass1.epub",
+          "sha256": "93cd2b5eea8c795cfc6435e5c2224399e66eddce2d961aae8d86175319025db1",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context2-master1-format1-pass0.epub",
+          "sha256": "b6e4d7d7c158118a34aaaaf2e6c6c896b3ddc895808011a0adffee9e4f9b301c",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context2-master1-format1-pass1.epub",
+          "sha256": "bfa26c2e5eb1fc4c4fe54bb69ca9b3453e2dca0eb0a777dc9eeb4f19583f0ca6",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context3-master0-format0-pass0.epub",
+          "sha256": "1653de005a6ab78485d05862a99bb07514a4d325d73dffed13a973dbf2dd61eb",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context3-master0-format0-pass1.epub",
+          "sha256": "1653de005a6ab78485d05862a99bb07514a4d325d73dffed13a973dbf2dd61eb",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context3-master0-format1-pass0.epub",
+          "sha256": "71e1f2b429e8bd8755401c2b3a7637e459fbecfe45942283a854fc9fb4e44c4b",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context3-master0-format1-pass1.epub",
+          "sha256": "71e1f2b429e8bd8755401c2b3a7637e459fbecfe45942283a854fc9fb4e44c4b",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context3-master1-format0-pass0.epub",
+          "sha256": "bbfff4f4574a117ba9b1efa5fe523ae5de59238ed981231da267cb8f6984dab4",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context3-master1-format0-pass1.epub",
+          "sha256": "bbfff4f4574a117ba9b1efa5fe523ae5de59238ed981231da267cb8f6984dab4",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context3-master1-format1-pass0.epub",
+          "sha256": "9681796d6ca815342b5b2a34281251031066ecdd13c6478ddf00244ebcde58d2",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context3-master1-format1-pass1.epub",
+          "sha256": "9681796d6ca815342b5b2a34281251031066ecdd13c6478ddf00244ebcde58d2",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context4-master0-format0-pass0.epub",
+          "sha256": "a3d2bab8fe6a7fdce8ca088ca16ef8c11a60894d1d5e0bc77c01d2e268dea6c2",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context4-master0-format0-pass1.epub",
+          "sha256": "a3d2bab8fe6a7fdce8ca088ca16ef8c11a60894d1d5e0bc77c01d2e268dea6c2",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context4-master0-format1-pass0.epub",
+          "sha256": "a7da1d4033db1fb8b4255ef7f50c2c9c5ebb437133cba2f7972ff460cfa14cab",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context4-master0-format1-pass1.epub",
+          "sha256": "a7da1d4033db1fb8b4255ef7f50c2c9c5ebb437133cba2f7972ff460cfa14cab",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context4-master1-format0-pass0.epub",
+          "sha256": "dc4855fc5ec704ff5968db4e4c0811e8da8f9c7720f08d20763071964e7b8380",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context4-master1-format0-pass1.epub",
+          "sha256": "dc4855fc5ec704ff5968db4e4c0811e8da8f9c7720f08d20763071964e7b8380",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context4-master1-format1-pass0.epub",
+          "sha256": "0b3b3926f6961b3de937bbb02c92ff109aee98aad4f2d817fae6e7be8164ce01",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context4-master1-format1-pass1.epub",
+          "sha256": "0b3b3926f6961b3de937bbb02c92ff109aee98aad4f2d817fae6e7be8164ce01",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context5-master0-format0-pass0.epub",
+          "sha256": "96e186135495f6dd8029d1565f82a43e49f838b7fb9e28de3703785ce8276d3a",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context5-master0-format0-pass1.epub",
+          "sha256": "96e186135495f6dd8029d1565f82a43e49f838b7fb9e28de3703785ce8276d3a",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context5-master0-format1-pass0.epub",
+          "sha256": "d66a9e2c74f2674c0b2166d190a640b1c5a48f874b8c7f2a3a5eaabd28d4288c",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context5-master0-format1-pass1.epub",
+          "sha256": "d66a9e2c74f2674c0b2166d190a640b1c5a48f874b8c7f2a3a5eaabd28d4288c",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context5-master1-format0-pass0.epub",
+          "sha256": "62e2961de4dec6183070ef2c400e47baafee281ea8f8e45d7da7098d9a950d04",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context5-master1-format0-pass1.epub",
+          "sha256": "62e2961de4dec6183070ef2c400e47baafee281ea8f8e45d7da7098d9a950d04",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context5-master1-format1-pass0.epub",
+          "sha256": "15e93dbf19c646baf9abd5e06fbf82b33be9be1cb4bb115d1fa257bce2e65d15",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context5-master1-format1-pass1.epub",
+          "sha256": "15e93dbf19c646baf9abd5e06fbf82b33be9be1cb4bb115d1fa257bce2e65d15",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context6-master0-format0-pass0.epub",
+          "sha256": "816458a5c27661151fe90a17ec80fbd838ac64dfd4bdd4039332e78b8de136fd",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context6-master0-format0-pass1.epub",
+          "sha256": "816458a5c27661151fe90a17ec80fbd838ac64dfd4bdd4039332e78b8de136fd",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context6-master0-format1-pass0.epub",
+          "sha256": "8372d45311ec1d04a321074e7ac0f44d78d48d740653e4398b5ec781044940f8",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context6-master0-format1-pass1.epub",
+          "sha256": "8372d45311ec1d04a321074e7ac0f44d78d48d740653e4398b5ec781044940f8",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context6-master1-format0-pass0.epub",
+          "sha256": "784f8bd4aa738115096cd12d209fba7a9834ff8e06f6a9ede0be9b55ee310961",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context6-master1-format0-pass1.epub",
+          "sha256": "784f8bd4aa738115096cd12d209fba7a9834ff8e06f6a9ede0be9b55ee310961",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context6-master1-format1-pass0.epub",
+          "sha256": "b814f9bd4009fb86db079128ee737578dc84236d72119c099fe9b5aef141bace",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context6-master1-format1-pass1.epub",
+          "sha256": "b814f9bd4009fb86db079128ee737578dc84236d72119c099fe9b5aef141bace",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context7-master0-format0-pass0.epub",
+          "sha256": "f0d81f5e3042b5b19d37a9c4881eac5922925ebab425c0721b966d40eaba3e8e",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context7-master0-format0-pass1.epub",
+          "sha256": "f0d81f5e3042b5b19d37a9c4881eac5922925ebab425c0721b966d40eaba3e8e",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context7-master0-format1-pass0.epub",
+          "sha256": "dd6ebc6c16bccc98cd6189150c94aa726be3bd033eb9bbc8bde4234db6ec7568",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context7-master0-format1-pass1.epub",
+          "sha256": "dd6ebc6c16bccc98cd6189150c94aa726be3bd033eb9bbc8bde4234db6ec7568",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context7-master1-format0-pass0.epub",
+          "sha256": "ed287b9bf625c4bf618bc76618244c1c17a3d21a8c2d98c7042d17ae6379561c",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context7-master1-format0-pass1.epub",
+          "sha256": "ed287b9bf625c4bf618bc76618244c1c17a3d21a8c2d98c7042d17ae6379561c",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context7-master1-format1-pass0.epub",
+          "sha256": "80f03d946f64bcb408b10523acde59abe8e2aa36f422ebfc028833f66c87b495",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context7-master1-format1-pass1.epub",
+          "sha256": "80f03d946f64bcb408b10523acde59abe8e2aa36f422ebfc028833f66c87b495",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context8-master0-format0-pass0.epub",
+          "sha256": "d7c9b649f459e14e868c5e31cd85a97203609f950bcf42a41b259fc9dc2f924f",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context8-master0-format0-pass1.epub",
+          "sha256": "d7c9b649f459e14e868c5e31cd85a97203609f950bcf42a41b259fc9dc2f924f",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context8-master0-format1-pass0.epub",
+          "sha256": "24c70eb2a35a5cb7c7af5e9e106275b5ecf698102535b135f3b740892b907f0f",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context8-master0-format1-pass1.epub",
+          "sha256": "24c70eb2a35a5cb7c7af5e9e106275b5ecf698102535b135f3b740892b907f0f",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context8-master1-format0-pass0.epub",
+          "sha256": "882abd15b4d121a67b0842c70e5e93fc910dda96139c63d6faf438d022c5a787",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context8-master1-format0-pass1.epub",
+          "sha256": "882abd15b4d121a67b0842c70e5e93fc910dda96139c63d6faf438d022c5a787",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context8-master1-format1-pass0.epub",
+          "sha256": "a9c53ceacff0710ee0cce705a3e5664f6b6af39a220f059f5dc20104109f7b28",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context8-master1-format1-pass1.epub",
+          "sha256": "a9c53ceacff0710ee0cce705a3e5664f6b6af39a220f059f5dc20104109f7b28",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context9-master0-format0-pass0.epub",
+          "sha256": "9602f6892c82140d552bd5a61e3ba6429e9d6cb428ac49d00d62de1ab641b371",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context9-master0-format0-pass1.epub",
+          "sha256": "9602f6892c82140d552bd5a61e3ba6429e9d6cb428ac49d00d62de1ab641b371",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context9-master0-format1-pass0.epub",
+          "sha256": "8f7f10357726f0bb498042d21f1b34f52afb3eb83454869fff710e13ccd6e251",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context9-master0-format1-pass1.epub",
+          "sha256": "8f7f10357726f0bb498042d21f1b34f52afb3eb83454869fff710e13ccd6e251",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context9-master1-format0-pass0.epub",
+          "sha256": "898f0889ea646d2c78d126fd88b85459934a19492137dd9937b5023d7df220a4",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context9-master1-format0-pass1.epub",
+          "sha256": "898f0889ea646d2c78d126fd88b85459934a19492137dd9937b5023d7df220a4",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context9-master1-format1-pass0.epub",
+          "sha256": "454051a03bba95cea7d8ac91cfa382d2ef899ef084d8fc099f8f6926677da1b8",
+          "validatorMessages": 0
+        },
+        {
+          "name": "context9-master1-format1-pass1.epub",
+          "sha256": "454051a03bba95cea7d8ac91cfa382d2ef899ef084d8fc099f8f6926677da1b8",
+          "validatorMessages": 0
+        }
+      ],
+      "report": "verified-packages.json"
+    },
+    "continuity": {
+      "passed": true,
+      "normalization": "OPF modification timestamps only",
+      "comparisons": [
+        {
+          "folder": "cross-groups",
+          "packages": 32,
+          "resources": 236,
+          "baseline": "/private/tmp/apscribe-cross-group-order-2026-12-07-IOyokW/proofs"
+        },
+        {
+          "folder": "previous-groups",
+          "packages": 40,
+          "resources": 286,
+          "baseline": "/private/tmp/apscribe-group-order-2026-12-07-RK7zbx/release-proofs"
+        },
+        {
+          "folder": "previous-masters",
+          "packages": 40,
+          "resources": 296,
+          "baseline": "/private/tmp/apscribe-group-order-2026-12-07-RK7zbx/previous-masters"
+        },
+        {
+          "folder": "caps",
+          "packages": 144,
+          "resources": 1152,
+          "baseline": "/private/tmp/apscribe-group-order-2026-12-07-RK7zbx/caps"
+        }
+      ],
+      "report": "verified-continuity.json"
+    },
+    "checklist": {
+      "status": "passed",
+      "tests": 24,
+      "failed": 0,
+      "skipped": 0,
+      "generatedDocumentsConsistent": true,
+      "stableCheckpointIdsAndStatuses": true,
+      "personalReviewStorageKeyUnchanged": true,
+      "log": "checklist-tests.log"
+    },
+    "ui": {
+      "status": "passed-qt-offscreen-only",
+      "capture": "editor.png",
+      "scope": "Actual connected table/exterior unit cannot be split in the list. Explicit Save survives outer Cancel;Cancel does not save;Default clears only the page override.660x520 capture is readable. No native desktop,reader,keyboard or speech certification."
+    },
+    "corrections": [
+      "First compilation found const firstInChain misuse;replace with bounded read-only predecessor traversal.",
+      "Initial positives reproduced dropped inline-master identity through full native load.",
+      "Prioritize all host-chain frames,not just its first source frame,so an empty leading host cannot hoist its child story before host text.",
+      "Use a valid wide host fixture and settle invalid isolated chain layouts after anchored-table parent placement.",
+      "A visibility guard initially compared Undo from before the deliberate native visibility edit;capture immediately before planner calls instead."
+    ]
+  },
+  "limits": [
+    "Normal anchors whose host chain spans physical pages require per-page ObjectBox ownership attribution and remain blocked. Ordinary forward physical-spine chains remain supported; mixed/cross-master/backwards-spine graphs reject.",
+    "Expansion operates on emitted native paint references. Empty/zero-paint leading anchor-call semantics and publication-wide Articles trees are not certified.",
+    "Full-document171 and compatibility170 save/reopen are verified. Partial imports,master-page import and clipboard topology for these new linked graphs are not newly qualified.",
+    "Table/header semantics and assistive/keyboard reading are separate from positioned live cell text. No VoiceOver,Books or Thorium test was performed in this step.",
+    "Reflowable linked-cell stories remain explicit unsupported content; no duplicate whole-story fallback is allowed.",
+    "Context bounds remain8192 nodes,16 containment levels,4million source text units and512KiB saved order. Nested emitted story calls add32-level,8192-frame and unique-paint completeness guards.",
+    "Only macOS27.0.1 arm64 with Qt6.11.2 is runtime-tested. Deployment-baseline,Windows/Linux,large-document performance and broader complex-script matrices remain unqualified."
+  ],
+  "warnings": [
+    "Existing Homebrew/macOS deployment-target linker warnings and old QImage deprecations remain.",
+    "Offscreen size-hint warnings and sandbox-denied font/character-palette cache writes remain in the existing harness;no global permissions/settings were changed to silence them."
+  ],
+  "localOnly": true,
+  "voiceOverUsed": false,
+  "readerSettingsChanged": false,
+  "realDocumentsChanged": false,
+  "gitHubUpdated": false,
+  "commitsCreated": false,
+  "modifiedSourceFiles": [
+    {
+      "file": "scribus/epubdocument.cpp",
+      "beforeSha256": "9a3b77657c43960f842847965af258b65d9e4bab84f23c593b25c0d8c648c7bd",
+      "sha256": "31628afc845063d12d2646110e026d002816e55a5ea317f4fd51bbfec7e4355b",
+      "lineDelta": 102
+    },
+    {
+      "file": "scribus/pageitem_table.cpp",
+      "beforeSha256": "83759e7793778c06720952203818ba2af87440031a99c358467feeb23538f81a",
+      "sha256": "8e16ea53276a6815432fc983efce9924bf440314b8a094bbf42e3fa4605fcf96",
+      "lineDelta": 0
+    },
+    {
+      "file": "scribus/pageitem_table.h",
+      "beforeSha256": "ddb39aab5ead8787dabbc4fc40fdce1a557bd8f70590efca353278af21a88531",
+      "sha256": "fdc7bbc1ae5fb0d506247676e8aad8fa6f93c76da45c5aba0da3c331e71a0221",
+      "lineDelta": 0
+    },
+    {
+      "file": "scribus/tests/testWorkspaceVerification.cpp",
+      "beforeSha256": "0db1575e3d3766f6a11e271a290a39e8ef1af751b3d3c74adc4a9ef12e815490",
+      "sha256": "1952ba3ed4e0a5a745743e53d3fb52b7edab0fba7c1b891106b217f0085d01af",
+      "lineDelta": 71
+    },
+    {
+      "file": "scribus/tests/testWorkspaceVerification.h",
+      "beforeSha256": "2ae8e0b07d7eb9a31db04cb4d480d2f779a193c0f67c89760809bd7504fc5e59",
+      "sha256": "84966d55c481a88548a90aed3c088a7a9a72cedac7814cb37c52158a611ba8a7",
+      "lineDelta": 5
+    },
+    {
+      "file": "scribus/tests/CMakeLists.txt",
+      "beforeSha256": "492422ed870f28b42a44f43f2d94fbf0ceaeada91e9792c4458c0a89ff47232b",
+      "sha256": "eb4054441a550fa0de01042981b9eed6900816ffe7c0a7821203e2d923911e0f",
+      "lineDelta": 5
+    },
+    {
+      "file": "scribus/ui/epubfixedorderdialog.h",
+      "beforeSha256": "2842f7b773fd0426f8a720fda20c01f36b7c78c0196daa9eb371e258b3fdcd7a",
+      "sha256": "a6ddbf855ebd32bd1acf6167039e99758627efb8f0362821d71fd6374d3ee727",
+      "lineDelta": 0
+    },
+    {
+      "file": "scribus/plugins/fileloader/scribus170format/scribus170format.cpp",
+      "beforeSha256": "802687af76e635f4fafad02cd5f276f67bdaf40164dbb737987b7c0e8ea4234e",
+      "sha256": "0fa662dfa9ab751368f9c4f4fb8f9ca5aa065bc416a0a7c05780bb0628d02c0d",
+      "lineDelta": 15
+    },
+    {
+      "file": "scribus/plugins/fileloader/scribus170format/scribus170format_save.cpp",
+      "beforeSha256": "1b55b41cfc9ee273a0844be45cae434d60e863c38deec597fe229c387d43913a",
+      "sha256": "8c45c56bd8e75eda930ad11a2d5cd7c3af3a447b10887810d7a62f5437bed9a9",
+      "lineDelta": 5
+    },
+    {
+      "file": "scribus/plugins/fileloader/scribus170format/scribus170format.h",
+      "beforeSha256": "3deea886dc67a6878ee9cd9a19467d6e3f0f25ebee4a838eb8be6f586232d603",
+      "sha256": "736fc287e9df4008ec7ff318889f41880b8561ff040feb8160427351123910e8",
+      "lineDelta": 1
+    },
+    {
+      "file": "scribus/plugins/fileloader/scribus171format/scribus171format.cpp",
+      "beforeSha256": "4a7b30874c6034268c4f19ddfb439d581eb7af78a259c70437a43a832fc65ac6",
+      "sha256": "3fc83f558ef6c8eb9232c5507bd1edf2dbcc2b274a43b2ace76e0bd1422d5a99",
+      "lineDelta": 16
+    },
+    {
+      "file": "scribus/plugins/fileloader/scribus171format/scribus171format_save.cpp",
+      "beforeSha256": "ddf876fd33f154c81bccb66a397403b25c7744ed4f2c3e1ac78455d33039b842",
+      "sha256": "d3715ad7d73423a6dba3b115e68669e447870824ffb42b1cc7b47d3aee53eb91",
+      "lineDelta": 8
+    },
+    {
+      "file": "scribus/plugins/fileloader/scribus171format/scribus171format.h",
+      "beforeSha256": "e5c590e8d8165b55ae84d702d3186d86edda7cec945ea421b8534449bdd845df",
+      "sha256": "7c7b9f08581e9cf5fcf593bb5043d638316d192dff040adca6178f74b6beccd0",
+      "lineDelta": 1
+    }
+  ],
+  "modifiedDocumentationFiles": [
+    "doc/epub-fixed-linked-contexts-2026-12-07.json",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/phase7-epub.md"
+  ],
+  "binary": {
+    "path": "/private/tmp/apscribe-fxl-typography-2026-12-04-ucnly0/stage/Apscribe.app/Contents/MacOS/Apscribe",
+    "sha256": "f924ca38e5e2b6545e37d9164976385e32055bc532859a62094a73a93e176667"
+  },
+  "suggestedCommits": [
+    "feat(epub): expand connected anchor and cell stories without restacking",
+    "fix(sla): preserve linked-cell topology and inline master context in full native saves",
+    "test(epub): verify linked contexts,corruption guards and checklist evidence"
+  ]
+}

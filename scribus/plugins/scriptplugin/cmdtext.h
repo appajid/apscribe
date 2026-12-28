@@ -805,4 +805,37 @@ May raise WrongFrameTypeError if the target frame is not a text frame\n\
 /*! Is PDF bookmark? */
 PyObject *scribus_ispdfbookmark(PyObject * /*self*/, PyObject* args);
 
+PyDoc_STRVAR(scribus_getcharcoordinates__doc__,
+QT_TR_NOOP("getCharCoordinates(pos, [name]) -> (page, x, y, width, height)\n\
+\n\
+Returns the axis-aligned bounds of the character's caret segment, not its ink\n\
+or glyph advance. Page is 1-based; geometry is page-relative in document units.\n\
+pos is a story-wide UTF-16 index, including linked frames. Layout is refreshed\n\
+automatically. Rotation, group transforms and frame flips are included.\n\
+Raises IndexError for invalid or overset positions; ValueError for pasteboard,\n\
+embedded or master-page frames; WrongFrameTypeError for non-text or path text.\n\
+"));
+PyObject* scribus_getcharcoordinates(PyObject*, PyObject* args);
+
+PyDoc_STRVAR(scribus_getmark__doc__,
+QT_TR_NOOP("getMark(pos, [name]) -> dict or None\n\
+\n\
+Returns {'Type': integer, 'Text': string, 'Label': string} for a mark, or None\n\
+for an ordinary character. pos is a story-wide UTF-16 index. Text is resolved\n\
+for the specified frame. Raises IndexError for an invalid position and\n\
+WrongFrameTypeError for a non-text frame. Omitting name uses the selection.\n\
+"));
+PyObject* scribus_getmark(PyObject*, PyObject* args);
+
+PyDoc_STRVAR(scribus_setmarktext__doc__,
+QT_TR_NOOP("setMarkText(pos, text, [name]) -> None\n\
+\n\
+Changes an editable variable-text mark, with Undo and layout invalidation.\n\
+For a user-defined variable, updates its definition and all occurrences.\n\
+Calculated variables, references and numbering cannot be overwritten.\n\
+Raises ValueError for a missing/read-only mark, IndexError for an invalid\n\
+position, or WrongFrameTypeError for a non-text frame.\n\
+"));
+PyObject* scribus_setmarktext(PyObject*, PyObject* args);
+
 #endif

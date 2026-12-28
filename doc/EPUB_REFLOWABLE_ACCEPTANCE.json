@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "request": "Close R01 first, then R02–R06 against finite acceptance cases. Local only; no VoiceOver.",
+  "status": "complete-finite-implementation-contract",
+  "rules": [
+    "An implementation gate is complete only after every required case below passes; existing safety, round-trip and validation tests remain mandatory.",
+    "No requirement is fulfilled by silently discarding content, rasterizing text/tables, or replacing missing functionality with a blanket rejection.",
+    "Unsupported print-only geometry and malformed/unsafe inputs require explicit actionable preflight; they are not successful fidelity tests.",
+    "Cross-cutting final screen-reader, reader-engine and native-platform sign-off remains in P7-A/P7-V/P7-P, with existing evidence/failures preserved. No VoiceOver is authorized and no unperformed check is marked passed.",
+    "Each completed case records its source/tests, build, package/reader evidence and actual limitations. Parent ticks remain open until all required cases pass."
+  ],
+  "gates": [
+    {
+      "id": "P7-R01",
+      "status": "complete",
+      "cases": [
+        {
+          "id": "R01-01",
+          "status": "complete",
+          "acceptance": "Regress existing inline/above-line/custom anchors, direct/nested groups, lists, RTL, saved order and cross-scope references/notes without member loss or duplication.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r01-closure-2026-12-02.json",
+          "result": "Final141/141Mac and27/27local portable CTests pass;existing anchor/list/RTL/order/cross-scope/SLA/source-safety regressions retained. The exposed pattern-cache refresh/reopen regression is repaired without relaxing pixel assertions;the failing order now passes637results."
+        },
+        {
+          "id": "R01-02",
+          "status": "complete",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-heading-blocks-2026-12-02.json",
+          "acceptance": "Heading-hosted tables and groups at opening/middle/end/object-only boundaries retain meaningful title, source order, selectable prose, table semantics and one host heading/chapter/TOC identity. Test multiple objects, nested/member headings, heading levels1–6, chapter splitting and appearance opt-out.",
+          "result": "608 clean EPUBCheck packages, 256 complete reopen comparisons and three Thorium flow/selection/TOC proofs; object-only headings lacking host text require an authored title, not a guessed title."
+        },
+        {
+          "id": "R01-03",
+          "status": "complete",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-table-note-calls-2026-12-02.json",
+          "acceptance": "Live native footnote/endnote calls in ordinary/merged/header/list table cells retain labels, language/character styling, unique destinations and correct backlinks through native save/reopen.",
+          "result": "99 focused native results,404 neutral/sanitized results,224 writer results;160 clean packages and64 complete reopen pairs. Two Thorium proofs retain exact-call focus in one fully observed keyboard backlink cycle each;additional batched returns are not counted as stepwise stress verification. Native cell-note persistence and discovery bugs fixed."
+        },
+        {
+          "id": "R01-04",
+          "status": "complete",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-note-body-objects-2026-12-02.json",
+          "acceptance": "Images, semantic tables and groups in native note bodies retain source flow, descriptions/decorative roles, selectable text and note backlink. Reject recursive/cyclic/malformed references with locations.",
+          "result": "147 final focused native results,268 writer results,405 neutral/sanitized results;136 clean fresh packages and48 complete reopen pairs. Final native Thorium image/table/nested-group proofs retain selectable text, metadata, unclipped list markers and exact backlinks;three fully observed table keyboard cycles restore call focus. Foreign document-local cache references fail safely. Group effects remain R01-05,not claimed here."
+        },
+        {
+          "id": "R01-05",
+          "status": "complete",
+          "acceptance": "Group opacity, supported shadows/masks/blends and nested group appearance have an explicit non-text-flattening representation; compare source/output and reader-default opt-out.",
+          "result": "Whole-subtree supported opacity/blend/shadow/gradient-mask representation verified:70native contexts/280packages/140reopenpairs,340writer and406neutral/sanitized results;352validated group payloads andfour actual Thorium CSS/Plain/note proofs. Print/unsupported-effect and exact-selection limitations remain explicit and cross-cutting with R02/R05/R06.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r01-closure-2026-12-02.json"
+        },
+        {
+          "id": "R01-06",
+          "status": "complete",
+          "acceptance": "Validate synthetic representative exports with EPUBCheck and direct reader flow/selection/TOC/backlink tests without VoiceOver; preserve source bytes, cache, attributes, geometry, story/anchor state, dirty flag and no-overwrite safety.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r01-closure-2026-12-02.json",
+          "result": "Heading608,table-note160,note-body136 andgroup352 representative package records plus direct Thorium flow/selection/TOC/exact-backlink checks verify the finite R01 contract. Final full141Mac regression passes. No VoiceOver or unperformed exact-copy/AT/Books/other-platform qualification is claimed;RFL-23/R06/P7-A stays open."
+        }
+      ]
+    },
+    {
+      "id": "P7-R02",
+      "status": "complete",
+      "cases": [
+        {
+          "id": "R02-01",
+          "status": "complete",
+          "acceptance": "Distinct linked-frame fills, borders, padding and opacity follow their actual text ranges in reflowable order, including boundaries inside paragraphs, RTL and appearance opt-out.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-linked-frame-ranges-2026-12-02.json",
+          "result": "407 neutral and341 writer results;12native range contexts/48EPUB,17existing container cases;60fresh clean EPUBCheck packages/24complete reopenpairs. Three actual native Thorium CSS/RTL-heading/Plain-list proofs retain semantic text;print fragment outlines and exact cross-block whitespace-copy limitations remain explicit."
+        },
+        {
+          "id": "R02-02",
+          "status": "complete",
+          "acceptance": "Explicit non-text artwork conversion covers native gradient/pattern/mesh/hatch/mask/shadow/blend samples with output pixel comparisons and meaningful accessibility metadata.",
+          "evidence": "epub-r02-closure-2026-12-02.json",
+          "result": "Bounded mesh/pattern/hatch/gradient/mask/shadow/blend conversion passes native pixels and final compound-border shadow regression. Original-source pattern quality remains R05, not misrepresented.",
+          "verifiedOn": "2026-12-02"
+        },
+        {
+          "id": "R02-03",
+          "status": "complete",
+          "acceptance": "Mixed text/image/table groups retain semantic selectable members, supported group compositing and source order without flattening whole groups.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r02-closure-2026-12-02.json",
+          "result": "Current complete workspace partitions pass all70native R01 group-appearance contexts and new converted-artwork groups,with semantic prose/table/header/image members through nesting,notes and anchor modes. Actual new group reader paragraphs remain independently selectable;RFL23/R06/AT and unsupported effects are not declared solved."
+        },
+        {
+          "id": "R02-04",
+          "status": "complete",
+          "acceptance": "Native persistence, malformed/effect-bound guards, package validation, reader rendering and source/non-overwrite safety pass.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r02-closure-2026-12-02.json",
+          "result": "Full141Mac suite passes before final localized shadow-bounds/pen-guard/help changes;final all-target rebuild/install and254focused native results pass afterward.27portable,407neutral sanitized and341writer results pass. Final288composite packages validate cleanly;all144reopenpairs and independent native pixels pass."
+        }
+      ]
+    },
+    {
+      "id": "P7-R03",
+      "status": "complete",
+      "cases": [
+        {
+          "id": "R03-01",
+          "status": "complete",
+          "acceptance": "LTR/RTL merged and interleaved borders, multiple components/presets, fills, padding and vertical alignment retain native ownership and do not clip or overlap selectable cell text.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r03-closure-2026-12-02.json",
+          "result": "Current native merged/interleaved LTR/RTL borders,multiple components/presets,fill/shade/padding/vertical alignment and strict native pixel regressions pass. Whole-side and partial seams follow reader-sized tracks,not native row heights."
+        },
+        {
+          "id": "R03-02",
+          "status": "complete",
+          "acceptance": "Row/column/multilevel headers and spans retain explicit accessible associations; nested decimal/Roman/alphabetic/bullet cell lists preserve labels, restarts and paragraph styling.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r03-closure-2026-12-02.json",
+          "result": "Authored leading logical row-header columns now have an EPUB inspector control and undoable source-preserving metadata. Native column/multilevel headers and row-header tiers emit th roles,unique IDs and explicit deduplicated associations through merged ownership,without header/data crossing or cycles. Existing nested decimal/Roman/alphabetic/bullet cell lists retain native labels/restarts and paragraph appearance;separate marker typography remains R06."
+        },
+        {
+          "id": "R03-03",
+          "status": "complete",
+          "acceptance": "Long tables paginate with working semantic fallback, tested in Thorium and Books at narrow/wide views and reader font/size/theme defaults; any actual reader failure stays recorded.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r03-closure-2026-12-02.json",
+          "result": "Current long native LTR proof inspected over4Thorium pages at1024x768 and a3440x1395two-column view. Current RTL custom-anchored grouped proof inspected inBooks across5pages at1024x768 and one complete3440x1395wide page. Endpoints word200,neighbor90,dotted bottom,changing seams,Group tail/After retained. Earlier semantic fallback controls remain valid;unsupported-CSS notice retains table/header/text instead of silent artwork loss."
+        },
+        {
+          "id": "R03-04",
+          "status": "complete",
+          "acceptance": "Native/SLA round trips, package validation, malformed border/list/header cases and source safety pass.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r03-closure-2026-12-02.json",
+          "result": "Final all-target build/install,211native results,342writer,407neutral,27portable and6targeted table CTests pass.189final current representative packages verified,with16row-header+24list+36whole-side complete normalized reopenpairs. Source and no-overwrite safety preserved."
+        }
+      ]
+    },
+    {
+      "id": "P7-R04",
+      "status": "complete",
+      "cases": [
+        {
+          "id": "R04-01",
+          "status": "complete",
+          "acceptance": "Run a declared format matrix for PNG/JPEG/BMP/staticGIF/staticWebP/single-imageTIFF and supported RGB/Gray/indexed/CMYK/Lab PSD modes, compression and sample depths, linked/embedded/cropped/anchored/grouped, with explicit source-profile and memory policy.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r04-closure-2026-12-02.json",
+          "result": "Declared PNG/JPEG/BMP/staticGIF/staticWebP/single-directoryTIFF/PSD/SVG matrix is published in EPUB_IMAGE_FORMAT_CONTRACT.json. Final1003native results pass across source decoding,profiles,EXIF/crops,linked/embedded/inline/grouped and native persistence; no skipped cases."
+        },
+        {
+          "id": "R04-02",
+          "status": "complete",
+          "acceptance": "Finish high-depth PSD raw/RLE and supported original-source vector conversion; no optional-codec/editor-thumbnail substitution or hidden colour-profile fallback.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r04-closure-2026-12-02.json",
+          "result": "Higher-depth PSD raw/PackBits support added to bounded export decoder and native loader, retaining original16-bit/32-bit samples through colour conversion. Static original-source SVG paths/shapes/groups/gradients render sharply with separate logical display width,without optional image codecs/editor thumbnails."
+        },
+        {
+          "id": "R04-03",
+          "status": "complete",
+          "acceptance": "Publish exact limits for layered/PSB/multipage/HDR/spot/extra-channel or unavailable-delegate inputs, with actionable preflight and source-preserving explicit conversion where supported; do not claim universal PSD/ICC/print-proof support.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r04-closure-2026-12-02.json",
+          "result": "Exact source/decode/output/XML/ICC/depth/channel/layer/animation/HDR/delegate limits and prepared-copy workflow are published. Unsupported unsafe/malformed sources fail with actionable located preflight; no silent profile replacement,first-page/layer selection or story-text rasterization."
+        },
+        {
+          "id": "R04-04",
+          "status": "complete",
+          "acceptance": "Image precision/alpha/profile/source and embedded persistence tests, independent decoding, full package corpus and representative reader samples pass. Keep deployment/native-platform qualification separately unticked where unperformed.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r04-closure-2026-12-02.json",
+          "result": "Final1003native,343writer,407neutral,27portable and1997ASan/UBSan PSD results pass.954new representative packages validate with zero EPUBCheck messages;468complete normalized reopenpairs and independent source/PNG decoding pass. Thorium CMYK/Lab full/crop/group and sharpSVG/crop samples render with selectable prose. Other native platforms/AT/production colour remain separate."
+        }
+      ]
+    },
+    {
+      "id": "P7-R05",
+      "status": "complete",
+      "cases": [
+        {
+          "id": "R05-01",
+          "status": "complete",
+          "acceptance": "Verify offset/scale/rotation/flip/clip crops across linked/embedded/inline/grouped images against native source pixels, retaining frame versus content transform distinctions.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r05-closure-2026-12-02.json",
+          "result": "Final645native results cover original pixel crops,offset/scale/rotation/flip/clip,linked/embedded/inline/grouped paths,SVG sampling and source/state persistence. Source-content transforms remain distinct from frame placement;existing strict native per-pixel crop assertions are retained."
+        },
+        {
+          "id": "R05-02",
+          "status": "complete",
+          "acceptance": "Declared native effect combinations and process multi-tone conversion use original source resolution, explicit sRGB/ICC policy and native-equivalent compositing; unsupported spot/print effects are not guessed.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r05-closure-2026-12-02.json",
+          "result": "Declared native effects and process-CMYK multi-tone kernels retain original-source sampling and explicit8-bit sRGB processing/approximation policy. Artwork working RGB now converts through the selected valid document RGB ICC before sRGB tagging;6sRGB/P3/AdobeRGB shade cases match independent LittleCMS within1code. Unsupported spot/print/HDR/profile effects are not inferred."
+        },
+        {
+          "id": "R05-03",
+          "status": "complete",
+          "acceptance": "Pattern masks preserve source-resolution quality rather than silently enlarging cached thumbnails; alpha edges, transforms and nested effects survive persistence.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r05-closure-2026-12-02.json",
+          "result": "Pattern image/vector/group members are freshly rendered at required output density,including nested group scale,member image effects and bounded nested patterns. Original1001px detail survives a deliberately degraded5px cache and SLA reopen. Native alpha/luminance/inversion/transforms and paint-state isolation pass;cycles/missing/unsafe/excessive content fail with actionable preflight."
+        },
+        {
+          "id": "R05-04",
+          "status": "complete",
+          "acceptance": "Native pixel comparisons, package validation, reader full/crop/group proofs and all source/non-overwrite checks pass.",
+          "verifiedOn": "2026-12-02",
+          "evidence": "epub-r05-closure-2026-12-02.json",
+          "result": "645/645final native,343writer,407neutral and27portable tests pass.792fresh clean EPUBCheck packages,396complete normalized reopenpairs and792independent PNG decodes pass. Actual Thorium source-group and skewed translucent crop proofs preserve before/after flow and exact English/Telugu/Arabic group selections,without VoiceOver."
+        }
+      ]
+    },
+    {
+      "id": "P7-R06",
+      "status": "complete",
+      "cases": [
+        {
+          "id": "R06-01",
+          "status": "complete",
+          "verifiedOn": "2026-12-03",
+          "evidence": "epub-r06-closure-2026-12-03.json",
+          "acceptance": "Drop-cap styles, offsets/indents, paragraph shading/spacing, authored font bases and inline/promoted anchors preserve one initial and complete selectable Unicode text.",
+          "result": "72 native styled-initial contexts across body/heading/cell/group/footnote/endnote, native cap/anchor controls and 80 writer unit proofs pass. Actual Thorium checks retain complete Telugu/Arabic units and normal body baselines, including inline/grouped images; appearance opt-out also keeps Telugu joined. Native source/dirty/SLA equality is preserved. Books short-view failure remains a separate explicit qualification, not a visual pass."
+        },
+        {
+          "id": "R06-02",
+          "status": "complete",
+          "verifiedOn": "2026-12-03",
+          "evidence": "epub-r06-closure-2026-12-03.json",
+          "acceptance": "Native bullet/number marker character styles, multilevel labels, restarts and advanced anchored list content retain semantic lists and separate body/marker typography.",
+          "result": "48 native marker contexts and 40 writer proofs verify separate face/size/colour/tracking/decorations/language, local hierarchy and safe authored labels through groups/images/cells/notes. Inline local counter/bullet refresh is repaired without export-time mutation. Long-list pagination passes in Thorium and all four Books pages; two observed keyboard note/backlink cycles restore exact-call focus. Stale/malformed labels remain guarded."
+        },
+        {
+          "id": "R06-03",
+          "status": "complete",
+          "verifiedOn": "2026-12-03",
+          "evidence": "epub-r06-closure-2026-12-03.json",
+          "acceptance": "Provide an explicit semantic conversion or honest located limitation for tab stops/leaders, never silently claim print alignment; verify resulting XHTML/CSS and author workflow.",
+          "result": "Five native body/group/cell/footnote/endnote scopes verify located warnings, actual Unicode tabs, native stop/leader persistence and source safety in both CSS modes through SLA reopening. Thorium selects the exact tab-separated English/Telugu/Arabic values with no invented leaders. The contract documents the existing semantic-table authoring workflow; print alignment is explicitly not promised."
+        },
+        {
+          "id": "R06-04",
+          "status": "complete",
+          "verifiedOn": "2026-12-03",
+          "evidence": "epub-r06-closure-2026-12-03.json",
+          "acceptance": "Test Telugu/Arabic/English, joins/combining marks, keyboard/text selection, native/SLA round trips, packages and reader appearance opt-out without VoiceOver. Preserve previous unresolved AT evidence separately.",
+          "result": "Final current-build full147/147Mac regression passes in1057.13seconds, with no failures or skips;183focused native,345writer,408sanitized neutral and27portable results also pass.666fresh EPUBCheck-clean packages,250complete normalized all-resource reopenpairs and82independent PNG decodes pass. Exact Telugu/Arabic unit and tab selections plus grouped/inline mixed-script range selection and two keyboard backlink cycles are observed. Explicit-empty language override remains authoritative. Clipboard whitespace/speech and prior Books/AT/native-platform qualifications remain separately open, not falsely completed."
+        }
+      ]
+    }
+  ]
+}

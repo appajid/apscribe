@@ -1,10 +1,12 @@
 # Apscribe
 
-Apscribe is an independently developed desktop-publishing application based on [Scribus](https://www.scribus.net/) source code. It retains the GPL foundation while developing a revised workspace and additional long-document, production, import, and publishing tools. It is not affiliated with the Scribus project or a finished release. The application currently reports version 2.0.0; that number does not imply feature-complete or production-ready status.
+Apscribe is an independently developed desktop-publishing application based on [Scribus](https://www.scribus.net/) source code. It retains the GPL foundation while developing a revised workspace and additional long-document, production, import, and publishing tools. It is not affiliated with the Scribus project or a finished release. The development source uses version 2.0.1; that number does not imply feature-complete or production-ready status, and does not update existing downloadable releases.
 
 **Where the changes are:** this repository contains the Apscribe changes as granular commits. The [feature inventory](FORK_CHANGES.md) separates implemented work from limited or experimental work and points to the relevant tests. Consult the [commit history](https://github.com/appajid/apscribe/commits/master/) for individual changes and [Actions](https://github.com/appajid/apscribe/actions) for the exact revision tested on each platform.
 
-**Release candidates:** [RC1 downloads](https://github.com/appajid/apscribe/releases/tag/v2.0.0-rc1) remain available. RC2 integrates the newer GREP/search, style safety, import and crash fixes and EPUB caption sizing. Fresh RC2 packages are being rebuilt and validated; this is not a stable-release announcement. See the [packaging requirements and limitations](ci/release/README.md).
+**Release candidates:** [RC1 downloads](https://github.com/appajid/apscribe/releases/tag/v2.0.0-rc1) and [RC2 downloads](https://github.com/appajid/apscribe/releases/tag/v2.0.0-rc2) remain separate from the current development version. RC2 integrates the newer GREP/search, style safety, import and crash fixes and EPUB caption sizing; it does not contain all later local work. This source version update is not a stable-release announcement. See the [packaging requirements and limitations](ci/release/README.md).
+
+Versions use `major.minor.patch`: small revision increments are `2.0.1`, `2.0.2`, and so on; a larger feature milestone can use `2.1.0`. Candidate package names such as `2.0.1-rc1` remain separate from the numeric app version. Updating the development version does not publish a release.
 
 ## Highlights in the development branch
 

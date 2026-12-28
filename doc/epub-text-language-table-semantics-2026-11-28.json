@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "date": "2026-11-28",
+  "applicationVersion": "2.0.1",
+  "status": "implemented-regressions-pass-reader-acceptance-partial",
+  "scope": "Local fixes for equivalent native table semantics and author-selected text-language preservation. Do not equate correct metadata or control results with all Books speech/navigation repaired.",
+  "qaRoot": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC",
+  "changes": {
+    "tableRoles": "Ordinary tables now carry the same native-equivalent table/rowgroup/row/columnheader/cell roles already used by complex-grid tables. Native elements, direction, captions, spans, scope/IDs/headers, text and CSS are retained.",
+    "textLanguages": "Validated BCP47 semantic languages on body, table and live-note runs, independent of appearance CSS. Direct/named-style author overrides retained; exact registered underscore-native aliases canonicalized (te_IN -> te), with native en_US/en_GB and explicit BCP47 regional tags retained. Unknown inputs never truncated. Unspecified/default application dictionary language inherits publication language. No script/font inference or source rewriting.",
+    "safety": "Reject invalid run languages, length mismatches and tags splitting surrogate pairs or conflicting within a note call. Anchors/images cannot accidentally carry text language; image alt language stays separate. Source text/native language/modified state/SLA reopening/no-overwrite tested."
+  },
+  "sourceSha256": {
+    "scribus/epubexport.h": "c0bbd82ee316b00d6aead9588c30077e9ad113e17b6d2548b752533df49f52b3",
+    "scribus/epubexport.cpp": "ad0062bcd8730e846d1fe0669f51624c6455d52bdbab1821cb45b497785845e1",
+    "scribus/epubdocument.cpp": "d27b9172a53e0fcf7a1646b28edaec23498bb9b44da2c3904e6b483f35f1406e",
+    "scribus/epubreadingorder.h": "c2babfd811d0e6476af3019edbd3c71efb6ae90ecca665cf475088912751d6ba",
+    "scribus/epubreadingorder.cpp": "082028609f18292b0dae8ee031ebfc1b10dff80b1fcb3d828018fd25947f5b8b",
+    "scribus/tests/epubexporttests.cpp": "508aa7ff882aa7ec5dabb524def7765b47d6a92aad2da1596fc621b58371c310",
+    "scribus/tests/epubreadingordertests.cpp": "62861875306f1b00591f9121b46011d78ca4c8e38f21c7d724ef2c3ee7e26325",
+    "scribus/tests/testWorkspaceVerification.cpp": "d4a4d0ca839b5ed0ce066e26662f90a90b06c238bb37861649b6c86cd0f0838e",
+    "scribus/tests/testWorkspaceVerification.h": "f7d720585e6f722eb75ee7f561617cae80a170a647cfa811d7edb6f922b1f1c9"
+  },
+  "reader": {
+    "name": "Apple Books",
+    "version": "9.0",
+    "build": "6655",
+    "platform": "macOS27.0.1 ARM64",
+    "method": "External CUA screenshots/AX and explicitly scoped user reports; no audio capture or internal app access."
+  },
+  "controls": [
+    {
+      "label": "table-roles",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/table-roles-fixed.epub",
+      "title": "Apscribe Books Fix table-roles 53f43e85",
+      "sha256": "ea0fd126266b3897d9f43e58fe70c14bed9a574ad58fbcb29fa04906fb10ec22",
+      "source": "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/headers/tiers-horizontalFalse.epub",
+      "sourceSha256": "3501b3290f8a2907c0215e8f92988942dbb5ed82a63d9fd210c4ea4786cec8a4",
+      "userResult": "Both attempts work with correct headers"
+    },
+    {
+      "label": "arabic-local-lang",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/arabic-local-lang-fixed.epub",
+      "title": "Apscribe Books Fix arabic-local-lang 5c40dbe6",
+      "sha256": "e4bda60f8fe106caf2dbcb8a7a2b83a680ad6aa8c4184df0050d072276fedbcd",
+      "source": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_script_reader/script-yjtZtL/arabic.epub",
+      "sourceSha256": "0444aafb47527b734758ffd327bec424b7c73c51a853da185ff4825846f26ecd",
+      "userResult": "Arabic words still not spoken"
+    },
+    {
+      "label": "telugu-header-lang",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/telugu-header-lang-fixed.epub",
+      "title": "Apscribe Books Fix telugu-header-lang 474ba5d3",
+      "sha256": "2b9864039870fb4028bb40f5a0174b6d2f45cda6a650716af32ce5e86f593eb0",
+      "source": "/private/tmp/apscribe-books-accessibility-2026-11-28-iHjQya/headers/tiers-horizontalTrue.epub",
+      "sourceSha256": "fe46f4299765745617eafaf3918c45a096d22a69bf386d43520492bced2b9700",
+      "userResult": "Telugu pronunciation still fails"
+    },
+    {
+      "label": "arabic-parent-style",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/arabic-parent-style.epub",
+      "title": "Apscribe Books Fix arabic-parent-style 69f695f3",
+      "sha256": "6506bec5f6b580b48c77cec5d088e0c372ce500b12d280243eeef7eb530b5da1",
+      "userResult": "Arabic words still not spoken"
+    },
+    {
+      "label": "arabic-system-font",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/arabic-system-font.epub",
+      "title": "Apscribe Books Fix arabic-system-font b7b618e7",
+      "sha256": "9c41893ef26f67277c62a1878b82874230826652a6ed0f07082e757b234b4e14",
+      "userResult": "Arabic words still not spoken"
+    },
+    {
+      "label": "telugu-block-lang",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/telugu-block-lang.epub",
+      "title": "Apscribe Books Fix telugu-block-lang 489cc644",
+      "sha256": "4c49d3e35311f0c66582f5c954201b1891a7586109afa7636d3dd34db170da44",
+      "userResult": "Telugu still fails"
+    },
+    {
+      "label": "arabic-document-dir",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/arabic-document-dir.epub",
+      "title": "Apscribe Books Fix arabic-document-dir fc291c39",
+      "sha256": "cd399fad61288c14148ca9d93c0c2465b1aeb8386eb5bb936e1adf8c79a2ae77",
+      "userResult": "Arabic words still not spoken"
+    },
+    {
+      "label": "native-primary-te",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/native-primary-te.epub",
+      "title": "Apscribe Books Fix native-primary-te 11afd4aa",
+      "sha256": "7968804f43eff64f1213e17c78c66631cee169e2f78cef4922265437d1f6c799",
+      "change": "Exact native3 plain copy with te-IN replaced by te, plus fresh diagnostic metadata.",
+      "userResult": "Telugu body/header/note now speak correctly; later user says it speaks Arabic too.",
+      "limits": "Does not explicitly approve table navigation, Arabic body versus cell separately, or note backlink."
+    },
+    {
+      "label": "arabic-paragraph-lang",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/arabic-paragraph-lang.epub",
+      "title": "Apscribe Books Fix arabic-paragraph-lang ae45e01c",
+      "sha256": "d58a1b6788c5a7d6ce215a361d4564179a8c9401c110938fdaa8493374aac1bb",
+      "change": "Explicit ar on the existing two Arabic paragraphs in span-lang diagnostic, unchanged text/font/direction.",
+      "userResult": "Not imported or reader-tested; user requested VoiceOver stop. EPUBCheck-clean, not a proposed product change."
+    }
+  ],
+  "controlCautions": [
+    "The first three ad-hoc copies had PKG-006 because copying central-directory order did not keep mimetype as first local entry. Those were never imported. Corrected -fixed files explicitly store mimetype first and all pass EPUBCheck. Production ZIP code was unchanged.",
+    "A later user report says only the Telugu in Alpha & తెలుగు is spoken, but the user cannot identify which Telugu control. Preserve this as an unbound header-only observation, not a passed named control or approval of untagged text.",
+    "Arabic font-placement, generic-font and document-direction diagnostics are not production changes. No font replacement, wrong language/direction, dummy content, image-role text or duplicate spoken labels shipped."
+  ],
+  "finalPackages": [
+    {
+      "label": "native-plain",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/native4/native-plain.epub",
+      "sha256": "08a55fec43e08cf81a8581895c4beca865a5a81590a302bf2bcbc2e087c0ebe1",
+      "title": "Apscribe Native Language QA c0225e9f plain",
+      "teTags": 3,
+      "arTags": 2
+    },
+    {
+      "label": "native-css",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/native4/native-css.epub",
+      "sha256": "f20f421206e5519f11bb22bd3d6287323f530b1d3d50d18c012df8890903d31f",
+      "title": "Apscribe Native Language QA c0225e9f css",
+      "teTags": 3,
+      "arTags": 2
+    }
+  ],
+  "finalReader": {
+    "preCanonicalNativePlain": "Native3 f6fd69d2 plain: default one-page blank; approved size+4 reveals authored content. User reaches heading/Name only. Not accepted as complete LTR navigation or speech.",
+    "primaryTeDiagnostic": "User explicitly confirms Telugu body/header/note speech and later Arabic speech. Specific table cell/header navigation and note backlink not confirmed.",
+    "nativePlain": "Native4 c0225e9f plain opened in Books; AX text exposes English/Telugu/Arabic/Name. User requested VoiceOver stop before final acceptance. Actual speech/navigation not verified.",
+    "nativeCss": "EPUBCheck-clean and native roundtrip-tested, not opened in reader.",
+    "standaloneArabic": "Original local-span, font-placement, generic-font and document-direction controls still not spoken. Paragraph-language control untested. Remains open."
+  },
+  "settings": {
+    "voiceOver": "Native baseline Off -> approved On. At user's stop request clicked observed On switch to Off; user confirms yes to stopped speaking. No further screen-reader tests or re-enabling without asking.",
+    "textSize": "Approved +4 size workaround made pre-canonical native content visible but does not fix default short rendering. Finally Reset Font Size to Default clicked; menu confirms Reset disabled (original baseline). ABK06 remains partial.",
+    "others": "Caption preference, voice, theme/font, keyboard/security preferences unchanged."
+  },
+  "tests": {
+    "build": "All-target alias build and stage installation exited0 before native4 tests; no product/test edits after this build.",
+    "writerAndNeutral": {
+      "passed": 2,
+      "failed": 0,
+      "seconds": 1.56,
+      "scope": "New language validation/Unicode/role assertions plus existing cases. Prior old-role XML expectations deliberately updated; first three expected-role failures resolved without weakening semantic checks."
+    },
+    "native": {
+      "passed": 3,
+      "failed": 0,
+      "seconds": 0.194,
+      "qtCase": "epubTextLanguages",
+      "scope": "Native body/two-tier table/live-note language, inherited/direct choices, Plain/CSS initial/SLA-reopened extraction and writer identity, source/modified/no-overwrite. Exact te_IN alias -> te; en_US/en_GB and authored te-IN retained; malformed native aliases rejected without truncation.",
+      "log": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/native-language4.log"
+    },
+    "fullMac": {
+      "passed": 125,
+      "failed": 0,
+      "seconds": 389.41,
+      "scope": "Final post-alias all configured Mac CTests; not native Windows/Linux.",
+      "log": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/full-mac-alias.log"
+    },
+    "portable": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 0.32,
+      "scope": "Rebuilt local Mac portable suite, not native Windows/Linux.",
+      "log": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/portable-alias-tests.log"
+    },
+    "epubcheck": "Thirteen retained corrected diagnostics/production inputs clean: original7 corrected controls, native3 pair, primary-te copy, untested paragraph-ar control, native4 pair. No claim to newly validate every production-suite output.",
+    "discardedRuns": "A preliminary native2/full run used the preceding test fixture because an added QString concatenation typo had stopped compilation. Full run interrupted with exit130 and excluded. Corrected test compiled, native3 passed, and new full-mac-final.log started. Earlier missing test helper compile typo fixed too. No stale test result claimed as final.",
+    "warnings": "Existing macOS dependency deployment-target/offscreen font/propagateSizeHints warnings and denied charpalette.ucp write attempt remain in logs; no compatibility with old macOS or user-library write success claimed.",
+    "priorFullMac": {
+      "passed": 125,
+      "failed": 0,
+      "seconds": 385.28,
+      "scope": "Pre-canonical-alias final source snapshot; not substituted for post-alias regression.",
+      "log": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/full-mac-final.log"
+    },
+    "review": "Scoped nine-file git diff --check clean. Whole dirty-worktree check additionally reports preexisting unrelated CRLF/trailing-whitespace findings, left untouched.",
+    "hashAudit": {
+      "sources": 9,
+      "packages": 13,
+      "epubcheckClean": 13,
+      "finalNativePackages": 2,
+      "log": "Read-only audit-final.py run after regression; all assertions pass.",
+      "caution": "First audit incorrectly equated ZIP central-directory order with local-entry order. Corrected to compare header_offset; mimetype is the first stored physical entry. No product ZIP change."
+    },
+    "checklist": {
+      "passed": 9,
+      "failed": 0,
+      "generatedConsistency": "Pass; 19/44 and Books7/10 unchanged, E41 registered."
+    }
+  },
+  "checklist": {
+    "ABK08": "Partial: positive role-only and primary-te diagnostics; final native4 reader acceptance and original standalone Arabic speech unresolved. User stopped spoken testing; no new ticks.",
+    "phaseComplete": 19,
+    "phaseTotal": 44,
+    "booksComplete": 7,
+    "booksTotal": 10,
+    "declaredComplete": false
+  },
+  "localOnly": "No Git commit/push/CI/releases, dependency/version change, installed main-app replacement, font installation, user source edit or unrelated refactor. Only temporary staged app refreshed normally; huge dirty tree/GPL preserved. Craft Clean-room working memory only; external reports, no internal target/evidence or unsupported formal findings.",
+  "preCanonicalNativePackages": [
+    {
+      "label": "native-plain",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/native3/native-plain.epub",
+      "sha256": "f02c2cad2b841a8cb5bdcc19e78cb2285d78a400bd0f53d1271a03a2f9967fa0",
+      "title": "Apscribe Native Language QA f6fd69d2 plain",
+      "teTags": 3,
+      "arTags": 2
+    },
+    {
+      "label": "native-css",
+      "file": "/private/tmp/apscribe-books-fixes-2026-11-28-kGdxVC/native3/native-css.epub",
+      "sha256": "1ec1e9435f54625ce5d7d697e9bd68991c976597667aad0ec570dca16fcfdbee",
+      "title": "Apscribe Native Language QA f6fd69d2 css",
+      "teTags": 3,
+      "arTags": 2
+    }
+  ],
+  "modifiedFiles": {
+    "product": [
+      "scribus/epubexport.h",
+      "scribus/epubexport.cpp",
+      "scribus/epubdocument.cpp",
+      "scribus/epubreadingorder.h",
+      "scribus/epubreadingorder.cpp"
+    ],
+    "tests": [
+      "scribus/tests/epubexporttests.cpp",
+      "scribus/tests/epubreadingordertests.cpp",
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/testWorkspaceVerification.h"
+    ],
+    "documentation": [
+      "doc/epub-text-language-table-semantics-2026-11-28.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.html",
+      "doc/PHASE_7_EPUB_CHECKLIST.md",
+      "doc/phase7-epub.md"
+    ]
+  },
+  "suggestedCommits": [
+    "Preserve authored EPUB run languages and canonical native aliases with regression tests",
+    "Emit equivalent roles for native EPUB tables and assert header semantics",
+    "Record E41 reader results, restored settings and partial checklist acceptance"
+  ]
+}

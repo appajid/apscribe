@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-25",
+  "scope": "Supported custom/floating image, rectangle and table objects at logical text anchors",
+  "semantics": {
+    "imagesAndRectangles": "Emit in text flow at the object token, retaining existing image/caption/alt/language or typed SVG rectangle semantics.",
+    "tables": "Emit existing semantic table at its isolated body-paragraph token, retaining rows/cells, supported spans/header associations and RTL. Mixed-text table paragraphs remain rejected.",
+    "warning": "floating-anchor-reflow, source-located to story/character/paragraph: print coordinates, overlap and text wrap are not preserved. This does not claim print-page layout fidelity.",
+    "remaining": ["Grouped anchors", "Floating table mixed into a text paragraph", "Additional unsupported object kinds", "Broader native reader, real-document and platform verification"]
+  },
+  "verification": {
+    "build": "All-target Mac rebuild completed. Existing newer-macOS Homebrew deployment warnings and existing unused-capture warning remain; no new dependency/version change.",
+    "focused": "8/8 tests in 43.30s: install fixture, three anchor scripts, image-language, image-frame, mixed reading order, native EPUB workspace. Strengthened nonzero offset/wrap tests pass 4/4 in 9.63s including fixture.",
+    "portable": "Existing local portable build up to date; 26/26 pass in 0.51s on Mac. Not a native Windows/Linux runtime pass.",
+    "finalRegression": "Final all-target build followed by full configured Mac CTest regression: 111/111 pass in 282.40s, including both opt-in real-font proof tests and all current native EPUB workspace cases. No application-source change followed this run.",
+    "postFullTestStrengthening": "Added explicit reopened x/y offsets, wrap mode and left/right margin assertions to the three existing anchor scripts; affected scripts plus install fixture pass 4/4 in 9.68s. Test-only strengthening after the full run, no application change.",
+    "checklistTests": "7/7 Node tests pass: dated slice evidence/parents, invalid parent, missing/future completion date, duplicate/unknown evidence, no premature phase declaration, unchanged phase counts and valid offline HTML script. Generated HTML/Markdown consistency and scoped whitespace/diff review pass.",
+    "sourcePreservation": "Production scripts compare complete source story text and anchor options before/after export. Floating mode survives SLA reopen. Nonzero x/y offsets, bounding-box text wrap and wrap margins retained in native document, not imitated in reflowable output.",
+    "proofDirectory": "/private/tmp/apscribe-floating-2026-11-25-xkdUO7",
+    "proofs": {
+      "images.epub": "1f40a0c0d470ed1f9576824865655bc6bd4b7f129a87e40d1fa457771d067bee",
+      "rectangles.epub": "a57b49781924930782fe92491f72c2b7cc4a43074e89e48cef3b8533ae91f7db",
+      "tables.epub": "ffef9921a63e059b37fbc33c53c28c1b30308f8b91b489fdb1efa37eac64a0cc"
+    },
+    "validator": "All three exact packages pass EPUBCheck 5.4.0 with zero findings; adjacent JSON reports retained.",
+    "reader": "No fresh native reader review for floating proofs; image-crop reader samples are separate E22 evidence.",
+    "checklist": "Separate RFL-01–03 completed slice ticks, with dated evidence/parent references. They do not inflate the 44 required phase gates or declare parent completion."
+  },
+  "completion": "P7-R01 partial; fixed-layout not started while required reflowable work remains. No GitHub writes, installed-app replacement, user-document or system setting changes."
+}

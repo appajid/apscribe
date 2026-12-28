@@ -137,6 +137,9 @@ public:
 
 	/// Returns the content rectangle of this cell.
 	QRectF contentRect() const;
+	/// Content geometry resolved from the current grid, padding and borders,
+	/// without updating the cell frame or invalidating its text layout.
+	QRectF resolvedContentRect() const;
 
 	/// Sets the fill color of this cell to @a color.
 	void setFillColor(const QString& color) { d->style.setFillColor(color); }

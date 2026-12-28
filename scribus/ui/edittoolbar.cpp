@@ -29,11 +29,14 @@ for which a new license (GPL+exception) is in place.
 #include <QGuiApplication>
 #include <QLabel>
 #include <QMainWindow>
+#include <QMenu>
 #include <QPainter>
+#include <QPointer>
 #include <QStyleHints>
 #include <QTimer>
 #include <QToolButton>
 #include <QWidget>
+#include <QWidgetAction>
 
 #include <utility>
 
@@ -47,6 +50,57 @@ for which a new license (GPL+exception) is in place.
 #include "selection.h"
 #include "ui/factories/scribusproxystyle.h"
 
+namespace
+{
+// A default-widget QWidgetAction cannot appear in Qt's toolbar popup. A
+// factory supplies the toolbar control and ordinary action metadata supplies
+// the native popup row, without hiding or moving the shared menu command.
+class ContextCommandAction final : public QWidgetAction
+{
+public:
+	ContextCommandAction(QAction* source, QObject* parent) : QWidgetAction(parent), m_source(source)
+	{
+		auto sync = [this]() {
+			setText(m_source->text());
+			setIcon(m_source->icon());
+			setToolTip(m_source->toolTip());
+			setStatusTip(m_source->statusTip());
+			setEnabled(m_source->isEnabled());
+			setCheckable(m_source->isCheckable());
+			setChecked(m_source->isChecked());
+		};
+		connect(source, &QAction::changed, this, sync);
+		connect(this, &QAction::triggered, source, &QAction::trigger);
+		connect(source, &QObject::destroyed, this, [this]() { setEnabled(false); });
+		sync();
+	}
+
+protected:
+	QWidget* createWidget(QWidget* parent) override
+	{
+		if (!m_source || qobject_cast<QMenu*>(parent))
+			return nullptr;
+		auto* button = new QToolButton(parent);
+		button->setObjectName(QStringLiteral("contextToolButton"));
+		button->setAutoRaise(true);
+		button->setIconSize(QSize(20, 20));
+		button->setMinimumHeight(32);
+		if (m_source->icon().isNull())
+			button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+		else
+		{
+			button->setFixedWidth(36);
+			button->setToolButtonStyle(Qt::ToolButtonIconOnly);
+		}
+		button->setDefaultAction(m_source);
+		return button;
+	}
+
+private:
+	QPointer<QAction> m_source;
+};
+}
+
 
 EditToolBar::EditToolBar(ScribusMainWindow* parent) : ScToolBar(tr("Context"), "Context", parent),
 	m_mainWindow(parent)
@@ -57,6 +111,9 @@ EditToolBar::EditToolBar(ScribusMainWindow* parent) : ScToolBar(tr("Context"), "
 	setAllowedAreas(Qt::TopToolBarArea);
 	setFloatable(false);
 	setMovable(false);
+	// Qt's extension control defaults to NoFocus. In narrow windows the
+	// commands behind it must remain reachable without a pointer, too.
+	updateOverflowButton();
 
 	m_contextLabel = new QLabel(this);
 	m_contextLabel->setObjectName(QStringLiteral("contextToolbarTitle"));
@@ -100,28 +157,32 @@ EditToolBar::EditToolBar(ScribusMainWindow* parent) : ScToolBar(tr("Context"), "
 	appearanceSpacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 	addWidget(appearanceSpacer);
 
-	m_lightAppearanceButton = new QToolButton(this);
+	auto* lightAppearance = new QAction(tr("Use Light Appearance"), this);
+	lightAppearance->setCheckable(true);
+	addAction(lightAppearance);
+	m_lightAppearanceButton = qobject_cast<QToolButton*>(widgetForAction(lightAppearance));
 	m_lightAppearanceButton->setObjectName(QStringLiteral("appearanceButton"));
-	m_lightAppearanceButton->setCheckable(true);
+	m_lightAppearanceButton->setFocusPolicy(Qt::StrongFocus);
 	m_lightAppearanceButton->setAutoExclusive(true);
 	m_lightAppearanceButton->setFixedSize(34, 32);
 	m_lightAppearanceButton->setIconSize(QSize(20, 20));
 	m_lightAppearanceButton->setToolTip(tr("Use Light Appearance"));
 	m_lightAppearanceButton->setAccessibleName(tr("Light Appearance"));
-	addWidget(m_lightAppearanceButton);
 
-	m_darkAppearanceButton = new QToolButton(this);
+	auto* darkAppearance = new QAction(tr("Use Dark Appearance"), this);
+	darkAppearance->setCheckable(true);
+	addAction(darkAppearance);
+	m_darkAppearanceButton = qobject_cast<QToolButton*>(widgetForAction(darkAppearance));
 	m_darkAppearanceButton->setObjectName(QStringLiteral("appearanceButton"));
-	m_darkAppearanceButton->setCheckable(true);
+	m_darkAppearanceButton->setFocusPolicy(Qt::StrongFocus);
 	m_darkAppearanceButton->setAutoExclusive(true);
 	m_darkAppearanceButton->setFixedSize(34, 32);
 	m_darkAppearanceButton->setIconSize(QSize(20, 20));
 	m_darkAppearanceButton->setToolTip(tr("Use Dark Appearance"));
 	m_darkAppearanceButton->setAccessibleName(tr("Dark Appearance"));
-	addWidget(m_darkAppearanceButton);
 
-	connect(m_lightAppearanceButton, &QToolButton::clicked, this, &EditToolBar::setLightAppearance);
-	connect(m_darkAppearanceButton, &QToolButton::clicked, this, &EditToolBar::setDarkAppearance);
+	connect(lightAppearance, &QAction::triggered, this, &EditToolBar::setLightAppearance);
+	connect(darkAppearance, &QAction::triggered, this, &EditToolBar::setDarkAppearance);
 	connect(ScQApp, &ScribusQApp::iconSetChanged, this, &EditToolBar::updateAppearanceButtons);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
 	connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &EditToolBar::updateAppearanceButtons);
@@ -156,6 +217,16 @@ EditToolBar::EditToolBar(ScribusMainWindow* parent) : ScToolBar(tr("Context"), "
 void EditToolBar::setLightAppearance()
 {
 	setAppearance(QStringLiteral("light"));
+}
+
+void EditToolBar::updateOverflowButton()
+{
+	if (auto* overflow = findChild<QToolButton*>(QStringLiteral("qt_toolbar_ext_button")))
+	{
+		overflow->setFocusPolicy(Qt::StrongFocus);
+		overflow->setAccessibleName(tr("More Contextual Controls"));
+		overflow->setToolTip(tr("Show More Contextual Controls"));
+	}
 }
 
 void EditToolBar::setDarkAppearance()
@@ -199,11 +270,17 @@ void EditToolBar::updateAppearanceButtons()
 		return icon;
 	};
 
-	m_lightAppearanceButton->setIcon(statefulIcon(QStringLiteral("appearance-light")));
-	m_darkAppearanceButton->setIcon(statefulIcon(QStringLiteral("appearance-dark")));
+	m_lightAppearanceButton->defaultAction()->setIcon(statefulIcon(QStringLiteral("appearance-light")));
+	m_darkAppearanceButton->defaultAction()->setIcon(statefulIcon(QStringLiteral("appearance-dark")));
 	const QString appearance = PrefsManager::instance().appPrefs.uiPrefs.stylePalette;
-	m_lightAppearanceButton->setChecked(appearance == QStringLiteral("light"));
-	m_darkAppearanceButton->setChecked(appearance == QStringLiteral("dark"));
+	// Auto has no selected explicit override. An auto-exclusive checked button
+	// otherwise refuses to clear itself when the preference returns to Auto.
+	m_lightAppearanceButton->setAutoExclusive(false);
+	m_darkAppearanceButton->setAutoExclusive(false);
+	m_lightAppearanceButton->defaultAction()->setChecked(appearance == QStringLiteral("light"));
+	m_darkAppearanceButton->defaultAction()->setChecked(appearance == QStringLiteral("dark"));
+	m_lightAppearanceButton->setAutoExclusive(true);
+	m_darkAppearanceButton->setAutoExclusive(true);
 }
 
 void EditToolBar::addContextAction(const QString& actionName, int contexts)
@@ -212,15 +289,9 @@ void EditToolBar::addContextAction(const QString& actionName, int contexts)
 	if (!action)
 		return;
 
-	auto* button = new QToolButton(this);
-	button->setObjectName(QStringLiteral("contextToolButton"));
-	button->setAutoRaise(true);
-	button->setIconSize(QSize(20, 20));
-	button->setFixedSize(36, 32);
-	button->setToolButtonStyle(Qt::ToolButtonIconOnly);
-	button->setDefaultAction(action);
-	addWidget(button);
-	m_contextButtons.append(qMakePair(button, contexts));
+	auto* widgetAction = new ContextCommandAction(action, this);
+	addAction(widgetAction);
+	m_contextActions.append(qMakePair(widgetAction, contexts));
 }
 
 void EditToolBar::setDoc(ScribusDoc* doc)
@@ -271,14 +342,19 @@ void EditToolBar::updateForSelection()
 void EditToolBar::setContext(int context, const QString& labelText)
 {
 	m_contextLabel->setText(labelText);
-	for (const auto& entry : std::as_const(m_contextButtons))
+	for (const auto& entry : std::as_const(m_contextActions))
 		entry.first->setVisible(entry.second & context);
 }
 
 void EditToolBar::changeEvent(QEvent* event)
 {
+	if (event->type() == QEvent::PaletteChange || event->type() == QEvent::StyleChange)
+		updateAppearanceButtons();
 	if (event->type() == QEvent::LanguageChange)
 	{
+		updateOverflowButton();
+		m_lightAppearanceButton->defaultAction()->setText(tr("Use Light Appearance"));
+		m_darkAppearanceButton->defaultAction()->setText(tr("Use Dark Appearance"));
 		m_lightAppearanceButton->setToolTip(tr("Use Light Appearance"));
 		m_lightAppearanceButton->setAccessibleName(tr("Light Appearance"));
 		m_darkAppearanceButton->setToolTip(tr("Use Dark Appearance"));

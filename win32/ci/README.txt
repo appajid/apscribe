@@ -15,8 +15,8 @@ Windows Server 2022 runner with Visual Studio 2022, installs Qt 6.11.2 and
 NSIS, builds the official Scribus dependency kit, builds Scribus, then uploads
 one artifact containing:
 
-  Apscribe-2.0.0-win64.zip
-  Apscribe-2.0.0-Setup.exe
+  Apscribe-2.0.1-win64.zip
+  Apscribe-2.0.1-Setup.exe
 
 The verified Qt SDK, dependency build, and application build are cached after
 their individual stages. The first run is therefore much slower than later
@@ -45,7 +45,7 @@ From a PowerShell prompt with MSBuild on PATH:
       -Sources C:\src\scribus `
       -QtDir C:\Qt\6.11.2\msvc2022_64 `
       -DependencyRoot C:\scribus-deps `
-      -Version 2.0.0 `
+      -Version 2.0.1 `
       -TestInstaller
 
 Keep the source and dependency paths short and free of unnecessary spaces.

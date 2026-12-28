@@ -56,6 +56,7 @@
 #include "undomanager.h"
 #include "undotransaction.h"
 #include "util_math.h"
+#include "util_gui.h"
 
 using namespace std::chrono_literals;
 
@@ -145,9 +146,190 @@ QRectF CanvasMode_Edit::anchoredResizePreview(const PageItem_TextFrame* textfram
 		rect.setTop(qMin(m_anchorInitialRect.top() + delta.y(), m_anchorInitialRect.bottom() - 1.0));
 	if (m_anchorResizeHandle == 4 || m_anchorResizeHandle == 5 || m_anchorResizeHandle == 6)
 		rect.setBottom(qMax(m_anchorInitialRect.bottom() + delta.y(), m_anchorInitialRect.top() + 1.0));
+	const PageItem* embedded = textframe->selectedAnchoredObject();
+	if (embedded && ((m_anchorResizeModifiers & Qt::ControlModifier) || embedded->aspectRatioLocked())
+		&& embedded->width() > 0.0 && embedded->height() > 0.0)
+	{
+		const bool left = m_anchorResizeHandle == 0 || m_anchorResizeHandle == 6 || m_anchorResizeHandle == 7;
+		const bool right = m_anchorResizeHandle == 2 || m_anchorResizeHandle == 3 || m_anchorResizeHandle == 4;
+		const bool top = m_anchorResizeHandle == 0 || m_anchorResizeHandle == 1 || m_anchorResizeHandle == 2;
+		const bool bottom = m_anchorResizeHandle == 4 || m_anchorResizeHandle == 5 || m_anchorResizeHandle == 6;
+		// The interaction rectangle can include a stroke. Constrain the frame
+		// geometry, not the stroke-inclusive ratio, and keep the opposite handle
+		// fixed (the opposite edge's midpoint for a side-handle drag).
+		const double extraWidth = m_anchorInitialRect.width() - embedded->width();
+		const double extraHeight = m_anchorInitialRect.height() - embedded->height();
+		const double sx = (rect.width() - extraWidth) / embedded->width();
+		const double sy = (rect.height() - extraHeight) / embedded->height();
+		double scale = (left || right) ? ((top || bottom) ? qMax(sx, sy) : sx) : sy;
+		scale = qMax(scale, qMax(1.0 / embedded->width(), 1.0 / embedded->height()));
+		const QSizeF size(embedded->width() * scale + extraWidth, embedded->height() * scale + extraHeight);
+		const double x = left ? m_anchorInitialRect.right() - size.width()
+			: right ? m_anchorInitialRect.left() : m_anchorInitialRect.center().x() - size.width() / 2.0;
+		const double y = top ? m_anchorInitialRect.bottom() - size.height()
+			: bottom ? m_anchorInitialRect.top() : m_anchorInitialRect.center().y() - size.height() / 2.0;
+		rect = QRectF(QPointF(x, y), size);
+	}
 	return rect;
 }
 
+
+namespace
+{
+QPolygonF imageHandlePoints(const QRectF& rect)
+{
+	return QPolygonF{rect.topLeft(), QPointF(rect.center().x(), rect.top()), rect.topRight(),
+		QPointF(rect.right(), rect.center().y()), rect.bottomRight(),
+		QPointF(rect.center().x(), rect.bottom()), rect.bottomLeft(), QPointF(rect.left(), rect.center().y())};
+}
+}
+
+PageItem* CanvasMode_Edit::selectedImage(QTransform* frameToCanvas) const
+{
+	if (m_doc->appMode != modeEdit || m_doc->m_Selection->count() != 1)
+		return nullptr;
+	PageItem* item = m_doc->m_Selection->itemAt(0);
+	if (item->isImageFrame())
+	{
+		if (frameToCanvas)
+			*frameToCanvas = item->getTransform();
+		return item;
+	}
+	if (PageItem_TextFrame* story = item->asTextFrame())
+	{
+		PageItem* image = story->selectedAnchoredImage();
+		QTransform transform;
+		if (image && story->anchoredObjectTransform(story->itemText.startOfSelection(), transform))
+		{
+			if (frameToCanvas)
+				*frameToCanvas = transform;
+			return image;
+		}
+	}
+	return nullptr;
+}
+
+bool CanvasMode_Edit::imageContentEditable(PageItem* image) const
+{
+	if (!image || !image->imageIsAvailable || image->OrigW <= 0 || image->OrigH <= 0
+		|| image->imageXScale() <= 0.0 || image->imageYScale() <= 0.0 || m_doc->drawAsPreview
+		|| image->locked() || image->sizeLocked() || m_doc->layerLocked(image->m_layerID))
+		return false;
+	PageItem* owner = m_doc->m_Selection->itemAt(0);
+	for (const PageItem* item = owner; item; item = item->Parent)
+		if (item->locked() || m_doc->layerLocked(item->m_layerID) || !m_doc->layerVisible(item->m_layerID))
+			return false;
+	return owner != nullptr;
+}
+
+bool CanvasMode_Edit::imageContentActive(PageItem* image) const
+{
+	return image && (m_contentImage == image || m_doc->m_Selection->itemAt(0) == image);
+}
+
+QTransform CanvasMode_Edit::imageContentAxes(PageItem* image, const QTransform& frameToCanvas) const
+{
+	QTransform axes = frameToCanvas;
+	if (image->imageFlippedH())
+	{
+		axes.translate(image->width(), 0);
+		axes.scale(-1, 1);
+	}
+	if (image->imageFlippedV())
+	{
+		axes.translate(0, image->height());
+		axes.scale(1, -1);
+	}
+	axes.rotate(image->imageRotation());
+	return axes;
+}
+
+QRectF CanvasMode_Edit::imageContentBounds(PageItem* image) const
+{
+	QTransform rotation;
+	rotation.rotate(image->imageRotation());
+	const QPointF origin = rotation.inverted().map(QPointF(image->imageXOffset() * image->imageXScale(),
+		image->imageYOffset() * image->imageYScale()));
+	return QRectF(origin, QSizeF(image->OrigW * image->imageXScale(), image->OrigH * image->imageYScale()));
+}
+
+int CanvasMode_Edit::imageContentHandleAt(PageItem* image, const QTransform& axes, const QPointF& point) const
+{
+	const QPolygonF handles = imageHandlePoints(imageContentBounds(image));
+	int closest = -1;
+	double distance = 7.0;
+	for (int index = 0; index < handles.size(); ++index)
+	{
+		const double candidate = QLineF(axes.map(handles[index]), point).length() * m_canvas->scale();
+		if (candidate < distance)
+		{
+			distance = candidate;
+			closest = index;
+		}
+	}
+	return closest;
+}
+
+QRectF CanvasMode_Edit::imageContentPreview() const
+{
+	QRectF rect = m_imageDragBounds;
+	if (!m_dragImage || QLineF(m_imageDragStart, m_imageDragEnd).length() * m_canvas->scale() < QApplication::startDragDistance())
+		return rect;
+	const QTransform inverse = m_imageDragAxes.inverted();
+	const QPointF delta = inverse.map(m_imageDragEnd) - inverse.map(m_imageDragStart);
+	if (m_imageContentHandle < 0)
+		return rect.translated(delta);
+	const double minWidth = m_dragImage->OrigW * 0.01 * 72.0 / qMax(1, m_dragImage->pixm.imgInfo.xres);
+	const double minHeight = m_dragImage->OrigH * 0.01 * 72.0 / qMax(1, m_dragImage->pixm.imgInfo.yres);
+	const bool left = m_imageContentHandle == 0 || m_imageContentHandle == 6 || m_imageContentHandle == 7;
+	const bool right = m_imageContentHandle == 2 || m_imageContentHandle == 3 || m_imageContentHandle == 4;
+	const bool top = m_imageContentHandle == 0 || m_imageContentHandle == 1 || m_imageContentHandle == 2;
+	const bool bottom = m_imageContentHandle == 4 || m_imageContentHandle == 5 || m_imageContentHandle == 6;
+	if (left) rect.setLeft(qMin(rect.left() + delta.x(), rect.right() - minWidth));
+	if (right) rect.setRight(qMax(rect.right() + delta.x(), rect.left() + minWidth));
+	if (top) rect.setTop(qMin(rect.top() + delta.y(), rect.bottom() - minHeight));
+	if (bottom) rect.setBottom(qMax(rect.bottom() + delta.y(), rect.top() + minHeight));
+	if (m_dragImage->keepAspectRatio() || (m_imageDragModifiers & Qt::ControlModifier))
+	{
+		const double sx = rect.width() / m_imageDragBounds.width();
+		const double sy = rect.height() / m_imageDragBounds.height();
+		double scale = (left || right) ? ((top || bottom) ? qMax(sx, sy) : sx) : sy;
+		scale = qMax(scale, qMax(minWidth / m_imageDragBounds.width(), minHeight / m_imageDragBounds.height()));
+		const QSizeF size = m_imageDragBounds.size() * scale;
+		const double x = left ? m_imageDragBounds.right() - size.width()
+			: right ? m_imageDragBounds.left() : m_imageDragBounds.center().x() - size.width() / 2;
+		const double y = top ? m_imageDragBounds.bottom() - size.height()
+			: bottom ? m_imageDragBounds.top() : m_imageDragBounds.center().y() - size.height() / 2;
+		rect = QRectF(QPointF(x, y), size);
+	}
+	return rect;
+}
+
+void CanvasMode_Edit::drawImageContentControls(QPainter* painter, PageItem* image, const QTransform& frameToCanvas)
+{
+	if (!imageContentEditable(image))
+		return;
+	const QColor color = QApplication::palette().color(QPalette::Highlight);
+	QPen pen(color, 1.0);
+	pen.setCosmetic(true);
+	painter->save();
+	painter->setPen(pen);
+	painter->setBrush(Qt::NoBrush);
+	if (imageContentActive(image))
+	{
+		const QTransform axes = imageContentAxes(image, frameToCanvas);
+		const QRectF bounds = m_dragImage == image ? imageContentPreview() : imageContentBounds(image);
+		painter->drawPolygon(axes.map(QPolygonF(bounds)));
+		for (const QPointF& handle : imageHandlePoints(bounds))
+			drawSelectionHandle(painter, axes.map(handle), pen, m_canvas->scale());
+	}
+	// Draw a screen-sized content selector independently of image/host scaling.
+	const QPointF center = frameToCanvas.map(QPointF(image->width() / 2, image->height() / 2));
+	const double radius = 6.0 / m_canvas->scale();
+	painter->setBrush(imageContentActive(image) ? color : QApplication::palette().color(QPalette::Base));
+	painter->drawEllipse(center, radius, radius);
+	painter->restore();
+}
 
 void CanvasMode_Edit::blinkTextCursor()
 {
@@ -171,6 +353,17 @@ void CanvasMode_Edit::keyPressEvent(QKeyEvent *e)
 
 	if (e->key() == Qt::Key_Escape)
 	{
+		if (m_dragImage || m_contentImage)
+		{
+			m_dragImage.clear();
+			m_contentImage.clear();
+			m_contentSelectorPressed = false;
+			m_canvas->m_viewMode.m_MouseButtonPressed = false;
+			m_view->DrawNew();
+			m_keyRepeat = false;
+			m_ScMW->setStatusBarTextSelectedItemInfo();
+			return;
+		}
 		// Go back to normal mode.
 		m_view->requestMode(modeNormal);
 		m_keyRepeat = false;
@@ -179,6 +372,11 @@ void CanvasMode_Edit::keyPressEvent(QKeyEvent *e)
 
 	PageItem* currItem;
 	if (!GetItem(&currItem))
+	{
+		m_keyRepeat = false;
+		return;
+	}
+	if (m_dragImage)
 	{
 		m_keyRepeat = false;
 		return;
@@ -282,8 +480,6 @@ void CanvasMode_Edit::drawControls(QPainter* p)
 	PageItem* currItem;
 	if (GetItem(&currItem))
 	{
-		QPen pp(Qt::blue, 1.0 / m_canvas->scale(), Qt::SolidLine, Qt::FlatCap, Qt::MiterJoin);
-		pp.setCosmetic(true);
 		PageItem_TextFrame* textframe = currItem->asTextFrame();
 		if (textframe)
 		{
@@ -325,7 +521,8 @@ void CanvasMode_Edit::drawControls(QPainter* p)
 						p->drawPath(wrapBoundary.simplified());
 						}
 						if (!m_doc->drawAsPreview && !textframe->locked() && !embedded->locked()
-							&& !embedded->sizeLocked() && !m_doc->layerLocked(textframe->m_layerID))
+							&& !embedded->sizeLocked() && !m_doc->layerLocked(textframe->m_layerID)
+							&& !(embedded->isImageFrame() && imageContentActive(embedded)))
 							drawSelectionHandles(p, selectionRect);
 						p->restore();
 					}
@@ -346,40 +543,10 @@ void CanvasMode_Edit::drawControls(QPainter* p)
 			}
 			drawTextCursor(p, textframe);
 		}
-		else if (currItem->isImageFrame())
-		{
-			QTransform mm = currItem->getTransform();
-			p->save();
-			p->setTransform(mm, true);
-			p->setClipRect(QRectF(0.0, 0.0, currItem->width(), currItem->height()));
-			p->setPen(pp);
-			p->setBrush(QColor(0,0,255,10));
-			p->setRenderHint(QPainter::Antialiasing);
-			if (currItem->imageFlippedH())
-			{
-				p->translate(currItem->width(), 0);
-				p->scale(-1.0, 1.0);
-			}
-			if (currItem->imageFlippedV())
-			{
-				p->translate(0, currItem->height());
-				p->scale(1.0, -1.0);
-			}
-			p->translate(currItem->imageXOffset()*currItem->imageXScale(), currItem->imageYOffset()*currItem->imageYScale());
-			p->rotate(currItem->imageRotation());
-			p->drawRect(0, 0, currItem->OrigW*currItem->imageXScale(), currItem->OrigH*currItem->imageYScale());
-			p->translate(currItem->OrigW*currItem->imageXScale() / 2, currItem->OrigH*currItem->imageYScale() / 2);
-			p->scale(1.0 / m_canvas->scale(), 1.0 / m_canvas->scale());
-			QPen pps(Qt::blue, 1.0, Qt::SolidLine, Qt::FlatCap, Qt::MiterJoin);
-			pps.setCosmetic(true);
-			p->setPen(pps);
-			p->drawLine(-10, 0, 10, 0);
-			p->drawLine(0, -10, 0, 10);
-			p->setBrush(QColor(0,0,255,70));
-			p->drawEllipse(QPointF(0.0, 0.0), 10.0, 10.0);
-			p->restore();
-		}
 	}
+	QTransform imageFrame;
+	if (PageItem* image = selectedImage(&imageFrame))
+		drawImageContentControls(p, image, imageFrame);
 }
 
 
@@ -429,6 +596,10 @@ void CanvasMode_Edit::activate(bool fromGesture)
 	m_pressedAnchoredObject = false;
 	m_pressedAnchorId = -1;
 	m_anchorResizeHandle = -1;
+	m_anchorResizeModifiers = Qt::NoModifier;
+	m_contentImage.clear();
+	m_dragImage.clear();
+	m_contentSelectorPressed = false;
 	m_anchorInitialRect = QRectF();
 	m_anchorDragDelta = QPointF();
 	frameResizeHandle = -1;
@@ -458,9 +629,13 @@ void CanvasMode_Edit::activate(bool fromGesture)
 
 void CanvasMode_Edit::deactivate(bool forGesture)
 {
+	m_contentImage.clear();
+	m_dragImage.clear();
+	m_contentSelectorPressed = false;
 	m_pressedAnchoredObject = false;
 	m_pressedAnchorId = -1;
 	m_anchorResizeHandle = -1;
+	m_anchorResizeModifiers = Qt::NoModifier;
 	m_anchorInitialRect = QRectF();
 	m_anchorDragDelta = QPointF();
 	//<<TSC
@@ -482,6 +657,9 @@ void CanvasMode_Edit::deactivate(bool forGesture)
 
 void CanvasMode_Edit::mouseDoubleClickEvent(QMouseEvent *m)
 {
+	m_contentSelectorPressed = false;
+	m_pressedAnchoredObject = false;
+	m_dragImage.clear();
 	m->accept();
 	m_canvas->m_viewMode.m_MouseButtonPressed = false;
 	m_canvas->resetRenderMode();
@@ -584,6 +762,22 @@ void CanvasMode_Edit::mouseDoubleClickEvent(QMouseEvent *m)
 
 void CanvasMode_Edit::mouseMoveEvent(QMouseEvent *m)
 {
+	if (m_dragImage)
+	{
+		if (m->buttons() & Qt::LeftButton)
+		{
+			const FPoint point = m_canvas->globalToCanvas(m->globalPosition());
+			m_imageDragEnd = QPointF(point.x(), point.y());
+			m_imageDragModifiers = m->modifiers();
+			const QRectF preview = imageContentPreview();
+			m_ScMW->setStatusBarInfoText(tr("Image: %1% x %2% — release to apply; Esc cancels")
+				.arg(preview.width() / m_dragImage->OrigW * m_dragImage->pixm.imgInfo.xres / 72.0 * 100, 0, 'f', 1)
+				.arg(preview.height() / m_dragImage->OrigH * m_dragImage->pixm.imgInfo.yres / 72.0 * 100, 0, 'f', 1));
+			m_view->DrawNew();
+		}
+		m->accept();
+		return;
+	}
 	if (m_pressedAnchoredObject)
 	{
 		PageItem* embedded = m_doc->FrameItems.value(m_pressedAnchorId, nullptr);
@@ -593,6 +787,7 @@ void CanvasMode_Edit::mouseMoveEvent(QMouseEvent *m)
 		{
 			const FPoint point = m_canvas->globalToCanvas(m->globalPosition());
 			m_anchorDragDelta = QPointF(point.x(), point.y()) - m_anchorDragStart;
+			m_anchorResizeModifiers = m->modifiers();
 			m_view->DrawNew();
 		}
 		m->accept();
@@ -600,12 +795,51 @@ void CanvasMode_Edit::mouseMoveEvent(QMouseEvent *m)
 	}
 	if (m_doc->appMode == modeEdit && m->buttons() == Qt::NoButton)
 	{
+		QTransform frame;
+		PageItem* image = selectedImage(&frame);
+		if (imageContentEditable(image))
+		{
+			const FPoint mouse = m_canvas->globalToCanvas(m->globalPosition());
+			const QPointF point(mouse.x(), mouse.y());
+			const QTransform axes = imageContentAxes(image, frame);
+			const int handle = imageContentActive(image) ? imageContentHandleAt(image, axes, point) : -1;
+			if (handle >= 0)
+			{
+				const QPolygonF handles = imageHandlePoints(imageContentBounds(image));
+				const QPointF direction = axes.map(handles[handle]) - axes.map(handles[(handle + 4) % 8]);
+				const Qt::CursorShape cursor = qAbs(direction.x()) > 2.414 * qAbs(direction.y()) ? Qt::SizeHorCursor
+					: qAbs(direction.y()) > 2.414 * qAbs(direction.x()) ? Qt::SizeVerCursor
+					: direction.x() * direction.y() >= 0 ? Qt::SizeFDiagCursor : Qt::SizeBDiagCursor;
+				m_view->setCursor(cursor);
+				m_ScMW->setStatusBarInfoText(tr("Drag to scale the picture inside its frame; Esc returns to frame controls"));
+				m->accept();
+				return;
+			}
+			if (QLineF(frame.map(QPointF(image->width() / 2, image->height() / 2)), point).length() * m_canvas->scale() <= 8)
+			{
+				m_view->setCursor(Qt::PointingHandCursor);
+				m_ScMW->setStatusBarInfoText(image->isEmbedded
+					? tr("Click the center selector to switch between picture and frame controls")
+					: tr("Drag the picture to move it, or its handles to scale it; Esc returns to frame controls"));
+				m->accept();
+				return;
+			}
+			if (image->isEmbedded && imageContentActive(image)
+				&& QRectF(0, 0, image->width(), image->height()).contains(frame.inverted().map(point)))
+			{
+				m_view->setCursor(Qt::OpenHandCursor);
+				m_ScMW->setStatusBarInfoText(tr("Drag to move the picture inside its frame; drag its handles to scale it"));
+				m->accept();
+				return;
+			}
+			m_ScMW->setStatusBarTextSelectedItemInfo();
+		}
 		PageItem *selected = nullptr;
 		if (GetItem(&selected) && selected->asTextFrame() && !selected->locked()
 			&& !m_doc->layerLocked(selected->m_layerID))
 		{
 			PageItem *anchor = selected->asTextFrame()->selectedAnchoredObject();
-			if (anchor && !anchor->sizeLocked() && !anchor->locked())
+			if (anchor && !anchor->sizeLocked() && !anchor->locked() && !imageContentActive(anchor))
 			{
 				const FPoint point = m_canvas->globalToCanvas(m->globalPosition());
 				const int handle = anchoredResizeHandleAt(selected->asTextFrame(), QPointF(point.x(), point.y()));
@@ -797,18 +1031,47 @@ void CanvasMode_Edit::mousePressEvent(QMouseEvent *m)
 	PageItem* currItem { nullptr };
 	if (GetItem(&currItem))
 	{
+		m_contentSelectorPressed = false;
+		QTransform imageFrame;
+		PageItem* image = selectedImage(&imageFrame);
+		if (m->button() == Qt::LeftButton && imageContentEditable(image))
+		{
+			const QPointF point(mousePointDoc.x(), mousePointDoc.y());
+			m_contentSelectorPressed = image->isEmbedded && QLineF(imageFrame.map(QPointF(image->width() / 2, image->height() / 2)), point).length()
+				* m_canvas->scale() <= 8;
+			if (imageContentActive(image))
+			{
+				const QTransform axes = imageContentAxes(image, imageFrame);
+				const int handle = m_contentSelectorPressed ? -1 : imageContentHandleAt(image, axes, point);
+				if (axes.isInvertible() && (handle >= 0
+					|| (image->isEmbedded && QRectF(0, 0, image->width(), image->height()).contains(imageFrame.inverted().map(point)))))
+				{
+					m_dragImage = image;
+					m_imageContentHandle = handle;
+					m_imageDragAxes = axes;
+					m_imageDragBounds = imageContentBounds(image);
+					m_imageDragStart = m_imageDragEnd = point;
+					m_imageDragModifiers = m->modifiers();
+					m_canvas->m_viewMode.m_MouseButtonPressed = false;
+					m->accept();
+					return;
+				}
+				m_contentImage.clear();
+			}
+		}
 		if (m->button() == Qt::LeftButton && m_doc->appMode == modeEdit && currItem->isTextFrame()
 			&& !currItem->locked() && !m_doc->layerLocked(currItem->m_layerID))
 		{
 			PageItem *selectedAnchor = currItem->asTextFrame()->selectedAnchoredObject();
 			QRectF selectedRect;
-			const int resizeHandle = anchoredResizeHandleAt(currItem->asTextFrame(),
+			const int resizeHandle = m_contentSelectorPressed ? -1 : anchoredResizeHandleAt(currItem->asTextFrame(),
 				QPointF(mousePointDoc.x(), mousePointDoc.y()), &selectedRect);
 			if (selectedAnchor && resizeHandle >= 0 && !selectedAnchor->sizeLocked() && !selectedAnchor->locked())
 			{
 				m_pressedAnchoredObject = true;
 				m_pressedAnchorId = selectedAnchor->inlineCharID;
 				m_anchorResizeHandle = resizeHandle;
+				m_anchorResizeModifiers = m->modifiers();
 				m_anchorInitialRect = selectedRect;
 				m_anchorDragStart = QPointF(mousePointDoc.x(), mousePointDoc.y());
 				m_anchorDragDelta = QPointF();
@@ -996,10 +1259,54 @@ void CanvasMode_Edit::mousePressEvent(QMouseEvent *m)
 
 void CanvasMode_Edit::mouseReleaseEvent(QMouseEvent *m)
 {
+	if (m_dragImage)
+	{
+		PageItem* image = m_dragImage;
+		const FPoint point = m_canvas->globalToCanvas(m->globalPosition());
+		m_imageDragEnd = QPointF(point.x(), point.y());
+		m_imageDragModifiers = m->modifiers();
+		const QRectF bounds = imageContentPreview();
+		if (m->button() == Qt::LeftButton && image == selectedImage() && imageContentEditable(image))
+		{
+			if (bounds != m_imageDragBounds)
+			{
+				UndoTransaction transaction;
+				if (UndoManager::undoEnabled())
+					transaction = undoManager->beginTransaction(image->getUName(), image->getUPixmap(), Um::ImageScale, QString(), Um::IImageScaling);
+				QTransform rotation;
+				rotation.rotate(image->imageRotation());
+				const QPointF offset = rotation.map(bounds.topLeft());
+				image->setImageScalingMode(true, image->keepAspectRatio());
+				Selection selection(nullptr, false);
+				selection.addItem(image);
+				m_doc->itemSelection_SetImageScaleAndOffset(bounds.width() / image->OrigW, bounds.height() / image->OrigH,
+					offset.x(), offset.y(), &selection);
+				image->checkChanges(true);
+				if (transaction)
+					transaction.commit();
+			}
+			else if (m_contentSelectorPressed && image->isEmbedded)
+				m_contentImage.clear();
+		}
+		m_dragImage.clear();
+		m_contentSelectorPressed = false;
+		m_ScMW->setStatusBarTextSelectedItemInfo();
+		m_canvas->m_viewMode.m_MouseButtonPressed = false;
+		m_view->DrawNew();
+		m->accept();
+		return;
+	}
 	if (m_pressedAnchoredObject)
 	{
 		PageItem* frame = nullptr;
+		m_anchorResizeModifiers = m->modifiers();
 		PageItem* embedded = m_doc->FrameItems.value(m_pressedAnchorId, nullptr);
+		const FPoint releasePoint = m_canvas->globalToCanvas(m->globalPosition());
+		if (m->button() == Qt::LeftButton && m_contentSelectorPressed && embedded == selectedImage()
+			&& imageContentEditable(embedded)
+			&& QLineF(m_anchorDragStart, QPointF(releasePoint.x(), releasePoint.y())).length() * m_canvas->scale() < QApplication::startDragDistance())
+			m_contentImage = embedded;
+		m_contentSelectorPressed = false;
 		if (m->button() == Qt::LeftButton && GetItem(&frame) && frame->isTextFrame() && embedded && !embedded->locked()
 			&& !frame->locked() && !m_doc->layerLocked(frame->m_layerID)
 			&& m_anchorDragDelta.manhattanLength() * m_canvas->scale() >= QApplication::startDragDistance())
@@ -1058,6 +1365,15 @@ void CanvasMode_Edit::mouseReleaseEvent(QMouseEvent *m)
 					{
 						const double width = qMax(1.0, embedded->width() + target.width() - m_anchorInitialRect.width());
 						const double height = qMax(1.0, embedded->height() + target.height() - m_anchorInitialRect.height());
+						// Match ordinary image-frame resizing: Alt scales the picture
+						// with its frame. A plain drag still changes the crop only,
+						// while automatic fitting keeps using adjustPictScale below.
+						if (embedded->isImageFrame() && embedded->ScaleType && (m->modifiers() & Qt::AltModifier))
+						{
+							const double scaleX = width / (embedded->width() != 0.0 ? embedded->width() : 1.0);
+							const double scaleY = height / (embedded->height() != 0.0 ? embedded->height() : 1.0);
+							embedded->setImageXYScale(embedded->imageXScale() * scaleX, embedded->imageYScale() * scaleY);
+						}
 						embedded->setWidthHeight(width, height);
 						embedded->gWidth = width;
 						embedded->gHeight = height;
@@ -1100,6 +1416,7 @@ void CanvasMode_Edit::mouseReleaseEvent(QMouseEvent *m)
 		m_pressedAnchoredObject = false;
 		m_pressedAnchorId = -1;
 		m_anchorResizeHandle = -1;
+		m_anchorResizeModifiers = Qt::NoModifier;
 		m_anchorInitialRect = QRectF();
 		m_anchorDragDelta = QPointF();
 		m_canvas->m_viewMode.m_MouseButtonPressed = false;
@@ -1136,17 +1453,32 @@ void CanvasMode_Edit::mouseReleaseEvent(QMouseEvent *m)
 				{
 					QAction* editTable = menu.addAction(tr("Edit Table..."));
 					QAction* options = menu.addAction(tr("Position and Text Wrap..."));
+					menu.addSeparator();
+					QAction* release = menu.addAction(tr("Release from Text"));
+					release->setObjectName("releaseFromTextAction");
+					release->setEnabled(!m_doc->masterPageMode() && !m_doc->inlineEditMode() && !m_doc->symbolEditMode()
+						&& !embedded->locked() && !m_doc->layerLocked(embedded->m_layerID));
 					QAction* chosen = menu.exec(m->globalPosition().toPoint());
 					if (chosen == editTable)
 						m_ScMW->editInlineStart(itemId);
 					else if (chosen == options)
 						m_ScMW->editAnchoredObjectOptions(itemId);
+					else if (chosen == release)
+						m_ScMW->releaseSelectedAnchoredObject();
 				}
 				else
 				{
 					QAction* editAction = menu.addAction(tr("Image, Size, Crop, Position and Wrap..."));
 					QAction* replaceAction = menu.addAction(tr("Replace Image..."));
 					QAction* fullAction = menu.addAction(tr("Edit Full Image Frame..."));
+					QAction* scaleContent = menu.addAction(tr("Scale Image on Canvas"));
+					scaleContent->setObjectName("scaleImageOnCanvasAction");
+					scaleContent->setEnabled(imageContentEditable(embedded));
+					menu.addSeparator();
+					QAction* release = menu.addAction(tr("Release from Text"));
+					release->setObjectName("releaseFromTextAction");
+					release->setEnabled(!m_doc->masterPageMode() && !m_doc->inlineEditMode() && !m_doc->symbolEditMode()
+						&& embedded && !embedded->locked() && !m_doc->layerLocked(embedded->m_layerID));
 					QAction* chosen = menu.exec(m->globalPosition().toPoint());
 					if (chosen == editAction)
 						m_ScMW->editAnchoredImage(itemId);
@@ -1154,6 +1486,13 @@ void CanvasMode_Edit::mouseReleaseEvent(QMouseEvent *m)
 						m_ScMW->replaceAnchoredImage(itemId);
 					else if (chosen == fullAction)
 						m_ScMW->editInlineStart(itemId);
+					else if (chosen == scaleContent)
+					{
+						m_contentImage = embedded;
+						m_view->DrawNew();
+					}
+					else if (chosen == release)
+						m_ScMW->releaseSelectedAnchoredObject();
 				}
 				return;
 			}

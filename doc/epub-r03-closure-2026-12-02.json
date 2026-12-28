@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "status": "verified-finite-contract",
+  "scope": "R03 semantic tables,borders,headers,native cell lists and reader pagination. Not full Phase7,print geometry or assistive/native-platform certification.",
+  "acceptance": {
+    "R03-01": "Current native merged/interleaved LTR/RTL borders,multiple components/presets,fill/shade/padding/vertical alignment and strict native pixel regressions pass. Whole-side and partial seams follow reader-sized tracks,not native row heights.",
+    "R03-02": "Authored leading logical row-header columns now have an EPUB inspector control and undoable source-preserving metadata. Native column/multilevel headers and row-header tiers emit th roles,unique IDs and explicit deduplicated associations through merged ownership,without header/data crossing or cycles. Existing nested decimal/Roman/alphabetic/bullet cell lists retain native labels/restarts and paragraph appearance;separate marker typography remains R06.",
+    "R03-03": "Current long native LTR proof inspected over4Thorium pages at1024x768 and a3440x1395two-column view. Current RTL custom-anchored grouped proof inspected inBooks across5pages at1024x768 and one complete3440x1395wide page. Endpoints word200,neighbor90,dotted bottom,changing seams,Group tail/After retained. Earlier semantic fallback controls remain valid;unsupported-CSS notice retains table/header/text instead of silent artwork loss.",
+    "R03-04": "Final all-target build/install,211native results,342writer,407neutral,27portable and6targeted table CTests pass.189final current representative packages verified,with16row-header+24list+36whole-side complete normalized reopenpairs. Source and no-overwrite safety preserved."
+  },
+  "implementation": [
+    "TableData.headerColumns defaults to0 and participates in empty/validation checks. Logical leading columns mirror visually under RTL;column-header rows retain precedence at corners.",
+    "No cell may straddle the authored row-header/data boundary. Row spans stay semantic and use explicit IDs rather than an incorrect invented rowgroup scope. Earlier row-header tiers may label later tiers and covered data rows;no self/cyclic associations.",
+    "Inspector Attributes > EPUB table semantics > Row-header columns authoring. Native table style still supplies header rows;no automatic guessing from first-column paint or text. Metadata uses existing native attribute persistence and narrowly scoped undo,leaving print/PDF layout unchanged.",
+    "Strengthened whole-side Python regression compares every normalized resource before/after save-reopen,not just chapter fragments,and retains both appearance/default proofs."
+  ],
+  "tests": {
+    "build": "Final all-target Mac build and temporary-stage installation pass after fixing test-only QString overload/newline fixtures. No new dependency.",
+    "native": "211/211final results across row-header8contexts+Inspector,borders/segmented/pixel/cell appearance/lists/live table notes;35.710seconds. New row-header contexts export32packages through grouped/direct,LTR/RTL,two tier counts,appearance on/off and save/reopen;malformed duplicate/type/range/nonnumeric metadata,no-op/undo/crossing guards pass.",
+    "writer": "342/342final results,including16new row-header packages covering0/2column-header rows,1/2row-header tiers,LTR/RTL,appearance on/off,merged ownership,exact association graph and5malformed variants.",
+    "neutral": "407/407final model results;row-header metadata propagation and invalid bounds/crossing checked.27/27local portable CTests pass,3.24seconds;not nativeWindows/Linux.",
+    "integration": "6/6current CTests including fixture install,anchored tables,table borders,interleaved borders,whole-side borders andcell lists,98.95seconds.",
+    "packages": "189current packages verified:48new fresh EPUBCheck5.4.0 zero messages and141final regenerated complete normalized payloads identical to their pinned fresh-clean baseline. Physical first stored MIME,unique ZIP/XML/semantic table/ID/header-target checks pass. Only validated OPF modification timestamps normalized. Native whole-side script asserts36complete reopenpairs;external verifier asserts16row-header and24list pairs.",
+    "baseline": "Earlier141Mac full regression belongs to R02 before final row-header work,not a final full-suite claim here. Final whole-phase broad run remains after R04–R06."
+  },
+  "reader": {
+    "settings": "Thorium3.5.1 DEFAULT100%,neutral,paginated andBooks unchanged Original/default/light reading preferences. Only ordinary window zoom toggled and restored. Both readers returned to libraries. NoVoiceOver,TTS,clipboard,annotations or external link activation.",
+    "longTables": "As stated inR03-03;no clipped endpoints/overlap in settled captures. Immediate captures during Thorium page-slide animation briefly straddled two pages;settled subsequent screenshots verify aligned complete pages,not an exporter repair.",
+    "newHeaders": "Exact native reopened cols2-rtl1-group1-pass1-css1 proof renders merged North plus Alpha/Beta row-header tiers and four mirrored columns. Thorium AX exposes row header1–2 andindividual row headers. Native text-element triple clicks select exactly Selectable తెలుగు,Selectable العربية,andSelectable group tail. This is bounded visual/selection evidence,not speech/specialist shaping or all-reader keyboard table navigation."
+  },
+  "limits": [
+    "Known Books short-publication default blank-view issue ABK06 remains open;successful current long-table views do not erase that failure.",
+    "Prior actual screen-reader table/header/language failures and controls remain recorded inABK08. NoVoiceOver isauthorized or claimed inthis work.",
+    "Fallback controls characterizeunsupportedCSS,but do notcertifyeveryreaderengine. Continuouscross-segmentdashphase/cornerjoinsandprintrowproportionsnotpromised.",
+    "Separate markercharacterstyles/offsetsandadvancedlisttypographybelongtoR06. Nofutureformat expansionisaddedtoR03criteria."
+  ],
+  "developmentFindings": [
+    "Initial newnativefixtureusedLF instead of nativePARSEP andwascorrected;content rejectionwasnotdisabled.",
+    "Initial writer assertionrequired scope=row evenwhenallrowheadersweremultirow. Correctedtospecify explicitIDs forspanningheadersand scope=row onlyforsingle-rowheaders;no false rowgroup association.",
+    "Initial packagecounterexpected140,butthe retained interleavedmatrixalsoincludeswriter-long.epub. All141baselinepackageswerevalidated;nonewasexcluded."
+  ],
+  "evidenceRoot": "/private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM",
+  "records": [
+    "r03-final-native-regression.log",
+    "r03-final-retained-writer.log",
+    "r03-final-model-tests.log",
+    "r03-portable-tests.log",
+    "r03-final-table-ctest.log",
+    "r03-final-packages.json"
+  ],
+  "publication": "All source/tests/docs local;no commits,push,CI,release,version/dependency or main installed app changes. Synthetic documents only;GPL/unrelateddirtyworkpreserved."
+}

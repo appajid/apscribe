@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "date": "2026-11-27",
+  "applicationVersion": "2.0.1",
+  "status": "five-bounded-slices-verified-six-reflowable-parent-gates-still-open",
+  "scope": "Continue every P7-R01 through R06 task locally. This batch adds independently tested slices, not a whole-parent or phase-completion claim. No acceptance criteria were removed.",
+  "implementation": {
+    "paragraphMetrics": "One export-only paragraph-flow container carries ordinary body's physical outer margins/spacing across promoted group/table/above-line-image blocks. RTL sides are translated once; child fragments do not duplicate margins, and only an actual prefix keeps the source first-line indent. Appearance-off allows only transparent/default-paint spacing wrappers.",
+    "crossScopeReferences": "A bounded read-only normal/inline/group item inventory validates cached target pointers before dereference; fallback mark scans are bounded and cached locally. Native paragraph-reference text comes from the verified target story rather than a page-only lookup. Only target existence is deferred in nested fragment assembly; final publication link validation remains strict. No source mark cache writes or layout calls.",
+    "relativeLeading": "Automatic leading remains reader-controlled. With appearance enabled, fixed leading or document baseline-grid step is divided by effective paragraph font size and encoded as a finite unitless ratio 0.1–100 in body/heading/list/cell/note writer paths. Grid alignment/page geometry are not retained and have located warnings. Grid use without appearance opt-in remains an explicit rejection; malformed modes, metrics and ratios fail before output.",
+    "imageEffects": "With frame-crop opt-in only, apply native ScImage kernels to an export-local normalized sRGB QImage for invert/grayscale/brightness/contrast/posterize/blur, preserving order. Validate before the legacy native parameter parser. Up to 8 effects, 128 parameter characters per effect, 16M source pixels; blur <=1M pixels and radius 0–32, finite bounded sigma. Brightness/contrast -255–255 and posterize 1–255. Other effects and malformed data fail clearly; no automatic rasterization of story text, source-cache writes or global CMS changes. Crop-off source-byte behavior is unchanged.",
+    "imageMasks": "Reuse existing value-only gradient snapshots for 2–256 bounded valid stops, named/local linear/radial alpha/luminance masks. Configure the native export-local sampler in the same transform order as native image drawing and bypass the integer-copy fast path when masked. Pattern masks remain unsupported. Masks use the existing document-palette-to-RGB policy, not a claim of process-colour soft-proof luminance equivalence.",
+    "ui": "Existing image crop tooltip lists the supported effects/masks and the unsupported pattern/print-colour cases. No unrelated inspector redesign or version change."
+  },
+  "verification": {
+    "neutral": "All 64 reading-order cases pass, including twenty mixed placement combinations additionally exercised with non-default metrics and relative leading, cross-scope fragment/final link validation and source immutability.",
+    "native": "Ten relative-leading rows (six positive/four malformed); 25 image-effect rows (eight positive/seventeen negative) with native-kernel parity and independent invert/brightness probes; fifteen mask rows (seven positive/eight negative) with exact alpha and alpha-weighted RGB tolerance <=2 against full native DrawObj. Full-image source cache/effect/gradient metadata and document modified state are checked before any test-oracle drawing.",
+    "production": "Twelve mixed contexts (three spaced), six direct/nested x three-mode cross-reference contexts, six direct/group fixed/automatic/grid leading contexts and six page/anchor/group image-effect/mask contexts. Export initial and SLA-reopened documents, inspect actual XHTML/resources/text/order/links/ratio/pixels, preserve nonempty native object/style/mark snapshots within each opened session and verify no-overwrite output bytes. Excluded reference targets and opt-out baseline grids fail with no output.",
+    "snapshotAuditCorrection": "Audit found the previous mixed-anchor fixture used obsolete uppercase PAGEOBJECT/FRAMEOBJECT tags, producing an empty snapshot; E32's exact object-subtree claim from that fixture was therefore not established. Corrected all four current fixtures to the actual SLA 1.7.1 PageObject/FrameObject/Mark and ItemType names and require nonempty captures. Exact before/after snapshots are compared within each opened session because ItemID hashes follow new native pointers after reopening. The strengthened initial/reopened matrix passes. Earlier native pixel, content and reader checks are not retroactively relabelled as source-subtree verification.",
+    "testCorrections": "Fixed camel-case/lower-case style keyword usage and actual story separator positioning during early fixture development; native table guide access and QString overload compilation corrections were rebuilt. Image effect/mask fixtures initially mixed cached RGB stops with CMYK palette definitions and used an obsolete image type attribute. Use explicit matching RGB stops for the native RGB oracle and actual ItemType. Pixel-per-point fixture scales are set explicitly in SLA, independent of importer-assigned DPI. These are test-fixture corrections, not relaxed output-pixel tolerances."
+  },
+  "tests": {
+    "allTargetMacBuild": "Passed after each meaningful source batch, final all-target build success. Qt/QtTest 6.11.2, macOS 27.0.1 ARM64, Release. No application version, Qt minimum or dependencies changed.",
+    "focusedCore": {
+      "passed": 9,
+      "failed": 0,
+      "seconds": 59.13,
+      "scope": "Spacing/references/leading before the image slices."
+    },
+    "imageEffectFocused": {
+      "passed": 3,
+      "failed": 0,
+      "seconds": 39
+    },
+    "strengthenedFocused": {
+      "passed": 7,
+      "failed": 1,
+      "seconds": 51.26,
+      "correction": "All strengthened snapshot tests and 254 native workspace rows passed; the new effect fixture expected the wrong source-DPI-dependent output dimensions. Set exact fixture ImageScaleX/Y in SLA; standalone production rerun passes 2/2 in 3.98s, retained-proof rerun passes 2/2 in 4.11s, final full suite passes with the corrected fixture."
+    },
+    "finalFullMac": {
+      "passed": 123,
+      "failed": 0,
+      "seconds": 404.49,
+      "nativeEpubWorkspaceCasesPassed": 255,
+      "nativeEpubWorkspaceSkipped": 0,
+      "neutralReadingOrderCasesPassed": 64,
+      "command": "ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build --output-on-failure",
+      "log": "/private/tmp/apscribe-reflow-final-2026-11-27-ykHHy1/full-ctest.log",
+      "detailedLog": "/private/tmp/apscribe-epub-2026-11-20-build/Testing/Temporary/LastTest.log",
+      "sourceStability": "No application/test source edits after the final all-target build/full-suite start; only documentation changes follow."
+    },
+    "portableOnMac": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 1.5,
+      "build": "Rebuilt current source in the existing local portable build; this is not native Windows/Linux runtime acceptance."
+    },
+    "warnings": "Existing Homebrew dependency deployment-target warnings, offscreen size-hint/raise warnings and sandbox-blocked user charpalette/fontconfig-cache writes remain. No compatible-old-macOS package or platform certification inferred.",
+    "review": "Scoped source diff/whitespace review passes. Untouched older edits in the large dirty tree preserved. Final link validation is strict; image kernels are prevalidated and never receive a source preview cache. Reader proofs exercise unchanged positive output paths; final extra parameter-length guard only tightens rejected effect input."
+  },
+  "validator": {
+    "version": "EPUBCheck 5.4.0",
+    "count": 52,
+    "passed": 52,
+    "errors": 0,
+    "warnings": 0,
+    "proofRoot": "/private/tmp/apscribe-reflow-final-2026-11-27-ykHHy1",
+    "log": "/private/tmp/apscribe-reflow-final-2026-11-27-ykHHy1/epubcheck-results.json",
+    "sha256": {
+      "cross/direct-0.epub": "8e49ff6f2aa407fbe7563304e641156acf7eed65dad44befc13f0858386f19ef",
+      "cross/direct-1.epub": "f70812a636cf8a273bae2945bc37327741ee43552603474e2d09ffeb1a41a51a",
+      "cross/direct-2.epub": "a6ae38bece23130ff3193485f4c6a2d6902e176a6db30531eca6d7f38f6ef843",
+      "cross/nested-0.epub": "1cd83b6ea37e4a09195a62a0de9f59e2ca8379688f703aaed48d0283a643b994",
+      "cross/nested-1.epub": "3f7b21cb20594ba07451026d8c9d2aedcdd764c665b8587835ac3520c7dab36a",
+      "cross/nested-2.epub": "44513de7557e71ae694c52b06c9f19490fea40d7ef8627df6fbb2531c9c86720",
+      "effects-roundtrip/anchor-effect.epub": "4edf99df12103faf3f51406a2b7c9988223d963e86db8eb94380b424aa0e5b5a",
+      "effects-roundtrip/anchor-mask.epub": "cc6c3cd73473cbeb6fbb59a390d091f2bd6544af14ee88512902cd08e5e6942e",
+      "effects-roundtrip/group-effect.epub": "6c275c0cbec07a6c900575c31a6e6d8b95182b52d99b62be5bf7c58e1c9fa580",
+      "effects-roundtrip/group-mask.epub": "bdbba018050568ac0d24fb81dcb28e8718cb27a9c1f8212413778da77ebe3099",
+      "effects-roundtrip/page-effect.epub": "745cb5a12b5c8a8bb44904488c2c2621cb5cfac600ee5d072da72d129ddd96b6",
+      "effects-roundtrip/page-mask.epub": "ec44b0c2e1de646187e4eb61f8a860059d8fe569bbeb610831c00422b6f27623",
+      "effects/blur.epub": "bbe97085927100cf518d7924f5e084f359473cb7970257b0e11bf40258d7627d",
+      "effects/brightness.epub": "fcca6d01cc91dfb390829b4286593afc1d7ddd0f7ad82a5fd07273ca61122e1b",
+      "effects/contrast.epub": "143ce00706449b313a58f3c3f1c450b02368d29bbbabfec5a063adc1c38ef3a5",
+      "effects/fractional-blur.epub": "572cf5f023c7971b3650473e6d453aac50d14da773f99b8aba2370c02d74f35f",
+      "effects/grayscale.epub": "be58b342f7f4b1ba52485aae4476427b77fbacd71f2f3b06b3202adceca6852e",
+      "effects/invert.epub": "c4ab1ec840a3f740dcdc438d2fb1cec08206490f114537ff90855866049bfb49",
+      "effects/ordered-chain-flipped.epub": "0128eeb643f7641b978e6cbce11bd324c0298cdf700ec60b1040f3a6101c2ec5",
+      "effects/posterize.epub": "af56a58a42eeab0f049bae2438243e95fbc62a3d292704e651dfdecf762ebf20",
+      "leading/auto-body.epub": "1dd3fe30f4bfe44a5592bb26685c6640ad81868fc14c4b243fdfa6a9aa078b42",
+      "leading/body-0.epub": "7fc41cceac6d4f56e5145bab4da4f77378cd0fff7733885e2936cb14a4784269",
+      "leading/body-1.epub": "c4e23627ec31dbee31f2bf3ac7e17749421f10c940d5acef6feb91d9fd690f6f",
+      "leading/body-2.epub": "1477e8ff5f84fa3d728ce1d2e929b481542a898a63ca6eb610cfe3daab393cee",
+      "leading/fixed-body.epub": "28339686d5bb62c9442500154ecaadbaca917d59843354d79ff77170305fed67",
+      "leading/fixed-cell.epub": "cbe094799fbfa7172baf6ab7e81e9cb2fad650f25c1969fea5cbfc8085e5860f",
+      "leading/grid-body.epub": "b8a992f935da5087cdc17e16328ae705098efa6b73d63bc100438ba6def3ad56",
+      "leading/grid-cell.epub": "73ea892b1b13189c9729800238f06bbbdc7a5bfcdd707dab6174112358953462",
+      "leading/group-0.epub": "5c62c605a5c8253a4e9b87b29ecb4a8fd61e4e65d8b960e67ab1c6f0ad80910d",
+      "leading/group-1.epub": "99f0aa5bc73437d1671ae4fba632f6749ee5884978985ee09948fb425a50b1d1",
+      "leading/group-2.epub": "718d6ed77914c2b6d52f2d7fdee157f774418067bb4e2de586ba555f68fdf865",
+      "leading/rtl-body.epub": "27a648d2535a05ed5790516a96249bb31aec4bf910fab1ccaff87509c8b6597f",
+      "leading/writer-leading.epub": "a1f39c9cef8907d32c6409811b9d5bedc8203382a8630136dafa3a6128b60b49",
+      "masks/flipped-mask.epub": "ccd582fbafa86476a50530d309ce0474d3a13f116cb90e991e08840d1d898ecb",
+      "masks/linear-alpha.epub": "8e32f23bbf2934a086699f11c1606138495b898f0c53aff5ca7053f62bc2baa5",
+      "masks/linear-luminance.epub": "eecaba867fede87fccf831337bc54a877ee799532051bf554fb5104e9336f2cc",
+      "masks/named-mask.epub": "b8a96c18d9b46851ef5b92985d47da018703bba0d3a7b6f78c885daaac08c8bd",
+      "masks/radial-alpha.epub": "a4f754bd131acb500483c174e7a6524f1938fd38703b6169d2d7ce313beab28e",
+      "masks/radial-luminance.epub": "089c74fa7917c8583f9b2d6907eae82a20af77ec604f80687a3d99546e223bed",
+      "masks/rotated-mask.epub": "15293fe7f4eb33eb842dc22d35dd45edb4d3faf2adfc582aff3fa2f3121242e0",
+      "mixed/combined-2.epub": "2a9fe72a7b170a56648d711b992e131d6b63c0c91b0e9a59afe5dac240e0ca52",
+      "mixed/group-0.epub": "30fe8682f83084ad72a626f4a7ddd285b8e3cb23c7fe456c0671adc8df4109b7",
+      "mixed/group-1.epub": "cc7cd9ee62e44eab3ce8365424c041a6f8003f9f88cc224690bd5b59d4d9f2be",
+      "mixed/group-2.epub": "e12e279117fc193bdd0a60b80cb3e1dc6c94e601822de2dd826d595ebb3eec36",
+      "mixed/image-1.epub": "bf727a0300a30948802d4e776f6ad37d0c3d2fc55d21f556cabd0ccd9c98e506",
+      "mixed/rotated-image-1.epub": "74b466fa26a4ad6ec812e6bd3446d745c1b838437f66df26682e241724181818",
+      "mixed/spaced-group-1.epub": "739d1e30d81a901fa6e79b2500163535023ffd933b5f0ef4deb3f889f85a6a08",
+      "mixed/spaced-image-1.epub": "1f595a659817354fdd176fce0f1eba9c48e19bc57752e5d5f92c612d570f3a62",
+      "mixed/spaced-table-1.epub": "14c823bf9b1b100ba80b9893691ffcd1047622b64141c859c0d1b46ddcfccede",
+      "mixed/table-0.epub": "df19197f405e406987f8be45370be3b6560636fc67ee6821525906faae59c14d",
+      "mixed/table-1.epub": "d9e164c0bcd0f76e6438b48e175042349b0e8b8454ad55483e9ef84e475e15c0",
+      "mixed/table-2.epub": "655dcc119e6153bb7858e7cf2aaca81261fe6cfc3ea25de3acf73ec911823916"
+    }
+  },
+  "reader": {
+    "engine": "Temporary official Thorium Reader 3.5.1, macOS; five synthetic publications imported. Reader settings, TTS, VoiceOver, Books and system settings unchanged.",
+    "metrics": "spaced-group-1 visibly retains Before/Unicode prefix, indented group text/image and After Arabic. Actual mouse drag selects exactly 'Selectable group text'.",
+    "references": "direct-1 displays outer/inner/separate destination text and three links. Clicking Inner destination navigates to #epub-target-2, then Outer destination navigates to #epub-target-1; the reader target caret/history are observed.",
+    "leading": "group-2 visibly renders font-relative double leading through the multilingual grouped paragraph with readable Before/Group tail/After sequence. No reader font-size or theme change was performed in this batch.",
+    "mask": "linear-alpha displays the enlarged blue image with a clear transparent-to-opaque horizontal ramp.",
+    "effects": "ordered-chain-flipped displays the enlarged multicolour brightness/invert/flipped fixture on the next reader view; alpha edge and gradient appear. Pixel fidelity relies on automated native-kernel tests, not reader interpolation.",
+    "limits": "These samples do not certify every book, reader, screen reader, script/font combination or platform. Previous Books blank/capture ambiguity remains unresolved."
+  },
+  "remainingByGate": {
+    "P7-R01": [
+      "Heading/list/drop-cap semantics around promoted block anchors",
+      "Cross-scope native note bodies/calls and group effects",
+      "Broader real-document/reader/native-platform acceptance"
+    ],
+    "P7-R02": [
+      "Differing linked text containers",
+      "Pattern/mesh/hatch, shadows, non-normal blend/group compositing without flattening story text",
+      "Broader reader/native-platform acceptance and Books ambiguity"
+    ],
+    "P7-R03": [
+      "Compound strokes and dash-dot/custom patterns",
+      "Nonuniform merged-side segments retaining semantic cells/headers",
+      "Wider real-document/reader/native-platform matrix"
+    ],
+    "P7-R04": [
+      "Explicit PSD/vector/multipage and TIFF directory/layer conversion policy and implementation",
+      "Deployed codec availability and wider source/SLA/reader/native-platform matrix"
+    ],
+    "P7-R05": [
+      "Sharpen/tone/curve effects and pattern masks",
+      "Assigned/print-colour and process-colour luminance policy",
+      "Wider source/performance/reader/native-platform bounds and acceptance"
+    ],
+    "P7-R06": [
+      "Advanced drop-cap effect styles/indents and list/anchor combinations",
+      "Broader CSS/list/tab semantic conversion and script/reader/native-platform fidelity"
+    ],
+    "related": [
+      "Books visual/capture ambiguity",
+      "Current native Windows/Linux build/runtime/GUI and final macOS GUI acceptance",
+      "Author-reviewed accessibility metadata and final semantics/user review",
+      "Legacy rotateObjectAbs anchor-name lookup limitation"
+    ]
+  },
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubexport.h",
+    "scribus/epubexport.cpp",
+    "scribus/epubreadingorder.h",
+    "scribus/epubreadingorder.cpp",
+    "scribus/ui/propertiespalette_attributes.ui",
+    "scribus/tests/CMakeLists.txt",
+    "scribus/tests/epubexporttests.cpp",
+    "scribus/tests/epubreadingordertests.cpp",
+    "scribus/tests/testWorkspaceVerification.h",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/tests/scripts/test_epub_mixed_anchors.py",
+    "scribus/tests/scripts/test_epub_cross_scope.py",
+    "scribus/tests/scripts/test_epub_leading.py",
+    "scribus/tests/scripts/test_epub_image_effects.py",
+    "scribus/tests/scripts/test_epub_anchored_tables.py"
+  ],
+  "publication": "Local only. No commit, push, CI, release, installed-application replacement, dependency/version change or user-document edit. GPL notices and unrelated dirty work preserved. Portable tests executed on Mac are not native Windows/Linux runtime acceptance."
+}

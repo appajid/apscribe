@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "status": "verified-finite-contract",
+  "scope": "Finite R02 linked containers and explicit non-text artwork conversion; not universal print fidelity or Phase 7 completion.",
+  "cases": {
+    "R02-01": {
+      "status": "complete",
+      "evidence": "epub-linked-frame-ranges-2026-12-02.json"
+    },
+    "R02-02": {
+      "status": "complete",
+      "result": "Bounded mesh/pattern/hatch/gradient/mask/shadow/blend conversion passes native pixels and final compound-border shadow regression. Original-source pattern quality remains R05, not misrepresented."
+    },
+    "R02-03": {
+      "status": "complete",
+      "result": "Current full-run workspace partitions pass the70native whole-group appearance contexts from R01, retaining selectable prose,semantic tables/headers and image members through nested/page/inline/above/custom/note placement. New mesh/pattern/composite groups retain independent prose rather than group screenshots. Cross-cutting exact selection/AT and unimplemented native effects remain explicit."
+    },
+    "R02-04": {
+      "status": "complete",
+      "result": "Full141Mac suite passes before final localized shadow-bounds/pen-guard/help changes;final all-target rebuild/install and254focused native results pass afterward.27portable,407neutral sanitized and341writer results pass. Final288composite packages validate cleanly;all144reopenpairs and independent native pixels pass."
+    }
+  },
+  "implementation": [
+    "Immutable shared linked-frame paint ranges retain actual current source text ownership, one semantic p/h/li, appearance opt-out and overset text. Stale layout fails read-only with a located action rather than silently reflowing source.",
+    "Artwork conversion snapshots values into export-local ScPainter inputs. Mesh geometry/colour/alpha, bounded cached pattern tiles/transforms/mirrors/masks, fill/stroke blend modes and filled-shape shadow blur/erasure/opacity/offsets are retained. Surrounding text/tables and whole groups are never rasterized.",
+    "Pattern conversion explicitly warns that cached tile detail is not original-source quality. Tagged tiles convert to sRGB; untagged native tiles assume sRGB. Original-source-resolution pattern and broader working-profile fidelity remain R05 work.",
+    "Blend conversion is isolated against transparency; it does not promise interactions with other print page objects. Filled-shadow silhouettes follow native path/stroke policy. Outline-only shadows, pattern strokes and unverified composite operations require an explicitly prepared image.",
+    "A real existing SLA bug was found and repaired: stroke-pattern mirror loading called the fill-pattern setter. The1.5,1.7.0 and current loaders now restore stroke flags independently, including the current loader's legacy attribute path."
+  ],
+  "tests": {
+    "linked": "12native contexts/48exports,12writer packages;407neutral and341writer results. See linked-frame evidence for exact cases and limitations.",
+    "mesh": "18native contexts/72exports/36complete reopenpairs;6malformed geometry/resource guards per context;strict source/cache/attribute/dirty/no-overwrite assertions. See mesh evidence for colour-policy oracle qualification.",
+    "patterns": "30native contexts/120exports/60complete reopenpairs:fill and four alpha/luminance/inverted mask modes,transforms/mirrors and standalone/inline/grouped placement. Native compositing within1premultiplied code;8invalid tile/transform bounds per context. Independent120PNG/RGB-ICC decodes and30cached-tile pixel reopen comparisons pass.",
+    "composites": "72native contexts/288exports/144complete reopenpairs,including compound-border/main-pen width mismatch. Strict native premultiplied/alpha difference<=1;7malformed shadow guards per context,independent144pixelpairs/288RGBA/RGB-ICC resources pass.",
+    "loaders": "120fill/stroke/mask mirror combinations across3native loaders andgzip/plain files pass (122QtTest results including lifecycle),retaining source bytes/text. Test timeout scales from60to180seconds for the120additional native round trips;assertions unchanged.",
+    "combined": "Full141/141Mac CTest run passes in839.02seconds before the final localized shadow-bounds,malformed-pen and tooltip changes. After those changes,full all-target rebuild and temporary install pass;254focused native results pass across artwork/pattern/mesh/linked/group/Inspector. Portable27/27,neutral407normal/ASan-UBSan(leaks off),writer341pass. No instrumented Qt/Cairo or native Windows/Linux claim.",
+    "packages": "540unique final representative packages pass fresh EPUBCheck5.4.0 with zero messages:linked/mesh132,pattern120,finalcomposite288;264complete normalized native reopenpairs match. Only OPF modification time normalized;no repeated validator executions counted as new unique packages."
+  },
+  "reader": {
+    "application": "Temporary official Thorium3.5.1",
+    "settings": "Default100%,neutral,paginated;no font/theme/system changes,VoiceOver,TTS,clipboard or annotations. Returned to bookshelf.",
+    "linked": "Three actual native proofs show distinct boxes/borders,one complete RTL heading,and one reader-default list containing overset text. Exact cross-box whitespace copy is not claimed.",
+    "mesh": "Two actual native proofs retain alpha/gradient-mask appearance,description and real inline/group prose;inline continuation selection reports exactly mesh, selectable text. See component record.",
+    "patterns": "mode0-transform1-place1-pass1-css1 shows mirrored/skewed repeated colour/alpha fill between Before/after text;mode7-transform1-place2-pass1-css0 shows inverted luminance pattern and independent following group paragraph. Native text-element triple-click reports the complete Pattern group retains selectable text. paragraph. Earlier estimated-coordinate drags selected partial ranges;not treated as exact-copy failures or full-copy passes.",
+    "composites": "effect19-place2-pass1-css1 visibly retains soft/erased shadow and RGB artwork plus independent prose;native text-element triple-click reports the complete Composite group keeps this text selectable. paragraph. effect3-place1-pass1-css0 retains internally blended border/fill between Before/after text and image description. Its selected text includes the object token and reader-generated compos-ite hyphenation;no exact-copy or language/AT certification is claimed. Final effect23-place2-pass1-css1 renders the compound border plus complete soft shadow without clipping;next page contains independent prose whose native text-element triple-click selects exactly Composite group keeps this text selectable."
+  },
+  "limits": [
+    "Reader-width fragment geometry and paint are not original print frame/page layout. Colours,shadow blur and theme overrides require reader review.",
+    "Cached patterns cannot recover original source detail. External page-backdrop blending,outline-only shadows,pattern strokes,print separations/proofing and broader custom working-profile fidelity are not silently approximated or claimed complete.",
+    "Existing RFL-23/R06 exact first-initial/complex-script/selection qualification,Books/AT and native Windows/Linux/older-macOS deployment remain separate. No new VoiceOver testing or whole-phase declaration."
+  ],
+  "developmentFindings": [
+    "Native reader paint inspection caught an initially unpainted linked-frame fixture. Exact paint assertions and distinct final proof identifiers were added before acceptance.",
+    "Initial mesh/blend comparisons exposed monitor/proof display colours versus declared export sRGB. Disposable native oracles now use the analytically known fixture inks/neutral display transform after source-safety assertions,and restore their caches afterward. No tolerance was relaxed and no production display preference changed.",
+    "Three rotated/skewed pattern-fill reopen comparisons failed. Exact fill-mirror assertions isolated the existing stroke-loader setter bug;fixed loader120-combination matrix and all30pattern contexts then pass.",
+    "A new shadow-negative fixture initially changed an unused independent-opacity field while object-transparency mode was active. It now poisons effective fill transparency and restores the source gradient type,so the intended guard is genuinely exercised.",
+    "Final review reopened artwork acceptance:the shadow used the item's own pen while bounds reused its compound border width. New regressions reproduced cropped132expected-vs125actual output and NaN pen acceptance. Independent shadow bounds and common pen validation fix both;final72contexts pass. An initial proof-generation attempt lacked its output directory and failed72PNG saves;directory was created and the unchanged tests rerun successfully,254/254. Both failed logs retained."
+  ],
+  "evidenceRoot": "/private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM",
+  "records": [
+    "r02-linked-and-mesh-packages.json",
+    "r02-pattern-packages.json",
+    "r02-composite-final-packages.json",
+    "r02-mesh-independent-pixels.json",
+    "r02-pattern-independent-pixels.json",
+    "r02-composite-final-independent-pixels.json",
+    "r02-final-native-green-tests.log",
+    "r02-full-mac-ctest.log",
+    "r02-compound-shadow-red-tests.log"
+  ],
+  "publication": "All source/tests/docs local;no commit,push,GitHub/CI,release,version/dependency change,installed-main-app replacement or user-document edits. GPL notices and unrelated dirty work preserved."
+}

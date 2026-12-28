@@ -1,0 +1,20 @@
+{
+  "id": "E127",
+  "date": "2026-12-13",
+  "status": "implementation-tested-reader-visibility-unverified",
+  "scope": "Fixed-layout linked text, images and rectangles",
+  "changes": [
+    "Focused linked text receives a CSS underline.",
+    "Linked images and rectangles receive a normally hidden, non-interactive, accessibility-hidden two-stroke SVG focus cue. Existing link targets, artwork geometry and clipping are retained."
+  ],
+  "verification": {
+    "writerCTest": "Passed (epubexporttests)",
+    "focusedQtTest": "18 passed, 0 failed; includes text, image, rectangle, unlinked and coalesced cases",
+    "checklistTests": "24 passed",
+    "safari": "Synthetic XHTML and stylesheet loaded. Keyboard focus and visible cue could not be reliably observed through the available UI controls; not a visual pass.",
+    "books": "Not retested; exact keyboard focus remains unverified.",
+    "epubCheck": "Not rerun for this change.",
+    "build": "Focused writer test target built with Qt 6.11.2; full application build not rerun. Existing deployment-target linker warnings remain."
+  },
+  "next": "Verify visible focus in a supported reader and run EPUBCheck on generated proofs before closing the focus gate. No VoiceOver, settings changes, commits or publication."
+}

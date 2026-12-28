@@ -28,8 +28,10 @@ set(FORK_APPLICATION_FILES
 	scribus/epubdocument.h
 	scribus/epubexport.cpp
 	scribus/epubexport.h
+	scribus/epubfont.h
 	scribus/epubreadingorder.cpp
 	scribus/epubreadingorder.h
+	scribus/epubexportpresets.h
 	scribus/datamergesource.cpp
 	scribus/datamergesource.h
 	scribus/embeddedimageextractor.cpp
@@ -63,6 +65,9 @@ set(FORK_APPLICATION_FILES
 	scribus/ui/dynamicvariablemanager.h
 	scribus/ui/epubreadingorderdialog.cpp
 	scribus/ui/epubreadingorderdialog.h
+	scribus/ui/epubfontpanel.h
+	scribus/ui/epubexportresultdialog.cpp
+	scribus/ui/epubexportresultdialog.h
 	scribus/ui/datamergedialog.cpp
 	scribus/ui/datamergedialog.h
 	scribus/ui/modernui.h

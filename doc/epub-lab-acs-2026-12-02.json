@@ -1,0 +1,209 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "applicationVersion": "2.0.1",
+  "evidence": "E75",
+  "slice": "RFL-53",
+  "parent": "P7-R04",
+  "scope": "Bounded standard ICC v4 Lab DToB1 bACS/eACS pass-through placeholders. Not a colour-appearance implementation,general ICC conformance,measured colour,all PSD/readers/platforms or phase completion.",
+  "implementation": [
+    "Accept exact16-byte bACS/eACS storage,including opaque4byte payloads0/ffffffff/arbitrary signatures. ICC requires unchanged channel pass-through;do not infer pairing,order,payload matching or an appearance model.",
+    "Common3channel,reserved-zero,aligned bounded storage,partial-overlap and32element checks still precede interpretation. Carry reachable lower/upper bounds unchanged. Unknown elements,unsafe neighboring stages and malformed placeholders remain explicit errors;no fallback to integer transforms or source profile rewriting.",
+    "Fixtures cover standalone begin/end,both,reversed/unbalanced order,affine matrix,mixed power/log/exp curves,repeated-breakpoint curves,and31placeholders+matrix at32element cap. Eight variants xthree opaque signatures xraw/RLE cover48new decoder rows.",
+    "Native direct profiles cover8variants x4class headers xraw/RLE plus2additional signatures for colour-space class=96. Identity-only variants intentionally equal standard Lab but differ from authored integer A2B1. Matrix/curve variants differ from both. Authored equations into standard Lab-double/RGB16 agree within1code/channel;not independent measured colour science or device-class conformance.",
+    "Raw CMM controls cover24profiles x6inputs=144cases x3channels. Placeholder-only pipelines contain0stages and preserve input/signed-zero. Others retain exactly the reference stage count and float output when placeholders are omitted. Two inputs intentionally exceed Lab8 source range to diagnose engine pass-through,not export-range acceptance."
+  ],
+  "bounds": {
+    "maxInputBytes": 134217728,
+    "maxPixels": 16000000,
+    "maxSide": 30000,
+    "totalResourceBytes": 4194304,
+    "labIccBytes": 1048576,
+    "profileTags": 4096,
+    "source": "PSD v1,mode9,three channels,8bit,empty colour-mode/layer data under existing policy,raw or bounded PackBits only",
+    "native": "Existing selected DToB1 matrix/CLUT/curve conversion plus exact16-byte bACS/eACS pass-through;existing CMM reader numeric limits unchanged",
+    "otherBounds": "Previous RGB/indexed/Gray1MiB andCMYK2MiB bounds unchanged",
+    "floatElements": 32,
+    "floatChannels": 3,
+    "floatClutGrid": "2–33 per axis",
+    "intermediateAbsoluteWork": 10000000000,
+    "curveSegments": 32,
+    "storedSamplesPerInteriorSegment": "1–4096 plus implicit origin",
+    "formulaTypes": [
+      0,
+      1,
+      2
+    ],
+    "absoluteGamma": 32,
+    "absoluteCurveParameterOrBreakpoint": 10000000000,
+    "minSampledSegmentWidth": "Zero allowed for empty segments;positive widths >=float32 minimum normal",
+    "domains": "Whole closed finite NON-EMPTY formula intervals validated. Empty segments retain finite parameter/type/storage/count limits but have no functional domain or endpoint ownership.",
+    "breakpoints": "Finite non-decreasing;equal entries accepted as empty interior domains",
+    "placeholderBytes": 16,
+    "placeholderPayload": "Opaque4byte signature,not interpreted or required to match",
+    "placeholderChannels": "3input=3output under existing policy;no CAM or pair/order assumptions"
+  },
+  "verification": {
+    "build": {
+      "status": "passed",
+      "scope": "Final all-target Mac rebuild and temporary stage install;6source/test files,11-file tested snapshot;main installed app untouched.",
+      "log": "/private/tmp/apscribe-epub-lab-acs-2026-12-02-0vYiCc/app-build-final.log"
+    },
+    "decoder": {
+      "passed": 992,
+      "failed": 0,
+      "milliseconds": 869,
+      "scope": "Prior943 retained plus48positive rows and1guard method.14faults xbegin/end xraw/RLE;prefixes,exact shared data versus partial overlap,max32placeholders and6000new deterministic mutations(84000total). Prior CLUT-sized bACS negative remains invalid16-byte storage;no guard removed.",
+      "log": "/private/tmp/apscribe-epub-lab-acs-2026-12-02-0vYiCc/decoder-tests.log"
+    },
+    "sanitizers": {
+      "passed": 992,
+      "failed": 0,
+      "milliseconds": 3202,
+      "scope": "Clang ASan/UBSan standalone decoder/policy suite,84000deterministic mutations,no diagnostics. Qt/CMM internals uninstrumented,leaks off;not exhaustive fuzz/security certification.",
+      "log": "/private/tmp/apscribe-epub-lab-acs-2026-12-02-0vYiCc/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 487,
+      "failed": 0,
+      "milliseconds": 69912,
+      "contexts": 480,
+      "newPlaceholderContexts": 24,
+      "priorContexts": 456,
+      "directPlaceholderCases": 96,
+      "rawInputCases": 144,
+      "channelsPerInput": 3,
+      "invalidSelectedProfileCases": 12,
+      "scope": "24new main contexts cover raw/RLE,linked/embedded,standalone/inline/group,full/crop before/after SLA reopen.96direct,144raw controls and12bad selected-profile preflight cases preserve source/cache/dirty state and located errors despite valid integer alternatives.",
+      "oracle": "Independent authored identity/affine/piecewise/interpolation equations into standard Lab-double/RGB16 agree within1RGBcode/channel. Raw controls compare exact floats/stage counts with the same pipeline minus placeholders;identity preserves signed zero. Colour proofs use Lab PCS;PCSXYZ/real/measured corpus remains pending.",
+      "log": "/private/tmp/apscribe-epub-lab-acs-2026-12-02-0vYiCc/native-verified.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "scope": "Qt-only portable targets rebuilt/run on Mac,not native Windows/Linux runtime certification.",
+      "log": "/private/tmp/apscribe-epub-lab-acs-2026-12-02-0vYiCc/portable-tests.log"
+    },
+    "fullMac": {
+      "passed": 139,
+      "failed": 0,
+      "seconds": 711.08,
+      "shardTimes": {
+        "workspace_verification_epub": 137.7,
+        "workspace_verification_epub_b": 39.67
+      },
+      "scope": "All139existing CTest targets;complete disjoint EPUB coverage,original180second partition limits. Java validation finished first.",
+      "coverage": "/private/tmp/apscribe-epub-lab-acs-2026-12-02-0vYiCc/shard-coverage.json",
+      "log": "/private/tmp/apscribe-epub-lab-acs-2026-12-02-0vYiCc/full-mac.log"
+    },
+    "packages": {
+      "checked": 960,
+      "failed": 0,
+      "currentEpubcheckRuns": 48,
+      "unchangedPreviouslyValidatedPayloads": 912,
+      "validator": "EPUBCheck5.4.0",
+      "jarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93",
+      "completePayloadReopenPairs": 480,
+      "scope": "48new EPUBCheck runs without messages;912previous complete normalized payloads unchanged with recursive archive/report/provenance checks. NOT960fresh validator executions. All archives check unique names,physical-first stored mimetype,XML,UTC format/calendar;only OPF modification timestamp normalized.",
+      "ledger": "/private/tmp/apscribe-epub-lab-acs-2026-12-02-0vYiCc/proofs/validation.json",
+      "baselineLedger": "/private/tmp/apscribe-epub-lab-repeats-2026-12-01-rBGMa3/proofs/validation.json"
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "52/53",
+      "phase": "19/44",
+      "books": "7/10",
+      "scope": "Tick RFL-53 only;prior evidence/slices/gates/readers preserved. All sixP7-R01–R06/RFL-23 remain partial;declaredComplete=false.",
+      "log": "/private/tmp/apscribe-epub-lab-acs-2026-12-02-0vYiCc/checklist-final.log"
+    }
+  },
+  "reader": {
+    "date": "2026-12-02",
+    "reader": "Thorium 3.5.1",
+    "platform": "macOS ARM64",
+    "scope": "Three exact synthetic post-SLA-reopen proofs only; visual content and text selection, not measured colour, Books, VoiceOver, all readers or platforms.",
+    "samples": [
+      {
+        "file": "lab-acs-rle0-embedded0-scope0-profile1-crop0-pass1.epub",
+        "verified": true,
+        "observed": "Full-size colour pattern and caption visible; double-click selects exact After."
+      },
+      {
+        "file": "lab-acs-rle1-embedded1-scope1-profile1-crop1-pass1.epub",
+        "verified": true,
+        "observed": "Cropped inline colour pattern visible; double-click selects exact After."
+      },
+      {
+        "file": "lab-acs-rle1-embedded1-scope2-profile1-crop0-pass1.epub",
+        "verified": true,
+        "observed": "Grouped pattern and caption visible; exact selectable selected in Grouped selectable text; next page After visible and selected."
+      }
+    ],
+    "restoration": "Returned to bookshelf. DEFAULT font100%,neutral/paginated unchanged; TTS inactive. No VoiceOver/settings/clipboard/annotations/user documents used or changed."
+  },
+  "sourceUse": {
+    "icc": "https://archive.color.org/specifications/ICC.1-2022-05.pdf",
+    "iccSections": "10.16.2.5/Tables64–65:placeholders pass channels unchanged irrespective of opaque signature. Facts only,no implementation copied.",
+    "cmm": "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.19/src/cmstypes.c",
+    "cmmScope": "Matching installed2.19 official MPE dispatcher intentionally skips bACS/eACS;other stages retained. No dependency patch/update or copied implementation."
+  },
+  "profiles": [
+    {
+      "file": "resources/profiles/ISOcoated_v2_300_bas.icc",
+      "bytes": 1052612,
+      "sha256": "b424c77f40c3423c925536f8ae08634985ccd0fe80eb253d5d229197ded7e886",
+      "notice": "resources/profiles/ISOcoated_v2_300_bas.txt",
+      "noticeSha256": "5fb00845e419b9a456d8febbb3977a369e01959f56e62004b3b95307384e2452",
+      "credit": "Copyright 2007–2010 basICColor GmbH; bundled zlib/libpng notice preserved."
+    },
+    {
+      "file": "resources/profiles/GenericCMYK.icm",
+      "bytes": 225824,
+      "sha256": "110f20b80a4b04614a1f340c2134770bfe9e70dc5287d8d8195c4308850c023d",
+      "notice": "resources/profiles/GenericCMYK.txt",
+      "noticeSha256": "d2bdd1cbe5ae4d83e0b7461fdac0e7486a137f71212a69ac7aec45550f70a7ab",
+      "credit": "Graeme Gill/Argyll CMS; repository documents public domain and generic/not exacting colour precision."
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp"
+  ],
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "561b3ffb3cb515c18d614c60d700bec44915a3ccd444e1b1bb1595235a248c69",
+    "scribus/epubdocument.h": "39820eca33703caed5cd6da04f2b335e7657cd43d784f384b86b7e1db009c2ed",
+    "scribus/epubpsd.h": "2e38e11b24432b0d3f8992fb7c4b9fd1f1b21547dd46b36a21230349e116aa58",
+    "scribus/tests/epubpsdfixture.h": "29c37b60e44b730759951c9757d4e3875dfefa350c19af88077366e03ab0edc3",
+    "scribus/tests/epubpsdtests.cpp": "17227bce58b5347995ba2bf0f02cbcc5c2b4b24b1573212ad76b49d059c1403f",
+    "scribus/tests/testWorkspaceVerification.cpp": "bf434c9f66eb0ac8a88aecba2d6572c56b7e120531ce3264f77f8bc643c0a383",
+    "scribus/tests/testWorkspaceVerification.h": "a295f6e89155536eca44824f0672accbe34997bd0f723d7180c76622b618c0de",
+    "scribus/tests/CMakeLists.txt": "5a407a6fb3044be560bc3290a4d0f62aa098765cb87629885416a068db0e603a",
+    "scribus/tests/workspacepartition.h": "e8d18bdfa9566182d6eff39e9b19b208dd240506ebf5838ce1a35e62c7d93938",
+    "scribus/tests/workspacepartitiontests.cpp": "a3a50baa84d2bb8281b9d603dfe1f162f506a1e331371cff50107952e3f49cdb",
+    "scribus/tests/runtests.cpp": "bc22b043bdd2b7da918eb965be84e4ec742a34a35698e92da29fbae5c9e6fc14"
+  },
+  "sourceSnapshot": "/private/tmp/apscribe-epub-lab-acs-2026-12-02-0vYiCc/verified-source",
+  "developmentFindings": [
+    "Initial build lacked generated CMake autogen metadata. Reconfigure exposed missing pinned Telugu/Arabic OFL notices in temporary test fixtures;font binaries intact. Restored only exact notices from the original official pinned release ZIPs,verified both archive and all four font/notice SHA256 values,then regenerated existing configuration. No test/pin weakening,font installation/upgrade or dependency change. Turn-scoped network permission used for fixture recovery.",
+    "Final CMake comparison retained9explicit values(build type,prefix,architecture/deployment/compiler,Qt/LCMS locations,both font fixture directories) and the absence of3optional WANT_TESTS/WANT_DEBUG/WANT_SCRIPTER cache keys;see config-verification.json. The initial scratch audit regex swallowed line breaks and compared missing values;fixed it to require the9keys and explicitly check optional-key presence before recording evidence. Qt6.11.2/LCMS2.19 unchanged.",
+    "No feature assertion failures or timeout retries this step. Existing deployment/deprecation/font/offscreen and denied character-palette cache-write warnings remain. UI helper twice needed a fresh full AX index after a diff;reader content checks completed without settings or VoiceOver."
+  ],
+  "configurationRecovery": {
+    "verification": "/private/tmp/apscribe-epub-lab-acs-2026-12-02-0vYiCc/config-verification.json",
+    "configureLog": "/private/tmp/apscribe-epub-lab-acs-2026-12-02-0vYiCc/cmake-regenerate-final.log",
+    "source": "Original pinned official NotoSansTelugu-v2.005 and NotoNaskhArabic-v2.021 release ZIPs;no raw-Git candidate notice used."
+  },
+  "remaining": "Wider numeric domains and CMM file-reader limits,unknown/future processing elements,profiles above1MiB,broader real/measured/PCSXYZ/press/monitor/Books/native-platform corpus and other P7-R01–R06/PSD gaps. Non-embeddable classes intentionally rejected.",
+  "localOnly": "GPL/unrelated dirty work preserved; no commit/push/GitHub/CI/release/version/dependency/system-font or installed-main-app replacement.",
+  "suggestedCommitsOnly": [
+    "EPUB: validate standard ICC Lab pass-through placeholders",
+    "Tests: verify placeholder storage,identity,neighboring transforms and SLA persistence",
+    "Docs: record E75 and tick RFL-53 locally"
+  ]
+}

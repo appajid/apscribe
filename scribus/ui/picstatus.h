@@ -10,6 +10,29 @@ for which a new license (GPL+exception) is in place.
 #include "scribusapi.h"
 #include "ui_picstatus.h"
 #include <QListWidgetItem>
+#include "epubdocument.h"
+
+class QTableWidget;
+class QLineEdit;
+class QLabel;
+
+// Metadata-only review, shared by the image manager and EPUB export. Drafts
+// stay in the dialog until Save; cancelling never changes the document.
+class SCRIBUS_API EpubImageAccessibilityDialog : public QDialog
+{
+public:
+	explicit EpubImageAccessibilityDialog(ScribusDoc* document, QWidget* parent = nullptr);
+	void accept() override;
+
+private:
+	void updateRows();
+	QPointer<ScribusDoc> m_document;
+	QVector<EpubDocument::ImageAccessibilityEdit> m_original;
+	QTableWidget* m_table;
+	QLineEdit* m_filter;
+	QLabel* m_summary;
+	QLabel* m_error;
+};
 
 class QFileInfo;
 
@@ -106,6 +129,8 @@ signals:
 	void selectElementByItem(PageItem *, bool, int);
 
 protected:
+	bool eventFilter(QObject* watched, QEvent* event) override;
+
 	/*! \brief Enable widgets depending on currently selected item */
 	void enableWidgets(bool enabled);
 

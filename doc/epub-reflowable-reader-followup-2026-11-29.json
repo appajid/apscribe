@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "applicationVersion": "2.0.1",
+  "status": "bounded-reader-acceptance-with-open-dropcap-gap",
+  "scope": "Fresh non-spoken native Thorium checks for six previously reader-blocked reflowable slices. Five narrow slices meet stated representative visual/selection criteria; inline drop caps retain a specific initial-selection/AT uncertainty. No whole-gate or phase completion.",
+  "reader": {
+    "name": "Thorium Reader3.5.1 official temporary ARM64",
+    "path": "/private/tmp/apscribe-reader-fresh-2026-11-29-FoAMZY/Thorium.app",
+    "preferences": "DEFAULT font,100% size,paginated,neutral theme remained unchanged. No VoiceOver/TTS/settings/annotation/external-link actions. Imported only synthetic local proofs; returned to bookshelf.",
+    "bounds": "Small effect/camera assets prove resource resolution, flow and selected surrounding prose, not perceptual print-colour/photographic fidelity. Native pixel/golden/EXIF coverage remains the source evidence; AX roles are not speech or keyboard/header-announcement approval."
+  },
+  "samples": [
+    {
+      "slice": "RFL-22",
+      "base": "E52",
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-multitone-production-verified/group-mask-sharpen-reopened.epub",
+      "observed": "Visible small sharpened colour pattern and opacity fade, before/group/image/after flow; exact Selectable grouped words native drag selection.",
+      "sha256": "2f7efa69d94715b3c41d9f8b7645800920c595d325cb12acf677075aedc96081",
+      "validatedPackageHashMatches": true
+    },
+    {
+      "slice": "RFL-24",
+      "base": "E52",
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-multitone-production-verified/group-mask-curve-spline-reopened.epub",
+      "observed": "Spline-colour pattern and fade resolve between group prose and continuation; exact Selectable grouped words selection.",
+      "sha256": "1b85bfc565bc37d593094264f174639123cafe163845c081ff3e99ba37edb2c0",
+      "validatedPackageHashMatches": true
+    },
+    {
+      "slice": "RFL-24",
+      "base": "E52",
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-multitone-production-verified/page-effect-curve-linear-reopened.epub",
+      "observed": "Linear-curve pattern resolves after its natural-order text unit; exact Before image. After image. selection.",
+      "sha256": "24448c2048b9579fe39a3a60b9228e0f7f57070317e06c551ba401a7094147b2",
+      "validatedPackageHashMatches": true
+    },
+    {
+      "slice": "RFL-25",
+      "base": "E52",
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-multitone-production-verified/anchor-effect-colorize-half-reopened.epub",
+      "observed": "Light red Colorize pattern stays inline between before/after prose; exact After image. selection.",
+      "sha256": "7c61831df85d2f1767fe27a2426df32078237802b3cf13b7c47b48e1906a53df",
+      "validatedPackageHashMatches": true
+    },
+    {
+      "slice": "RFL-25",
+      "base": "E52",
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-multitone-production-verified/group-mask-colorize-full-reopened.epub",
+      "observed": "Red full-shade pattern with opacity fade, correct before/group/image/after flow; exact Selectable grouped words selection.",
+      "sha256": "2e0f5e45d7f1c9c338e00bd1cd2f574ae44cba15fd7e8af89dfcc4ac4cdeb9c2",
+      "validatedPackageHashMatches": true
+    },
+    {
+      "slice": "RFL-26",
+      "base": "E46",
+      "file": "/private/tmp/apscribe-epub-orientation-2026-11-28-0xGuCY/production-verified/o6-group-embedded-reopened.epub",
+      "observed": "Small converted gradient resource resolves between grouped prose and continuation; exact Selectable camera group selection.",
+      "sha256": "50b0535323c46b5a388af941e67dd002e7ce1d07d56990e6d66aadc870f3f289",
+      "validatedPackageHashMatches": true
+    },
+    {
+      "slice": "RFL-26",
+      "base": "E46",
+      "file": "/private/tmp/apscribe-epub-orientation-2026-11-28-0xGuCY/production-verified/o8-anchor-linked-reopened.epub",
+      "observed": "Small converted camera gradient stays inline between Before camera. and After camera. Text-selection attempt was not confirmed and is not counted for this sample.",
+      "sha256": "a6dc2991232cd3616890c807db6122948083af24c61112550bc74de96eb52eee",
+      "validatedPackageHashMatches": true
+    },
+    {
+      "slice": "RFL-23",
+      "base": "E43",
+      "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-standalone.epub",
+      "observed": "Across three pages: visible heading/body initials, following blue inline images, accented initial, RTL/complex-script paragraph regions, quoted opening and semantic-table initial. Exact Readers can resize this text. and After the initials. selection. Double-click visibly highlights O plus remaining heading word but selected-text AX summary says Openin rather than Opening; first-initial copy/AT fidelity not certified, specialist script approval not inferred.",
+      "sha256": "01e91413866cefd8c5846e3978f7d6cb7348ecc6371e7747f647af69f064352c",
+      "validatedPackageHashMatches": true
+    },
+    {
+      "slice": "RFL-23",
+      "base": "E43",
+      "file": "/private/tmp/apscribe-epub-inline-dropcaps-2026-11-28-wXbV40/proofs-verified/inline-anchored-group.epub",
+      "observed": "Before precedes group heading/body initials and following blue images; text flows without page-one overlap. Exact Readers can resize this text. selection. No new script/AT/first-letter-copy approval.",
+      "sha256": "8f46cb7e86cdad31239d3457564f8d09e0bcd977d5bdbd79a74a555e8de2ff33",
+      "validatedPackageHashMatches": true
+    },
+    {
+      "slice": "RFL-27",
+      "base": "E47",
+      "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode1-rtl0-reopened1-appearance1.epub",
+      "observed": "Visible Name/Values table with before-list, root label1., nested1.3./1.4., next bullet and after-list. AX exposes real table/rows/column headers/nested lists; exact Child number selection.",
+      "sha256": "fd36e20d0866a73c2e8a82c7dbe05bec2219045f0a617895f8174f5840e95b46",
+      "validatedPackageHashMatches": true
+    },
+    {
+      "slice": "RFL-27",
+      "base": "E47",
+      "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode2-rtl1-reopened1-appearance1.epub",
+      "observed": "RTL table columns/markers mirror; nested1.3./1.4. and bullet remain visible, group tail follows table. AX still exposes table/column-header/list structures. Exact Child number and Selectable group tail selections.",
+      "sha256": "195dde6dfc3aeb7621cb30382d7c396e5ce9ecd2489ab667038673d81fe334b8",
+      "validatedPackageHashMatches": true
+    }
+  ],
+  "completedSlices": [
+    "RFL-22",
+    "RFL-24",
+    "RFL-25",
+    "RFL-26",
+    "RFL-27"
+  ],
+  "retainedPartialSlices": [
+    {
+      "id": "RFL-23",
+      "reason": "Body/heading images, pagination and continuation selections now have actual reader evidence, but first-letter visual highlight and selected-text AX summary disagree (Opening/Openin). No claim of clipboard contents, speaker pronunciation or specialist complex-script approval. Keep partial until that boundary is resolved or independently verified; no source regression/root cause inferred from the summary alone."
+    }
+  ],
+  "sourceSafety": "This reader-only step changes no application source, document, export setting, installed app, version, dependency or Git state. Proof hashes exactly match the stated prior EPUBCheck records. Existing native code/tests remain E51/E52 evidence, not recounted as new builds.",
+  "checklist": {
+    "wholePhase": "19/44;IN PROGRESS",
+    "books": "7/10;unchanged",
+    "implementationSlices": "30/31 after E52 plus five reader completions;RFL23partial",
+    "parentGates": "P7-R01–R06 all remain partial; fixed layout is not started or declared complete."
+  },
+  "localOnly": true
+}

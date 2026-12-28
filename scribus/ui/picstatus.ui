@@ -212,9 +212,11 @@
             </widget>
            </item>
            <item row="0" column="1">
-            <widget class="QLabel" name="displayName">
+            <widget class="QLineEdit" name="displayName">
+             <property name="readOnly"><bool>true</bool></property>
+             <property name="accessibleName"><string>Image file name</string></property>
              <property name="sizePolicy">
-              <sizepolicy hsizetype="Maximum" vsizetype="Preferred">
+              <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
                <horstretch>0</horstretch>
                <verstretch>0</verstretch>
               </sizepolicy>
@@ -233,9 +235,6 @@
              </property>
              <property name="alignment">
               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
-             </property>
-             <property name="wordWrap">
-              <bool>false</bool>
              </property>
             </widget>
            </item>
@@ -262,9 +261,11 @@
             </widget>
            </item>
            <item row="1" column="1">
-            <widget class="QLabel" name="displayPath">
+            <widget class="QLineEdit" name="displayPath">
+             <property name="readOnly"><bool>true</bool></property>
+             <property name="accessibleName"><string>Image folder path</string></property>
              <property name="sizePolicy">
-              <sizepolicy hsizetype="Maximum" vsizetype="Preferred">
+              <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
                <horstretch>0</horstretch>
                <verstretch>0</verstretch>
               </sizepolicy>
@@ -283,9 +284,6 @@
              </property>
              <property name="alignment">
               <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
-             </property>
-             <property name="wordWrap">
-              <bool>false</bool>
              </property>
             </widget>
            </item>
@@ -791,8 +789,16 @@
   </layout>
  </widget>
  <tabstops>
+  <tabstop>linkStatusFilter</tabstop>
+  <tabstop>imageFilterText</tabstop>
   <tabstop>imageViewArea</tabstop>
+  <tabstop>extractSelectedButton</tabstop>
+  <tabstop>extractAllButton</tabstop>
+  <tabstop>mapFolderButton</tabstop>
+  <tabstop>relinkFolderButton</tabstop>
   <tabstop>workTab</tabstop>
+  <tabstop>displayName</tabstop>
+  <tabstop>displayPath</tabstop>
   <tabstop>searchButton</tabstop>
   <tabstop>fileManagerButton</tabstop>
   <tabstop>goPageButton</tabstop>

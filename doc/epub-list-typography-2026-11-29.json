@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "applicationVersion": "2.0.1",
+  "localOnly": true,
+  "sourceSha256": {
+    "scribus/epubexport.h": "21e06fc68f6f2a55e36df97b51f919718d2e642bef72cf9e01694cf1f2416348",
+    "scribus/epubexport.cpp": "b5b08feb8afb099364c92bd6788bd0008912c7d067c8fb3909cc79e107e2fa05",
+    "scribus/epubreadingorder.h": "33dbe1fe4962521b5b62b8f7f5a1a535c03decfa56b128ad5ee4140bc77401f3",
+    "scribus/epubreadingorder.cpp": "c8621062e30a5f8814c575ee80229450a5395f4655b71550d64c097a84eb9c3d",
+    "scribus/epubdocument.cpp": "01f32975a8d14ba00f6631aa29e527fb851ba4454a6be95676d53ff7892ed799",
+    "scribus/tests/epubexporttests.cpp": "61b83ddd78330d0322e17f2acfcc789bca8c84a32ae6e9d92c2215d8d94ba84b",
+    "scribus/tests/epubreadingordertests.cpp": "75d519f1c0b639e7ad8ef6ae93dbbdb6f573fa80942e92e70c11ba108b449337",
+    "scribus/tests/testWorkspaceVerification.cpp": "e1c33d3b38aee5711e9eced82176933609a596cb7756c401671b550155e91f54",
+    "scribus/tests/testWorkspaceVerification.h": "58c2662d7f305a5484330bb6073939f6ae1f407ac221c160449ebab10e70ba16",
+    "scribus/tests/CMakeLists.txt": "1a1e8f545bdc9580992af93251776244d241eedcd8a74ec64044ee796e40ea56"
+  },
+  "fullMac": {
+    "passed": 133,
+    "failed": 0,
+    "seconds": 684.01,
+    "log": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/full-mac.log"
+  },
+  "portableOnMac": {
+    "passed": 26,
+    "failed": 0,
+    "seconds": 0.54
+  },
+  "phaseStatus": "All six P7-R01–R06 remain partial; RFL-23 remains partial. No native Windows/Linux runtime or broader reader/accessibility certification.",
+  "noChangesTo": [
+    "GitHub/CI/releases/commits",
+    "application version/dependencies/fonts",
+    "main installed app/user documents",
+    "VoiceOver/TTS/reader preferences/clipboard"
+  ],
+  "review": {
+    "scope": [
+      "scribus/epubexport.h",
+      "scribus/epubexport.cpp",
+      "scribus/epubreadingorder.h",
+      "scribus/epubreadingorder.cpp",
+      "scribus/epubdocument.cpp",
+      "scribus/tests/epubexporttests.cpp",
+      "scribus/tests/epubreadingordertests.cpp",
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/testWorkspaceVerification.h",
+      "scribus/tests/CMakeLists.txt"
+    ],
+    "whitespace": "Incremental E55 and E56 git diff --no-index --check produced no diagnostics; existing unrelated dirty worktree preserved.",
+    "GPL": "Existing GPL/copyright headers preserved."
+  },
+  "scope": "Authored font-size bases for semantic list markers and native direction isolation of grouped child content; not all marker styling or exact print geometry.",
+  "implementation": [
+    "Carry bounded list-item font bases from native paragraph style into promoted semantic li containers, rather than only their child paragraphs. Nested/sibling items retain independent bases; appearance opt-out retains reader defaults.",
+    "Propagate effective semantic container direction and emit explicit authored LTR resets on child text/headings/figures/nested lists within RTL items. Box wrappers do not invent direction. No forced CSS bidi overrides or text reordering.",
+    "Validate bounds, equality, role ownership and appearance opt-out; preserve native counters/labels, source/anchors, images/table semantics, SLA reopening and no-overwrite."
+  ],
+  "tests": {
+    "neutral": {
+      "passed": 211,
+      "failed": 0
+    },
+    "writer": {
+      "passed": 95,
+      "failed": 0,
+      "log": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/writer-reviewed.log",
+      "coverage": "Eight parent/child font matrices and four parent/child direction matrices; effective ancestor direction asserted on headings/prose/figure/caption/image/table/cells/nested lists. Negative bounds/non-item/opt-out/no-overwrite."
+    },
+    "native": {
+      "passed": 134,
+      "failed": 0,
+      "log": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/native-directions-reviewed.log",
+      "coverage": "96list contexts (72baseline plus24font8/24 extras) and36heading contexts plus2lifecycle. Four exports per context; persistent source SLA/image fixtures."
+    },
+    "packages": {
+      "epubs": 406,
+      "native": 384,
+      "writer": 20,
+      "diagnosticControls": 2,
+      "findings": 0,
+      "contexts": 96,
+      "exactReopenPairs": 192,
+      "unchangedHeadingPayloadSets": 216,
+      "validator": "EPUBCheck5.4.0",
+      "manifest": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/validation.json",
+      "audit": "Actual li font bases/three items, child direction ancestry, native PNG source bytes, table presence, every complete reopened XHTML/CSS/resource set, first stored mimetype and XML. Final proof hashes retained in manifest."
+    },
+    "existingDiagnostics": "Sandbox-denied existing charpalette writes and AppleIndicFont script11 OpenType diagnostic retained; no permissions/font change or all-script approval."
+  },
+  "reader": {
+    "name": "Official temporary Thorium3.5.1 ARM64",
+    "samples": [
+      {
+        "file": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/reader-base-control.epub",
+        "sha256": "c87a7f4ec66b0b1657076d09d5d38b4d854ab650914c140ffab6774c2912ca15",
+        "observed": "Diagnostic removes only3 li font bases; old inherited reader-size markers visibly mismatch24pt parent and8pt nested paragraphs."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/proofs-reviewed/kind1-mode1-ordered1-nested1-rtl0-font24-pass1-css1.epub",
+        "sha256": "633aa26ddab6b209c1ce4bbfdbbcffd6315d736ffd7cd48341bdd573baf74143",
+        "observed": "Actual final native output: parent marker matches24pt base, nested1.1/1.2 labels match8pt base; independent12pt semantic table cell remains. Exact 'Parent' selection."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/inherited-direction-control.epub",
+        "sha256": "5c5ccd49b7c60f8ab2a34d71538227150d6f7631d6d2275f90b43532bb06a620",
+        "observed": "Diagnostic removes only child p dir=ltr: authored-LTR group text incorrectly starts at the right within RTL owner."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/proofs-reviewed/kind2-mode1-ordered1-nested1-rtl1-font24-pass1-css1.epub",
+        "sha256": "6d0b7e089a7156c0b15c1e93b6ecc9ec164da9c8c7e5d9d68f2245022cf073e0",
+        "observed": "Actual final native output restores authored LTR group start on left while owner list markers remain RTL/right; blue image and Before/After/Sibling retained. Exact 'Selectable group words' selection."
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/proofs-reviewed/kind1-mode1-ordered1-nested1-rtl0-font24-pass1-css0.epub",
+        "sha256": "502274a6047c83f2e22f8f76303b4b1c4f3041b91e9c3895746140dd9f5ccf32",
+        "observed": "Actual distinct-ID appearance-off output uses reader font/base/indents, retaining numbered hierarchy, semantic cell and source continuation."
+      }
+    ],
+    "controls": [
+      {
+        "file": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/reader-base-control.epub",
+        "source": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/proofs-reviewed/kind1-mode1-ordered1-nested1-rtl0-font24-pass1-css1.epub",
+        "sourceSha256": "633aa26ddab6b209c1ce4bbfdbbcffd6315d736ffd7cd48341bdd573baf74143",
+        "changes": 3,
+        "scope": "font"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/inherited-direction-control.epub",
+        "source": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf/proofs-reviewed/kind2-mode1-ordered1-nested1-rtl1-font24-pass1-css1.epub",
+        "sourceSha256": "6d0b7e089a7156c0b15c1e93b6ecc9ec164da9c8c7e5d9d68f2245022cf073e0",
+        "changes": 1,
+        "scope": "direction"
+      }
+    ],
+    "baselineDirectionRegression": {
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-list-native-final/kind2-mode1-ordered1-nested1-rtl1-pass1-css1.epub",
+      "sha256": "df3df138bee1f6c6a6d5db2301b34092174004512066d5905e6170a6c441a95f",
+      "authoredChildModelDirection": "ltr",
+      "exportedInheritedDirection": "rtl"
+    },
+    "controlsMetadata": "Diagnostic controls also use fresh publication titles/identifiers to avoid reader-cache collisions; their chapter content changes are limited to the stated font-size/direction declarations. They are diagnostic copies, not app output or a proposed export shim.",
+    "preferences": "DEFAULTfont/100%/paginated/neutral unchanged; no VoiceOver/TTS/settings/clipboard/annotations/external links. Returned to bookshelf.",
+    "limits": "No marker font-family/character-style, print baseline/hanging-indent, complex-script shaping, speech or Books/native Windows/Linux certification."
+  },
+  "sources": [
+    "https://html.spec.whatwg.org/multipage/dom.html#the-dir-attribute"
+  ],
+  "qaRoot": "/private/tmp/apscribe-epub-list-fonts-2026-11-29-XkFSGf",
+  "status": "bounded-list-typography-direction-slice-verified",
+  "checklist": {
+    "evidence": "E56",
+    "completedSlice": "RFL-34",
+    "implementationSlices": "33/34",
+    "phase": "19/44",
+    "Books": "7/10"
+  },
+  "suggestedCommit": "fix(epub): preserve list marker bases and child direction"
+}

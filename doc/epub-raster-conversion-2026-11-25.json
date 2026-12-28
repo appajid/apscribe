@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-25",
+  "scope": "Linked/embedded PNG, JPEG, BMP and single-frame GIF; no native user-document changes",
+  "implementation": {
+    "inputPolicy": "Content-sniffed PNG/JPEG retained; BMP/static GIF decoded and encoded as PNG. Embedded temporary source bytes are read without exposing their filename as alt text.",
+    "bounds": "128 MiB compressed source; positive dimensions at most 32768 per side / 64 million pixels before decode; existing QImageReader allocation limit unchanged.",
+    "rejections": ["Animated or indeterminate GIF", "Unreadable/corrupt or unsupported source", "Oversized input"],
+    "notImplemented": ["TIFF/PSD/vector/multipage conversion", "New image transform handling", "New colour-management policy"]
+  },
+  "verification": {
+    "build": "Mac Apscribe and scriptplugin rebuilt successfully; existing newer-macOS dependency warnings remain.",
+    "tests": "4/4 CTests passed in 32.61 seconds: install fixture, epub_inline_images, epub_image_frame_preflight, workspace_verification_epub.",
+    "pixelCases": "Eight native rows: four source formats, linked and embedded. All decoded output pixels equal source decoded pixels. Source path, cache, scale and embedding flag unchanged by extraction.",
+    "integration": "Four embedded source types, original test links removed, one image anchored, SLA save/reopen, production writer package and resource format/alt checks, unchanged story text.",
+    "proof": "/private/tmp/apscribe-raster-2026-11-25-nDuH4a/embedded-raster.epub",
+    "sha256": "9a2095e282db573c31709efee5a53b4ca76993f5c7306ed136caa78203f2e3c9",
+    "finalProof": "/private/tmp/apscribe-raster-2026-11-25-nDuH4a/embedded-raster-final.epub",
+    "finalProofSha256": "9776d90fb2709f679d28feb5606999de279f0302baa4f1fccb9fbccc0a0a3df3",
+    "finalProofRefresh": "After all production changes/full regression, regenerated this proof with the current sRGB conversion path; image-frame test plus fixture pass 2/2 in 2.94s and the exact new package passes EPUBCheck 5.4.0 without findings. Earlier proof/hash retained as initial-slice history.",
+    "validator": "EPUBCheck 5.4.0; zero errors/warnings",
+    "reader": "No fresh native reader review in this slice.",
+    "platforms": "Local macOS only; Windows/Linux source compatibility is not a native runtime pass."
+  },
+  "completion": "P7-R04 remains partial. Phase 7 remains in progress; fixed-layout has not started. No GitHub write or installed app replacement."
+}

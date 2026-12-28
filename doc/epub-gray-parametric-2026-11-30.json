@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "applicationVersion": "2.0.1",
+  "evidence": "E69",
+  "slice": "RFL-47",
+  "parent": "P7-R04",
+  "scope": "Verification and malformed-parameter hardening of standard ICC v4 parametric Gray kTRC functions0–4 for bounded flattened8bit PSD v1 raw/RLE EPUB conversion. Existing valid CMM capability, not general PSD/profile/ICC-conformance or phase completion.",
+  "implementation": [
+    "Before native Gray CMM interpretation, validate parametric kTRC exact byte length, function0–4, zero reserved fields, signed16.16 parameter counts1/3/4/5/7, positive gamma/a and defined power branch (a*d+b>=0 for functions3/4), using exact64bit fixed-point domain arithmetic. No guessed missing parameters or undefined curves.",
+    "Retain ICC-required clipping of parametric curve results to0..1, unlike the separate legacy Lab lut16 final-lightness policy. Ordinary curv and existing bounded LUT acceptance remain unchanged. No parameter gamma/a cap or guessed curve normalization.",
+    "Valid parametric transforms were already supported by LittleCMS. Reuse unchanged isolated transform, relative intent/noBPC/no optimization, sRGB encoding, source notices, crop and semantic pipeline. Add only pre-CMM guard, authored fixtures and tests; no dependency/version/global CMS/editor-importer change.",
+    "Author ten exact-dyadic v4 diagnostic curves (five functions,two variants), including threshold/lower-power branches, type2 pedestal and mandated white clipping in type4. Synthetic display/input/output/colour-space classes test plumbing, not measured device, inverse/production press or ICC conformance."
+  ],
+  "bounds": {
+    "grayIccBytes": 1048576,
+    "profileTags": 4096,
+    "parametricFunctions": "0–4",
+    "parameterCounts": [
+      1,
+      3,
+      4,
+      5,
+      7
+    ],
+    "storage": "Exact12+4*parameterCount bytes; signed16.16, zero reserved fields",
+    "domain": "g>0,a>0,functions3/4 a*d+b>=0 using exact qint64 product; output clipped0..1 per ICC",
+    "policyWork": "Bounded directory scan and at most7parameter reads, no per-pixel validation",
+    "maxInputBytes": 134217728,
+    "maxPixels": 16000000,
+    "maxSide": 30000,
+    "totalResourceBytes": 4194304,
+    "otherBounds": "Prior RGB/indexed/Gray1MiB,CMYK2MiB,raw/RLE/resources/storage and Gray LUT bounds unchanged"
+  },
+  "verification": {
+    "build": {
+      "status": "passed",
+      "scope": "All-target Mac build, temporary stage install; six source files changed, eight-source tested snapshot; main installed app untouched.",
+      "log": "/private/tmp/apscribe-epub-gray-parametric-2026-11-30-Usd29x/app-build.log"
+    },
+    "decoder": {
+      "passed": 820,
+      "failed": 0,
+      "milliseconds": 402,
+      "scope": "Prior699 results plus120width/raw-RLE/type/variant rows and one parametric policy method. Exact source/sample/profile bytes, no Gray profile mislabelling; every prefix of selected raw/RLE source and profile fixtures. Unknown types,reserved fields,exact parameter counts,positive gamma/a,threshold equality/one-fixed-LSB failure and directory guards.36000source and16000policy deterministic mutations.",
+      "log": "/private/tmp/apscribe-epub-gray-parametric-2026-11-30-Usd29x/decoder-tests.log"
+    },
+    "sanitizers": {
+      "passed": 820,
+      "failed": 0,
+      "milliseconds": 1487,
+      "scope": "Clang ASan/UBSan standalone decoder/policy suite,52000deterministic mutations, no diagnostics; Qt/CMM internals not instrumented,leaks off. Not exhaustive fuzzing/security certification.",
+      "log": "/private/tmp/apscribe-epub-gray-parametric-2026-11-30-Usd29x/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 343,
+      "failed": 0,
+      "milliseconds": 43731,
+      "contexts": 336,
+      "newParametricContexts": 24,
+      "priorContexts": 312,
+      "scope": "24new v4 function4 variant0 raw/RLE x linked/embedded x standalone/inline/group x full/crop before/after SLA reopen.80direct function/variant/raw-RLE/input-display-output-colourspace cases inside existing Gray guard method, not extra QtTest rows.11malformed parametric profiles fail with located preflight errors. Existing curv/LUT/CMYK/RGB/indexed/source guards remain.",
+      "oracle": "Original samples evaluated by independently hardcoded ICC formulas for authored coefficients (no fixture parser/second CMM), clamped as required then standard piecewise sRGB transfer, within1code/channel. Same-name/description source changes, variant-sensitive output and raw/RLE/class consistency verified. Source/profile/cache/owner text/geometry/attributes/dirty/no-overwrite invariants retained. Not measured colour proof.",
+      "log": "/private/tmp/apscribe-epub-gray-parametric-2026-11-30-Usd29x/native-verified.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 0.53,
+      "scope": "Qt-only portable suite rebuilt/run on Mac, no new dependency; not native Windows/Linux or separate Qt6.5 runtime certification.",
+      "log": "/private/tmp/apscribe-epub-gray-parametric-2026-11-30-Usd29x/portable-tests.log"
+    },
+    "fullMac": {
+      "passed": 138,
+      "failed": 0,
+      "seconds": 643.04,
+      "scope": "Complete configured suite with original limits/assertions after current Java validation finished.",
+      "log": "/private/tmp/apscribe-epub-gray-parametric-2026-11-30-Usd29x/full-mac.log"
+    },
+    "packages": {
+      "checked": 672,
+      "failed": 0,
+      "currentEpubcheckRuns": 48,
+      "unchangedPreviouslyValidatedPayloads": 624,
+      "validator": "EPUBCheck5.4.0",
+      "jarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93",
+      "completePayloadReopenPairs": 336,
+      "scope": "48new parametric EPUBs pass current validator without messages;624current old complete normalized payloads match retained validated baselines with recursive archive/report/provenance checks. NOT672fresh validator executions. All archives unique names,physical-first stored mimetype,XML,current UTC timestamp; normalize only OPF modification timestamp.",
+      "ledger": "/private/tmp/apscribe-epub-gray-parametric-2026-11-30-Usd29x/proofs/validation.json",
+      "baselineLedger": "/private/tmp/apscribe-epub-lab-curves-2026-11-30-SgCfSV/proofs/validation.json"
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "46/47",
+      "phase": "19/44",
+      "books": "7/10",
+      "scope": "Tick RFL-47 only; all six P7-R01–R06/RFL-23 partial and declaredComplete=false. Prior evidence/gates/reader records preserved.",
+      "log": "/private/tmp/apscribe-epub-gray-parametric-2026-11-30-Usd29x/checklist-final.log"
+    }
+  },
+  "reader": {
+    "name": "Thorium3.5.1 temporary official app",
+    "proofRoot": "/private/tmp/apscribe-epub-gray-parametric-2026-11-30-Usd29x/proofs",
+    "settings": "DEFAULT font100%,neutral paginated retained. No VoiceOver/TTS/preferences/clipboard/annotations/user books used or changed. Returned to bookshelf.",
+    "samples": [
+      {
+        "file": "gray-para-rle0-embedded0-scope0-profile1-crop0-pass1.epub",
+        "observed": "Linked raw full parametric raster/caption/Before-image-After render; exact After selection verified."
+      },
+      {
+        "file": "gray-para-rle1-embedded1-scope1-profile1-crop1-pass1.epub",
+        "observed": "Embedded RLE crop/caption/inline anchor order render; exact After selection verified."
+      },
+      {
+        "file": "gray-para-rle1-embedded1-scope2-profile1-crop0-pass1.epub",
+        "observed": "Embedded RLE group image/caption/selectable group text and After order render; exact selectable/After selection verified."
+      }
+    ],
+    "limits": "Three v4 function4 variant0 structural proofs, not a calibrated/measured colour or full type/variant reader corpus. Other functions/variants/classes native-only. No Books/AT/older-macOS/native Windows/Linux certification."
+  },
+  "sourceUse": {
+    "specification": "https://archive.color.org/specifications/ICC.1-2022-05.pdf",
+    "sections": "ICC.1:2022 section10.18/Table67–68: parametricCurveType encodings,domains,counts and mandated output clipping. Facts only; no external code/profile/artwork copied.",
+    "fixtures": "Authored diagnostic fixtures; GPL and bundled profiles/credits unchanged."
+  },
+  "profiles": [
+    {
+      "file": "resources/profiles/ISOcoated_v2_300_bas.icc",
+      "bytes": 1052612,
+      "sha256": "b424c77f40c3423c925536f8ae08634985ccd0fe80eb253d5d229197ded7e886",
+      "notice": "resources/profiles/ISOcoated_v2_300_bas.txt",
+      "noticeSha256": "5fb00845e419b9a456d8febbb3977a369e01959f56e62004b3b95307384e2452",
+      "credit": "Copyright 2007–2010 basICColor GmbH; bundled zlib/libpng notice preserved."
+    },
+    {
+      "file": "resources/profiles/GenericCMYK.icm",
+      "bytes": 225824,
+      "sha256": "110f20b80a4b04614a1f340c2134770bfe9e70dc5287d8d8195c4308850c023d",
+      "notice": "resources/profiles/GenericCMYK.txt",
+      "noticeSha256": "d2bdd1cbe5ae4d83e0b7461fdac0e7486a137f71212a69ac7aec45550f70a7ab",
+      "credit": "Graeme Gill/Argyll CMS; repository documents public domain and generic/not exacting colour precision."
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp"
+  ],
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "5170b13deee05ff3d74e52b139e3e412e995685025f3283889725bef0b43f48e",
+    "scribus/epubdocument.h": "cae75f57e3d3ca101790a7bb9fbe35e9080371f48a19e3286854c5c0778c49aa",
+    "scribus/epubpsd.h": "03b658d21233f5cd43ea14ef47541b10d8d7e7aa469dac0063276e8b70cdf64c",
+    "scribus/tests/epubpsdfixture.h": "425537984207a3ac0cd085129ad3c0ad6bb7e23ec1d9596b363759de3f05fb7e",
+    "scribus/tests/epubpsdtests.cpp": "abfa6db8f5de20dd9812ad8a41a17954aea64017645187a8575d70713f5647d8",
+    "scribus/tests/testWorkspaceVerification.cpp": "11914987fe30312b475b2f338fff59e172ca984d041aab76b8bf8b71cd445b5d",
+    "scribus/tests/testWorkspaceVerification.h": "a295f6e89155536eca44824f0672accbe34997bd0f723d7180c76622b618c0de",
+    "scribus/tests/CMakeLists.txt": "c33d3c2d580ed1f15b58fd48a318b66ca96e1c251ca351858094c71d070f55ca"
+  },
+  "sourceSnapshot": "/private/tmp/apscribe-epub-gray-parametric-2026-11-30-Usd29x/verified-source",
+  "warnings": "Existing Qt deprecation/deployment,offscreen/font and sandbox-denied character-palette cache warnings remain. No permission expansion or user preferences changed. This is not olderOS/platform compatibility certification.",
+  "remaining": "Broader nonneutral/measured colour/press/monitor corpus,reader/platform matrix,other Gray LUT types/classes/intents/floating paths and unsupported parametric domains beyond verified exact standard families; conservative-Lab reachability exceptions,untagged/above2MiB/other CMYK; three-channel Lab-mode and other PSD modes/depths/channels/ZIP/PSB/layers/selections,vector/multipage and codec deployment remain open.",
+  "localOnly": "GPL/unrelated dirty work preserved; no commit/push/GitHub/CI/release/version/dependency/system-font or installed-main-app replacement.",
+  "suggestedCommitsOnly": [
+    "EPUB: guard standard Gray parametric ICC storage and power domains",
+    "Tests: establish analytic parametric pixels and persistent crop/anchor/group fidelity",
+    "Docs: record E69 and tick verified RFL-47 locally"
+  ]
+}

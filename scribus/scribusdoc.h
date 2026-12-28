@@ -102,6 +102,9 @@ class SCRIBUS_API ScribusDoc : public QObject, public UndoObject, public Observa
 
 	public:
 		ScribusDoc();
+		enum class ResourceOwnership { Application, ExportSnapshot };
+		explicit ScribusDoc(ResourceOwnership ownership);
+		bool isExportSnapshot() const { return m_exportSnapshot; }
 		ScribusDoc(const QString& docName, int unitIndex, const PageSizeInfo& pagesize, const MarginStruct& margins, const DocPagesSetup& pagesSetup);
 		~ScribusDoc();
 
@@ -632,7 +635,7 @@ class SCRIBUS_API ScribusDoc : public QObject, public UndoObject, public Observa
 		/**
 		 * Returns the set of table styles in the document.
 		 */
-		const StyleSet<TableStyle>& tableStyles()   { return m_docTableStyles; }
+		const StyleSet<TableStyle>& tableStyles() const { return m_docTableStyles; }
 		/**
 		 * Returns <code>true</code> if @a style is the default table style.
 		 */
@@ -657,7 +660,7 @@ class SCRIBUS_API ScribusDoc : public QObject, public UndoObject, public Observa
 		/**
 		 * Returns the set of table cell styles in the document.
 		 */
-		const StyleSet<CellStyle>& cellStyles()   { return m_docCellStyles; }
+		const StyleSet<CellStyle>& cellStyles() const { return m_docCellStyles; }
 		void invalidateCellStyles() { m_docCellStyles.invalidate(); }
 		/**
 		 * Returns <code>true</code> if @a style is the default table cell style.
@@ -746,6 +749,10 @@ class SCRIBUS_API ScribusDoc : public QObject, public UndoObject, public Observa
 		QList<int> getSortedCellStyleList() const;
 
 		void redefineStyles(const StyleSet<ParagraphStyle>& newStyles, bool removeUnused = false);
+		// Patch export-only style metadata atomically; -1 explicitly clears a mapping.
+		// Missing names/invalid values reject the entire operation. Unlisted styles survive.
+		bool setEpubStyleMappings(const QMap<QString, int>& paragraphs, const QMap<QString, int>& characters);
+		void restoreEpubStyleMappings(SimpleState* state, bool isUndo);
 		/**
 		 * @brief Remove any reference to old styles and replace with new name. This needs to be
 		 *        called when a style was removed. New name may be "".
@@ -1432,6 +1439,7 @@ class SCRIBUS_API ScribusDoc : public QObject, public UndoObject, public Observa
 		AnchorPoint m_rotMode {AnchorPoint::TopLeft};
 		bool m_automaticTextFrames; // Flag for automatic Textframes
 		bool m_masterPageMode {false};
+		bool m_exportSnapshot {false}; // No application font/watch registrations.
 		bool m_symbolEditMode {false};
 		bool m_inlineEditMode {false};
 		int  m_storedLayerID {0};
@@ -2023,6 +2031,7 @@ class SCRIBUS_API ScribusDoc : public QObject, public UndoObject, public Observa
 		//useful spacially for variable text marks after changing its text definition
 		//if forceUpdate then found master frames are relayouted
 		bool invalidateVariableTextFrames(const Mark* mrk, bool forceUpdate = false); //returns if any text was changed
+		bool setVariableTextMarkText(Mark* mark, const QString& text); // Undoable; rejects calculated marks.
 
 		//for foot/endnotes
 		NotesStyle* newNotesStyle(const NotesStyle& NS);

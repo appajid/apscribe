@@ -17,6 +17,11 @@ for which a new license (GPL+exception) is in place.
 #include <QFile>
 #include <QFileInfo>
 #include <QList>
+#include <QBuffer>
+#include <QColorSpace>
+#include <QScopeGuard>
+#include <lcms2.h>
+#include "psdzip.h"
 
 static QDataStream & operator>> ( QDataStream & s, PSDHeader & header )
 {
@@ -504,6 +509,10 @@ bool ScImgDataLoader_PSD::LoadPSDImgData(QDataStream & s, const PSDHeader & head
 	// Skip the reserved data. FIX: Also incorrect, this is the actual Layer Data for Images with Layers
 	s >> layerDataLen;
 	startLayers = s.device()->pos();
+	if(header.depth!=8){
+		if(layerDataLen!=0&&(layerDataLen!=8||s.device()->read(8)!=QByteArray(8,0)))return false;
+		return loadLayer(s,header);
+	}
 	if (layerDataLen != 0)
 	{
 		bool re = parseLayer(s, header);
@@ -520,8 +529,7 @@ bool ScImgDataLoader_PSD::LoadPSDImgData(QDataStream & s, const PSDHeader & head
 	}
 	// Decoding simple psd file, no layers
 	s.device()->seek(s.device()->pos() + layerDataLen);
-	loadLayer(s, header);
-	return true;
+	return loadLayer(s, header);
 }
 
 bool ScImgDataLoader_PSD::parseLayer(QDataStream& s, const PSDHeader& header)
@@ -1341,6 +1349,71 @@ bool ScImgDataLoader_PSD::loadLayer(QDataStream& s, const PSDHeader& header)
 	ushort compression;
 	uchar cbyte;
 	s >> compression;
+	if (compression == 2 || compression == 3 || (header.depth != 8 && compression <= 1))
+	{
+		// Reuse native raw-plane interpretation after exact bounded expansion.
+		// Do not treat extra channels as alpha or infer layer data.
+		const int channels = header.color_mode == CM_CMYK ? 4 :
+			(header.color_mode == CM_GRAYSCALE || header.color_mode == CM_INDEXED) ? 1 : 3;
+		const bool highDepth=header.depth==16||header.depth==32;
+		if ((header.depth!=8&&(!highDepth||(header.color_mode!=CM_RGB&&header.color_mode!=CM_GRAYSCALE&&header.color_mode!=CM_CMYK&&header.color_mode!=CM_LABCOLOR))) || (header.depth==32&&(header.color_mode==CM_CMYK||header.color_mode==CM_LABCOLOR)) || header.channel_count != channels ||
+			(header.color_mode != CM_RGB && header.color_mode != CM_CMYK && header.color_mode != CM_LABCOLOR && header.color_mode != CM_GRAYSCALE && header.color_mode != CM_INDEXED) ||
+			!header.width || !header.height || header.width > 30000 || header.height > 30000 || qint64(header.width)*header.height > 16000000 ||
+			s.device()->bytesAvailable() > 128 * 1024 * 1024)
+			return false;
+		if(highDepth&&qint64(header.width)*header.height>4000000)return false;
+		if(highDepth&&header.color_mode==CM_CMYK){
+			if(m_embeddedProfile.isEmpty()||m_embeddedProfile.size()>2*1024*1024)return false;
+			ScColorMgmtEngine engine(ScCore->defaultEngine);const auto profile=engine.openProfileFromMem(m_embeddedProfile);
+			if(!profile||profile.colorSpace()!=ColorSpace_Cmyk)return false;
+		}
+		if(header.depth==32&&!m_embeddedProfile.isEmpty()){
+			if(header.color_mode==CM_GRAYSCALE){if(!PsdZip::linearGrayProfile(m_embeddedProfile))return false;}
+			else{const auto space=QColorSpace::fromIccProfile(m_embeddedProfile);if(!space.isValid()||space.transferFunction()!=QColorSpace::TransferFunction::Linear)return false;}
+		}
+		QByteArray planes;
+		const auto composite = s.device()->readAll();
+		if (compression < 2 ? !PsdZip::plainComposite(composite, qsizetype(header.width)*(header.depth/8), qsizetype(header.height)*channels, compression == 1, planes) :
+			!PsdZip::inflateComposite(composite,qint64(header.width)*header.height*channels*(header.depth/8),planes))
+			return false;
+		if (compression == 3 && !PsdZip::undoPrediction(planes,header.width,qsizetype(header.height)*channels,header.depth))
+			return false;
+		if(header.depth==16&&header.color_mode==CM_LABCOLOR){
+			// Isolated transform: profile names are not unique cache keys. Lab
+			// source words stay full precision until the RGB editor preview.
+			if(m_embeddedProfile.size()>1024*1024)return false;
+			const auto context=cmsCreateContext(nullptr,nullptr);if(!context)return false;
+			const auto closeContext=qScopeGuard([&]{cmsDeleteContext(context);});
+			const auto input=m_embeddedProfile.isEmpty()?cmsCreateLab4ProfileTHR(context,nullptr):cmsOpenProfileFromMemTHR(context,m_embeddedProfile.constData(),cmsUInt32Number(m_embeddedProfile.size()));
+			if(!input)return false;const auto closeInput=qScopeGuard([&]{cmsCloseProfile(input);});
+			const auto kind=cmsGetDeviceClass(input);
+			if(cmsGetColorSpace(input)!=cmsSigLabData||(cmsGetPCS(input)!=cmsSigLabData&&cmsGetPCS(input)!=cmsSigXYZData)||
+				(!m_embeddedProfile.isEmpty()&&kind!=cmsSigInputClass&&kind!=cmsSigDisplayClass&&kind!=cmsSigOutputClass&&kind!=cmsSigColorSpaceClass))return false;
+			const auto output=cmsCreate_sRGBProfileTHR(context);if(!output)return false;const auto closeOutput=qScopeGuard([&]{cmsCloseProfile(output);});
+			const auto transform=cmsCreateTransformTHR(context,input,TYPE_Lab_16,output,TYPE_RGB_8,INTENT_RELATIVE_COLORIMETRIC,cmsFLAGS_NOOPTIMIZE);
+			if(!transform)return false;const auto closeTransform=qScopeGuard([&]{cmsDeleteTransform(transform);});
+			QList<quint16> row(header.width*3);QByteArray rgb(header.width*3,Qt::Uninitialized);r_image.fill('\xff');
+			for(uint y=0;y<header.height;++y){
+				for(uint x=0;x<header.width;++x)for(int c=0;c<3;++c)row[x*3+c]=qFromBigEndian<quint16>(reinterpret_cast<const uchar*>(planes.constData()+((qsizetype(c)*header.height+y)*header.width+x)*2));
+				cmsDoTransform(transform,row.constData(),rgb.data(),header.width);
+				for(uint x=0;x<header.width;++x)std::memcpy(r_image.scanLine(y)+x*r_image.channels(),rgb.constData()+x*3,3);
+			}
+			// The decoded preview is now RGB: never attach its original Lab
+			// profile to RGB bytes. The PSD and its original ICC stay untouched.
+			m_embeddedProfile=QColorSpace(QColorSpace::SRgb).iccProfile();m_imageInfoRecord.colorspace=ColorSpaceRGB;
+			return s.status()==QDataStream::Ok;
+		}
+		if(highDepth&&!PsdZip::rgbPreview8(planes,header.depth,header.depth==32&&m_embeddedProfile.isEmpty()))return false;
+		planes.prepend(QByteArray(2,0)); // Existing raw decoder expects its compression field.
+		QBuffer buffer(&planes);
+		if (!buffer.open(QIODevice::ReadOnly))
+			return false;
+		QDataStream raw(&buffer);
+		raw.setByteOrder(QDataStream::BigEndian);
+		auto previewHeader=header;previewHeader.depth=8;
+		return loadLayer(raw,previewHeader);
+	}
+	if(header.depth!=8)return false;
 	if (compression > 1)
 	{
 		// Unknown compression type.
@@ -1525,7 +1598,7 @@ bool ScImgDataLoader_PSD::loadLayer(QDataStream& s, const PSDHeader& header)
 			xform.apply(ptr, ptr, r_image.width());
 		}
 	}
-	return true;
+	return s.status() == QDataStream::Ok;
 }
 
 QString ScImgDataLoader_PSD::getLayerString(QDataStream & s)
@@ -1566,7 +1639,7 @@ bool ScImgDataLoader_PSD::IsSupported(const PSDHeader& header) const
 	if (header.channel_count > 16)
 		return false;
 	if (header.depth != 8)
-		return false;
+		return (header.depth==16||header.depth==32)&&((header.color_mode==CM_RGB&&header.channel_count==3)||(header.color_mode==CM_GRAYSCALE&&header.channel_count==1)||(header.depth==16&&header.color_mode==CM_CMYK&&header.channel_count==4)||(header.depth==16&&header.color_mode==CM_LABCOLOR&&header.channel_count==3))&&header.width&&header.height&&header.width<=30000&&header.height<=30000&&qint64(header.width)*header.height<=4000000;
 	return (header.color_mode == CM_RGB) || (header.color_mode == CM_CMYK) || (header.color_mode == CM_LABCOLOR)
 	 || (header.color_mode == CM_GRAYSCALE) || (header.color_mode == CM_INDEXED) || (header.color_mode == CM_DUOTONE);
 }

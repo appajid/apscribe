@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "applicationVersion": "2.0.1",
+  "evidence": "E64",
+  "slice": "RFL-42",
+  "parent": "P7-R04",
+  "scope": "Bounded flattened four-channel8bit PSD v1 raw/RLE with an embedded matching CMYK ICC profile converts source ink samples to sRGB PNG. Not untagged/default-profile CMYK, general CMYK/profile/PSD fidelity, P7-R04 or Phase7 completion.",
+  "implementation": [
+    "Extend the bounded source decoder to PSD mode4/four channels. Normalize inverted composite planes to interleaved C/M/Y/K ink bytes (0=no ink,255=full ink), not RGB values. Keep CMYK samples/size/profile separate; a ready CMYK source deliberately has no QImage until the native CMM converts it. pixelSize() handles both storage kinds without newer Qt CMYK-image APIs.",
+    "Require an embedded matching CMYK ICC profile within the existing1MiB cap, with complete v2/v4 header/directory, unique signatures, aligned/in-bounds payloads and no conflicting intentionally-untagged flag. Do not guess document/default print profiles or use arithmetic ink-to-RGB conversion. Additional alpha/spot channels, higher depths, ZIP/PSB/layers/custom selections remain blocked.",
+    "The native adapter uses the existing required LittleCMS2 dependency in a separate export-local context. Require CMYK data, XYZ/Lab PCS, a permitted input/display/output/colour-space class, finite media white point and an actual forward sRGB transform. Fix relative-colorimetric intent, no black-point compensation and no optimization. Missing/broken/mismatched/untransformable profiles stay located export errors, without silent fallback.",
+    "Emit source-located psd-cmyk-profile conversion notices for standalone/inline/anchored-group images. Classification follows inspected bytes, including CMYK-to-RGB and RGB-to-CMYK replacement without refreshing an old preview. Existing Gray/RGB/palette classifications/output remain unchanged.",
+    "Reuse semantic images/descriptions/captions and existing crop/effect/PNG pipeline. Preserve source bytes/ICC, linked/embedded state, editor cache, attributes, geometry, owner text and dirty state across extraction/SLA reopen; no text/table rasterization, new document attributes, version bump, dependency install, global CMS strategy change or native PSD importer rewrite."
+  ],
+  "bounds": {
+    "inputBytes": 134217728,
+    "sourcePixels": 16000000,
+    "maximumSide": 30000,
+    "resourceBytes": 4194304,
+    "resources": 4096,
+    "iccBytes": 1048576,
+    "rleRowBytes": "At most 2 * width + 2; every row must expand to exactly width. Noncanonical excessive no-ops require a prepared copy.",
+    "globalSettings": "No process-wide QImageReader allocation limit or colour-management settings changed.",
+    "grayProfileTags": 4096,
+    "grayProfileBytes": 1048576,
+    "grayConversion": "At most 30000 input bytes per row and 16 million RGB output pixels; existing PSD/input/resource/row bounds unchanged. CMM allocation internals are not independently certified.",
+    "cmykSamples": "At most16million pixels x4ink bytes (64MB), plus bounded RGB output; unchanged128MiB input/30000side/4MiB resources/4096records/1MiB ICC/4096profile tags/RLE-row work.",
+    "cmykProfileNote": "Cap unchanged: the bundled ISOcoated_v2_300_bas.icc is1052612bytes and remains above1MiB; no claim that this step supports it or arbitrary press profiles. Use a prepared colour-managed copy for those cases."
+  },
+  "verification": {
+    "build": "All-target Mac build and temporary stage install passed on the eight-file snapshot. Existing Qt deprecation/deployment warnings remain; no installed-main-app replacement or older-macOS certification.",
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "41/42",
+      "phase": "19/44",
+      "books": "7/10",
+      "parents": "All six P7-R01–R06 and RFL-23 remain partial; declaredComplete=false.",
+      "audit": "Prior evidence/gate/reader/slice statuses preserved; only RFL-42 newly complete. Eight source hashes match the tested snapshot; scoped whitespace reviewed.",
+      "log": "/private/tmp/apscribe-epub-cmyk-psd-2026-11-30-F6dcnJ/checklist-final.log"
+    },
+    "decoder": {
+      "passed": 251,
+      "failed": 0,
+      "milliseconds": 180,
+      "scope": "Retained238 results plus12 CMYK width/compression rows using the existing GenericCMYK profile and one CMYK-policy guard method. Width1/2/127/128/129/257,raw/RLE; exact normalized ink bytes, no fake RGB image, matching-profile requirement, extra channels/depth/type/conflict/layer/directory guards. All truncations and20000 deterministic mutations across five storage variants.",
+      "fuzzFixture": "CMYK fuzz/truncation uses a small explicitly non-transformable ICC scaffold to exercise storage bounds; it is NOT a real CMYK colour oracle and is rejected by native CMM tests."
+    },
+    "sanitizers": {
+      "passed": 251,
+      "failed": 0,
+      "milliseconds": 592,
+      "instrumentation": "Clang ASan/UBSan Debug standalone decoder suite, all truncations/20000mutations, no diagnostics.",
+      "limits": "Qt and native LittleCMS conversion uninstrumented; leak checking off (ASAN_OPTIONS=detect_leaks=0). Native CMM cases pass separately. Not exhaustive fuzzing or security certification.",
+      "log": "/private/tmp/apscribe-epub-cmyk-psd-2026-11-30-F6dcnJ/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 223,
+      "failed": 0,
+      "milliseconds": 26178,
+      "contexts": 216,
+      "cmykContexts": 24,
+      "priorContexts": 192,
+      "guardCases": "15 malformed/missing/mismatched CMYK profile/source assertions, three changed-ink source variants and two cache/classification replacement directions inside one new guard method; prior PSD guards retained. Internal assertions are not extra QtTest rows.",
+      "log": "/private/tmp/apscribe-epub-cmyk-psd-2026-11-30-F6dcnJ/native-verified.log",
+      "matrix": "New24 CMYK contexts: raw/RLE x linked/embedded x standalone/inline/anchored-group x full/crop, before/after SLA reopen. Existing192 RGB/gray/indexed contexts preserved.",
+      "oracles": "Independent legacy ScImgDataLoader_PSD raw CMYKA output exactly matches original authored ink bytes for every new valid source. Export RGB8 pixels compare within1code/channel against a separate original-sample CMYK16-to-RGB16 path. That reference uses the SAME LittleCMS library, so it verifies precision/packing/profile plumbing, not independent colour science or physical press calibration. Exact sRGB tagging, source/cache/state/owner text/geometry/attributes/payload/no-overwrite checks pass.",
+      "profileCorpus": "Only the existing225824-byte public-domain GenericCMYK profile was used as the positive CMYK corpus. It is explicitly described by the repository as generic, not for exacting colour precision. Broader real press/profile/monitor verification remains pending.",
+      "warnings": "Existing offscreen/font messages and sandbox-denied global character-palette cache writes remain; no permission expansion or user-preference mutation."
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 0.87,
+      "scope": "Rebuilt portable suite on Mac using the existing Qt6.5 API baseline; no separate Qt6.5 build/runtime run. No LCMS dependency added to this Qt-only suite. Native apps already require LittleCMS2 on all platforms; Windows/Linux runtimes not certified here.",
+      "log": "/private/tmp/apscribe-epub-cmyk-psd-2026-11-30-F6dcnJ/portable-tests.log"
+    },
+    "fullMac": {
+      "status": "passed",
+      "passed": 138,
+      "failed": 0,
+      "seconds": 630.47,
+      "scope": "Complete configured Mac suite run after EPUBCheck finished, with original timeouts/assertions/coverage.",
+      "log": "/private/tmp/apscribe-epub-cmyk-psd-2026-11-30-F6dcnJ/full-mac.log"
+    },
+    "packages": {
+      "validator": "EPUBCheck5.4.0, retained checksum-verified temporary runtime",
+      "passed": 432,
+      "failed": 0,
+      "completePayloadReopenPairs": 216,
+      "normalization": "OPF dcterms:modified value only. All resource names/other bytes match. Physical-first stored mimetype, XML and EPUBCheck checked without messages.",
+      "ledger": "/private/tmp/apscribe-epub-cmyk-psd-2026-11-30-F6dcnJ/proofs/validation.json",
+      "priorRegression": "All384 previous E63 RGB/gray/indexed normalized complete package payloads remain unchanged."
+    }
+  },
+  "reader": {
+    "name": "Thorium3.5.1 temporary official app",
+    "settings": "Existing DEFAULT font,100%,paginated neutral theme unchanged. No VoiceOver/TTS/clipboard/annotations/user books. Returned to bookshelf.",
+    "proofRoot": "/private/tmp/apscribe-epub-cmyk-psd-2026-11-30-F6dcnJ/proofs",
+    "samples": [
+      {
+        "file": "cmyk-rle0-embedded0-scope0-profile1-crop0-pass1.epub",
+        "observed": "Full linked raw CMYK-derived colour raster, caption/description and Before/image/After flow resolve; exact After selection passes."
+      },
+      {
+        "file": "cmyk-rle1-embedded1-scope1-profile1-crop1-pass1.epub",
+        "observed": "Embedded RLE CMYK-derived crop and caption resolve at the inline anchor; exact After selection passes."
+      },
+      {
+        "file": "cmyk-rle1-embedded1-scope2-profile1-crop0-pass1.epub",
+        "observed": "Embedded RLE full CMYK-derived group image/caption and grouped text resolve; exact selectable-word and next-page After selections pass."
+      }
+    ],
+    "limits": "Enlarged19x11/full and10x7/crop synthetic samples check structural reading flow, not calibrated colour/resolution/press proofing. Initial AX import action had no effect; a visible import-button click succeeded. One initial reader capture was a loading transition; the loaded page rendered normally. No Apple Books, speech/AT, production press corpus, older-macOS or native Windows/Linux certification."
+  },
+  "sourceUse": "Official Adobe format facts for PSD mode/channel/plane/resource structure, plus existing native PSD-loader behaviour for CMYK polarity. Existing bundled ICC asset/credit reused unchanged; implementation and raster/PSD fixtures authored here. No external decoder/CMM source/artwork copied.",
+  "sourceSnapshot": "/private/tmp/apscribe-epub-cmyk-psd-2026-11-30-F6dcnJ/verified-source",
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "aa35870503b041e1bce0c57f65b0863ed2323c214937e106815208b4f7190df8",
+    "scribus/epubdocument.h": "aeb9678ce0da8083a6eded04c64a4acc7efa3892eaf7d38430b620d525064bf9",
+    "scribus/epubpsd.h": "0e8f78d211dafab581b2cbf6e1f3da2403cfc44497145a4ca264f09815d26e8f",
+    "scribus/tests/epubpsdfixture.h": "be48cbb2fb4e1c15c40de240a1b2d6ff8c92bff0c5fae45d47d5d35dcc98bfdd",
+    "scribus/tests/epubpsdtests.cpp": "6b3a2d4c0a2345ca4f01caed86ed736f3cc5f554ec7391b2d1e75b24eb875ef7",
+    "scribus/tests/testWorkspaceVerification.cpp": "4d8340de7152e3c6f14fce98db1b704b9bd0c8eec372ffe00a0c45dd78d045f9",
+    "scribus/tests/testWorkspaceVerification.h": "a295f6e89155536eca44824f0672accbe34997bd0f723d7180c76622b618c0de",
+    "scribus/tests/CMakeLists.txt": "c33d3c2d580ed1f15b58fd48a318b66ca96e1c251ca351858094c71d070f55ca"
+  },
+  "suggestedCommitsOnly": [
+    "EPUB: convert bounded tagged CMYK PSD ink samples in an isolated CMM context",
+    "Tests: cover CMYK planes/profiles, native ink oracle, precision and persistence",
+    "Docs: record E64 and tick only the verified CMYK PSD slice locally"
+  ],
+  "publication": "Local only. No commit/push, GitHub write, CI dispatch, release, version/dependency change, system font install or main-app replacement. GPL notices and unrelated dirty work preserved.",
+  "sources": [
+    "https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/",
+    "https://archive.color.org/files/ICC_Minor_Revision_for_Web.pdf",
+    "https://archive.color.org/specifications/ICC.1-2022-05.pdf"
+  ],
+  "profileFixture": {
+    "file": "resources/profiles/GenericCMYK.icm",
+    "bytes": 225824,
+    "sha256": "110f20b80a4b04614a1f340c2134770bfe9e70dc5287d8d8195c4308850c023d",
+    "notice": "resources/profiles/GenericCMYK.txt",
+    "noticeSha256": "d2bdd1cbe5ae4d83e0b7461fdac0e7486a137f71212a69ac7aec45550f70a7ab",
+    "credit": "Graeme Gill, Argyll CMS; already bundled and documented as public domain by the repository. Profile and credit files left unchanged; no new third-party binary/code copied or redistributed."
+  }
+}

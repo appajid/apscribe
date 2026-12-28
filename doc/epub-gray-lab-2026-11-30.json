@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "applicationVersion": "2.0.1",
+  "evidence": "E67",
+  "slice": "RFL-45",
+  "parent": "P7-R04",
+  "scope": "Bounded explicit relative-colorimetric Gray colour-space lut16 forward profiles with Lab PCS in flattened8bit PSD v1 raw/RLE export. NOT three-channel Lab-mode PSD, general Lab/LUT/profile/press, P7-R04 or Phase7 completion.",
+  "implementation": [
+    "Extend only the existing missing-kTRC explicit colour-space A2B1 lut16 policy to accept Lab PCS alongside XYZ. Reuse the existing native LittleCMS pipeline, intent/noBPC/no optimization, source-location notices and image/crop/caption/semantic output. No conversion formula or fallback added to production CMM code; existing tone-curve/XYZ paths remain unchanged.",
+    "Honor legacy lut16 Lab encoding in both v2/v4 profiles. Limit the new Lab path to exactly two-entry normalized identity output tables in each channel, and CLUT L*<=0xff00 (100). Reject out-of-range L* and non-identity outputs instead of silently clipping/guessing. Retain one Gray input/three outputs, explicit relative A2B1, no floating D2B override, identity matrix, reserved/size/tag and source/resource/pixel/RLE bounds.",
+    "Extend authored forward-only QA profiles with neutral Lab CLUT coordinates (L*0..100, a*=b*=0). Distinct all-black perceptual data detects wrong-intent substitution. These are synthetic conversion diagnostics, not complete inverse/measured device profiles or ICC-conformance certification. No downloaded profile/artwork/code/dependency or editor importer change."
+  ],
+  "bounds": {
+    "grayIccBytes": 1048576,
+    "cmykIccBytes": 2097152,
+    "profileTags": 4096,
+    "lutInputChannels": 1,
+    "lutOutputChannels": 3,
+    "gridPoints": "2–255",
+    "tableEntries": "2–4096 input; XYZ2–4096 output; Lab exactly2 identity output entries per channel",
+    "lutBytes": "Exactly52 +2*inputEntries +6*gridPoints +6*outputEntries",
+    "maxInputBytes": 134217728,
+    "maxPixels": 16000000,
+    "maxSide": 30000,
+    "totalResourceBytes": 4194304,
+    "labLightness": "CLUT L* code0..65280 =0..100 in legacy lut16 encoding",
+    "labNeutral": "a*=b*=0 encodes32768, in v2 AND v4 mft2"
+  },
+  "verification": {
+    "build": {
+      "status": "passed",
+      "scope": "All-target Mac build and temporary stage install on final eight-source snapshot. Five source files changed; native CMM conversion implementation unchanged. Main installed app untouched.",
+      "log": "/private/tmp/apscribe-epub-gray-lab-2026-11-30-WfvJeU/app-build.log"
+    },
+    "decoder": {
+      "passed": 410,
+      "failed": 0,
+      "milliseconds": 265,
+      "scope": "Prior337 results plus72Lab width/raw-RLE/gamma/v2-v4 rows and one Lab-policy guard method. Original samples/profile/source bytes retained. Lab policy tests exact0/100 endpoints, invalid100+ values, each output-identity endpoint, other PCS/count guards, accepted input entries2/4096 and CLUT grids2/255. Every source/profile truncation;28000source mutations plus4000XYZ-policy and4000Lab-policy mutations.",
+      "log": "/private/tmp/apscribe-epub-gray-psd-2026-11-30-N1mzLE/portable/Testing/Temporary/LastTest.log"
+    },
+    "sanitizers": {
+      "passed": 410,
+      "failed": 0,
+      "milliseconds": 994,
+      "scope": "Clang ASan/UBSan Debug standalone decoder/policy bounds,36000deterministic mutations without diagnostics. Qt/CMM internals uninstrumented, leaks off; not exhaustive fuzzing/security certification.",
+      "log": "/private/tmp/apscribe-epub-gray-lab-2026-11-30-WfvJeU/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 295,
+      "failed": 0,
+      "milliseconds": 37977,
+      "contexts": 288,
+      "newLabContexts": 24,
+      "priorContexts": 264,
+      "scope": "Newv2linear Lab raw/RLE x linked/embedded x standalone/inline/group x full/crop, before/after SLA reopen. Existing five guard methods plus lifecycle rows retained.24direct XYZ/Lab x v2/v4 x3gamma x raw/RLE CMM combinations within existing Gray guard method, plus18retained XYZ-invalid and10new Lab-invalid source-located assertions; assertions are not extra QtTest rows.",
+      "oracle": "Independent authored original samples/quantized256-entry table and analytic CIELAB L*→relative D50 luminance→sRGB transfer agree within1code/channel. Deliberately different perceptual data detects fallback; same-name changed gamma outputs differ without preview refresh, while v2/v4/raw-RLE agree. Original source/cache/owner text/geometry/attributes/dirty state and no-overwrite remain safe. Neutral synthetic Lab/XYZ corpus only; no nonneutral/measured press/monitor or full ICC-conformance certification.",
+      "log": "/private/tmp/apscribe-epub-gray-lab-2026-11-30-WfvJeU/native-verified.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 0.49,
+      "scope": "Existing Qt-only portable suite rebuilt/run on Mac; no new dependency or separate Qt6.5/native Windows/Linux runtime certification.",
+      "log": "/private/tmp/apscribe-epub-gray-lab-2026-11-30-WfvJeU/portable-tests.log"
+    },
+    "fullMac": {
+      "passed": 138,
+      "failed": 0,
+      "seconds": 642.6,
+      "scope": "Complete configured Mac suite, original timeouts/assertions/coverage, after current Java validation completed.",
+      "log": "/private/tmp/apscribe-epub-gray-lab-2026-11-30-WfvJeU/full-mac.log"
+    },
+    "packages": {
+      "checked": 576,
+      "failed": 0,
+      "currentEpubcheckRuns": 48,
+      "unchangedPreviouslyValidatedPayloads": 528,
+      "validator": "EPUBCheck5.4.0",
+      "jarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93",
+      "completePayloadReopenPairs": 288,
+      "scope": "All48new Lab EPUBs pass current official validator without messages.528old current normalized complete payloads match their retained validated baseline. Recursively check baseline archive hashes, actual validator reports and normalized-payload provenance through E66/E65. NOT576fresh EPUBCheck executions. All576current archives independently check unique names, physical-first stored mimetype, XML and current UTC modification timestamp format/calendar. Normalize only OPF modification time.",
+      "ledger": "/private/tmp/apscribe-epub-gray-lab-2026-11-30-WfvJeU/proofs/validation.json",
+      "baselineLedger": "/private/tmp/apscribe-epub-gray-lut-2026-11-30-IKwAXL/proofs/validation.json"
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "44/45",
+      "phase": "19/44",
+      "books": "7/10",
+      "scope": "Tick RFL-45 only. All six P7-R01–R06/RFL-23 remain partial; declaredComplete=false. Prior evidence/gate/reader/slice records preserved.",
+      "log": "/private/tmp/apscribe-epub-gray-lab-2026-11-30-WfvJeU/checklist-final.log"
+    }
+  },
+  "reader": {
+    "name": "Thorium3.5.1 temporary official app",
+    "proofRoot": "/private/tmp/apscribe-epub-gray-lab-2026-11-30-WfvJeU/proofs",
+    "settings": "DEFAULT font100%,paginated neutral retained. No VoiceOver/TTS/preferences/clipboard/annotations/user books used or changed. Returned to bookshelf.",
+    "samples": [
+      {
+        "file": "gray-lut-lab-rle0-embedded0-scope0-profile1-crop0-pass1.epub",
+        "observed": "Linked raw full Lab-profile grayscale raster/caption/description and Before/image/After flow render; exact After selection passes."
+      },
+      {
+        "file": "gray-lut-lab-rle1-embedded1-scope1-profile1-crop1-pass1.epub",
+        "observed": "Embedded RLE Lab-profile crop/caption renders at inline anchor; exact After selection passes."
+      },
+      {
+        "file": "gray-lut-lab-rle1-embedded1-scope2-profile1-crop0-pass1.epub",
+        "observed": "Embedded RLE Lab-profile group full image/caption and grouped text render; exact selectable-word and next-page After selections pass."
+      }
+    ],
+    "limits": "Enlarged19x11/full and10x7/crop v2linear structural proofs, not calibrated colour/resolution/press/v4-reader corpus. No Books/AT/older macOS/native Windows/Linux certification. Initial Go To shortcut arrived before import sheet was ready; re-observation/retry succeeded without settings change."
+  },
+  "sourceUse": {
+    "specification": "https://www.color.org/specifications/ICC.1-2022-05.pdf",
+    "sections": "ICC.1:2022 section10.10/Tables42–43 legacy lut16 Lab encoding, including v4 distinction; factual structure only, no external implementation/profile/artwork copied.",
+    "fixtures": "Authored forward-only QA profiles and pixels, not a complete measured/invertible profile corpus. Existing GPL notices and real profile/credit files unchanged."
+  },
+  "profiles": [
+    {
+      "file": "resources/profiles/ISOcoated_v2_300_bas.icc",
+      "bytes": 1052612,
+      "sha256": "b424c77f40c3423c925536f8ae08634985ccd0fe80eb253d5d229197ded7e886",
+      "notice": "resources/profiles/ISOcoated_v2_300_bas.txt",
+      "noticeSha256": "5fb00845e419b9a456d8febbb3977a369e01959f56e62004b3b95307384e2452",
+      "credit": "Copyright 2007–2010 basICColor GmbH; bundled zlib/libpng notice preserved."
+    },
+    {
+      "file": "resources/profiles/GenericCMYK.icm",
+      "bytes": 225824,
+      "sha256": "110f20b80a4b04614a1f340c2134770bfe9e70dc5287d8d8195c4308850c023d",
+      "notice": "resources/profiles/GenericCMYK.txt",
+      "noticeSha256": "d2bdd1cbe5ae4d83e0b7461fdac0e7486a137f71212a69ac7aec45550f70a7ab",
+      "credit": "Graeme Gill/Argyll CMS; repository documents public domain and generic/not exacting colour precision."
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp"
+  ],
+  "sourceSnapshot": "/private/tmp/apscribe-epub-gray-lab-2026-11-30-WfvJeU/verified-source",
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "25eb37c52203f6e6e0be0be05419c42a922502611e2a9d0653fe19d5c5db9345",
+    "scribus/epubdocument.h": "37c6e7a4f5b8e9be8368e3d75fcfc9411a6e207dcb6355eda3dadb95eb5d9dbe",
+    "scribus/epubpsd.h": "60a86940d19a112bb1b2fcdbef815c20e0941778a5cf6758fa1792d7716b94e8",
+    "scribus/tests/epubpsdfixture.h": "7bcec5f99a5b0bfcea6c29baa99960a96cc70faf5b09361497cda053ddb15d86",
+    "scribus/tests/epubpsdtests.cpp": "52ebfc2b9a3746d0d27e79107b122a34cf0616688a1852448665fa2197f5a752",
+    "scribus/tests/testWorkspaceVerification.cpp": "ccf49874fbbb5d347265c53d663c89bc8ac1c811b213db8b12ae1c4105ffc23c",
+    "scribus/tests/testWorkspaceVerification.h": "a295f6e89155536eca44824f0672accbe34997bd0f723d7180c76622b618c0de",
+    "scribus/tests/CMakeLists.txt": "c33d3c2d580ed1f15b58fd48a318b66ca96e1c251ca351858094c71d070f55ca"
+  },
+  "warnings": "Existing Qt deprecation/deployment, offscreen/font and sandbox-denied global character-palette cache writes remain. No permission expansion or user preferences changed.",
+  "remaining": "Non-identity Lab output curves, nonneutral/measured colour corpus, broader Gray LUT/PCS/classes/intent/floating/parametric profiles and print/monitor proofing; above2MiB/untagged/broader CMYK; three-channel Lab-mode PSD and other modes/depths/channels/ZIP/PSB/layers/selections, vector/multipage and codec deployment/reader/platform matrix remain open.",
+  "localOnly": "GPL/unrelated dirty work preserved; no commit/push/GitHub/CI/release/version/dependency/system-font or installed-main-app replacement.",
+  "suggestedCommitsOnly": [
+    "EPUB: permit bounded legacy-encoded Lab PCS Gray LUT profiles",
+    "Tests: cover Lab lightness/output bounds, analytic pixels and persistence",
+    "Docs: record E67 and tick verified RFL-45 locally"
+  ]
+}

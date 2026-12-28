@@ -14,6 +14,8 @@ private slots:
 	void incompleteDocument();
 	void validDocuments_data();
 	void validDocuments();
+	void patternMirrors_data();
+	void patternMirrors();
 	void rejectsAndRecovers_data();
 	void rejectsAndRecovers();
 	void cleanup();

@@ -1,0 +1,356 @@
+{
+  "schema": 1,
+  "id": "E89",
+  "date": "2026-12-03",
+  "status": "fixed-layout-foundation-verified-broader-native-and-reader-track-in-progress",
+  "scope": "Initial separate fixed-layout EPUB package plus deliberately limited native text/rectangle adapter and in-app preflight. This does not complete Phase 7 or the full native fixed-layout track.",
+  "qaRoot": "/private/tmp/apscribe-fxl-2026-12-03-k1eXdO",
+  "standards": [
+    "https://www.w3.org/TR/epub-33/#sec-fixed-layouts",
+    "https://help.apple.com/itc/booksassetguide/en.lproj/itc250e186b9.html"
+  ],
+  "implemented": [
+    "Typed per-page model, positive CSS-pixel viewport, one XHTML spine per page including blank/mixed-size pages, pre-paginated rendition metadata, progression/spread/orientation hints and TOC/page-list.",
+    "Live SVG Unicode text, typed affine geometry, painting z-order separate from logical DOM order, bounded typed images/rectangles and safe cross-page/object links.",
+    "Original licensed static font snapshots with explicit permission and face binding; default export blocks absent snapshots unless reader substitution is explicitly allowed. No silent font install/substitution.",
+    "Validate metadata/Unicode/geometry/resources/references and byte/pixel/count budgets before output. Atomic no-overwrite destination checks include existing files/directories and valid/dangling symlinks.",
+    "Read-only initial native current-layout text/solid-rectangle adapter with source-location preflight for unsupported masters/images/groups/tables/anchors/effects, stale layout and overset. No screenshot text flattening or successful omission.",
+    "Separate initial native fixed-layout dialog reachable from reflowable export, page metadata/options, font panel, actionable preflight, destination/cancel checks and fresh extraction before writing.",
+    "Separate five-gate/13-case fixed-layout acceptance matrix in the clickable checklist. Reflowable six-gate and slice totals remain independent."
+  ],
+  "tests": {
+    "writer": {
+      "passed": 414,
+      "failed": 0,
+      "skipped": 0,
+      "log": "fxl-join-writer-tests.log",
+      "includes": "24 progression/spread/orientation packages,41 invalid-input cases, no-overwrite, ID collision, static-font consent/original bytes and1000 affine-operation comparisons against Qt",
+      "seconds": 4.292
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "log": "fxl-final-portable-tests.log",
+      "limit": "Local Mac portable build, not native Windows/Linux execution"
+    },
+    "sanitizedNeutral": {
+      "passed": 408,
+      "failed": 0,
+      "log": "fxl-sanitized-core-tests.log",
+      "limit": "Neutral/core suite ASan/UBSan with leak detection disabled; not a native app or fixed-writer sanitizer claim"
+    },
+    "officialValidator": {
+      "version": "5.4.0",
+      "jarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93",
+      "packageProofs": 24,
+      "licensedFontProofs": 6,
+      "nativeProofs": 16,
+      "failures": 0,
+      "messages": 0,
+      "logs": [
+        "package-final-epubcheck.log",
+        "font-final-epubcheck.log",
+        "native-join-epubcheck.log"
+      ],
+      "limit": "46 packages with zero messages; limited native geometry/paint corpus is not full mixed-content native fidelity"
+    },
+    "nativeCurrent": {
+      "status": "verified-initial-native-and-workflow-scope",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "log": "fxl-join-native-tests.log",
+      "seconds": 1.659,
+      "includes": "Eight native text/rotation/rank/paint contexts through two SLA passes, eight rejection controls, four physical-page/spread-warning cases and six UI cancel/export/existing-file/unsupported/source-route/mode-switch cases. Explicit bevel/round joins and exact geometry/paint survive SLA reopening."
+    },
+    "fullMac": {
+      "firstRun": {
+        "passed": 150,
+        "failed": 0,
+        "seconds": 1020.62,
+        "log": "fxl-full-mac-ctest.log",
+        "scope": "Initial implementation before fixture/body-size/mixed-spread/source-mode test updates"
+      },
+      "secondRun": {
+        "passed": 150,
+        "failed": 0,
+        "seconds": 1045.22,
+        "log": "fxl-final-full-mac-ctest.log",
+        "scope": "Corrected native fixture, explicit body dimensions, mixed-size warning and six UI scenarios; before the final isolated stroke-join preservation change"
+      },
+      "finalChangeVerification": "After the final isolated stroke-join mapping: all-target rebuild/install passes, all414 writer and28 native/workflow results pass, eight selected CTests pass, final16 native packages pass official validation, and all46 current packages pass independent payload checks. Neither full150 run is represented as being after that correction."
+    },
+    "checklist": {
+      "passed": 12,
+      "log": "fxl-final-checklist-tests.log"
+    },
+    "independent": {
+      "packages": 46,
+      "nativeReopenPairs": 8,
+      "imageDecodes": 30,
+      "originalFontCopies": 18,
+      "status": "passed-final-current-corpus",
+      "script": "verify-fixed-packages.py",
+      "scriptSha256": "7002cce7d7d3a80d955fcf473d47737a6db5228fd9c012fcad0d8b85399e64b1",
+      "report": "independent-join-fixed-packages.json",
+      "checks": "Stored first MIME; archive names/no duplicates; valid XML/namespaces/IDs/ARIA/hrefs/resources; positive exact viewport/body dimensions; manifest/spine/TOC/page-list; exact script Unicode/languages; decoded PNG pixels; original font bytes; independent native affine geometry, RGB paint/stroke joins and complete all-resource normalized SLA reopen equality."
+    },
+    "build": {
+      "log": "fxl-stroke-join-build.log",
+      "status": "passed-final-correction",
+      "priorAllTargetBuildsPassed": true,
+      "warnings": [
+        "Existing macOS11 deployment target links to installed Qt/dependencies built for macOS14,26or27. This remains a production packaging/minimum-OS qualification risk, not corrected within this EPUB slice.",
+        "Existing earlier-source misleading-indentation, mirrored deprecation and a drop-cap copy warning were not introduced or refactored here.",
+        "Native offscreen tests report blocked charpalette.ucp writes outside the sandbox and offscreen propagateSizeHints warnings; no personal preferences were granted broader write access."
+      ],
+      "installLog": "fxl-stroke-join-install.log"
+    },
+    "finalFocusedCTest": {
+      "passed": 8,
+      "failed": 0,
+      "seconds": 14.27,
+      "log": "fxl-join-ctest.log",
+      "names": [
+        "epubexporttests",
+        "epub_fixed_layout",
+        "epubreadingordertests",
+        "runningheader_test_install",
+        "epub_fixed_native",
+        "epub_fixed_workflow",
+        "epub_workflow_dialog",
+        "epub_source_navigation"
+      ]
+    }
+  },
+  "readerObservations": [
+    {
+      "reader": "Thorium 3.5.1",
+      "proof": "font-current-proofs/fonts-rtl0-facing0.epub",
+      "passed": [
+        "Centered full-size single pages after suppressing conflicting side hints when rendition:spread=none.",
+        "Page1 heading/behind-text rectangle/rotated PNG; page2 Arabic and Telugu; mixed dimensions and deliberate blank page3.",
+        "English exact word selection, full Telugu-line selection, Telugu and Arabic search each1match.",
+        "Forward/return pointers navigate to correct physical page/fragment; pointer-assisted Tab/Return activation reaches page1 heading."
+      ],
+      "notPassed": [
+        "Precise Arabic/Telugu double-click word boundaries were not reliably established; AX selections differed from expected words. Full-line/live-text/search passes do not waive this.",
+        "No keyboard-only same-origin focus restoration, zoom/orientation/facing/RTL matrix or expert-script/actual speech acceptance yet."
+      ],
+      "restoration": "An unintended synthetic-proof bookmark was immediately removed and Bookmark(Add),value0 observed. No bookmark remains; no user-book data or preferences changed."
+    },
+    {
+      "reader": "Apple Books",
+      "proof": "font-current-proofs/fonts-rtl0-facing0.epub",
+      "passed": [
+        "After import/loading and Right, live Arabic/Telugu page2 renders. Return link displays page1 with full heading, rectangle and rotated PNG.",
+        "Visible exact English word and Telugu-word selection highlight; Right navigation retains page2 and correctly blank page3 with its label."
+      ],
+      "notPassed": [
+        "Arabic double-click attempt returned AXError.noValue and was not counted as selection success.",
+        "No exact per-glyph/font trace, specialist script shaping, speech, keyboard-only focus, zoom/facing/progression matrix acceptance."
+      ],
+      "restoration": "Closed proof back to library. No reader/system preferences, annotations, bookmarks, clipboard, VoiceOver or TTS changed."
+    },
+    {
+      "reader": "Thorium 3.5.1 and Apple Books",
+      "proof": "native-reverified-proofs/rotate1-rank0-paint1-pass1.epub",
+      "passed": [
+        "Both render complete rotated frames and their borders without the old off-page fixture clipping.",
+        "Thorium triple-click selects exact Upper selectable native line."
+      ],
+      "notPassed": [
+        "Explicit reader-font substitution was used, so this is placement/live-text evidence, not authoritative native-font identity or pixel-equality certification.",
+        "This miter proof precedes the final explicit bevel/round join correction; final native join proof is checked separately."
+      ]
+    },
+    {
+      "reader": "Thorium 3.5.1 and Apple Books",
+      "proof": "font-final-proofs/fonts-rtl1-uniform-facing.epub",
+      "passed": [
+        "Both show all Arabic/Telugu/English content and positioned rectangle/PNG with uniform600x800 pages.",
+        "Thorium forward reaches the deliberate center blank page; Books Right reverses RTL progression to page1."
+      ],
+      "notPassed": [
+        "Pairing differs: Thorium initially displays pages1+2; Books initially displays1alone and subsequently2+3. Side/center hint equivalence across readers is not certified.",
+        "The mixed-size Books facing proof clips its Arabic text; author dimensions were not normalized silently. Native preflight now warns and recommends single pages plus target-reader testing."
+      ]
+    },
+    {
+      "reader": "Thorium 3.5.1",
+      "proof": "native-join-proofs/rotate1-rank1-paint1-pass1.epub",
+      "passed": [
+        "Latest v3 SLA-reopened proof displays both complete rotated bordered frames.",
+        "Triple-click returns exact Upper selectable native line; exposed logical order Lower then Upper matches explicit ranks independently of visual y/z order.",
+        "Bookmark(Add),value0 and TTS Activate state observed; proof closed to library."
+      ],
+      "notPassed": [
+        "This is one final round-join proof; exact subpixel bevel/round appearance across readers and native authoritative-font fidelity are not certified."
+      ]
+    },
+    {
+      "reader": "Apple Books",
+      "proof": "font-final-proofs/fonts-rtl0-facing0.epub",
+      "passed": [
+        "Current v4 single-page package shows full heading/rectangle/rotated PNG on page1 and all Arabic/Telugu text on landscape page2.",
+        "Current return link restores page1; closed proof back to library."
+      ],
+      "notPassed": [
+        "Initial import/open briefly returned to library before a deliberate reopen; reliable import/startup is not certified by the successful reopen.",
+        "No preference changes, specialist script judgment or speech testing performed."
+      ]
+    }
+  ],
+  "fixesAndFailedControls": [
+    {
+      "finding": "Thorium rendered a single page in a half-width spread slot despite spread=none when explicit page-side hints were also emitted.",
+      "fix": "Omit page-side hints for spreadNone; keep them for facing/auto requests.",
+      "verification": "All24 OPF tests and official validator pass; actual licensed-font single-page proof renders centered/full width."
+    },
+    {
+      "finding": "Potential SVG auxiliary title ID collision with a legal author key title-image.",
+      "fix": "Use title-fxl- namespace for generated title IDs, distinct from fxl- object keys.",
+      "verification": "New collision regression and independent ID/reference checks pass."
+    },
+    {
+      "finding": "Public QTransform would add QtGui dependency to core-only reading-order consumers.",
+      "fix": "Core-only explicit six-number affine type; QTransform stays private to native adapter/tests.",
+      "verification": "All-target, portable27 and neutral408 tests;1000 matrix comparisons against Qt."
+    },
+    {
+      "finding": "Zero-area overset test exposed legacy frameOverflows false despite unplaced tail text.",
+      "fix": "Native adapter also checks final-frame maxCharsInFrame against actual story length and refuses silent tail loss.",
+      "verification": "Focused native guarded test passed before subsequent fixture-strengthening run."
+    },
+    {
+      "finding": "Synthetic native frames were authored at absolute40 instead of page.xOffset+40, causing correct page-relative export to clip source content. Paint arguments did not establish actual text-frame fill/stroke.",
+      "fix": "Correct synthetic placement and set paint explicitly; assert all transforms, rectangle count/colors/stroke and repeat through SLA reopen.",
+      "verification": "Corrected fixture28/28 and16 native packages pass, including exact geometry/paint through eight complete normalized SLA reopen pairs. An intermediate four-case paint assertion failed because the default Black is CMYK/profile-converted, not RGB#000000; use an explicit RGB black synthetic swatch, not a false exporter color repair."
+    },
+    {
+      "finding": "Apple Books uses consistent book dimensions for facing layout; mixed-size pages clip despite valid package metadata.",
+      "fix": "Set each XHTML body to its viewport size; preserve every authored page size and issue a native mixed-size/spread warning. Keep a separate uniform-size facing control. Do not force a common viewport as an unapproved appearance change.",
+      "verification": "24 matrix plus six licensed-font packages pass; native mixed/blank-page warning controls pass4/4; Books uniform-size control shows complete script text. Broader pairing/reader acceptance remains open."
+    },
+    {
+      "finding": "Native rectangle adapter defaulted every stroke join to miter.",
+      "fix": "Map actual round/bevel joins explicitly; retain miter for other native miter joins.",
+      "verification": "Final28 native/workflow results and eight selected CTests pass; all16 freshly produced native packages have correct round/bevel attributes and pass EPUBCheck. Eight complete native SLA reopen pairs remain payload-identical after timestamp normalization. Current rotated round-join proof renders in Thorium with exact full-line selection; no subpixel corner comparison or broader two-reader qualification inferred."
+    }
+  ],
+  "remaining": [
+    "P7-X02: native masters/layers/clipping/typography and authoritative licensed native font fidelity, images/crops/groups/anchors/tables/artwork/effects and broader source/output visual matrix.",
+    "P7-X03: native logical reading-order author/review and full current semantics/keyboard matrix; VoiceOver intentionally not used or claimed.",
+    "P7-X04: fixed-layout settings lifecycle/save-reopen/draft behavior. Mode switch, source route, cancel, blocked content and destination checks now pass, but their success does not complete the settings lifecycle case.",
+    "P7-X05: broader actual two-reader facing/RTL/zoom/native mixed-content comparison and final qualification. Two full150-test Mac runs pass before the final small join correction; do not infer final native Windows/Linux, speech or full fixed-layout acceptance.",
+    "Prior Books reflowable short-view and actual accessibility gates are unchanged; new fixed-layout passes do not resolve them.",
+    "Native Windows/Linux execution and production release qualification remain separate."
+  ],
+  "localOnly": {
+    "commits": false,
+    "push": false,
+    "ci": false,
+    "releases": false,
+    "versionOrDependencyChange": false,
+    "voiceOver": false,
+    "tts": false,
+    "readerOrSystemPreferenceChange": false,
+    "realDocumentChange": false,
+    "mainInstalledAppReplaced": false,
+    "syntheticReaderImports": true
+  },
+  "suggestedCommits": [
+    "feat(epub): add separate bounded fixed-layout page model and safe package writer",
+    "test(epub): cover fixed-layout metadata, geometry, resources, links and font consent",
+    "feat(epub): add initial read-only native text and rectangle fixed-layout extraction",
+    "feat(ui): add explicit initial fixed-layout workflow and actionable preflight",
+    "docs(epub): track separate fixed-layout acceptance and verified evidence"
+  ],
+  "sourceHashesPending": false,
+  "preview": {
+    "status": "Generated HTML/Markdown and offline script tests verified; CUA access to the existing local file URL was blocked by browser policy, not bypassed."
+  },
+  "modifiedFiles": [
+    "scribus/epubexport.h",
+    "scribus/epubexport.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubdocument.cpp",
+    "scribus/scribus.h",
+    "scribus/scribus.cpp",
+    "scribus/ui/epubfontpanel.h",
+    "scribus/tests/epubexporttests.cpp",
+    "scribus/tests/testWorkspaceVerification.h",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/tests/CMakeLists.txt",
+    "ci/render-epub-checklist.mjs",
+    "ci/epub-checklist-tests.mjs",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/phase7-epub.md",
+    "doc/epub-fixed-layout-foundation-2026-12-03.json"
+  ],
+  "reproduce": {
+    "build": "cmake --build /private/tmp/apscribe-epub-2026-11-20-build -j6",
+    "fixedCTest": "ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build --output-on-failure -R '^epub_fixed_'",
+    "writer": "QT_QPA_PLATFORM=offscreen /private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/epubexporttests",
+    "native": "QT_QPA_PLATFORM=offscreen /private/tmp/apscribe-epub-2026-11-20-stage/Apscribe.app/Contents/MacOS/Apscribe --no-splash --prefs /private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/prefs-epub_fixed_native --document-tests --suite=workspace epubFixedNative epubFixedNativeGuards epubFixedNativePages epubFixedWorkflow",
+    "proofEnvironment": "Use fresh existing absolute output directories in APSCRIBE_EPUB_FIXED_PROOFS, APSCRIBE_EPUB_FIXED_NATIVE_PROOFS and APSCRIBE_EPUB_FIXED_REAL_PROOFS. Real fonts additionally require APSCRIBE_EPUB_FIXED_LATIN_FONT and APSCRIBE_EPUB_FIXED_SCRIPT_FONTS; missing explicitly requested assets fail instead of skipping."
+  },
+  "sourceHashes": {
+    "scribus/epubexport.h": "c2101f7a59b557bd1e5d93a1be63315d5ea59aab78f55ec35168144e5e6f00fe",
+    "scribus/epubexport.cpp": "57b3292f3c3ef218af5ca2ea3427de8688efb12b2e6818456c463fdc6b724632",
+    "scribus/epubdocument.h": "f4e003f910fa0800b8f46054af77af7920b2ad3a5d8a09d9c53a20db1237c22b",
+    "scribus/epubdocument.cpp": "0e1172e45168b84da8f7a0d44ea49e00c069fbadfc498002809097bba36692e2",
+    "scribus/scribus.h": "082b7fccc886a1f3b6f29b6f5ca39e212205670cf237e0632aac98fd7efb8b4c",
+    "scribus/scribus.cpp": "5ae6b3dad4a153bba1965d2f21f50452ee3168d62c9fed05e19282cf50c89fe6",
+    "scribus/ui/epubfontpanel.h": "a6f61ea9e841bb8f0351ff1b13549d6c727da3a16eec28e554d6fc38f5fc7a1a",
+    "scribus/tests/epubexporttests.cpp": "ad66c6742665fcc3faa9c30d22356ed5097db2d2ea04f4296dd68eefa43ddc67",
+    "scribus/tests/testWorkspaceVerification.h": "4765292a2fc99a32dccb90b7a0085b7ec6323a22c3bd0cc3572f84ff9a297b40",
+    "scribus/tests/testWorkspaceVerification.cpp": "7718315172f89a1ccc8bfb135b1cdee4721717dce85b570a9774d3f38f33d366",
+    "scribus/tests/CMakeLists.txt": "034675c41536a8d0b513cc2eb73b6ee52103fe653e2c2da6712f93cc61ec69fb",
+    "ci/render-epub-checklist.mjs": "3f9d51e79ca693d94d49d55369159317923d66cf6efa97d9e6699075d3a36cf5",
+    "ci/epub-checklist-tests.mjs": "7cdc26e6d4ca78e589d71a81ecfe9e0c2528bf7a083774d31f296220d920b153",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json": "b57762dcb9ab8c14ed5a471be7293f44f3ec4cd9fcdeb117ece51786df0b5008"
+  },
+  "fullRun2SourceHashes": {
+    "scribus/epubexport.h": "c2101f7a59b557bd1e5d93a1be63315d5ea59aab78f55ec35168144e5e6f00fe",
+    "scribus/epubexport.cpp": "57b3292f3c3ef218af5ca2ea3427de8688efb12b2e6818456c463fdc6b724632",
+    "scribus/epubdocument.h": "f4e003f910fa0800b8f46054af77af7920b2ad3a5d8a09d9c53a20db1237c22b",
+    "scribus/epubdocument.cpp": "b54661da97f12f6ae1e9a95261a08c295926ddb480d4fd8f96a6209ea07ad6dd",
+    "scribus/scribus.h": "082b7fccc886a1f3b6f29b6f5ca39e212205670cf237e0632aac98fd7efb8b4c",
+    "scribus/scribus.cpp": "5ae6b3dad4a153bba1965d2f21f50452ee3168d62c9fed05e19282cf50c89fe6",
+    "scribus/ui/epubfontpanel.h": "a6f61ea9e841bb8f0351ff1b13549d6c727da3a16eec28e554d6fc38f5fc7a1a",
+    "scribus/tests/epubexporttests.cpp": "ad66c6742665fcc3faa9c30d22356ed5097db2d2ea04f4296dd68eefa43ddc67",
+    "scribus/tests/testWorkspaceVerification.h": "4765292a2fc99a32dccb90b7a0085b7ec6323a22c3bd0cc3572f84ff9a297b40",
+    "scribus/tests/testWorkspaceVerification.cpp": "4d78bac07115083a17fa22636658b7c279fd7b98bc2a77019a10a0218bafed71",
+    "scribus/tests/CMakeLists.txt": "034675c41536a8d0b513cc2eb73b6ee52103fe653e2c2da6712f93cc61ec69fb",
+    "ci/render-epub-checklist.mjs": "3f9d51e79ca693d94d49d55369159317923d66cf6efa97d9e6699075d3a36cf5",
+    "ci/epub-checklist-tests.mjs": "7cdc26e6d4ca78e589d71a81ecfe9e0c2528bf7a083774d31f296220d920b153",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json": "4b8370bb8dc01ff6f7c64182f1c3dd80b0a6700c710f83bab4b2a0f3cd681ef4"
+  },
+  "diffReview": {
+    "status": "passed-scoped-review",
+    "checks": [
+      "Compared new fixed writer/native/UI/test changes with this turn's baseline snapshots.",
+      "Scoped git diff --check and baseline no-index whitespace checks report no findings.",
+      "Public fixed model remains QtCore-only; native QTransform stays private, preserving local portable/core consumers.",
+      "Reviewed safe links/IDs/font consent/resource limits/output overwrite checks and current source-location lifetime guards.",
+      "Preserved existing unrelated dirty worktree and GPL notices; no staging/reset/commits."
+    ],
+    "note": "Existing unrelated build/deployment warnings and incomplete native/reader acceptance stay recorded, not silently declared fixed."
+  },
+  "checklist": {
+    "phaseComplete": false,
+    "phaseCheckpoints": 26,
+    "totalPhaseCheckpoints": 44,
+    "fixedGatesVerified": 1,
+    "totalFixedGates": 5,
+    "fixedCasesVerified": 4,
+    "totalFixedCases": 13,
+    "reflowableGatesVerified": 6,
+    "reflowableGatesTotal": 6
+  },
+  "appBundle": "/private/tmp/apscribe-epub-2026-11-20-stage/Apscribe.app"
+}

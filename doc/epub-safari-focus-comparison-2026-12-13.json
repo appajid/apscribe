@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "id": "E125",
+  "date": "2026-12-13",
+  "status": "safari-reconstruction-target-placement-candidate",
+  "summary": "E125 compares script-free reconstructed controls in Safari27.0.1 on macOS27.0.1, not byte-identical native EPUB output. Option-Tab reaches SVG links without setting changes. Three authored source5/return5 cycles restore exact anchor focus in the documented control. The current-writer-style wrapper-ID reconstruction instead returns focus to the document in two cycles; immediate Return does nothing until an extra Option-Tab reaches source5. Moving the same fragment ID onto the SVG anchor, without adding tabindex, restores exact source5 focus and immediate Return activation in three cycles with identical SVG paint geometry/styles. This isolates target placement as a candidate, not a production or Books fix. A visible SVG focus ring remains unverified. File-URL sibling loading failed with NSURLErrorDomain:-3001; loopback-only serving enabled the comparison without changing security settings. User clarifies the earlier Books barrier affects both menu bar and toolbar, item search cannot find EPUB links, and Full Keyboard Access was restored Off. Twelve synthetic XHTML documents and sixty local links pass structural checks; no app build, CTest or EPUBCheck rerun is claimed. Exporter source is unchanged. All prior statuses/IDs/evidence/history and personal-review storage remain intact; X03-02/P7-X03 stay partial. All work is local; no VoiceOver/TTS, reader/system settings, real documents, external target activation, GitHub, commits or releases.",
+  "qaRoot": "/private/tmp/apscribe-safari-focus-2026-12-13-7SPlaC",
+  "comparisonComplete": true,
+  "productionFixComplete": false,
+  "readerTaskComplete": false,
+  "environment": {
+    "browser": "Safari",
+    "browserVersion": "27.0.1",
+    "macOSVersion": "27.0.1",
+    "voiceOverUsed": false,
+    "systemOrReaderSettingsChanged": false
+  },
+  "provenance": {
+    "kind": "reconstructed-synthetic-controls",
+    "nativeByteIdentical": false,
+    "actualNativeExportTested": false,
+    "reason": "Earlier native packages/test builds are absent. Known Books library roots returned Operation not permitted during narrow filename inventory; no access control was bypassed.",
+    "writerPattern": "Current fixedStylesheet prefix, SVG wrappers, transforms and xlink anchors reused; text, metrics, geometry and fonts synthetic.",
+    "writerSha256": "69a1d86cb45b5318bf3db96a3773d6e418b207d3e353e08475de999b2b03e4df",
+    "writerChanged": false,
+    "generator": "ci/epub-safari-focus-fixtures.py",
+    "generatorSha256": "5df964012adaadf14b6fb30ed8afaf7f68d2bf90445d8ced2bf116f8f0358120"
+  },
+  "manualBooksClarifications": {
+    "source": "User follow-up to E124",
+    "focusBarrier": [
+      "macOS menu bar",
+      "Books toolbar: Contents/Search/Appearance"
+    ],
+    "itemSearchFindsEpubLinks": false,
+    "fullKeyboardAccessRestored": "Off, user confirmed",
+    "originalSettingRestoredReported": true,
+    "versionsNotSupplied": true,
+    "returnStageReachedInTestB": false
+  },
+  "runtime": [
+    {
+      "id": "reconstructed-control",
+      "source": "page-1-inline.xhtml",
+      "returnPage": "page-2-inline.xhtml",
+      "cycles": 3,
+      "entry": "Option-Tab five times",
+      "activation": "Return",
+      "exactSourceLink5FocusRestored": true,
+      "immediateReturnReactivates": true,
+      "destinationHtmlFocusRingVisible": true,
+      "sourceSvgFocusRingVisible": false,
+      "evidenceMethod": "Fresh native accessibility focus state and navigation after each action; keyboard-only during cycles.",
+      "nextPlainTabAfterThirdReturn": "HTML document"
+    },
+    {
+      "id": "writer-style-wrapper-id",
+      "source": "native-source.xhtml",
+      "returnPage": "native-return.xhtml",
+      "cycles": 2,
+      "entry": "Option-Tab five times on source and return page",
+      "activation": "Return",
+      "exactSourceLink5FocusRestored": false,
+      "immediateReturnReactivates": false,
+      "focusAfterFragmentReturn": "HTML document",
+      "extraOptionTabReachesSource5": true,
+      "sourceSvgFocusRingVisible": false
+    },
+    {
+      "id": "anchor-id-only",
+      "source": "native-source-anchor.xhtml",
+      "returnPage": "native-return-anchor.xhtml",
+      "cycles": 3,
+      "entry": "Option-Tab five times on source and return page",
+      "activation": "Return",
+      "exactSourceLink5FocusRestored": true,
+      "immediateReturnReactivates": true,
+      "explicitTabindex": false,
+      "sourceSvgFocusRingVisible": false,
+      "change": "Move existing fragment ID from outer SVG onto its anchor; variant filenames/title also differ. Structural checks prove SVG paint/geometry/CSS unchanged."
+    }
+  ],
+  "preliminaryFileUrl": {
+    "externalCssNotApplied": true,
+    "inlineCssRendered": true,
+    "siblingNavigationError": "NSURLErrorDomain:-3001",
+    "classification": "Local-file access limitation, not an EPUB/markup failure; failed routes excluded from successful round-trip counts.",
+    "securityPreferencesChanged": false
+  },
+  "checks": {
+    "fixtures": {
+      "passed": true,
+      "xhtmlDocuments": 12,
+      "localAnchorTargets": 60,
+      "uniqueIds": true,
+      "scriptsOrNetworkResources": false,
+      "nativeCssMatchesCurrentWriterPrefix": true,
+      "reconstructionNotNativeOutput": true,
+      "focusIndicatorCannotBeMaskedByTargetIndicator": true,
+      "anchorVariantsPreserveSvgPaintGeometryAndCss": true,
+      "sha256": {
+        "page-1.xhtml": "a35c31a7bf3f85efa30a48114c2c922ce6c5ba238fda4fd1ab74141157dfcb82",
+        "page-2.xhtml": "d5ecf2a506560343b8eff8ef34fbfc098e3af5809a9e5d98c590e15751e2353c",
+        "controls.css": "02323dd93e47c52c6f7e13e5a9db5a8de4e1fd410af785712535704e8717b125",
+        "native-source.xhtml": "44fc56746d60a14838ba888afdc2ff840b3c040c08953c9f8ea2dc4f0fe4a8f3",
+        "native-return.xhtml": "fea05e8514ca54b47ef481d27718b42ae305c07e33b098a12b165f9e5443751d",
+        "native.css": "94372b3e9787289f388a05a0e933754e2006a9d8ec00709358a73c6e58918eef",
+        "page-1-inline.xhtml": "0e335dc18c65564686caa153bb64380639716566319fd5ff75fa9fce66e8f568",
+        "page-2-inline.xhtml": "867625303528cc118ba1443d6959f8e5436deeba5e480ee85708abe27dbb7639",
+        "native-source-inline.xhtml": "803602ff18ef39a4414a62246a741cf8b54402a450de2d4ff4e62c7ce9eb20fe",
+        "native-return-inline.xhtml": "2b4b3dccae576fb3d8dc175c1357ca81ed15d1f16ec98ff931df9dc14c72ee1c",
+        "native-source-anchor.xhtml": "b15253fca0324e22a964d06fa50ac63559a6d7bf80866d3a03f07b480f7f84f5",
+        "native-return-anchor.xhtml": "a4a44a35cc05bbbb79777b2b6d9164a46548411cd5b21c7bbfff6bcd4e1b2bd5",
+        "native-source-anchor-tabindex.xhtml": "63f61b717af1c97eb34fc8313dabfa815e7366764ec519cc7706dadf1a01bd44",
+        "native-return-anchor-tabindex.xhtml": "26aafdda1be8ce8c8ea9b183a9db460412e2828ee1b07128574ec187cb9b8102"
+      },
+      "writerSha256": "69a1d86cb45b5318bf3db96a3773d6e418b207d3e353e08475de999b2b03e4df"
+    },
+    "anchorTabindexVariant": "Generated and structurally verified only; not runtime-tested.",
+    "focusIndicator": "Diagnostic CSS no longer lets target outline mask focus; visible SVG focus still not verified.",
+    "checklist": {
+      "status": "passed",
+      "tests": 24,
+      "failed": 0,
+      "stableChecklistEntries": 143,
+      "stableFixedEntries": 27,
+      "priorEvidenceAndHistoryPreserved": true,
+      "personalBrowserStorageReadOrWritten": false,
+      "declaredComplete": false
+    },
+    "appBuildCtestEpubcheck": "Not rerun: QA generator and documentation only.",
+    "generatorSafety": {
+      "existingOutputRejectedWithExit": 2,
+      "relativeOutputRejectedWithExit": 2
+    },
+    "finalReview": {
+      "scopedDiffCheck": "passed",
+      "writerAndFixtureHashesMatch": true,
+      "bothLoopbackPortsNoLongerListening": true
+    }
+  },
+  "cleanup": {
+    "testTabClosed": true,
+    "taskWindowClosed": true,
+    "originalSafariStartPageWindowPreserved": true,
+    "loopbackServersStopped": true,
+    "serverBinding": "127.0.0.1 only; allowlisted synthetic fixture files; no directory browsing or external resources",
+    "browserHistoryCleared": false
+  },
+  "remaining": [
+    "Integrate stable source-anchor target handling with duplicate-ID, coalesced-text, master/group and link regressions before claiming an exporter fix.",
+    "Generate actual native EPUBs and repeat keyboard/exact-return checks in Safari, Books and Thorium.",
+    "Verify visible SVG keyboard focus, separately from accessibility focus and target outlines.",
+    "Books content-entry barrier remains unresolved; reconstruction cannot certify Books or platform-wide behavior."
+  ],
+  "safety": {
+    "appCodeChanged": false,
+    "readerOrSystemSettingsChanged": false,
+    "voiceOverOrTtsUsed": false,
+    "personalBrowserStorageReadOrWritten": false,
+    "realDocumentsOpened": false,
+    "externalTargetsActivated": false,
+    "gitHubUpdated": false,
+    "commitsCreated": false,
+    "releasesCreated": false
+  }
+}

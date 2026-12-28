@@ -402,7 +402,10 @@ static ObjectStyleImportSnapshot objectStyleImportSnapshot(const StyleSet<Object
 
 
 
-ScribusDoc::ScribusDoc() : UndoObject( tr("Document")), Observable<ScribusDoc>(nullptr),
+ScribusDoc::ScribusDoc() : ScribusDoc(ResourceOwnership::Application)
+{}
+
+ScribusDoc::ScribusDoc(ResourceOwnership ownership) : UndoObject( tr("Document")), Observable<ScribusDoc>(nullptr),
 	m_appPrefsData(PrefsManager::instance().appPrefs),
 	m_docPrefsData(PrefsManager::instance().appPrefs),
 	m_undoManager(UndoManager::instance()),
@@ -420,6 +423,7 @@ ScribusDoc::ScribusDoc() : UndoObject( tr("Document")), Observable<ScribusDoc>(n
 	m_itemCreationTransaction(nullptr),
 	m_alignTransaction(nullptr)
 {
+	m_exportSnapshot=ownership==ResourceOwnership::ExportSnapshot;
 	m_docUnitRatio = unitGetRatioFromIndex(m_docPrefsData.docSetupPrefs.docUnitIndex);
 	m_docPrefsData.docSetupPrefs.pageHeight = 0;
 	m_docPrefsData.docSetupPrefs.pageWidth = 0;
@@ -512,7 +516,7 @@ void ScribusDoc::init()
 	m_docPrefsData.pdfPrefs.useDocBleeds = true;
 	m_docPrefsData.pdfPrefs.bleeds = m_docPrefsData.docSetupPrefs.bleeds;
 
-	AddFont(m_appPrefsData.itemToolPrefs.textFont);
+	if (!m_exportSnapshot) AddFont(m_appPrefsData.itemToolPrefs.textFont);
 	//FIXME: aren't we doing this now anyway with prefs struct copy?
 	m_docPrefsData.itemToolPrefs.textFont = m_appPrefsData.itemToolPrefs.textFont;
 	m_docPrefsData.itemToolPrefs.textSize = m_appPrefsData.itemToolPrefs.textSize;
@@ -711,9 +715,10 @@ ScribusDoc::~ScribusDoc()
 {
 	m_guardedObject.nullify();
 	CloseCMSProfiles();
+	QList<PageItem*> allItems;
+	if (!m_exportSnapshot) {
 	ScCore->fileWatcher->stop();
 	ScCore->fileWatcher->removeFile(m_documentFileName);
-	QList<PageItem*> allItems;
 	for (int i = 0; i < DocItems.count(); ++i)
 	{
 		PageItem *currItem = DocItems.at(i);
@@ -774,6 +779,7 @@ ScribusDoc::~ScribusDoc()
 		}
 		allItems.clear();
 	}
+	} // Export snapshots never registered application file watches.
 	auto patternEnd = docPatterns.end();
 	for (auto it = docPatterns.begin(); it != patternEnd; ++it)
 	{
@@ -788,7 +794,7 @@ ScribusDoc::~ScribusDoc()
 			for (int k = 0; k < allItems.count(); k++)
 			{
 				currItem = allItems.at(k);
-				if (currItem->itemType() == PageItem::ImageFrame)
+				if (!m_exportSnapshot && currItem->itemType() == PageItem::ImageFrame)
 				{
 					if ((currItem->imageIsAvailable) && (!currItem->Pfile.isEmpty()))
 					{
@@ -859,7 +865,7 @@ ScribusDoc::~ScribusDoc()
 			autoSaveFiles.clear();
 		}
 	}
-	ScCore->fileWatcher->start();
+	if (!m_exportSnapshot) ScCore->fileWatcher->start();
 }
 
 bool ScribusDoc::inAnEditMode() const
@@ -2105,6 +2111,77 @@ void ScribusDoc::redefineStyles(const StyleSet<ParagraphStyle>& newStyles, bool 
 	}
 }
 
+// Store only touched export attributes, not whole styles or print typography.
+// The bool preserves inheritance when undoing an explicit assignment/clear.
+using EpubStyleValues = QMap<QString, QPair<int, bool>>;
+using EpubStyleSnapshot = QPair<EpubStyleValues, EpubStyleValues>;
+
+bool ScribusDoc::setEpubStyleMappings(const QMap<QString, int>& paragraphs, const QMap<QString, int>& characters)
+{
+	EpubStyleSnapshot before, after;
+	for (auto it = paragraphs.cbegin(); it != paragraphs.cend(); ++it)
+	{
+		const int index = m_docParagraphStyles.find(it.key());
+		if (index < 0 || it.value() < -1 || it.value() > 6)
+			return false;
+		const auto& style = m_docParagraphStyles[index];
+		before.first.insert(it.key(), {style.epubHeadingLevel(), style.isInhEpubHeadingLevel()});
+		after.first.insert(it.key(), {it.value(), false});
+	}
+	for (auto it = characters.cbegin(); it != characters.cend(); ++it)
+	{
+		const int index = m_docCharStyles.find(it.key());
+		// -1 explicitly unmaps; 0 is ordinary text, independently of visual CSS.
+		if (index < 0 || it.value() < -1 || it.value() > 2)
+			return false;
+		const auto& style = m_docCharStyles[index];
+		before.second.insert(it.key(), {style.epubSemantic(), style.isInhEpubSemantic()});
+		after.second.insert(it.key(), {it.value(), false});
+	}
+	if (before == after)
+		return true;
+	auto* state = new ScOldNewState<EpubStyleSnapshot>(tr("Edit EPUB Style Mappings"));
+	state->set("EPUB_STYLE_MAPPINGS");
+	state->setStates(before, after);
+	restoreEpubStyleMappings(state, false);
+	if (!isLoading() && UndoManager::undoEnabled())
+		m_undoManager->action(this, state);
+	else
+		delete state;
+	return true;
+}
+
+void ScribusDoc::restoreEpubStyleMappings(SimpleState* state, bool isUndo)
+{
+	const auto* saved = dynamic_cast<ScOldNewState<EpubStyleSnapshot>*>(state);
+	if (!saved)
+		return;
+	const auto& values = isUndo ? saved->getOldState() : saved->getNewState();
+	for (auto it = values.first.cbegin(); it != values.first.cend(); ++it)
+	{
+		const int index = m_docParagraphStyles.find(it.key());
+		if (index < 0)
+			continue; // Never resurrect a subsequently deleted style.
+		if (it.value().second)
+			m_docParagraphStyles[index].resetEpubHeadingLevel();
+		else
+			m_docParagraphStyles[index].setEpubHeadingLevel(it.value().first);
+	}
+	for (auto it = values.second.cbegin(); it != values.second.cend(); ++it)
+	{
+		const int index = m_docCharStyles.find(it.key());
+		if (index < 0)
+			continue;
+		if (it.value().second)
+			m_docCharStyles[index].resetEpubSemantic();
+		else
+			m_docCharStyles[index].setEpubSemantic(it.value().first);
+	}
+	m_docCharStyles.invalidate();
+	m_docParagraphStyles.invalidate();
+	changed();
+}
+
 void ScribusDoc::redefineCharStyles(const StyleSet<CharStyle>& newStyles, bool removeUnused)
 {
 	m_docCharStyles.redefine(newStyles, false);
@@ -2124,6 +2201,9 @@ void ScribusDoc::redefineCharStyles(const StyleSet<CharStyle>& newStyles, bool r
 			replaceCharStyles(deletion);
 	}
 	m_docCharStyles.invalidate();
+	// Paragraph styles own character-style contexts too. Their cached child
+	// contexts must be refreshed when a named character ancestor changes.
+	m_docParagraphStyles.invalidate();
 }
 
 void ScribusDoc::redefineObjectStyles(const StyleSet<ObjectStyle>& newStyles, bool removeUnused)
@@ -2714,6 +2794,8 @@ void ScribusDoc::restore(UndoState* state, bool isUndo)
 		restoreObjectStyleChanges(ss, isUndo);
 	else if (ss->contains("OBJECT_STYLE_IMPORT"))
 		restoreObjectStyleImport(ss, isUndo);
+	else if (ss->contains("EPUB_STYLE_MAPPINGS"))
+		restoreEpubStyleMappings(ss, isUndo);
 
 	if (layersUndo)
 	{
@@ -6179,18 +6261,9 @@ void ScribusDoc::recalculateColors()
 			}
 			allItems.clear();
 		}
-		PageItem *ite = pa.items.at(0);
-		double minx =  std::numeric_limits<double>::max();
-		double miny =  std::numeric_limits<double>::max();
-		double maxx = -std::numeric_limits<double>::max();
-		double maxy = -std::numeric_limits<double>::max();
-		double x1, x2, y1, y2;
-		ite->getVisualBoundingRect(&x1, &y1, &x2, &y2);
-		minx = qMin(minx, x1);
-		miny = qMin(miny, y1);
-		maxx = qMax(maxx, x2);
-		maxy = qMax(maxy, y2);
-		pa.pattern = ite->DrawObj_toImage(qMin(qMax(maxx - minx, maxy - miny), 500.0));
+		// Use the same whole-pattern sampling as native SLA loading. The old
+		// first-item thumbnail changed mask pixels after a refresh/reopen.
+		pa.createPreview();
 	}
 
 	m_undoManager->setUndoEnabled(true);
@@ -11552,18 +11625,9 @@ void ScribusDoc::updatePict(const QString& name)
 			}
 			allItems.clear();
 		}
-		PageItem *ite = pa.items.at(0);
-		double minx =  std::numeric_limits<double>::max();
-		double miny =  std::numeric_limits<double>::max();
-		double maxx = -std::numeric_limits<double>::max();
-		double maxy = -std::numeric_limits<double>::max();
-		double x1, x2, y1, y2;
-		ite->getVisualBoundingRect(&x1, &y1, &x2, &y2);
-		minx = qMin(minx, x1);
-		miny = qMin(miny, y1);
-		maxx = qMax(maxx, x2);
-		maxy = qMax(maxy, y2);
-		pa.pattern = ite->DrawObj_toImage(qMin(qMax(maxx - minx, maxy - miny), 500.0));
+		// Use the same whole-pattern sampling as native SLA loading. The old
+		// first-item thumbnail changed mask pixels after a refresh/reopen.
+		pa.createPreview();
 	}
 	if (updated)
 	{
@@ -11634,18 +11698,9 @@ void ScribusDoc::updatePictDir(const QString& name)
 			}
 			allItems.clear();
 		}
-		PageItem *ite = pa.items.at(0);
-		double minx =  std::numeric_limits<double>::max();
-		double miny =  std::numeric_limits<double>::max();
-		double maxx = -std::numeric_limits<double>::max();
-		double maxy = -std::numeric_limits<double>::max();
-		double x1, x2, y1, y2;
-		ite->getVisualBoundingRect(&x1, &y1, &x2, &y2);
-		minx = qMin(minx, x1);
-		miny = qMin(miny, y1);
-		maxx = qMax(maxx, x2);
-		maxy = qMax(maxy, y2);
-		pa.pattern = ite->DrawObj_toImage(qMin(qMax(maxx - minx, maxy - miny), 500.0));
+		// Use the same whole-pattern sampling as native SLA loading. The old
+		// first-item thumbnail changed mask pixels after a refresh/reopen.
+		pa.createPreview();
 	}
 	if (updated)
 	{
@@ -11849,18 +11904,9 @@ void ScribusDoc::recalcPicturesRes(int recalcFlags)
 			QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
 			if (!docPtr) return;
 		}
-		PageItem *ite = pa.items.at(0);
-		double minx =  std::numeric_limits<double>::max();
-		double miny =  std::numeric_limits<double>::max();
-		double maxx = -std::numeric_limits<double>::max();
-		double maxy = -std::numeric_limits<double>::max();
-		double x1, x2, y1, y2;
-		ite->getVisualBoundingRect(&x1, &y1, &x2, &y2);
-		minx = qMin(minx, x1);
-		miny = qMin(miny, y1);
-		maxx = qMax(maxx, x2);
-		maxy = qMax(maxy, y2);
-		pa.pattern = ite->DrawObj_toImage(qMin(qMax(maxx - minx, maxy - miny), 500.0));
+		// Use the same whole-pattern sampling as native SLA loading. The old
+		// first-item thumbnail changed mask pixels after a refresh/reopen.
+		pa.createPreview();
 	}
 	regionsChanged()->update(QRectF());
 	changed();
@@ -11914,18 +11960,9 @@ void ScribusDoc::removePict(const QString& name)
 			}
 			allItems.clear();
 		}
-		PageItem *ite = pa.items.at(0);
-		double minx =  std::numeric_limits<double>::max();
-		double miny =  std::numeric_limits<double>::max();
-		double maxx = -std::numeric_limits<double>::max();
-		double maxy = -std::numeric_limits<double>::max();
-		double x1, x2, y1, y2;
-		ite->getVisualBoundingRect(&x1, &y1, &x2, &y2);
-		minx = qMin(minx, x1);
-		miny = qMin(miny, y1);
-		maxx = qMax(maxx, x2);
-		maxy = qMax(maxy, y2);
-		pa.pattern = ite->DrawObj_toImage(qMin(qMax(maxx - minx, maxy - miny), 500.0));
+		// Use the same whole-pattern sampling as native SLA loading. The old
+		// first-item thumbnail changed mask pixels after a refresh/reopen.
+		pa.createPreview();
 	}
 	if (updated)
 	{
@@ -18753,21 +18790,46 @@ int ScribusDoc::updateLocalNums(StoryText& itemText)
 			continue;
 
 		const ParagraphStyle& style = itemText.paragraphStyle(pos);
+		// A note frame can have no available layout area yet after load.
+		// Its authored bullets still need the same generated cache as ordinary
+		// text, independently of whether a canvas paint has already occurred.
+		if(style.hasBullet()&&!style.hasNum()) {
+			int markerPos=pos;
+			while(markerPos<itemText.length()&&(itemText.hasMark(markerPos,MARKNoteFrameType)||itemText.hasMark(markerPos,MARKAnchorType)||itemText.hasMark(markerPos,MARKIndexType)))++markerPos;
+			if(markerPos>=itemText.length()||itemText.text(markerPos)==SpecialChars::PARSEP)continue;
+			auto* mark=itemText.mark(markerPos);
+			if(!mark){itemText.insertMark(new BulNumMark,markerPos);mark=itemText.mark(markerPos);if(firstInvalidChar<0)firstInvalidChar=pos;}
+			if(mark&&mark->isType(MARKBullNumType)&&mark->getString()!=style.bulletStr()){mark->setString(style.bulletStr());if(firstInvalidChar<0)firstInvalidChar=pos;}
+			continue;
+		}
 		if (!style.hasNum() || (style.numName() != "<local block>"))
 			continue;
+		// Serialized styles are untrusted: reject corrupt depths before indexing
+		// or expanding the native counter arrays. Normal UI lists are far smaller.
+		if (style.numLevel() < 0 || style.numLevel() > 1000)
+			continue;
 
-		Mark* mark = itemText.mark(pos);
+		const bool noteStart = itemText.hasMark(pos, MARKNoteFrameType);
+		const int markerPos = pos + (noteStart ? 1 : 0);
+		Mark* mark = markerPos < itemText.length() ? itemText.mark(markerPos) : nullptr;
 		if (mark == nullptr)
 		{
 			BulNumMark* bnMark = new BulNumMark;
-			itemText.insertMark(bnMark, pos);
+			itemText.insertMark(bnMark, markerPos);
 			CharStyle emptyCS;
-			itemText.setCharStyle(pos, 1, emptyCS);
-			mark = itemText.mark(pos);
+			itemText.setCharStyle(markerPos, 1, emptyCS);
+			mark = itemText.mark(markerPos);
 		}
 		if (!mark->isType(MARKBullNumType))
 			continue;
 
+		// The note label owns the first position; local list numbering starts
+		// after it and resets independently for each note in a shared frame.
+		if (noteStart)
+		{
+			counters.clear();
+			nums.clear();
+		}
 		int level = style.numLevel();
 		while (counters.count() < (level + 1))
 		{
@@ -18787,7 +18849,7 @@ int ScribusDoc::updateLocalNums(StoryText& itemText)
 		nums.replace(level, num);
 		int count = counters.at(level);
 		bool reset = false;
-		if (pos == 0)
+		if (pos == 0 || noteStart)
 			reset = true;
 		else if (pos > 0)
 		{
@@ -18984,6 +19046,27 @@ void ScribusDoc::updateNumbers(bool updateNumerations)
 		}
 	}
 	
+	// Inline resources are not in DocItems. Their local counters must also
+	// be ready after load/style updates, without joining document counters.
+	QSet<StoryText*> localStories;
+	const auto updateInlineLocal = [&](PageItem_TextFrame* frame) {
+		if (!frame || frame->prevInChain() || localStories.contains(&frame->itemText)) return;
+		localStories.insert(&frame->itemText);
+		const int changed = updateLocalNums(frame->itemText);
+		if (changed >= 0) frame->invalidateLayout(changed);
+	};
+	for (PageItemIterator it(this, PageItemIterator::IterateInDocItems | PageItemIterator::IterateInFrameItems | PageItemIterator::IterateInGroups); *it; ++it)
+	{
+		if ((*it)->isTextFrame()) updateInlineLocal((*it)->asTextFrame());
+		else if ((*it)->isTable()) {
+			auto* table = (*it)->asTable();
+			for (int row = 0; row < table->rows(); ++row)
+				for (int col = 0; col < table->columns(); ++col) {
+					const auto cell = table->cellAt(row, col);
+					if (cell.row() == row && cell.column() == col) updateInlineLocal(cell.textFrame());
+				}
+		}
+	}
 	flag_Renumber = false;
 }
 
@@ -19745,7 +19828,7 @@ TextNote *ScribusDoc::newNote(NotesStyle* noteStyle)
 
 PageItem* ScribusDoc::findMarkItem(const Mark* mrk, PageItem* &lastItem) const
 {
-	PageItemIterator it(DocItems, PageItemIterator::IterateInGroups);
+	PageItemIterator it(this, PageItemIterator::IterateInDocItems | PageItemIterator::IterateInFrameItems | PageItemIterator::IterateInGroups | PageItemIterator::IterateInTables);
 	if (lastItem != nullptr)
 		it.movePast(lastItem);
 
@@ -19775,7 +19858,7 @@ int ScribusDoc::findMarkCPos(const Mark* mrk, PageItem* &currItem, int start) co
 		currItem = findFirstMarkItem(mrk);
 	if (currItem == nullptr)
 	{
-		PageItemIterator it(DocItems, PageItemIterator::IterateInGroups);
+		PageItemIterator it(this, PageItemIterator::IterateInDocItems | PageItemIterator::IterateInFrameItems | PageItemIterator::IterateInGroups | PageItemIterator::IterateInTables);
 		for (PageItem* item = *it;  item != nullptr; item = it.next())
 		{
 			if (!item->isTextFrame() || (item->prevInChain() != nullptr))
@@ -19797,7 +19880,7 @@ int ScribusDoc::findMarkCPos(const Mark* mrk, PageItem* &currItem, int start) co
 
 bool ScribusDoc::isMarkUsed(const Mark* mrk, bool visible) const
 {
-	PageItemIterator it(DocItems, PageItemIterator::IterateInGroups);
+	PageItemIterator it(this, PageItemIterator::IterateInDocItems | PageItemIterator::IterateInFrameItems | PageItemIterator::IterateInGroups | PageItemIterator::IterateInTables);
 	for (PageItem* currItem = *it;  currItem != nullptr; currItem = it.next())
 	{
 		if (!currItem->isTextFrame() || (currItem->itemText.length() <= 0))
@@ -19986,6 +20069,48 @@ void ScribusDoc::setUndoDelMark(const Mark *mrk)
 			ims->set("variableId", mrk->getVariableId());
 		m_undoManager->action(this, ims);
 	}
+}
+
+bool ScribusDoc::setVariableTextMarkText(Mark* mark, const QString& text)
+{
+	if (!mark || !m_docMarksList.contains(mark) || !mark->isType(MARKVariableTextType))
+		return false;
+	const QString id = mark->getVariableId();
+	if (!id.isEmpty())
+	{
+		const DynamicVariable* variable = dynamicVariable(id);
+		if (!variable || variable->type != DynamicVariableResolver::UserDefined)
+			return false;
+		if (variable->value == text)
+			return true;
+		const QString name = variable->name;
+		if (!updateDynamicVariable(id, name, text))
+			return false;
+	}
+	else
+	{
+		if (mark->getString() == text)
+			return true;
+		const QString oldText = mark->getString();
+		mark->setString(text);
+		if (UndoManager::undoEnabled())
+		{
+			// ScItemsState is private to the main executable. Keep construction
+			// and restoration on the same side of the plugin ABI/RTTI boundary.
+			auto* state = new ScItemsState(UndoManager::EditMark);
+			state->set("MARK", QStringLiteral("edit"));
+			state->set("ETEA", mark->label);
+			state->set("label", mark->label);
+			state->set("type", static_cast<int>(mark->getType()));
+			state->set("strtxtOLD", oldText);
+			state->set("strtxtNEW", text);
+			m_undoManager->action(this, state);
+		}
+		invalidateVariableTextFrames(mark, false);
+	}
+	changed();
+	regionsChanged()->update(QRectF());
+	return true;
 }
 
 bool ScribusDoc::invalidateVariableTextFrames(const Mark* mrk, bool forceUpdate)
@@ -20410,6 +20535,45 @@ void ScribusDoc::updateItemNotesNums(PageItem_TextFrame* frame, NotesStyle* nSty
 		nF->deleteIt = true;
 }
 
+// Use document order, then group/member and story-anchor order. FrameItems is a
+// hash: walking it directly would make numbering nondeterministic and count
+// unused inline-library objects. Inherit the host page for embedded contents.
+static QList<PageItem*> noteNumberingItems(const ScribusDoc* doc, const QList<PageItem*>& roots,
+	QHash<const PageItem*, int>& pages)
+{
+	QList<PageItem*> result;
+	QVector<QPair<PageItem*, int>> pending;
+	for (auto it=roots.crbegin();it!=roots.crend();++it)
+		pending.append({*it,*it ? (*it)->OwnPage : -1});
+	while (!pending.isEmpty())
+	{
+		const auto entry=pending.takeLast();auto* item=entry.first;
+		if (!item || pages.contains(item)) continue;
+		pages.insert(item,entry.second);
+		if (item->isTextFrame() && !item->isNoteFrame())
+			result.append(item);
+		QList<PageItem*> children;
+		if (item->isGroup()) children=item->getChildren();
+		else if (const auto* table=item->asTable())
+		{
+			for(int row=0;row<table->rows();++row)for(int column=0;column<table->columns();++column)
+			{
+				const auto cell=table->cellAt(row,column);
+				if(cell.isValid() && cell.row()==row && cell.column()==column && cell.textFrame()) children.append(cell.textFrame());
+			}
+		}
+		else if (item->isTextFrame() && !item->isNoteFrame())
+		{
+			for (int pos=0;pos<item->itemText.length();++pos)
+				if (item->itemText.hasObject(pos) && !item->itemText.hasMark(pos))
+					children.append(doc->FrameItems.value(item->itemText.object(pos).getInlineCharID()));
+		}
+		for (auto it=children.crbegin();it!=children.crend();++it)
+			pending.append({*it,entry.second});
+	}
+	return result;
+}
+
 bool ScribusDoc::updateNotesNums(NotesStyle *nStyle)
 {
 	bool docWasChanged = false;
@@ -20424,7 +20588,9 @@ bool ScribusDoc::updateNotesNums(NotesStyle *nStyle)
 	}
 	flag_layoutNotesFrames = false;  //do not layout notes frames while counting notes
 	int num, i;
-	int itemsCount = Items->count();
+	QHash<const PageItem*, int> numberingPages;
+	auto numberingItems = noteNumberingItems(this, *Items, numberingPages);
+	int itemsCount = numberingItems.count();
 	if (nStyle->range() == NSRdocument)
 	{
 		//FIX ME: how to change frames order on page? and what about reverse page order?
@@ -20433,8 +20599,8 @@ bool ScribusDoc::updateNotesNums(NotesStyle *nStyle)
 		{
 			for (i = 0; i < itemsCount; ++i)
 			{
-				PageItem* currItem = Items->at(i);
-				if ((currItem->OwnPage == page) && currItem->isTextFrame() && !currItem->isNoteFrame() && (currItem->itemText.isNotEmpty()))
+				PageItem* currItem = numberingItems.at(i);
+				if ((numberingPages.value(currItem, currItem->OwnPage) == page) && currItem->isTextFrame() && !currItem->isNoteFrame() && (currItem->itemText.isNotEmpty()))
 				{
 					if (!currItem->asTextFrame()->isValidChainFromBegin())
 					{
@@ -20445,7 +20611,9 @@ bool ScribusDoc::updateNotesNums(NotesStyle *nStyle)
 							if (endNF != nullptr)
 								clearNotesInFrameList(endNF);
 							page = -1;
-							itemsCount = Items->count();
+							numberingPages.clear();
+							numberingItems = noteNumberingItems(this, *Items, numberingPages);
+							itemsCount = numberingItems.count();
 							num = nStyle->start();
 							docWasChanged = true;
 							flag_restartMarksRenumbering = false;
@@ -20475,7 +20643,7 @@ bool ScribusDoc::updateNotesNums(NotesStyle *nStyle)
 	{
 		for (i = 0; i < itemsCount; ++i)
 		{
-			PageItem* currItem = Items->at(i);
+			PageItem* currItem = numberingItems.at(i);
 			if (currItem == nullptr)
 				continue;
 			if (currItem->isTextFrame() && !currItem->isNoteFrame() && (currItem->itemText.isNotEmpty()))
@@ -20495,7 +20663,9 @@ bool ScribusDoc::updateNotesNums(NotesStyle *nStyle)
 						if (endNF != nullptr)
 							clearNotesInFrameList(endNF);
 						i = -1;
-						itemsCount = Items->count();
+						numberingPages.clear();
+						numberingItems = noteNumberingItems(this, *Items, numberingPages);
+						itemsCount = numberingItems.count();
 						docWasChanged = true;
 						flag_restartMarksRenumbering = false;
 						continue;
@@ -20601,8 +20771,9 @@ void ScribusDoc::updateItemNotesFramesStyles(PageItem* item, const ParagraphStyl
 QList<PageItem_NoteFrame *> ScribusDoc::listNotesFrames(const NotesStyle *noteStyle)
 {
 	QList<PageItem_NoteFrame *> list;
-	for (PageItem* item : std::as_const(DocItems))
+	for (PageItemIterator it(this, PageItemIterator::IterateInDocItems | PageItemIterator::IterateInFrameItems | PageItemIterator::IterateInGroups); *it; ++it)
 	{
+		auto* item=*it;
 		if (item->isNoteFrame() && item->asNoteFrame()->notesStyle() == noteStyle)
 			list.append(item->asNoteFrame());
 	}
@@ -20611,13 +20782,26 @@ QList<PageItem_NoteFrame *> ScribusDoc::listNotesFrames(const NotesStyle *noteSt
 
 const ScPage *ScribusDoc::page4EndNotes(const NotesStyle *noteStyle, PageItem* item)
 {
+	if (DocPages.isEmpty())
+		return nullptr;
 	const ScPage* scP = nullptr;
 	if (noteStyle->range() == NSRdocument)
 		scP = DocPages.last();
 	else if (item != nullptr)
 	{
 		if (noteStyle->range() == NSRstory)
-			scP = DocPages.at(item->lastInChain()->OwnPage);
+		{
+			const auto* last = item->lastInChain();
+			int page = last->OwnPage;
+			if (page < 0 || page >= DocPages.size())
+			{
+				QHash<const PageItem*, int> pages;
+				noteNumberingItems(this, DocItems, pages);
+				page = pages.value(last, -1);
+			}
+			if (page >= 0 && page < DocPages.size())
+				scP = DocPages.at(page);
+		}
 	}
 
 	return scP;
@@ -20740,8 +20924,9 @@ bool ascendingSort(const TextNote* nt1, const TextNote* nt2) { return nt1->num()
 void ScribusDoc::updateEndNotesFrameContent(PageItem_NoteFrame *nF, bool invalidate)
 {
 	QList<TextNote*> nList;
-	for (PageItem* item : std::as_const(DocItems))
+	for (PageItemIterator it(this, PageItemIterator::IterateInDocItems | PageItemIterator::IterateInFrameItems | PageItemIterator::IterateInGroups | PageItemIterator::IterateInTables); *it; ++it)
 	{
+		auto* item=*it;
 		if (item->isTextFrame() && !item->isNoteFrame())
 		{
 			QList<TextNote*> nL = item->asTextFrame()->notesList(nF);
@@ -20803,7 +20988,7 @@ PageItem_NoteFrame *ScribusDoc::createNoteFrame(PageItem_TextFrame *inFrame, Not
 {
 	PageItem_NoteFrame* nF = new PageItem_NoteFrame(inFrame, nStyle);
 	if (nStyle->isEndNotes())
-		m_docEndNotesFramesMap.insert(nF, rangeItem());
+		setEndNoteFrame(nF, nStyle->range() == NSRstory ? static_cast<void*>(inFrame->firstInChain()) : nullptr);
 	m_docNotesInFrameMap.insert(nF, QList<TextNote*>());
 	if (index > -1)
 		DocItems.insert(index, nF);

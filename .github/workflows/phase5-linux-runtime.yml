@@ -57,7 +57,7 @@ jobs:
         run: ctest --test-dir build/phase5-linux -L phase-5 --output-on-failure
 
       - name: Verify anchored editing, inspector and script shaping
-        run: ctest --test-dir build/phase5-linux -R '^(workspace_verification|script_shaping|inspectorstacktests|anchored_objects)$' --output-on-failure
+        run: ctest --test-dir build/phase5-linux -R '^(workspace_verification(_epub|_core_b)?|epub_font_api|script_shaping|inspectorstacktests|anchored_objects)$' --output-on-failure
 
       - name: Preserve workspace verification reports
         if: always()

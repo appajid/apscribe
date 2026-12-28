@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "applicationVersion": "2.0.1",
+  "evidence": "E81",
+  "slice": "RFL-59",
+  "parent": "P7-R04",
+  "scope": "Bounded flattened three-channel16-bit-per-channel Lab PSD ZIP2/3,standard untagged D50 or matching bounded embedded Lab ICC. Not32-bit Lab,HDR,general PSD/profile/production-colour support or phase completion.",
+  "implementation": [
+    "Allow16-bit Lab only,exactly3channels;explicitly reject32-bit Lab before sample interpretation. Adobe permits Lab8/16bpc,not32. This is a format boundary,not an invented floating Lab format.",
+    "Reuse bounded exact/checksum-valid zlib expansion and16-bit word prediction across height*3 scan lines. Read original BE words and interleave host-endian Lab16 codes without quantization. Full-range L*=100*word/65535,a*/b*=255*word/65535-128;neutral a/b0 is0x8080. These are unsigned image codes,not signed chroma or legacy ICC v2 PCS0xff00 codes. LittleCMS TYPE_Lab_16 handles the sample format independently of the embedded ICC version;the profile pipeline still follows its own ICC rules.",
+    "Keep existing matching1MiB Lab ICC,header/directory/class/PCS/white-point/selected3channel-transform and bounded DToB1 validation. Untagged input uses standard D50 Lab;explicit v4 DToB1 takes precedence,then AToB1,ICC-defined AToB0 fallback. Relative intent,NOOPTIMIZE,no BPC or invalid-profile substitution. Only final8-bit sRGB PNG quantizes the source.",
+    "Native Lab16 preview converts original words in an isolated LittleCMS context,not the description-keyed transform cache or legacy8-bit Lab preview. A matching interpretable Lab input/display/output/colour-space profile is required when embedded;the built-in default Lab profile is allowed only for untagged input. Preview bytes are now RGB and labelled sRGB;original PSD/source ICC remain untouched. This native profile gate is intentionally narrower than arbitrary ICCs but is not the exporter bounded floating-pipeline validator.",
+    "Preserve4million-pixel,30000-side,128MiB export source/native ZIP payload and64million expanded-byte bounds. No new dependency,platform API,Qt/version/workflow/test target/slot,8-bit import change or main-installed-app modification. Swap existing PSD source/guard declarations to rebalance the same3metadata-discovered partitions after an initial180second timeout under separate CPU-heavy host load. All functions,data/lifecycle slots,assertions and90/180second limits retained."
+  ],
+  "verification": {
+    "build": {
+      "allTargets": true,
+      "repeatBuild": "ninja: no work to do.",
+      "temporaryStage": "/private/tmp/apscribe-epub-2026-11-20-stage/Apscribe.app",
+      "logs": [
+        "/private/tmp/apscribe-epub-lab-depth-2026-12-02-3oZkrp/app-build-final.log",
+        "/private/tmp/apscribe-epub-lab-depth-2026-12-02-3oZkrp/stage-final.log"
+      ],
+      "mainInstalledAppUnchanged": true
+    },
+    "decoder": {
+      "passed": 1864,
+      "newDataRows": 108,
+      "newGuardCase": 1,
+      "deterministicMutations": 120000,
+      "logs": [
+        "/private/tmp/apscribe-epub-lab-depth-2026-12-02-3oZkrp/decoder-tests.log",
+        "/private/tmp/apscribe-epub-lab-depth-2026-12-02-3oZkrp/sanitized-tests.log"
+      ],
+      "cases": "width1/2/127/128/129/257,ZIP2/3,zlib0/1/9,untagged/v2/v4structural storage;exact full-range Lab words,neutral ramps/endpoints/chroma/low bits;all truncations,checksum/trailing/concatenated/short/long/channel/mode/raw-RLE/layer/4million-pixel/side/mismatched-profile/32-bit/readiness guards. Structural ICC fixtures are not valid CMM profiles. ASan+UBSan on Mac,leak detection disabled as before."
+    },
+    "native": {
+      "legacyResults": 534,
+      "focusedResults": 147,
+      "contexts": 672,
+      "newLabContexts": 24,
+      "newPlainPredictionComparisons": 24,
+      "newDirectIccCases": 22,
+      "newInvalidSources": 18,
+      "logs": [
+        "/private/tmp/apscribe-epub-lab-depth-2026-12-02-3oZkrp/native-verified.log",
+        "/private/tmp/apscribe-epub-lab-depth-2026-12-02-3oZkrp/native-depth.log"
+      ],
+      "oracle": "Authored physical Lab-double input and RGB16 output,within1code/channel,same LittleCMS library not independent measured colour science. Untagged neutral ramps separately match analytic D50 luminance/sRGB. All22 direct cases differ from a premature8-bit-quantization negative control. v2/v4relative/fallback,same-name variant replacement,matrix/float-CLUT/curves/repeated-breakpoint/ACS profiles;native RGB preview equals export bytes and has opaque alpha. Source/profile/path/cache/attributes/geometry/scale/offset/story/dirty state and located errors preserved.147=144matrix+1guard+2lifecycle;534=528legacy-matrix+4guards+2lifecycle,so unique contexts are672,not a sum of duplicate lifecycle rows."
+    },
+    "independent": {
+      "decoder": "psd-tools1.27.0",
+      "passed": 24,
+      "scope": "24 synthetic three-channel16-bit Lab prediction composites match authored BE words exactly. Independent decompression/packing only, not measured colour or genuine Photoshop corpus.",
+      "packages": {
+        "psd-tools": "1.27.0",
+        "numpy": "2.5.5",
+        "Pillow": "13.0.0",
+        "attrs": "26.1.0"
+      },
+      "ledger": "/private/tmp/apscribe-epub-lab-depth-2026-12-02-3oZkrp/independent.json",
+      "qaOnlyExistingEnvironment": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/independent-venv"
+    },
+    "packages": {
+      "passed": 1344,
+      "currentEpubcheckRuns": 48,
+      "previousValidatedPayloadsUnchanged": 1296,
+      "reopenPairs": 672,
+      "ledger": "/private/tmp/apscribe-epub-lab-depth-2026-12-02-3oZkrp/proofs/validation.json",
+      "normalization": "OPF dcterms:modified value only, current UTC format/calendar independently checked"
+    },
+    "reader": {
+      "reader": "Thorium 3.5.1 official Apple Silicon QA application",
+      "date": "2026-12-02",
+      "samples": [
+        {
+          "file": "lab-depth16-embedded0-scope0-profile1-crop0-pass1.epub",
+          "scope": "linked ordinary full source, selected Lab ICC",
+          "rendered": true,
+          "captionAndDescriptionPresent": true,
+          "selectedText": "After"
+        },
+        {
+          "file": "lab-depth16-embedded1-scope1-profile1-crop1-pass1.epub",
+          "scope": "embedded inline cropped source, selected Lab ICC",
+          "rendered": true,
+          "captionAndDescriptionPresent": true,
+          "selectedText": "After"
+        },
+        {
+          "file": "lab-depth16-embedded1-scope2-profile1-crop0-pass1.epub",
+          "scope": "embedded grouped anchored source, selected Lab ICC",
+          "rendered": true,
+          "captionAndDescriptionPresent": true,
+          "selectedText": "selectable",
+          "nextPageContinuation": "After",
+          "nextPageTextSelectable": true
+        }
+      ],
+      "limits": "Synthetic small images and visual/selectability checks, not measured colour, genuine Photoshop corpus, Apple Books or native Windows/Linux certification.",
+      "preferences": "DEFAULT font,100%,neutral paginated;unchanged. No VoiceOver,TTS,clipboard,annotation or user-document changes.",
+      "restoration": "Returned to bookshelf with all three newly imported proofs visible in Resume reading.",
+      "interactionNotes": "Initial chooser typed path lost a prefix during its animation;refreshed the state and used a stable three-file reader-proofs folder because the main proof folder was still generating files. Native chooser/action delays and grouped selection required fresh state/retry. No unsupported setting or system-input workaround was used."
+    },
+    "mac": {
+      "targets": 141,
+      "failed": 0,
+      "log": "/private/tmp/apscribe-epub-lab-depth-2026-12-02-3oZkrp/full-mac.log",
+      "seconds": 754.13,
+      "coverage": {
+        "allQtTestFunctions": 104,
+        "epubFunctions": 62,
+        "shardA": [
+          "bodyParagraphDefault",
+          "epubArtworkConversion",
+          "epubArtworkInspector",
+          "epubChapterPlanning",
+          "epubConvertedImageProfiles",
+          "epubDecodedImageCrops",
+          "epubDropCapStyles",
+          "epubExportPresets",
+          "epubGrayIccPsdGuards",
+          "epubHeadingImages",
+          "epubImageEffects",
+          "epubImageMasks",
+          "epubPsdSources",
+          "epubPublicationDialog",
+          "epubRectangleAndNaturalOrder",
+          "epubSourceNavigation",
+          "epubTableCellAppearance",
+          "epubTableLists",
+          "epubTextLanguages",
+          "epubVectorBorderPixels",
+          "preflightNavigation"
+        ],
+        "shardB": [
+          "epubAnchoredGroupValidation",
+          "epubAppearanceDialog",
+          "epubCmykPsdGuards",
+          "epubConvertedImageSources",
+          "epubCoverWorkflow",
+          "epubDropCapStyleGuards",
+          "epubFontDialog",
+          "epubGrayPsdGuards",
+          "epubHatchArtwork",
+          "epubHigherDepthSources",
+          "epubImageDecodeFailures",
+          "epubListAnchoredBlocks",
+          "epubMultitoneKernels",
+          "epubParagraphShading",
+          "epubReadingOrderUndo",
+          "epubRelativeLeading",
+          "epubStyleMappings",
+          "epubTableBorders",
+          "epubVariableText",
+          "epubWorkflowDialog",
+          "liveDocumentPreflight"
+        ],
+        "shardC": [
+          "epubAnchoredGroupOrderUndo",
+          "epubCustomBullets",
+          "epubDropCaps",
+          "epubGroupedNativeNotes",
+          "epubImageDescriptionReview",
+          "epubIndexedPsdGuards",
+          "epubJpegOrientation",
+          "epubNativeNotes",
+          "epubNeutralCharacterMapping",
+          "epubParagraphFontBase",
+          "epubPatternImageMasks",
+          "epubPsdGuards",
+          "epubPublicationInclusion",
+          "epubResponsiveDialog",
+          "epubSegmentedTableBorders",
+          "epubSessionSetup",
+          "epubSharpenLimits",
+          "epubTextContainers",
+          "epubTransformedImageCrops",
+          "liveEpubPreflight"
+        ],
+        "disjoint": true,
+        "completeEpubCoverage": true,
+        "dataAndLifecycle": "QtTest invokes original data and lifecycle slots in each process; native matrix separately verified"
+      }
+    },
+    "portable": {
+      "targets": 27,
+      "failed": 0,
+      "host": "macOS,not native Windows/Linux certification"
+    },
+    "corrections": "The first native run exposed the built-in default Lab profile class distinction;fixed without relaxing embedded-profile validation. That run also reused existing QA output paths and correctly failed no-overwrite checks. Archived attempt1 logs/proofs remain local;clean-folder native rerun passes. The first full run timed out in the unchanged large legacy matrix partition under separate CPU-heavy host load. That QA run was interrupted after44completed targets;the other workload was neither stopped nor changed. Two existing test declarations were swapped to balance the same3partitions,then rebuilt and the complete141target suite rerun successfully. No tests or limits were removed/relaxed. Reader chooser/action/selection retries followed fresh state. No timeout limit or feature assertion was suppressed.",
+    "warnings": "Existing macOS deployment-target/Qt deprecation/font/offscreen/denied-cache warnings remain. The initial full-run timeout and interrupted partial run are recorded above;the final complete rebalanced suite passes without a timeout or assertion failure."
+  },
+  "remaining": [
+    "Lab16 raw/RLE,layered/extra-alpha/PSB and other colour modes",
+    "Above1MiB/other unverified Lab ICCs,broader numeric/PCSXYZ/profile/real-Photoshop/measured colour and print/monitor proofing",
+    "Apple Books/other readers and native Windows/Linux/deployment verification",
+    "32-bit Lab remains deliberately unsupported,not marked as a future standard-format feature",
+    "All P7-R01–R06/RFL-23 remain partial;Phase7 is not complete"
+  ],
+  "references": [
+    {
+      "title": "Adobe valid mode/depth combinations:Lab8/16,not32",
+      "url": "https://developer.adobe.com/firefly-services/docs/photoshop/guides/photoshop-v2-beta/v1-to-v2/document-creation-migration"
+    },
+    {
+      "title": "Adobe PSD specification",
+      "url": "https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/"
+    },
+    {
+      "title": "Maintainer full-range16-bit normalization",
+      "url": "https://raw.githubusercontent.com/psd-tools/psd-tools/main/src/psd_tools/api/numpy_io.py"
+    },
+    {
+      "title": "Krita PSD Lab16 words map directly to LabU16",
+      "url": "https://raw.githubusercontent.com/KDE/krita/master/libs/psd/psd_pixel_utils.cpp"
+    },
+    {
+      "title": "Krita LabU16 uses TYPE_LABA_16",
+      "url": "https://raw.githubusercontent.com/KDE/krita/master/plugins/color/lcms2engine/colorspaces/lab_u16/LabColorSpace.cpp"
+    },
+    {
+      "title": "Krita Lab traits document full-range v4 sample convention",
+      "url": "https://raw.githubusercontent.com/KDE/krita/master/libs/pigment/KoLabColorSpaceTraits.h"
+    },
+    {
+      "title": "Existing LittleCMS formats",
+      "url": "https://raw.githubusercontent.com/mm2/Little-CMS/master/include/lcms2.h"
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubpsd.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/tests/testWorkspaceVerification.h",
+    "scribus/imagedataloaders/scimgdataloader_psd.cpp"
+  ],
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "0fb10bf318fcb6415ec57c78c366f8af70aaf60f89f295988578764851f6c028",
+    "scribus/epubdocument.h": "c7fe553ad6794a9443f10236e144ce895cc6d274d68e82bf2d4ddfd59cf76a60",
+    "scribus/epubpsd.h": "afdfca8810f3271de7ea455aaeda4b1e94e0dabddbb51d757633cf3fa4912122",
+    "scribus/psdzip.h": "260c9c5ab3590eec8b254ab570d0cc3ef4d2871af94935a25e07f23e358a5712",
+    "scribus/tests/epubpsdfixture.h": "7fa40e90e7607011d67c180d0e59d092b235e02e11b0a25632a45b9960f42c7d",
+    "scribus/tests/epubpsdtests.cpp": "6169aeeba8b8c8b91978842896b2f098a15a2d7862dd3b8efde012a7dd1e595c",
+    "scribus/tests/testWorkspaceVerification.cpp": "5c2dead5d7b00d3110a6d246dbdf340b72761d77e54dd932b15da412d5bf6001",
+    "scribus/tests/testWorkspaceVerification.h": "b64463287c341a5a01c2d85684daa5495d524cc1a4f2c4e5be511873fae81191",
+    "scribus/tests/CMakeLists.txt": "81df766807b24f33fb2ad3281261339d9b5b6311c33211624bc4ee75a57a065b",
+    "scribus/tests/workspacepartition.h": "51de6ea88cb088fd58dfef8a67954ae1413d41ebe70ca5d186b69bafbdb51f34",
+    "scribus/tests/workspacepartitiontests.cpp": "187840522b23f75390292ba4b86fcd7822be09c398339c1f0fd066d6ad6701a3",
+    "scribus/tests/runtests.cpp": "133af13e590ffebf7900425fd04a9f9fbb3f135a897a2fac9604db474468793a",
+    "ci/portable/CMakeLists.txt": "fff96817da6def4417b23565aede9a64301b04d5871364cbbcb08d7cef47e0d1",
+    "scribus/imagedataloaders/scimgdataloader_psd.cpp": "fa8f9b8c1571b127d02d420742af29e1b16e3a4b165b3a5a5db0737e66d61a14",
+    ".github/workflows/cross-platform-portability.yml": "a56919b14dfeb4d0e57c159f1b22edd71430efb69e24702b0d8d9b40103cf435"
+  },
+  "qaDirectory": "/private/tmp/apscribe-epub-lab-depth-2026-12-02-3oZkrp",
+  "localOnly": true,
+  "suggestedCommits": [
+    "Support precision-preserving16-bit Lab PSD ZIP conversion",
+    "Verify Lab sample encoding,profiles,preview and persistence",
+    "Record RFL-59 verified scope and remaining P7-R04 gaps"
+  ]
+}

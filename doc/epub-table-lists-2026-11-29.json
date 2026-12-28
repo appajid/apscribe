@@ -1,0 +1,469 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "applicationVersion": "2.0.1",
+  "status": "implementation-and-regressions-pass-reader-review-partial",
+  "qaRoot": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL",
+  "scope": "Semantic cell-local bullets/numbering and native local-counter refresh for reflowable EPUB; no text rasterization, new dependencies or user settings.",
+  "implementation": {
+    "content": "TableParagraph now carries bounded cell-local hierarchy, ordered/bullet kind and exact native/configured label. Existing native format checks support one Unicode symbol or local decimal/Roman/A–Z numbering, depth0–7. Generated marks consumed only at paragraph start, never emitted as control text. Missing/stale/misplaced/invalid markers reject; no exporter counter guessing.",
+    "writer": "Reuse existing rich paragraph/list writer in a cell mode; semantic ul/ol/li inside real td/th, text/runs/direction/relative leading/shading retained. Explicit bidi-isolated visible labels suppress duplicate CSS markers. Ordinary table and note writer branches retain their previous output policy. Cell lists have scoped, conditional CSS only; no new fake note IDs/roles.",
+    "nativeBug": "Production found ? labels because ScribusDoc::updateNumbers visits DocItems text frames but not cell stories. PageItem_Table::layout now calls the existing updateLocalNums per origin cell after first layout, invalidates changed label widths and reflows once. Native cell counters reset independently. Named/global numbering engine is not rewritten; export still rejects unsupported global formats.",
+    "limits": "Native separate marker font styles, offsets/effect indentation, malformed depth/labels, non-local/restarted/custom-prefix formats, list drop caps and appearance-off custom metrics remain explicit failures. Labels<=512UTF16 units. Marker/hanging-indent print geometry is not claimed; table-list warnings identify table/cell and reader differences. Wider format/real-document/reader/native-platform acceptance remains open.",
+    "sourceSafety": "Export itself only reads native stories/marks/styles. Real source object/style snapshots, generated source marks, modified/cache semantics, group membership/anchor options and no-overwrite verified. Native layout correction updates derived number labels, not authored paragraph styles."
+  },
+  "sourceSha256": {
+    "scribus/epubdocument.cpp": "2089d82088602f0fde84e79f27bcf9282a9dcde488cc29fd70a125c1daacb8a2",
+    "scribus/epubexport.cpp": "a48b52c323b287053bcd597d3a18c0e7b8c62a24eb2fdae6a54d6c18d8d5115e",
+    "scribus/epubexport.h": "8bdd3fd60d86475bcf5ed2ca962e7360348e825fcacf420636dd73b1e0203526",
+    "scribus/pageitem_table.cpp": "2608765d764c31cee28c1aa4a37d92886e6dab1e277a03c553237bef821e16f4",
+    "scribus/tests/testWorkspaceVerification.cpp": "ad6f3b27706ddf0e9fa93207f61b81a23919d3bb8600df2c05c90131b7a0ebf2",
+    "scribus/tests/testWorkspaceVerification.h": "d746fb45e9b793944e4ca37421a26b56d225dbf77626798e886e3aaecab3474f",
+    "scribus/tests/epubexporttests.cpp": "9d7e4176a52f32f727e793b7cfb87c5b4103b7d2acf6878c4c1a13928d9d27ac",
+    "scribus/tests/scripts/test_epub_table_lists.py": "0809d825eb21953fcb8c92409b6af48d5b6fb9a0287ba6e631fc0e03bafae4e3",
+    "scribus/tests/CMakeLists.txt": "d3689f01a266b39a698c40d4112924a8ef6cbecaf3160b167ff58e2ae49dca7a",
+    "scribus/tests/scripts/test_epub_anchored_tables.py": "4a28b104d8e674f4c1993cba7c6764073f033e14f8bc35e6f06dda3fcd63f2ab"
+  },
+  "tests": {
+    "build": "All-target final product build/stage install succeeds. Initial test-only overload/namespace compile errors excluded. Product C++ unchanged throughout final full regression. The obsolete mapped-list rejection was updated to an unsupported marker-offset case before that script executed (full test passes). Explicit generated-mark read-only assertions added in final test-only review; post-regression all-target build/stage install and29/29focused plus67/67writer regressions pass.",
+    "native": {
+      "passed": 29,
+      "failed": 0,
+      "seconds": 0.888,
+      "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-mark-review.log",
+      "scope": "27data rows+2lifecycle.11accepted proofs: bullets,nesting,ordered/mixed,RTL,grouped,appearance metrics,ordinary paragraph transition,depth8,native refresh and independent cell counters.16rejections for missing/misplaced/invalid/placeholder marks, malformed nesting/cell-local boundaries, empty list item, unsupported native marker settings/format/drop cap and appearance-off metrics. Actual label strings/source serialization/modified state checked.",
+      "proofLog": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified.log",
+      "proofSeconds": 0.924
+    },
+    "writer": {
+      "passed": 3,
+      "failed": 0,
+      "seconds": 0.024,
+      "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/writer-final.log",
+      "scope": "One slot+2lifecycle:four LTR/RTL xappearance packages, strong/superscript/run language/header scope/roles/text/labels/style/no-overwrite checks;14model/writer negatives per package (56), plus appearance-off nondefault-metric rejection. The initial one-row header test expected headers IDs rather than correct scope=col; corrected without changing exporter header behavior. A300-character over-limit test corrected to513 for existing512limit."
+    },
+    "production": {
+      "contexts": 12,
+      "packages": 48,
+      "status": "passed",
+      "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified.log",
+      "scope": "Direct/grouped tables x all3anchor modes x LTR/RTL; initial/SLA-reopened, appearance on/off. Controlled local1/3 start values regenerate1.,1.3.,1.4. plusbullet. Actual nested DOM, cell text/descriptions of headers, group prose and nonempty exact native object/style snapshots/no-overwrite verified. Native generated marks are intentionally omitted by SLA, not claimed as saved mark snapshots.",
+      "intermediateRuns": "Initial fixture used LF instead of native CR paragraph separators and was corrected. Next production exposed real ? native labels; no such partial output is accepted. Final production uses native layout fix and verifies exact expected source-counter values.",
+      "finalCTest": "Pass: epub_table_lists,9.83seconds; legacy epub_anchored_tables also passes4.92seconds with the current marker-offset rejection contract."
+    },
+    "portable": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 1.46,
+      "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/portable.log",
+      "scope": "Rebuilt portable suite on Mac ARM64 only; not native Windows/Linux runtime acceptance."
+    },
+    "fullMac": {
+      "passed": 127,
+      "failed": 0,
+      "seconds": 430.83,
+      "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/full-mac-final.log",
+      "scope": "Final product C++ unchanged throughout the full Mac regression; updated anchored-table script executes and passes. Extra test-only mark-state assertions built/focused after this run; no new product changes."
+    },
+    "integrity": {
+      "status": "passed",
+      "sourceHashes": 10,
+      "packageHashes": 63,
+      "stableReopenedTableGroups": 24,
+      "semanticLists": 178,
+      "scope": "Physical ZIP mimetype, validators/hashes, semantic list/parent/depth/header/label/text/no-fake-note and reopened table identity audit."
+    },
+    "markStateReview": {
+      "passed": 29,
+      "failed": 0,
+      "seconds": 0.888,
+      "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-mark-review.log",
+      "scope": "Post-regression all-target rebuild/stage install and focused native tests pass on unchanged product. Explicit generated-mark position/type/string before/after snapshots supplement SAX/style/modified-state checks; no proof-regeneration claim from this extra test-only review."
+    },
+    "writerFull": {
+      "passed": 67,
+      "failed": 0,
+      "seconds": 0.848,
+      "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/writer-full.log",
+      "scope": "Full writer/model/packaging/font/note regression rerun after review build."
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true
+    }
+  },
+  "validation": {
+    "validator": "EPUBCheck5.4.0",
+    "passed": 63,
+    "failed": 0,
+    "packages": [
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified/body-after-list.epub",
+        "sha256": "d06d8094851c9a40ff17a2842c643a9a612904f0d049bdd39d44cdc24aeab003",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified-body-after-list-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified/bullet.epub",
+        "sha256": "0a81e3e2ba6944183be831295870b1a629e74a6a7cdb16a3cb35e81f7a1e7ef2",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified-bullet-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified/cell-counter-isolation.epub",
+        "sha256": "01bd3b1f4ee8344a99eb2d5c2da0301ec9726be25d4d51fa1c13c36bdd7bc128",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified-cell-counter-isolation-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified/css.epub",
+        "sha256": "aa6a63f9d5c74ca5df32770d0990ff70bc890679c02b35b7fa10b22c67622b28",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified-css-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified/grouped.epub",
+        "sha256": "8a4acabcf968ca6e098aed1455407ff6c6949cf2d861cfa61a79a8c83396a1a7",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified-grouped-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified/max-depth.epub",
+        "sha256": "0c23b3d3818d1d9f3a14a8f06aa9eab296e3848f93c1b7d31e62cd80c3d00c90",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified-max-depth-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified/mixed.epub",
+        "sha256": "99b78c278b9696e01ea95c5bd69f4c91abf24c852d7776d35b732f12217f585d",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified-mixed-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified/native-number-refresh.epub",
+        "sha256": "621d67313eeabc3e385a22d875871a181750b1a58db5ed1a9809ef1a53843f27",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified-native-number-refresh-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified/nested.epub",
+        "sha256": "a557823e3d87f8b23d7465596eb2e6476728523d4f63e246da098766cdb232d1",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified-nested-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified/ordered.epub",
+        "sha256": "61dc14513feffe1e8a0d8cacc3b9144022c55244111b0c884780b0259b5c4ada",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified-ordered-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified/rtl.epub",
+        "sha256": "68652dcca5378daa6773b6d5e808a956cd295fbaefa1da2e2c305984f5a34cc9",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/native-verified-rtl-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/writer-final/lists-0-0.epub",
+        "sha256": "6d973dcffe94014e047ef07fe33800a8518fa3bac2050a47e1adfa932a2feee6",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/writer-final-lists-0-0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/writer-final/lists-0-1.epub",
+        "sha256": "8157f2104081fef99d7dca3c0f6811a171cbf966379fcb76bcc2b92b09a04ce2",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/writer-final-lists-0-1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/writer-final/lists-1-0.epub",
+        "sha256": "1b576af88d1fc77db57f20bf231c9a87693b8874dfe4c366172f3ce147a5a1d2",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/writer-final-lists-1-0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/writer-final/lists-1-1.epub",
+        "sha256": "178414552dcbdaa9cef3fd36f20dbdd157a510af72f6ceae430d96bcf8ad999d",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/writer-final-lists-1-1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode0-rtl0-reopened0-appearance0.epub",
+        "sha256": "6a2da6267454826b5bf1095a64358e7d4e99c07dfbc6b95f3a3e67fd9775c8e0",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode0-rtl0-reopened0-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode0-rtl0-reopened0-appearance1.epub",
+        "sha256": "9bd8c98b1d55e63e7b2a75b394ca4dac2dd8e3ad04c8f7a1b577899b99b16545",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode0-rtl0-reopened0-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode0-rtl0-reopened1-appearance0.epub",
+        "sha256": "6a2da6267454826b5bf1095a64358e7d4e99c07dfbc6b95f3a3e67fd9775c8e0",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode0-rtl0-reopened1-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode0-rtl0-reopened1-appearance1.epub",
+        "sha256": "9bd8c98b1d55e63e7b2a75b394ca4dac2dd8e3ad04c8f7a1b577899b99b16545",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode0-rtl0-reopened1-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode0-rtl1-reopened0-appearance0.epub",
+        "sha256": "a61290b9183e155fa5452aa17e31fb1068aef36e81da8f7f689e0b00c9295f4f",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode0-rtl1-reopened0-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode0-rtl1-reopened0-appearance1.epub",
+        "sha256": "835ddce53136330c5037716652739ed08958c1ee5edb6afbaec2a1436fbba05e",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode0-rtl1-reopened0-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode0-rtl1-reopened1-appearance0.epub",
+        "sha256": "a61290b9183e155fa5452aa17e31fb1068aef36e81da8f7f689e0b00c9295f4f",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode0-rtl1-reopened1-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode0-rtl1-reopened1-appearance1.epub",
+        "sha256": "835ddce53136330c5037716652739ed08958c1ee5edb6afbaec2a1436fbba05e",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode0-rtl1-reopened1-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode1-rtl0-reopened0-appearance0.epub",
+        "sha256": "654501ad5f07230ca6352addcc1a90cd9c91a98e518f823f008122953d9ee8fe",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode1-rtl0-reopened0-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode1-rtl0-reopened0-appearance1.epub",
+        "sha256": "fd36e20d0866a73c2e8a82c7dbe05bec2219045f0a617895f8174f5840e95b46",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode1-rtl0-reopened0-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode1-rtl0-reopened1-appearance0.epub",
+        "sha256": "126ec6eb2d343433ccf1543172724d8a8036d094c8056d1c9b2c1725e68760e2",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode1-rtl0-reopened1-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode1-rtl0-reopened1-appearance1.epub",
+        "sha256": "fd36e20d0866a73c2e8a82c7dbe05bec2219045f0a617895f8174f5840e95b46",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode1-rtl0-reopened1-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode1-rtl1-reopened0-appearance0.epub",
+        "sha256": "4908958b703cafa52648cbcb60550d0799a2c64028d44f05a3140893674ba13f",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode1-rtl1-reopened0-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode1-rtl1-reopened0-appearance1.epub",
+        "sha256": "42bec5884a1ef86b9cea6ace85fc32fad7088f441be06f938fab752c54aa85db",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode1-rtl1-reopened0-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode1-rtl1-reopened1-appearance0.epub",
+        "sha256": "4908958b703cafa52648cbcb60550d0799a2c64028d44f05a3140893674ba13f",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode1-rtl1-reopened1-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode1-rtl1-reopened1-appearance1.epub",
+        "sha256": "42bec5884a1ef86b9cea6ace85fc32fad7088f441be06f938fab752c54aa85db",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode1-rtl1-reopened1-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode2-rtl0-reopened0-appearance0.epub",
+        "sha256": "f96d92e3c7ce24dc3c73ac9eaa26b19db672710e6db47fa6308ee4ba021cf3ef",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode2-rtl0-reopened0-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode2-rtl0-reopened0-appearance1.epub",
+        "sha256": "336d021835fd45cbfefda0d705a7ccd65adf7606b3a7a7b44fa0ecdfc4818d94",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode2-rtl0-reopened0-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode2-rtl0-reopened1-appearance0.epub",
+        "sha256": "f96d92e3c7ce24dc3c73ac9eaa26b19db672710e6db47fa6308ee4ba021cf3ef",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode2-rtl0-reopened1-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode2-rtl0-reopened1-appearance1.epub",
+        "sha256": "336d021835fd45cbfefda0d705a7ccd65adf7606b3a7a7b44fa0ecdfc4818d94",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode2-rtl0-reopened1-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode2-rtl1-reopened0-appearance0.epub",
+        "sha256": "2a8e56e755b4cf64393fe891b713d532ec88de00d8ed21ced8fce45542965328",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode2-rtl1-reopened0-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode2-rtl1-reopened0-appearance1.epub",
+        "sha256": "90098219ea4972592c1557a6eaf52078668994a8d7c0a150c665c5a2800f202b",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode2-rtl1-reopened0-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode2-rtl1-reopened1-appearance0.epub",
+        "sha256": "2a8e56e755b4cf64393fe891b713d532ec88de00d8ed21ced8fce45542965328",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode2-rtl1-reopened1-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group0-mode2-rtl1-reopened1-appearance1.epub",
+        "sha256": "90098219ea4972592c1557a6eaf52078668994a8d7c0a150c665c5a2800f202b",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group0-mode2-rtl1-reopened1-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode0-rtl0-reopened0-appearance0.epub",
+        "sha256": "9c0628dae28bb8ad40dfb3c4adb2a6240d2fc7da94399e9f01bdc28d4b75fdc7",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode0-rtl0-reopened0-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode0-rtl0-reopened0-appearance1.epub",
+        "sha256": "b16c28f6355e390d6db34ae9ace412b3646e7cc57a84340a71a5f859e3393d7e",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode0-rtl0-reopened0-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode0-rtl0-reopened1-appearance0.epub",
+        "sha256": "e64ebbbe4c77b87ad055ffbeb5a3f47ca534a7064a3decacbcb6103923bcdb2c",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode0-rtl0-reopened1-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode0-rtl0-reopened1-appearance1.epub",
+        "sha256": "e71853839ac679dab4e6d2d7d4af669e7975e3c21a4e7ece57adb2141dde915b",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode0-rtl0-reopened1-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode0-rtl1-reopened0-appearance0.epub",
+        "sha256": "8582934d2d8edfb3de0990417586112c71d9035f184fd6d6242c1b8c22a20465",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode0-rtl1-reopened0-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode0-rtl1-reopened0-appearance1.epub",
+        "sha256": "356e7d5eb20ed4585503a98d195bd7cae488555447d841a5a036b13f7bbcbda2",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode0-rtl1-reopened0-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode0-rtl1-reopened1-appearance0.epub",
+        "sha256": "8582934d2d8edfb3de0990417586112c71d9035f184fd6d6242c1b8c22a20465",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode0-rtl1-reopened1-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode0-rtl1-reopened1-appearance1.epub",
+        "sha256": "356e7d5eb20ed4585503a98d195bd7cae488555447d841a5a036b13f7bbcbda2",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode0-rtl1-reopened1-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode1-rtl0-reopened0-appearance0.epub",
+        "sha256": "11fb1feadb8d4fe679aebf0aed50d6ff9c610ab5129879e895016b11a2b82e17",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode1-rtl0-reopened0-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode1-rtl0-reopened0-appearance1.epub",
+        "sha256": "c17abff2e7f5b09df500c8d28ac8995cf846ba848ee7254ddc0fbcdbafd71f09",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode1-rtl0-reopened0-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode1-rtl0-reopened1-appearance0.epub",
+        "sha256": "11fb1feadb8d4fe679aebf0aed50d6ff9c610ab5129879e895016b11a2b82e17",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode1-rtl0-reopened1-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode1-rtl0-reopened1-appearance1.epub",
+        "sha256": "c17abff2e7f5b09df500c8d28ac8995cf846ba848ee7254ddc0fbcdbafd71f09",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode1-rtl0-reopened1-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode1-rtl1-reopened0-appearance0.epub",
+        "sha256": "738c45d91714ed7de0016d8b0287fa610ce26a65294c4886806e3c368104cc28",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode1-rtl1-reopened0-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode1-rtl1-reopened0-appearance1.epub",
+        "sha256": "14d1c4f6778613d424618c831c916fe1a8701972006e996c9682ce9b7e2c238f",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode1-rtl1-reopened0-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode1-rtl1-reopened1-appearance0.epub",
+        "sha256": "738c45d91714ed7de0016d8b0287fa610ce26a65294c4886806e3c368104cc28",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode1-rtl1-reopened1-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode1-rtl1-reopened1-appearance1.epub",
+        "sha256": "14d1c4f6778613d424618c831c916fe1a8701972006e996c9682ce9b7e2c238f",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode1-rtl1-reopened1-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode2-rtl0-reopened0-appearance0.epub",
+        "sha256": "030170f0e068436019116d1c851086691517022633b2fa5470f6d77eb4bfb6d3",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode2-rtl0-reopened0-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode2-rtl0-reopened0-appearance1.epub",
+        "sha256": "b1a24e80f11e7bbe1dcab14058fa4c6b37d4c3d98f79d1719303f24dd035f769",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode2-rtl0-reopened0-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode2-rtl0-reopened1-appearance0.epub",
+        "sha256": "0fa521d7417eb43bddafcbc4a289d140bf79593bb41a7e477bc77a688a973cf9",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode2-rtl0-reopened1-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode2-rtl0-reopened1-appearance1.epub",
+        "sha256": "71cb5e13f7b2337f07866623e43bab9801eb67d08ad58b3e602e2cfe2fca9ebb",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode2-rtl0-reopened1-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode2-rtl1-reopened0-appearance0.epub",
+        "sha256": "37534227061a023b32a43b71f90beb9a219f6eaf33b00443f64b4c54c1855510",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode2-rtl1-reopened0-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode2-rtl1-reopened0-appearance1.epub",
+        "sha256": "195dde6dfc3aeb7621cb30382d7c396e5ce9ecd2489ab667038673d81fe334b8",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode2-rtl1-reopened0-appearance1-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode2-rtl1-reopened1-appearance0.epub",
+        "sha256": "37534227061a023b32a43b71f90beb9a219f6eaf33b00443f64b4c54c1855510",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode2-rtl1-reopened1-appearance0-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified/group1-mode2-rtl1-reopened1-appearance1.epub",
+        "sha256": "195dde6dfc3aeb7621cb30382d7c396e5ce9ecd2489ab667038673d81fe334b8",
+        "log": "/private/tmp/apscribe-epub-table-lists-2026-11-29-5KeKCL/production-verified-group1-mode2-rtl1-reopened1-appearance1-epubcheck.log"
+      }
+    ]
+  },
+  "reader": {
+    "status": "not-verified",
+    "scope": "No VoiceOver, TTS, reader, browser or settings actions this pass. Historical Books/Thorium/browser restrictions are not retested or bypassed. XML/pixel/model success is not fresh visual selection/flow or screen-reader acceptance."
+  },
+  "discardedRuns": [
+    "Initial native25/26 cap test ran with appearance off (correctly omitting caps); fixed to appearance on for its intended rejection.",
+    "First writer attempt expected headers instead of scope=col; corrected to existing one-row header contract.",
+    "A full run was interrupted with exit130 after an over-limit fixture used300, inside the512limit. Final test uses513; rebuild/focused/full runs restarted. Earlier failed/interrupted runs excluded.",
+    "Legacy mapped-list rejection updated to unsupported marker-offset rejection before its final full-run execution, because ordinary bullets are now supported; no acceptance criterion removed."
+  ],
+  "checklist": {
+    "evidence": "E47",
+    "slice": "RFL-27 partial pending fresh visual/selection review",
+    "parents": [
+      "P7-R03 partial",
+      "P7-R06 partial"
+    ],
+    "phaseComplete": 19,
+    "phaseTotal": 44,
+    "booksComplete": 7,
+    "booksTotal": 10,
+    "declaredComplete": false
+  },
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubexport.cpp",
+    "scribus/epubexport.h",
+    "scribus/pageitem_table.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/tests/testWorkspaceVerification.h",
+    "scribus/tests/epubexporttests.cpp",
+    "scribus/tests/scripts/test_epub_table_lists.py",
+    "scribus/tests/CMakeLists.txt",
+    "scribus/tests/scripts/test_epub_anchored_tables.py",
+    "doc/epub-table-lists-2026-11-29.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/phase7-epub.md"
+  ],
+  "suggestedCommits": [
+    "Tables: refresh native cell-local numbering during layout",
+    "EPUB: preserve semantic nested lists in table cells",
+    "Tests and docs: verify table lists, source safety and E47 scope"
+  ],
+  "warnings": [
+    "Existing offscreen/font/denied user-library charpalette writes remain warnings; no successful user-library write or permissions bypass.",
+    "Existing framework deployment-target warnings remain; no older macOS compatibility claim."
+  ],
+  "localOnly": "GPL notices, unrelated dirty-tree edits, user documents and main installed app preserved. No commit/push/CI/release/version/dependency/font/reader/system setting changes.",
+  "review": "Task-baseline product diffs reviewed; scoped whitespace clean. Final product source unchanged during full suite and test-only post-review build. Source10/package63/list178/reopened24 integrity audit passes after review. Unrelated dirty-tree changes preserved."
+}

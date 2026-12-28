@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "applicationVersion": "2.0.1",
+  "status": "verified-bounded-local-slice-not-whole-gates",
+  "qaRoot": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm",
+  "sourceSnapshotRoot": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/multitone-mixed-source",
+  "sourceSha256": {
+    "CMakeLists.txt": "0a0597324457158fa80a0962784cafb98e6e02e308235ae60bac203a4bc328e9",
+    "epubdocument.cpp": "1240f1fbe90ce95bfe2b41615aeca69e7c8350dcaae6e6f75d957cf712447ee2",
+    "scimage.cpp": "7e353156b15f8395737d015569aebf551d09d54e29bc337064c7ba9f14945953",
+    "testWorkspaceVerification.cpp": "06182df81191a60b12a9e921d591bd19cb776e87afee3173d0e320b0fe3977f7",
+    "testWorkspaceVerification.h": "eac8bb4b8bd42b696bb52f372a7cd42093d133e82b4d203ff173b877a947ff87",
+    "test_epub_image_effects.py": "67505a2616cc15bbfb81e9fdffbad3fe0a7899d4398ae0efa252e1c22f3dc6cd"
+  },
+  "validationSha256": "08e2ef4d3897907a0aa203e273595e26cd79a1c415f1977f892de1a304a6cfe7",
+  "validatorSha256": "b98556f6159093c80475e9fc6d89460726c6a43e856b85c830c37eac4baa4416",
+  "readerProofs": [
+    {
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-multitone-production-verified/page-effect-duotone-initial.epub",
+      "sha256": "b10e0d5635d9655b489eb01d6ad8dc92b7d7c8e38bdacac32eda7a1684be550c"
+    },
+    {
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-multitone-production-verified/group-mask-tritone-reopened.epub",
+      "sha256": "c16910746d4f11550eebd60b873921f486142c6d6e600a47666a702fe443a6d3"
+    },
+    {
+      "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-multitone-production-verified/anchor-effect-quadtone-reopened.epub",
+      "sha256": "ec7da98a3b012a932d3f13228c35ce16a1f02871b129ab4c5dc5b3f68c312cea"
+    }
+  ],
+  "scope": "Bounded export-local process-CMYK duotone/tritone/quadtone conversion and two reproduced native ink-curve fixes; this is not universal Photoshop/print-profile colour fidelity.",
+  "nativeKernelRepair": {
+    "before": {
+      "passed": 64,
+      "failed": 10,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/multitone-before-fix.log"
+    },
+    "after": {
+      "passed": 74,
+      "failed": 0,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/multitone-after-fix.log"
+    },
+    "changes": [
+      "Duotone second cyan contribution now uses the second ink curve, matching its other channels.",
+      "Tritone third ink curve table now samples the third authored curve instead of the second."
+    ],
+    "independentGolden": "72 RGB/CMYK cases isolate each ink/channel with quarter-coverage curves. Independent coverage round(.25*255)=64 and (255*64)>>8=63; source/alpha checked. Quadtone controls already passed. Two source lines changed; GPL notices retained.",
+    "impact": "These fixes also correct native image-effect rendering outside EPUB.",
+    "supplement": {
+      "pixelCases": 84,
+      "scope": "Adds different concurrent inks and repeated-ink saturation/clipping in both RGB and raw CMYK paths; independent arithmetic goldens, not comparison only to the same kernel.",
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/multitone-mixed-native.log"
+    }
+  },
+  "capability": {
+    "inks": "2–4 existing process-CMYK swatches, exact Unicode names <=255 characters, finite components in [0,1], shades 0–100 with native complete-token integer parsing.",
+    "curves": "Each ink: 2–32 finite [0,1] points, increasing x separated by >=0.000001, spline/linear only. Keep authored reversals and endpoint holding; normalize only in the export-local copy.",
+    "bounds": "16KiB parameters per multi-tone effect; existing at-most-eight effects, 16M source-pixel/crop/clip bounds remain.",
+    "policy": "Native clipped additive CMYK ink amounts map to RGB and the export image is sRGB. Located warning explicitly states this is not ICC-managed print separation, spot-ink simulation or soft proof. RGB/Lab/spot/registration/missing/malformed inks remain actionable prepared-image cases, not guessed conversions.",
+    "safety": "Frame-appearance conversion is opt-in. Crop off preserves original source bytes under the existing supported-format policy. No original text/table/group rasterization; palette, caches, paths, effect parameters, geometry, anchors, native saved XML and modified state preserved."
+  },
+  "tests": {
+    "build": {
+      "passed": true,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/multitone-registered-build.log"
+    },
+    "native": {
+      "passed": 311,
+      "failed": 0,
+      "seconds": 8.102,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/multitone-mixed-native.log",
+      "scope": "84 independent kernel cases plus225 image-effect rows and2 lifecycle checks. Adds cyan+black ink combinations and saturated repeated inks; retains all prior parser/pixel/alpha/policy/source-state negatives."
+    },
+    "production": {
+      "passed": true,
+      "contexts": 66,
+      "initialReopenedPackages": 132,
+      "newMultitoneContexts": 18,
+      "newMultitonePackages": 36,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/multitone-verified-production.log",
+      "scope": "Page/anchor/group x mask/no-mask, eleven effect variants, initial/reopen. Independent cyan-ramp arithmetic for each multi-tone type; image dimensions/alpha, prose/group selection structure, exact source/palette XML and no-overwrite. Earlier missing group-warning failure is fixed in recursive extraction, not waived."
+    },
+    "fullMac": {
+      "passed": 131,
+      "failed": 0,
+      "seconds": 513.7,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/full-mac-multitone.log",
+      "scope": "Full131-test run before test-only mixed/clipped supplements. Product source, script and CMake bytes are identical to final snapshot; additional tests are covered by expanded native311 and focused4/4 runs below.",
+      "sourceSnapshotRoot": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/multitone-verified-source"
+    },
+    "focused": {
+      "passed": 4,
+      "failed": 0,
+      "seconds": 84.71,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/multitone-mixed-focused.log",
+      "scope": "Current expanded kernel CTest, full EPUB workspace partition, production image-effects Scripter and install setup. Overlapping cases are not counted as distinct tests."
+    },
+    "portable": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 0.29,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/portable-multitone.log",
+      "scope": "Local Mac portable test configuration; not native Windows/Linux acceptance."
+    }
+  },
+  "validation": {
+    "validator": "EPUBCheck 5.4.0",
+    "passed": 206,
+    "failed": 0,
+    "native": 74,
+    "production": 132,
+    "newMultitonePackages": 72,
+    "previousAssetPayloadsUnchanged": 134,
+    "initialReopenedPairs": 66,
+    "report": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/validation-multitone-mixed.json",
+    "script": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/validate-multitone.py",
+    "checks": "Zero fatal/error/warning/info EPUBCheck; stored-first mimetype, XHTML, one correctly referenced PNG image, prose/group text,66 exact reopened chapter/asset pairs. All134 pre-existing E45 asset payload sets remain byte-identical."
+  },
+  "reader": {
+    "name": "Thorium Reader3.5.1 temporary official ARM64",
+    "status": "three exact stated samples passed",
+    "observations": [
+      "Page duotone: cyan tone pattern resolves; exact Before image. After image. text selected.",
+      "Reopened group masked tritone: before/group prose/image/after order, visible cyan-to-white opacity ramp and exact Selectable grouped words selection.",
+      "Reopened inline quadtone: tone image remains between Before image. and After image.; exact After image. selection."
+    ],
+    "limits": "Tiny20px synthetic resources prove resolution/order/selection, not perceptual print-colour or arbitrary-effect certification. No VoiceOver/TTS/font/theme/size changes, no Books/iCloud import, no external links. Reader returned to bookshelf."
+  },
+  "review": {
+    "sourceDiff": "Two-line native kernel fix plus bounded export parser/common warning propagation; no unrelated refactor. New tests use existing native source files; shared Qt/C++ implementation and CMake test registration.",
+    "nonBlockingEnvironmentWarnings": "Existing offscreen Qt messages and denied user charpalette writes remain in logs; no permission bypass or user palette change. Linker deployment-target mismatch remains a release/platform verification matter.",
+    "productSourceEquality": "scimage.cpp,epubdocument.cpp,CMakeLists.txt and test_epub_image_effects.py hashes match the earlier full131 snapshot exactly. Only test data/goldens expanded afterward."
+  },
+  "remaining": [
+    "Other ink/profile/spot-colour policies",
+    "Pattern masks, broader transform/format/colour/reader/platform matrix",
+    "P7-R01–R06 and Phase7 remain partial; no complete-phase announcement"
+  ],
+  "suggestedCommits": [
+    "fix(image): use each authored duotone and tritone ink curve",
+    "feat(epub): add bounded process-CMYK multi-tone image conversion",
+    "test(epub): verify multi-tone round trips, policy warnings and asset regressions"
+  ],
+  "localOnly": true
+}

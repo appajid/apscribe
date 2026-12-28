@@ -26,6 +26,7 @@ for which a new license (GPL+exception) is in place.
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <utility>
 
 #include <QByteArray>
 #include <QDebug>
@@ -179,16 +180,20 @@ int ScribusCore::startGUI(bool showSplash, bool showFontInfo, bool showProfileIn
 			m_startupCompletionDeferred = true;
 			// Directory enumeration can block on slow or cloud-backed storage.
 			// Keep the UI event loop running, but retain the recovery-first flow.
-			auto* progress = new QProgressDialog(tr("Checking for recoverable documents..."),
-			                                     QString(), 0, 0, scribus);
+			auto* progress = new QProgressDialog(tr("Checking for recoverable documents...\nYou can skip this check without deleting recovery files."),
+			                                     tr("Skip for Now"), 0, 0, scribus);
 			progress->setWindowTitle(tr("Recovery Check"));
-			progress->setCancelButton(nullptr);
 			progress->setWindowModality(Qt::WindowModal);
 			progress->setMinimumDuration(0);
 			progress->show();
 			const QStringList directories { m_prefsManager.appPrefs.docSetupPrefs.AutoSaveDir,
 			                                m_prefsManager.documentDir(), QDir::homePath() };
-			RecoveryFiles::findAsync(directories, scribus, [this, scribus, progress](QStringList recoverFiles) {
+			auto completed = std::make_shared<bool>(false);
+			auto finish = [this, scribus, progress, completed](QStringList recoverFiles) {
+				// Skip and the worker may finish in either order. Only one of
+				// them may close the progress UI and complete startup.
+				if (std::exchange(*completed, true))
+					return;
 				progress->close();
 				progress->deleteLater();
 				if (recoverFiles.isEmpty() || !scribus->recoverFile(recoverFiles))
@@ -199,6 +204,13 @@ int ScribusCore::startGUI(bool showSplash, bool showFontInfo, bool showProfileIn
 						scribus->setFocus();
 				}
 				emit guiStartupFinished();
+			};
+			auto cancelled = RecoveryFiles::findAsync(directories, scribus, finish);
+			connect(progress, &QProgressDialog::canceled, scribus, [cancelled, finish]() {
+				cancelled->store(true);
+				// A filesystem call may still be blocked. Do not wait for the
+				// worker or destroy it; suppress its eventual result instead.
+				finish({});
 			});
 		}
 		else

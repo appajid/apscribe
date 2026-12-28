@@ -8,6 +8,7 @@ for which a new license (GPL+exception) is in place.
 #include <QEvent>
 #include <QMessageBox>
 #include <QTabWidget>
+#include <QSet>
 
 #include "alignselect.h"
 #include "colorcombo.h"
@@ -39,6 +40,40 @@ for which a new license (GPL+exception) is in place.
 #include "units.h"
 #include "util.h"
 
+
+// EPUB semantics are edited outside the Style Manager. Applying a cached
+// typography edit must not overwrite newer mappings (or their undo) with an
+// old copy. Preserve only that metadata, including across a pending rename.
+template<typename Style, typename Copy>
+static void preserveEpubSemantics(StyleSet<Style>& edited, const StyleSet<Style>& current,
+	const QMap<QString, QString>& replacements, Copy copy)
+{
+	for (int index = 0; index < edited.count(); ++index)
+	{
+		QString source = edited[index].name();
+		QSet<QString> visited;
+		while (!visited.contains(source))
+		{
+			visited.insert(source);
+			const int sourceIndex = current.find(source);
+			if (sourceIndex >= 0)
+			{
+				copy(edited[index], current[sourceIndex]);
+				break;
+			}
+			QString previous;
+			for (auto it = replacements.cbegin(); it != replacements.cend(); ++it)
+				if (it.value() == source && it.key() != source)
+				{
+					previous = it.key();
+					break;
+				}
+			if (previous.isEmpty())
+				break; // A new style/clone keeps its explicitly copied metadata.
+			source = previous;
+		}
+	}
+}
 
 SMParagraphStyle::SMParagraphStyle(SMCharacterStyle* cstyleItem):
 	m_cstyleItem(cstyleItem)
@@ -234,6 +269,9 @@ QString SMParagraphStyle::newStyle()
 	ParagraphStyle p;
 	p.setDefaultStyle(false);
 	p.setName(s);
+	// A newly authored style starts as Body; headings remain an explicit choice.
+	// Do not change the inherited default on imported/existing named styles.
+	p.setEpubHeadingLevel(0);
 	p.setOpticalMarginSetId(m_doc->opticalMarginSets().firstKey());
 	p.charStyle().setLanguage(m_doc->language());
 	m_tmpStyles.create(p);
@@ -257,6 +295,8 @@ QString SMParagraphStyle::newStyle(const QString &fromStyle)
 	ParagraphStyle p(m_tmpStyles.get(copiedStyleName));
 	p.setDefaultStyle(false);
 	p.setName(s);
+	if (copiedStyleName == CommonStrings::DefaultParagraphStyle)
+		p.setEpubHeadingLevel(0); // The built-in default already exports as Body.
 	p.setShortcut(QString()); // do not clone the sc
 	m_tmpStyles.create(p);
 
@@ -266,7 +306,8 @@ QString SMParagraphStyle::newStyle(const QString &fromStyle)
 // helper function to find a unique name to a new style or a clone
 QString SMParagraphStyle::getUniqueName(const QString &name)
 {
-	return m_tmpStyles.getUniqueCopyName(name);
+	const QString base = name == CommonStrings::trDefaultParagraphStyle ? tr("Body Paragraph Copy") : name;
+	return m_tmpStyles.getUniqueCopyName(base);
 }
 
 void SMParagraphStyle::apply()
@@ -281,6 +322,12 @@ void SMParagraphStyle::apply()
 			continue;
 		replacement[m_deleted[i].first] = m_deleted[i].second;
 	}
+	preserveEpubSemantics(m_tmpStyles, m_doc->paragraphStyles(), replacement, [](ParagraphStyle& edited, const ParagraphStyle& current) {
+		if (current.isInhEpubHeadingLevel())
+			edited.resetEpubHeadingLevel();
+		else
+			edited.setEpubHeadingLevel(current.epubHeadingLevel());
+	});
 	m_doc->redefineStyles(m_tmpStyles, false);
 	m_doc->replaceStyles(replacement);
 
@@ -2096,6 +2143,12 @@ void SMCharacterStyle::apply()
 		replacement[m_deleted[i].first] = m_deleted[i].second;
 	}
 
+	preserveEpubSemantics(m_tmpStyles, m_doc->charStyles(), replacement, [](CharStyle& edited, const CharStyle& current) {
+		if (current.isInhEpubSemantic())
+			edited.resetEpubSemantic();
+		else
+			edited.setEpubSemantic(current.epubSemantic());
+	});
 	m_doc->redefineCharStyles(m_tmpStyles, false);
 	m_doc->replaceCharStyles(replacement);
 

@@ -24,6 +24,8 @@ for which a new license (GPL+exception) is in place.
 #include <QString>
 
 #include "scpattern.h"
+
+#include <cmath>
 #include "scpainter.h"
 #include "pageitem.h"
 #include "pageitem_imageframe.h"
@@ -92,26 +94,40 @@ void ScPattern::setPattern(const QString& filename)
 
 void ScPattern::createPreview()
 {
+	if (!doc || items.isEmpty() || !std::isfinite(width) || !std::isfinite(height) || width <= 0 || height <= 0)
+	{
+		pattern = QImage();
+		return;
+	}
+	for (const auto* item : items) if (!item) { pattern = QImage(); return; }
 	double sc = 500.0 / qMax(width, height);
+	if (!std::isfinite(sc) || sc <= 0) { pattern = QImage(); return; }
 
 	bool savedFlag = doc->guidesPrefs().framesShown;
 	bool savedDoDrawing = doc->DoDrawing;
 	doc->guidesPrefs().framesShown = false;
 	doc->DoDrawing = true;
 
-	pattern = QImage(qRound(width * sc), qRound(height * sc), QImage::Format_ARGB32_Premultiplied);
+	pattern = QImage(qMax(1, qRound(width * sc)), qMax(1, qRound(height * sc)), QImage::Format_ARGB32_Premultiplied);
+	if (pattern.isNull())
+	{
+		doc->DoDrawing = savedDoDrawing;
+		doc->guidesPrefs().framesShown = savedFlag;
+		return;
+	}
 	pattern.fill( qRgba(0, 0, 0, 0) );
 	ScPainter *painter = new ScPainter(&pattern, pattern.width(), pattern.height(), 1, 0);
 	painter->setZoomFactor(sc);
 	for (int i = 0; i < items.count(); ++i)
 	{
 		PageItem* embedded = items.at(i);
+		const bool wasEmbedded = embedded->isEmbedded;
 		painter->save();
 		painter->translate(embedded->gXpos, embedded->gYpos);
 		embedded->isEmbedded = true;
 		embedded->invalid = true;
 		embedded->DrawObj(painter, QRectF());
-		embedded->isEmbedded = false;
+		embedded->isEmbedded = wasEmbedded;
 		painter->restore();
 	}
 	painter->end();

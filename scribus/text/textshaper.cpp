@@ -616,7 +616,10 @@ ShapedText TextShaper::shape(int fromPos, int toPos)
 				}
 			}
 
-			QString str = m_text.mid(firstChar - fromPos, lastChar - firstChar + 1);
+			// HarfBuzz clusters address the expanded shaping buffer, not the
+			// original story. Several clusters can belong to one page/mark
+			// expansion; story offsets duplicate/drop its accessible text.
+			QString str = m_text.mid(firstCluster, nextCluster - firstCluster);
 			const auto ownedStyle = m_grepStyles.value(firstChar);
 			GlyphCluster run = ownedStyle
 				? GlyphCluster(ownedStyle, flags, firstChar, lastChar, m_story.object(firstChar), result.glyphs().length(), str)

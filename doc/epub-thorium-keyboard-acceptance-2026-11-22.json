@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-22",
+  "status": "passed-for-exact-proof",
+  "scope": "Keyboard-only footnote focus, activation, backlink return, repeatability and Escape dismissal in one synthetic reflowable EPUB in Thorium. Not whole-reader, screen-reader or Phase 7 sign-off.",
+  "reader": {
+    "name": "Thorium Desktop",
+    "version": "3.5.1",
+    "bundleIdentifier": "io.github.edrlab.thorium",
+    "architecture": "arm64",
+    "platform": "macOS",
+    "implementation": "Readium Desktop; the shipped Electron Framework CFBundleVersion is 41.10.7. Exact Chromium version was not queried.",
+    "source": "https://github.com/edrlab/thorium-reader/releases/tag/v3.5.1",
+    "guide": "https://support.thoriumreader.com/hc/en-us/articles/26749951794460-Reading-Desktop",
+    "applicationPath": "/private/tmp/apscribe-thorium-2026-11-22-IlxKUN/Thorium.app"
+  },
+  "acquisition": {
+    "authorization": "User explicitly approved downloading/running temporary Thorium and opening synthetic proofs only.",
+    "asset": "https://github.com/edrlab/thorium-reader/releases/download/v3.5.1/Thorium-3.5.1-arm64.dmg",
+    "publishedDigestSource": "https://api.github.com/repos/edrlab/thorium-reader/releases/tags/v3.5.1",
+    "bytes": 130155509,
+    "sha256": "23b7d9ab62eaae7a7ef67cbbef579a655c556dce5877278be8c28e96d1fca3a5",
+    "checks": [
+      "Completed download hash matches the official release asset digest; disk-image verification reports VALID.",
+      "The app was copied to the task-specific temporary folder, not Applications. codesign --verify --deep --strict passed; Developer ID Application: European Digital Reading Lab, team 327YA3JNGT, stapled notarization ticket.",
+      "Normal spctl execution assessment accepted the copied app as Notarized Developer ID before launch. Restricted-context image mount/security checks initially failed; narrow approved system-level checks succeeded without disabling any protection.",
+      "Post-test, the temporary app remains approximately 311 MiB. The mount directory is empty and a detach request found no mounted image; no forced unmount or broad cleanup was performed. The source DMG was no longer present at the post-test check; no deliberate deletion command was issued."
+    ]
+  },
+  "proof": {
+    "title": "Apscribe Font QA a8a7dd6a — static-cff-otf",
+    "identifier": "urn:uuid:5a9d32ef-3445-4191-862f-8ef7c0f5c75c",
+    "path": "/private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/output-epub_real_fonts/source-serif-DduOgC/static-cff-otf.epub",
+    "sha256": "8b53376df18f477f54762a2a40f9488db5fa6330c5f2394a6259811266cbf06e",
+    "integrity": "Hash rechecked after reader testing; unchanged from the prior EPUBCheck/Books proof.",
+    "licence": "Full unchanged Source Serif 4 fonts with original copyright/OFL notice in the publication; synthetic test text. No private user document."
+  },
+  "setup": [
+    "The launched reader showed a new empty bookshelf and version 3.5.1. Imported only the exact OTF EPUB through its normal Import publication dialog; completion and matching title were visible.",
+    "Opened that bookshelf entry. No pointer/index click inside the reading view was used after opening the book for the keyboard test. No reader or system preference was changed.",
+    "The initial page showed readable regular, bold, italic and bold-italic samples, accents, Greek, Cyrillic, digits and styled table rows without obvious clipping/tofu in the viewed content. This does not trace actual per-glyph font identity."
+  ],
+  "keyboardProcedure": [
+    "Tab focused Thorium's Skip to content button; Return moved focus to the publication's Font face samples heading.",
+    "Tab moved focus to exported call 1 and automatically brought its source page into view. The native tree exposed chapter.xhtml#epub-note-1 and a visible focus outline.",
+    "Return opened the footnote popup with expected styled sample text and backlink 1-return-arrow; the popup container received focus.",
+    "Tab focused the backlink targeting chapter.xhtml#epub-noteref-1; Return closed the popup and returned to the same source page with call 1 focused.",
+    "Repeated Return to open, Tab to the backlink, Return to return for two more consecutive cycles. All three cycles returned to the same call/source page, with native focus explicitly on the call link each time.",
+    "From the focused call, Return opened another popup and Escape dismissed it, restoring focus to call 1. Return reopened it after Escape; a second Escape again restored call focus."
+  ],
+  "results": {
+    "keyboardEntryWithoutContentClick": "passed",
+    "noteContentAndBacklink": "passed",
+    "backlinkRoundTrips": {"passed": 3, "attempted": 3},
+    "escapeDismissalsWithRestoredCallFocus": {"passed": 2, "attempted": 2},
+    "reopensAfterEscape": "passed",
+    "evidenceMethod": "Fresh native accessibility states after each action, explicit focused UI elements/link targets, and inline screenshots. No DOM mutation, hidden browser protocol, UI scripting outside the desktop controls or retained screenshot files."
+  },
+  "interpretation": "The exported note/reference/backlink markup is keyboard-operable in this reader for this exact proof. This closes that narrowly scoped keyboard subcheck. It does not prove that Books' unresolved keyboard path is a Books bug, a control-session bug or an exporter defect; Books-specific keyboard acceptance remains unknown.",
+  "limitations": [
+    "Only one short synthetic OTF/reflowable proof tested in Thorium; no independent-reader matrix for all books/fonts/content or fixed layout.",
+    "No new TTF/mixed-format Thorium import, Indic/RTL specialist review, screen-reader/VoiceOver test, font-size/theme/orientation matrix, endnotes or multi-chapter note test.",
+    "Existing EPUBCheck and automated regression results identify the unchanged package/code; they were not rerun or counted as new passes in this reader-only slice."
+  ],
+  "safety": [
+    "No application code, source documents, installed Apscribe, fonts, dependencies, version, GitHub branch or release changed.",
+    "No Books/macOS keyboard/appearance settings changed. No account sign-in, catalog import, cloud upload, security bypass or new privileged reader permission was requested.",
+    "The temporary Thorium app and its own local reader data/one imported synthetic publication remain for follow-up; the app was left with call 1 focused and the popup closed. Default reader network behaviour was not audited."
+  ]
+}

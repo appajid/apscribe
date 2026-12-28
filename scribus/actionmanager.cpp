@@ -1320,18 +1320,20 @@ void ActionManager::disconnectNewDocActions()
 	(*scrActions)["tableSelectColumn"]->disconnect();
 	(*scrActions)["tableSelectTable"]->disconnect();
 	(*scrActions)["itemSelectChain"]->disconnect();
-	(*scrActions)["itemAdjustFrameHeightToText"]->disconnect();
-	(*scrActions)["itemAdjustFrameToImage"]->disconnect();
-	(*scrActions)["itemAdjustImageToFrame"]->disconnect();
+	// Keep QAction state/lifetime observers (including toolbar overflow
+	// proxies) when rebinding these commands to another document.
+	(*scrActions)["itemAdjustFrameHeightToText"]->disconnect(SIGNAL(triggered()));
+	(*scrActions)["itemAdjustFrameToImage"]->disconnect(SIGNAL(triggered()));
+	(*scrActions)["itemAdjustImageToFrame"]->disconnect(SIGNAL(triggered()));
 	(*scrActions)["itemLock"]->disconnect();
 	(*scrActions)["itemLockSize"]->disconnect();
-	(*scrActions)["itemLockAspectRatio"]->disconnect();
+	(*scrActions)["itemLockAspectRatio"]->disconnect(SIGNAL(triggered()));
 	(*scrActions)["itemPrintingEnabled"]->disconnect();
 	(*scrActions)["itemFlipH"]->disconnect();
 	(*scrActions)["itemFlipV"]->disconnect();
 	(*scrActions)["itemCombinePolygons"]->disconnect();
 	(*scrActions)["itemSplitPolygons"]->disconnect();
-	(*scrActions)["itemUpdateImage"]->disconnect();
+	(*scrActions)["itemUpdateImage"]->disconnect(SIGNAL(triggered()));
 	(*scrActions)["itemDelete"]->disconnect();
 	(*scrActions)["extrasHyphenateText"]->disconnect();
 	(*scrActions)["extrasDeHyphenateText"]->disconnect();
@@ -1417,7 +1419,7 @@ void ActionManager::disconnectNewViewActions()
 	(*scrActions)["itemPreviewFull"]->disconnect(SIGNAL(triggeredData(int)));
 	(*scrActions)["itemPreviewNormal"]->disconnect(SIGNAL(triggeredData(int)));
 	(*scrActions)["itemPreviewLow"]->disconnect(SIGNAL(triggeredData(int)));
-	(*scrActions)["itemConvertToBezierCurve"]->disconnect();
+	(*scrActions)["itemConvertToBezierCurve"]->disconnect(SIGNAL(triggered()));
 	(*scrActions)["itemConvertToImageFrame"]->disconnect();
 	(*scrActions)["itemConvertToOutlines"]->disconnect();
 	(*scrActions)["itemConvertToPolygon"]->disconnect();
@@ -1880,6 +1882,8 @@ void ActionManager::languageChange()
 
 	//Extras Menu
 	(*scrActions)["extrasManageImages"]->setTexts( tr("&Manage Images..."));
+	(*scrActions)["extrasManageImages"]->setProperty("searchKeywords",
+		tr("links linked files images relink missing images file path embedded extract"));
 	(*scrActions)["extrasReplaceFonts"]->setTexts( tr("&Replace Fonts..."));
 	(*scrActions)["extrasConvertRGBColors"]->setTexts( tr("Convert RGB Colors to CMYK..."));
 	(*scrActions)["extrasHyphenateText"]->setTexts( tr("&Hyphenate Text"));

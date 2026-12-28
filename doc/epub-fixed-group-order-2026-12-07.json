@@ -1,0 +1,523 @@
+{
+  "schema": 1,
+  "id": "E114",
+  "date": "2026-12-07",
+  "status": "bounded-internal-group-order-verified",
+  "qaRoot": "/private/tmp/apscribe-group-order-2026-12-07-RK7zbx",
+  "scope": "Independent internal fixed-layout group reading order at each immediate-member level, including source-referenced nested/anchored groups and page-scoped master groups. Paint stacking, coordinates, grouping, page order and reflowable ranks are not rewritten.",
+  "implemented": [
+    "Add read-only page/story group discovery and fixedGroupOrder planning, with bounded document ownership, group hierarchy, source-story and linked-unit validation.",
+    "Store a compact ordered UUID array on each group and canonical child member identities in ordinary native object attributes. Normal-group order follows its source object; master-group arrays are keyed by persistent physical-page UUID.",
+    "Keep nested groups/tables whole at the selected level and make internal linked frames/source subgroups atomic units. Native member order with contiguous linked-story units is the default; no geometric/RTL heuristic is guessed.",
+    "Render every child in native paint order first, retaining original resource allocation, stamps, clips, styles and transforms. Reorder only completed member DOM blocks; source-flow postprocessing remains independent of stacking.",
+    "Expose a Group Contents chooser in fixed-layout export, including nested paths and story-referenced anchors. Review Group Order uses explicit Move Up/Down, Save, Cancel and scope-specific Default. Saving remains an undoable document edit even if export is later cancelled.",
+    "Preserve the selected nested group when the chooser refreshes after Save/Cancel/Default. Revalidate guarded page identity, document/group/member pointers and current unit membership before saving.",
+    "Default clears only the selected group sequence (only the selected physical-page sequence for masters), retaining child identities, nested/other-page sequences and unrelated/reflowable attributes. Save repairs malformed/stale lists explicitly; missing/invalid/duplicate member IDs are repaired as part of the same undo transaction.",
+    "Fix native171 nested-group loading to call the existing virtual recursive setMasterPage instead of assigning only the immediate child's fields. Nested linked master frames and table cells now inherit the correct owner identity before relinking."
+  ],
+  "matrix": {
+    "contexts": 10,
+    "sourceScopes": 2,
+    "positiveRows": 20,
+    "slaPairs": 20,
+    "epubProofs": 40,
+    "physicalPages": 80,
+    "blankPages": 20,
+    "guardRows": 26,
+    "uiTests": 1,
+    "qtestLifecycle": 2,
+    "newFocusedResults": 49,
+    "priorPageResults": 26,
+    "priorMasterStoryResults": 37,
+    "contextsCovered": [
+      "ordinary three-member text group",
+      "nested target group inside an outer wrapper",
+      "inline anchored group",
+      "above-line anchored group",
+      "page-relative custom anchored group on facing pages",
+      "two linked immediate text members plus independent prose",
+      "linked story crossing a nested-member boundary but remaining inside the target group",
+      "mixed text/image/table under scale, reflection and rotation",
+      "inline anchored group with a linked internal story",
+      "native paint list interleaves tail/independent prose/head; default reading flow keeps the chain whole"
+    ],
+    "guardCoverage": [
+      "split/reversed chain assignment and duplicate/subset member permutations reject before writes",
+      "malformed JSON,wrong type,empty/excessive/nonnull-string lists,unknown/duplicate IDs and duplicate group attributes",
+      "malformed,wrong-type and duplicated member identity attributes; explicit repair",
+      "wrong Parent,duplicated child ownership and foreign-document inventory reject safely",
+      "hidden member,non-finite local offset,invalid page and master-editing context",
+      "chains leaving the group,an interleaved revisited nested unit and multiple cross-unit stories sharing one immediate member"
+    ],
+    "lifecycle": [
+      "first Save/Undo/Redo includes member identity creation and sequence",
+      "no-op Save preserves dirty state and last Undo",
+      "per-page master sequences stay independent; clearing page0 preserves page1",
+      "reset preserves nested/member/reflowable/unrelated metadata",
+      "current native SLA save/reopen preserves all chosen member order and native child inventory",
+      "actual nested export-dialog chooser/editor verifies Save,Cancel,Default,noncheckable rows and retained selected path"
+    ]
+  },
+  "tests": {
+    "build": {
+      "status": "passed",
+      "logs": [
+        "build.log",
+        "build-tests.log",
+        "build-persistence.log",
+        "final-build.log",
+        "final-ui-build.log",
+        "verified-ui-build.log"
+      ],
+      "scope": "All-target Mac builds with existing Qt6.11.2. Final UI source/binary pins are recorded after installation of the final test build."
+    },
+    "modelFocused": {
+      "status": "passed",
+      "targets": 4,
+      "includesInstallFixture": true,
+      "results": 112,
+      "newResults": 49,
+      "priorResults": 63,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 15.35,
+      "log": "final-focused.log"
+    },
+    "modelRegression": {
+      "status": "passed",
+      "targets": 41,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 478.48,
+      "qtestResults": 2615,
+      "qtestSuites": 35,
+      "log": "final-regression.log",
+      "chronology": "Completed before the last chooser-selection retention correction. Model/exporter/loader source is unchanged afterward; no final41-target rerun is claimed."
+    },
+    "finalUi": {
+      "status": "passed",
+      "targets": 5,
+      "failed": 0,
+      "skipped": 0,
+      "results": 135,
+      "newGroupResults": 49,
+      "pageOrderResults": 26,
+      "masterStoryResults": 37,
+      "workflowResults": 23,
+      "seconds": 19.4,
+      "log": "verified-ui-tests.log",
+      "scope": "After final chooser-retention,readable-message and capture-only refinements. Product changes after the41-target run are confined to the chooser callback;model/exporter/loader code is unchanged."
+    },
+    "packages": {
+      "status": "passed",
+      "packages": 40,
+      "slaPairs": 20,
+      "pages": 80,
+      "blankPages": 20,
+      "resources": 286,
+      "svgElements": 306,
+      "liveTextElements": 276,
+      "images": 6,
+      "epubcheck": "5.4.0",
+      "validatorMessages": 0,
+      "report": "verified-release-packages.json",
+      "normalization": "OPF modification timestamps only; every other archive resource matches across each full SLA pair",
+      "proofs": [
+        {
+          "name": "group0-master0-pass0.epub",
+          "sha256": "117721888c5fa0dfb72fb8e501faedf38f9ff95a954294fe8654a4c4325ff8a0",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group0-master0-pass1.epub",
+          "sha256": "117721888c5fa0dfb72fb8e501faedf38f9ff95a954294fe8654a4c4325ff8a0",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group0-master1-pass0.epub",
+          "sha256": "4eef428223d47bf075df043a5225b1c1b95bbd4ccceb57c1b18e3a4b1aa9a159",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group0-master1-pass1.epub",
+          "sha256": "4eef428223d47bf075df043a5225b1c1b95bbd4ccceb57c1b18e3a4b1aa9a159",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group1-master0-pass0.epub",
+          "sha256": "ae820a2ff2156234502af23ee7a91de159112387f434e86fac2d65dca852f6db",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group1-master0-pass1.epub",
+          "sha256": "ae820a2ff2156234502af23ee7a91de159112387f434e86fac2d65dca852f6db",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group1-master1-pass0.epub",
+          "sha256": "4d614b8f78d8330ef109504d7334bc7c1a855e4fdf6a99333e969e9a388be592",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group1-master1-pass1.epub",
+          "sha256": "4d614b8f78d8330ef109504d7334bc7c1a855e4fdf6a99333e969e9a388be592",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group2-master0-pass0.epub",
+          "sha256": "415408389d64f890f6a7dc72e4243e9328617187f155de25f2a2107b702771d8",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group2-master0-pass1.epub",
+          "sha256": "415408389d64f890f6a7dc72e4243e9328617187f155de25f2a2107b702771d8",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group2-master1-pass0.epub",
+          "sha256": "0607d4371ef786796811d812a55ee8833c176a092867367f14cad04f1361acde",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group2-master1-pass1.epub",
+          "sha256": "0607d4371ef786796811d812a55ee8833c176a092867367f14cad04f1361acde",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group3-master0-pass0.epub",
+          "sha256": "fcc8dedbe7800f980657f585a45ca2627542b4359afe15e0a06717f82775479f",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group3-master0-pass1.epub",
+          "sha256": "f934e49cd990fb9d1ece16aa386f6f2fde87578d15645c2f9f7e4c7de7ae35ac",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group3-master1-pass0.epub",
+          "sha256": "0c102783d22b855cf5f6e66689cfd748023d23cf3388ddedd0f2477346b093d9",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group3-master1-pass1.epub",
+          "sha256": "0c102783d22b855cf5f6e66689cfd748023d23cf3388ddedd0f2477346b093d9",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group4-master0-pass0.epub",
+          "sha256": "c4a9b20c6d7f9e51cc5433db814001ceca8fd4ad3b619e934e8df0b2931d733e",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group4-master0-pass1.epub",
+          "sha256": "c4a9b20c6d7f9e51cc5433db814001ceca8fd4ad3b619e934e8df0b2931d733e",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group4-master1-pass0.epub",
+          "sha256": "9e7258465655805ec6ab67fafeb8becb854b599612c696c019fcfe76c8b0a58e",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group4-master1-pass1.epub",
+          "sha256": "9e7258465655805ec6ab67fafeb8becb854b599612c696c019fcfe76c8b0a58e",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group5-master0-pass0.epub",
+          "sha256": "1308b6e04eb02ef25309fb50b37a8588618ee24e4c484bd097cf2c6b603de44f",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group5-master0-pass1.epub",
+          "sha256": "1308b6e04eb02ef25309fb50b37a8588618ee24e4c484bd097cf2c6b603de44f",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group5-master1-pass0.epub",
+          "sha256": "7ac20dd1346941fdd6f5946565ba3d95e31f63f99bbcac8c5189b118fb1cbc91",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group5-master1-pass1.epub",
+          "sha256": "7ac20dd1346941fdd6f5946565ba3d95e31f63f99bbcac8c5189b118fb1cbc91",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group6-master0-pass0.epub",
+          "sha256": "77582abbf595acd86344ae74b7f640ee32fbe3a923ce201318557351e0eff4ec",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group6-master0-pass1.epub",
+          "sha256": "77582abbf595acd86344ae74b7f640ee32fbe3a923ce201318557351e0eff4ec",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group6-master1-pass0.epub",
+          "sha256": "50fc5c7ced0f74cd7975c9b80a6be1ad974af18352a63836fef213b9e6584e38",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group6-master1-pass1.epub",
+          "sha256": "50fc5c7ced0f74cd7975c9b80a6be1ad974af18352a63836fef213b9e6584e38",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group7-master0-pass0.epub",
+          "sha256": "fb2b67400a9df29bfa0daa15614d5ed88a9229bcfc57ae5cb5644bd700edbbba",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group7-master0-pass1.epub",
+          "sha256": "20543f71074d333521788248f6f56eeb842065c856ea8bb2a8724c080ce5efbc",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group7-master1-pass0.epub",
+          "sha256": "d34f4c59d81121386eea7887b4f420a4796572a157e7658877d241a429b60e92",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group7-master1-pass1.epub",
+          "sha256": "d34f4c59d81121386eea7887b4f420a4796572a157e7658877d241a429b60e92",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group8-master0-pass0.epub",
+          "sha256": "b1b1f14cbf7cf6198f25f6d1ebb916c515a9247c83d763798a947b983575391d",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group8-master0-pass1.epub",
+          "sha256": "b1b1f14cbf7cf6198f25f6d1ebb916c515a9247c83d763798a947b983575391d",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group8-master1-pass0.epub",
+          "sha256": "09c97326b438afe6bc25671ce5b59f94ac7138a383406e08e8397dbe6eefb69b",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group8-master1-pass1.epub",
+          "sha256": "09c97326b438afe6bc25671ce5b59f94ac7138a383406e08e8397dbe6eefb69b",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group9-master0-pass0.epub",
+          "sha256": "a7e1e35dccb8287e30020dc541cff4d7b6bc6939071eda6107fa4ded090cd3e5",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group9-master0-pass1.epub",
+          "sha256": "a7e1e35dccb8287e30020dc541cff4d7b6bc6939071eda6107fa4ded090cd3e5",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group9-master1-pass0.epub",
+          "sha256": "5f0265d89f7b27e09f79a587739cb9cb0f87ec89e309daa4eeeb084b4e4065ea",
+          "validatorMessages": 0
+        },
+        {
+          "name": "group9-master1-pass1.epub",
+          "sha256": "5f0265d89f7b27e09f79a587739cb9cb0f87ec89e309daa4eeeb084b4e4065ea",
+          "validatorMessages": 0
+        }
+      ],
+      "validationLog": "release-validation.log"
+    },
+    "nativePaintOracle": "Every full serialized SVG object payload, keyed by stable physical-page/object ID, is exactly equal before custom order, after custom order and after full SLA reopening. Known authored group/linked/host text checks verify both requested per-page sequences; source native child lists,group geometry,dirty/undo state and unrelated/reflowable attributes remain unchanged.",
+    "previousProofContinuity": {
+      "status": "passed",
+      "packages": 184,
+      "resources": 1448,
+      "smallcapsPackages": 144,
+      "masterStoryPackages": 40,
+      "normalization": "OPF modification timestamps only",
+      "report": "verified-continuity.json"
+    },
+    "checklist": {
+      "status": "passed",
+      "results": 24,
+      "failed": 0,
+      "log": "checklist-tests.log",
+      "generatedDocuments": "consistent",
+      "personalReviewState": "Not accessed or changed;stable IDs/storage schema and all existing technical statuses retained."
+    },
+    "review": {
+      "status": "passed",
+      "scope": "Reviewed model/controller/dialog/SLA loader and tests against task-before copies. GPL first notices match,scoped diff whitespace checks and generated-document consistency pass. Unrelated dirty changes preserved."
+    },
+    "finalProofContinuity": {
+      "status": "passed",
+      "packages": 40,
+      "resources": 286,
+      "normalization": "OPF modification timestamps only",
+      "baseline": "E114 model proofs before final UI-only refinements",
+      "report": "release-continuity.json"
+    }
+  },
+  "initialFailures": [
+    "The first matrix exposed stale prepared static-master host layout after metadata/save operations. Fixture preparation now refreshes native source layouts before each read-only export; the native stale/overset blocker was not weakened.",
+    "Reopening a master chain split across nested member groups discarded its links: the head lost OnMasterPage while its tail retained it. A grouped master table cell similarly lost its owner identity. The native171 loader assigned only direct wrapper fields. Existing recursive setMasterPage fixes both; source reopening and exact native output pass.",
+    "The original dialog test used a QList modified in place by groupObjectsList. It now snapshots the original member pointers before grouping instead of comparing against the mutated helper list.",
+    "Review found that refreshing the new group chooser reset a selected nested group to the first entry. The final correction retains the same weak source pointer when it is still reachable; the final nested chooser test checks the selected path after every operation."
+  ],
+  "remaining": [
+    "X03-01/P7-X03 remain partial: broader table/anchor internal authoring and language/alternative/navigation semantics are not certified by group ordering.",
+    "Chains crossing the edited group boundary, revisited/interleaved nested member units and multiple cross-unit stories sharing a member are rejected for custom internal order. Keep the whole group in page order or reset stale internal order; do not guess an article tree.",
+    "Groups referenced by normal linked page stories may paint in a different continuation. Their normal order belongs to the source group, not a new per-occurrence override. Master sequences remain physical-page scoped.",
+    "Internal ordering does not change source coordinates,layers,clipping,visibility,grouping,table cell order,source text or physical spine order. Native fixed-layout effect,font,stale/overset and other eligibility guards remain in force.",
+    "Child UUIDs are retained after Default so other master pages/nested sequences can still resolve them. A graph edit that makes shared identities invalid can require explicit review on more than one page; no automatic identity garbage collection or all-copy/import workflow guarantee is added.",
+    "Only current171 native reopening is newly qualified here; other native format exports and fresh reader/keyboard/assistive/native Windows/Linux behavior are not newly certified.",
+    "Qt offscreen dialog captures are visual control evidence,not a native desktop or Books/Thorium reading/navigation pass. No VoiceOver/TTS or reader/system preference changes."
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/scribus.cpp",
+    "scribus/ui/epubfixedorderdialog.h",
+    "scribus/plugins/fileloader/scribus171format/scribus171format.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/tests/testWorkspaceVerification.h",
+    "scribus/tests/CMakeLists.txt",
+    "doc/epub-fixed-group-order-2026-12-07.json",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/phase7-epub.md"
+  ],
+  "suggestedCommits": [
+    "epub: persist independent scoped internal group reading order",
+    "ui: review nested group member order without restacking",
+    "sla: restore recursive page/master identity before nested links",
+    "test: verify group flow,metadata,persistence,ownership and UI lifecycle",
+    "docs: record E114 group-order verification and remaining gates"
+  ],
+  "gplPreserved": true,
+  "localOnly": true,
+  "noVoiceOver": true,
+  "noTts": true,
+  "noUserSettingsChanges": true,
+  "noRealDocumentEdits": true,
+  "noCommitsOrPushes": true,
+  "noVersionOrDependencyChanges": true,
+  "sourceAudit": {
+    "sourceSha256": {
+      "scribus/epubdocument.cpp": "f45a5295f4f4468556dcf3b510bf7c352994d89e077c0dd49cb0f5395918ce4f",
+      "scribus/epubdocument.h": "2c53e4c9afe9fd2b961ed273e4889f541f1a037851db4f03aa1880ec2ffc69c0",
+      "scribus/scribus.cpp": "3468b021335c6aa7f0b457464316152faae39b30ec52ebaf7579875571696af5",
+      "scribus/ui/epubfixedorderdialog.h": "0cd921b7a071df4adc9e9173da7fdcf5069182b8e93cff83380a6aba2bcfcd42",
+      "scribus/tests/testWorkspaceVerification.cpp": "3f8e576e4d422dfd77a820084d4409b7fff5cc6e4ee624af0d704a313c4c8a38",
+      "scribus/tests/testWorkspaceVerification.h": "6077d31020dbe267ec0c9bae53d9b0cea0bde9ca83fef0609e2329a5c47e563e",
+      "scribus/tests/CMakeLists.txt": "58f2181671427f79af752a4219fed2403041d06e4a42412ac6c44138d0959de7",
+      "scribus/plugins/fileloader/scribus171format/scribus171format.cpp": "f4af65a7671be5b67f66dd7d64cd43f2329a59597eaa27c608bf1d080521089c"
+    },
+    "deltaSummary": {
+      "scribus/epubdocument.cpp": {
+        "added": 104,
+        "removed": 1
+      },
+      "scribus/epubdocument.h": {
+        "added": 7,
+        "removed": 0
+      },
+      "scribus/scribus.cpp": {
+        "added": 15,
+        "removed": 0
+      },
+      "scribus/ui/epubfixedorderdialog.h": {
+        "added": 5,
+        "removed": 3
+      },
+      "scribus/tests/testWorkspaceVerification.cpp": {
+        "added": 76,
+        "removed": 0
+      },
+      "scribus/tests/testWorkspaceVerification.h": {
+        "added": 5,
+        "removed": 0
+      },
+      "scribus/tests/CMakeLists.txt": {
+        "added": 5,
+        "removed": 0
+      },
+      "scribus/plugins/fileloader/scribus171format/scribus171format.cpp": {
+        "added": 3,
+        "removed": 2
+      }
+    },
+    "binary": "/private/tmp/apscribe-fxl-typography-2026-12-04-ucnly0/stage/Apscribe.app/Contents/MacOS/Apscribe",
+    "binarySha256": "2eb4aea037dbc80b89e1e6dc55732858ee07988246abea1d8d4b9f8df035ae37",
+    "loaderSha256": "d73f8f9cbfd5cca5c299c26b617aa1b8cbefd3d264020e2cebd341455a2628a9",
+    "gplNoticesPreserved": true
+  },
+  "modelRegressionAudit": {
+    "sourceSha256": {
+      "scribus/epubdocument.cpp": "f45a5295f4f4468556dcf3b510bf7c352994d89e077c0dd49cb0f5395918ce4f",
+      "scribus/epubdocument.h": "2c53e4c9afe9fd2b961ed273e4889f541f1a037851db4f03aa1880ec2ffc69c0",
+      "scribus/scribus.cpp": "3253e854fc5d3f2874fc5aa0ae436550c146b250513d428d1aa38f84f60d3078",
+      "scribus/ui/epubfixedorderdialog.h": "0cd921b7a071df4adc9e9173da7fdcf5069182b8e93cff83380a6aba2bcfcd42",
+      "scribus/tests/testWorkspaceVerification.cpp": "b7ffc306df0260f653e54a1af0afb228a7de4ec5122dfb16b5288938589e9b3b",
+      "scribus/tests/testWorkspaceVerification.h": "6077d31020dbe267ec0c9bae53d9b0cea0bde9ca83fef0609e2329a5c47e563e",
+      "scribus/tests/CMakeLists.txt": "58f2181671427f79af752a4219fed2403041d06e4a42412ac6c44138d0959de7",
+      "scribus/plugins/fileloader/scribus171format/scribus171format.cpp": "f4af65a7671be5b67f66dd7d64cd43f2329a59597eaa27c608bf1d080521089c"
+    },
+    "deltaSummary": {
+      "scribus/epubdocument.cpp": {
+        "added": 104,
+        "removed": 1
+      },
+      "scribus/epubdocument.h": {
+        "added": 7,
+        "removed": 0
+      },
+      "scribus/scribus.cpp": {
+        "added": 15,
+        "removed": 0
+      },
+      "scribus/ui/epubfixedorderdialog.h": {
+        "added": 5,
+        "removed": 3
+      },
+      "scribus/tests/testWorkspaceVerification.cpp": {
+        "added": 76,
+        "removed": 0
+      },
+      "scribus/tests/testWorkspaceVerification.h": {
+        "added": 5,
+        "removed": 0
+      },
+      "scribus/tests/CMakeLists.txt": {
+        "added": 5,
+        "removed": 0
+      },
+      "scribus/plugins/fileloader/scribus171format/scribus171format.cpp": {
+        "added": 3,
+        "removed": 2
+      }
+    },
+    "binary": "/private/tmp/apscribe-fxl-typography-2026-12-04-ucnly0/stage/Apscribe.app/Contents/MacOS/Apscribe",
+    "binarySha256": "e968be2086038a7f30863bb2fe765124efc8af1308a67e2e6ec24e3f88d24267",
+    "loaderSha256": "d73f8f9cbfd5cca5c299c26b617aa1b8cbefd3d264020e2cebd341455a2628a9",
+    "gplNoticesPreserved": true
+  },
+  "inspectedCaptures": {
+    "release-editor.png": "b8b36bb9ab9952e2285d6b6ad9b54ca5172c3514107113714c5a98665a83d749",
+    "release-export.png": "b8c92dade7587b5be1cbe0816248ff8ec90a4220d74ff72c089d444d6460f92b"
+  },
+  "checklistCounts": {
+    "phase": "27/44",
+    "fixedCases": "14/22",
+    "fixedGates": "2/5",
+    "technicalEntries": "112/133",
+    "x0301": "partial",
+    "phaseComplete": false
+  },
+  "environment": {
+    "host": "macOS27.0.1 arm64",
+    "qt": "6.11.2",
+    "warnings": "Existing deployment-target/Homebrew framework,offscreen plugin and sandbox-denied font-cache/charpalette warnings remain in logs. No permissions or system preferences were changed to suppress them;this is not a minimum-macOS/platform certification."
+  }
+}

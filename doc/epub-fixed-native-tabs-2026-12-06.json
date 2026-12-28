@@ -1,0 +1,416 @@
+{
+  "schema": 1,
+  "id": "E101",
+  "date": "2026-12-06",
+  "status": "bounded-native-nonleader-tabs-verified-broader-typography-incomplete",
+  "qaRoot": "/private/tmp/apscribe-fxl-tabs-2026-12-06-kYvAYf",
+  "buildRoot": "/private/tmp/apscribe-fxl-typography-2026-12-04-ucnly0/build",
+  "scope": "Positive-advance nonleader tab runs in native fixed-layout text,including normal/master text and cells. Not reflowable tab-stop reconstruction,leaders,clipboard fidelity,RTL tab certification or general reader/platform acceptance.",
+  "standards": [
+    {
+      "title": "SVG2 whitespace handling",
+      "url": "https://www.w3.org/TR/SVG2/text.html#WhiteSpace",
+      "use": "Retain literal U0009 in XML character data with xml:space=preserve and white-space:pre. Readers may normalize tab characters for display/selection;native independently positioned following runs determine visible layout,not reader tab-stop reconstruction."
+    }
+  ],
+  "implemented": [
+    "The fixed typed model permits a tab only as a standalone U0009 text run with finite strictly positive advance. Mixed text/tab runs,multiple tabs in one run,zero/negative/nonfinite tab advances and hard breaks remain invalid. Emit white-space:pre plus existing xml:space=preserve,textLength and lengthAdjust on the isolated tab.",
+    "Allow native nonleader control-tab clusters through the painter,verify each cached tab identity/width and prevent both fragment-merging stages from combining a tab with adjacent text. Other controls/generated hyphens/lists/leader glyphs and unmapped effects remain blocked.",
+    "Collect expected tab source positions from the cached native glyph-box graph and compare with painted positions. Missing,duplicate,stale or unpainted tabs fail explicitly instead of silently losing logical whitespace. No source relayout or font substitution is introduced.",
+    "Remove the blanket frame-level tab blocker while preserving mark/drop-cap guards. Existing unsupported negative cases now use real tab leaders rather than formerly unsupported plain tabs;normal/master-context/master-cell rejection intent is retained.",
+    "Preserve the first painter failure before post-render completeness checks,so a leader followed by another tab reports its actual unsupported leader rather than a misleading missing-tab message."
+  ],
+  "testMatrix": {
+    "positiveRows": 48,
+    "guardRows": 12,
+    "lifecycleResults": 2,
+    "formats": [
+      "Pinned SourceSerif4-Regular.ttf",
+      "Pinned SourceSerif4-Regular.otf/CFF"
+    ],
+    "contexts": [
+      "Normal text",
+      "Normal table cell",
+      "Static master text",
+      "Static master table cell"
+    ],
+    "modes": [
+      "Automatic tabs",
+      "Left tabs plus explicit kern/liga overrides",
+      "Right tabs",
+      "Period-decimal tabs",
+      "Centred tabs",
+      "Leading/consecutive automatic tabs"
+    ],
+    "pagesPerBook": 2,
+    "passesPerRow": 2,
+    "nativeOracle": "Independent cached native painter runs preserve exact source text,tab segmentation,baselines and advances within1e-7 before/after complete SLA reopening. Preserve source text,box identity,cursor/selection,undo,fonts,watches,item counts and dirty state.",
+    "guards": "Leaders and nonpainting-style tabs are rejected with located findings in all four contexts;typed guards cover isolated-tab-only and strictly positive finite advance."
+  },
+  "tests": {
+    "build": {
+      "status": "passed",
+      "logs": [
+        "build.log",
+        "guard-build.log"
+      ],
+      "scope": "All-target Mac build with unchanged installed Qt6.11.2 and dependencies;final fixture corrections rebuilt before final run.",
+      "finalLog": "diagnostic-build.log"
+    },
+    "firstFocused": {
+      "status": "failed-and-interrupted",
+      "log": "focused.log",
+      "reason": "A legacy master-table guard expected every plain tab to fail;it now correctly exported. Stop the partial run,convert three legacy plain-tab negatives to actual unsupported leaders and rebuild. Do not count this run as a passed8-target suite."
+    },
+    "nativeTabs": {
+      "status": "passed",
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 5568,
+      "ctestTargetsPassed": 2,
+      "ctestSeconds": 14.03,
+      "log": "native-tabs.log"
+    },
+    "writer": {
+      "passed": 431,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 3723,
+      "log": "writer.log",
+      "scope": "Production/writer sources unchanged after this run;only legacy native guard fixtures were subsequently corrected."
+    },
+    "fullMac": {
+      "status": "passed-before-final-diagnostic-correction",
+      "passed": 161,
+      "failed": 0,
+      "seconds": 1397.15,
+      "exitCode": 0,
+      "log": "full.log",
+      "configuration": "Source Serif fixtures enabled;optional Noto fixtures absent as in E100. No new Indic/RTL or Windows/Linux certification.",
+      "sourceSha256": {
+        "scribus/epubexport.h": "3c9ae6a32811b76a32dea2601bf9454d723625bea4b0efa4fb0727e20fefa5c7",
+        "scribus/epubexport.cpp": "8eba851d47d585acf9827facd1d611e71902ab4f7322cb8509acc11fab5dba9d",
+        "scribus/epubdocument.cpp": "ae5cce4ca8115dc11b21a954962a6fced4eb47f140ad514252f888abe209c621",
+        "scribus/tests/epubexporttests.cpp": "3ff9e80a0e841619f763fd763d5396cf4763b726d372448e7a5df53a9b205960",
+        "scribus/tests/testEpubRealWorkflow.cpp": "738dda7b966611976fa7a4ff3ad7cfb3d3c238bb3cb01c21d82edf88209d8584",
+        "scribus/tests/testEpubRealWorkflow.h": "c5f659e617689b439a5943a812af171cebf074fbad46051dae966b30a249cd68",
+        "scribus/tests/testWorkspaceVerification.cpp": "e87d0c43b57dd4f5ba4ee5b396be507dc73b5ead0629471c11f17287678228b8",
+        "scribus/tests/CMakeLists.txt": "cc2c06352f04e10e1cb1923ea4e5d315f8fd011dae785acd40a9212c29bf12c7"
+      },
+      "binarySha256": "30e7de334e2e3de37ba94a85ff533f65c5c0546e2a812a718e54a85dc791a120",
+      "qualification": "This full run predates the one-line first-error preservation guard and four extra multi-tab leader rows. After that diagnostic-only correction,the all-target build,9 focused CTests,431 writer results and all96 regenerated package proofs pass. The full161 was not repeated after that final correction."
+    },
+    "independent": {
+      "passed": true,
+      "packages": 96,
+      "physicalPages": 192,
+      "liveTextElements": 960,
+      "standaloneTabRuns": 416,
+      "exactNativeFonts": 96,
+      "exactReopenPairs": 48,
+      "rasterizedText": 0,
+      "script": "inspect_tabs.py",
+      "report": "independent-tabs.json",
+      "comparison": "Every archive resource matches across48 SLA reopen pairs after OPF modification timestamp normalization only. Verify physical stored mimetype,manifest/spine,IDs/references,exact font bytes,exact logical Unicode,416 separate tabs,positive advances and OpenType settings.",
+      "proofDirectory": "proofs-final"
+    },
+    "epubcheck": {
+      "status": "passed",
+      "packages": 96,
+      "failed": 0,
+      "fatal": 0,
+      "errors": 0,
+      "warnings": 0,
+      "messages": 0,
+      "usage": 0,
+      "validator": "Official EPUBCheck5.4.0 CLI/default rules",
+      "log": "epubcheck-final.log",
+      "report": "epubcheck-all.json",
+      "script": "validate_proofs.py",
+      "runtime": "Reused the previously verified official temporary validator from the E100 QA folder;no new download or system installation.",
+      "proofDirectory": "proofs-final"
+    },
+    "checklist": {
+      "status": "passed",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 165.973792,
+      "log": "checklist.log",
+      "generatedConsistent": true
+    },
+    "finalFocused": {
+      "status": "passed",
+      "targets": 9,
+      "passed": 9,
+      "failed": 0,
+      "seconds": 82.04,
+      "log": "final-focused.log",
+      "nativeTabs": {
+        "passed": 62,
+        "failed": 0,
+        "skipped": 0,
+        "milliseconds": 6849
+      },
+      "otherResults": {
+        "masterTables": 120,
+        "masterContext": 55,
+        "fontIdentity": 48,
+        "fontFeatures": 42,
+        "nativeFixed": 22,
+        "fixedWorkflow": 9,
+        "fixedPackage": 88
+      },
+      "sourceSha256": {
+        "scribus/epubexport.h": "3c9ae6a32811b76a32dea2601bf9454d723625bea4b0efa4fb0727e20fefa5c7",
+        "scribus/epubexport.cpp": "8eba851d47d585acf9827facd1d611e71902ab4f7322cb8509acc11fab5dba9d",
+        "scribus/epubdocument.cpp": "69b78c98958371ab6ef507784e7d81d4fc97d229eeae2913ee07632c1f968196",
+        "scribus/tests/epubexporttests.cpp": "3ff9e80a0e841619f763fd763d5396cf4763b726d372448e7a5df53a9b205960",
+        "scribus/tests/testEpubRealWorkflow.cpp": "eb64ef02de37123910796ea0529b0f5b0b14dfe18bcdac1b051b1b65e5b691e9",
+        "scribus/tests/testEpubRealWorkflow.h": "c5f659e617689b439a5943a812af171cebf074fbad46051dae966b30a249cd68",
+        "scribus/tests/testWorkspaceVerification.cpp": "e87d0c43b57dd4f5ba4ee5b396be507dc73b5ead0629471c11f17287678228b8",
+        "scribus/tests/CMakeLists.txt": "cc2c06352f04e10e1cb1923ea4e5d315f8fd011dae785acd40a9212c29bf12c7"
+      },
+      "binarySha256": "cefc3d3d073b78ca695235f88a84445c33998963fb642aee958db1d65926184b"
+    },
+    "finalWriter": {
+      "passed": 431,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 3793,
+      "log": "writer-final.log"
+    },
+    "generationEquality": {
+      "passed": true,
+      "packages": 96,
+      "resources": 768,
+      "report": "generation-equality.json",
+      "script": "compare_generations.py",
+      "scope": "All final resources match the first/reader-tested generation after OPF modification timestamps only."
+    }
+  },
+  "readers": {
+    "books": {
+      "version": "9.0 (6655)",
+      "status": "two-current-samples-rendering-and-word-selection-verified",
+      "samples": [
+        {
+          "file": "tabs-ttf-scope0-mode3-pass1.epub",
+          "sourceDirectory": "proofs",
+          "sha256": "51bef155b009e291c8a32f4be20026a4a106815ca54a1b333b9afe98453b965b",
+          "scope": "TTF ordinary text with period-decimal tabs",
+          "bodyPagesObserved": [
+            1,
+            2
+          ],
+          "wordSelection": {
+            "passed": true,
+            "page": 1,
+            "word": "Item"
+          },
+          "observation": "Actual Page2 URL and Page1 thumbnail/chooser/URL identify the two body pages;Item,12.34,End remain separated at native positions. The Item word visibly selects."
+        },
+        {
+          "file": "tabs-otf-scope3-mode4-pass1.epub",
+          "sourceDirectory": "proofs-final",
+          "sha256": "9174379d2d27c1a794d46065ea9f71ffa616c3c38d9559df9188071899476565",
+          "scope": "CFF static master table with centred stops",
+          "bodyPagesObserved": [
+            1,
+            2
+          ],
+          "wordSelection": {
+            "passed": true,
+            "page": 1,
+            "word": "Item"
+          },
+          "observation": "Page2 chooser and Page1 URL/thumbnail identify actual body pages. The table/text render correctly;the explicit Page1 Item text target visibly selects."
+        }
+      ],
+      "restoration": "Closed synthetic book windows and restored original Home view. Two previously approved synthetic imports may sync via iCloud. No VoiceOver,TTS,reader settings,clipboard,annotations,bookmarks or existing-book edits.",
+      "harnessNotes": "The first interaction paused after a focus/window-change notice. After tests ended,cancel the inactive menu and raise the same QA window to resume. CFF Page2 collapsed AX/coordinate selection attempts failed,so no pass was claimed then. An explicit Page1 text target later selected successfully. This establishes word selection on Page1 of each sample,not all pages or arbitrary clipboard/search semantics. Go-to-file selection was verified before import;no whole-folder import.",
+      "limitations": "No exact reader glyph/pixel,font-engine,clipboard-tab,search,cell semantic or screen-reader certification. SVG readers may normalize whitespace even though package Unicode is exact."
+    },
+    "thorium": {
+      "status": "not-run",
+      "reason": "Previous temporary app absent;no current result inferred."
+    }
+  },
+  "sourceSha256": {
+    "scribus/epubexport.h": "3c9ae6a32811b76a32dea2601bf9454d723625bea4b0efa4fb0727e20fefa5c7",
+    "scribus/epubexport.cpp": "8eba851d47d585acf9827facd1d611e71902ab4f7322cb8509acc11fab5dba9d",
+    "scribus/epubdocument.cpp": "69b78c98958371ab6ef507784e7d81d4fc97d229eeae2913ee07632c1f968196",
+    "scribus/tests/epubexporttests.cpp": "3ff9e80a0e841619f763fd763d5396cf4763b726d372448e7a5df53a9b205960",
+    "scribus/tests/testEpubRealWorkflow.cpp": "eb64ef02de37123910796ea0529b0f5b0b14dfe18bcdac1b051b1b65e5b691e9",
+    "scribus/tests/testEpubRealWorkflow.h": "c5f659e617689b439a5943a812af171cebf074fbad46051dae966b30a249cd68",
+    "scribus/tests/testWorkspaceVerification.cpp": "e87d0c43b57dd4f5ba4ee5b396be507dc73b5ead0629471c11f17287678228b8",
+    "scribus/tests/CMakeLists.txt": "cc2c06352f04e10e1cb1923ea4e5d315f8fd011dae785acd40a9212c29bf12c7"
+  },
+  "binarySha256": "cefc3d3d073b78ca695235f88a84445c33998963fb642aee958db1d65926184b",
+  "proofSha256": {
+    "tabs-otf-scope0-mode0-pass0.epub": "861ee75a5009c714b23d9f2eda3df07a4e82609eb8339df66d9b5600b7723e70",
+    "tabs-otf-scope0-mode0-pass1.epub": "861ee75a5009c714b23d9f2eda3df07a4e82609eb8339df66d9b5600b7723e70",
+    "tabs-otf-scope0-mode1-pass0.epub": "e2cb4ebf3f17810e2cf484eb37b6f7b7d77f7a02d9be535e3c587d058c4a5709",
+    "tabs-otf-scope0-mode1-pass1.epub": "e2cb4ebf3f17810e2cf484eb37b6f7b7d77f7a02d9be535e3c587d058c4a5709",
+    "tabs-otf-scope0-mode2-pass0.epub": "cf4517c77f4ffb42e958c445cfc1d39910446eaa4f81d4100558dc561d51f0fb",
+    "tabs-otf-scope0-mode2-pass1.epub": "cf4517c77f4ffb42e958c445cfc1d39910446eaa4f81d4100558dc561d51f0fb",
+    "tabs-otf-scope0-mode3-pass0.epub": "24e7349f826f4e7ecf2ef8f1264d681a2c928d494ec185236a7eced5f874e2ff",
+    "tabs-otf-scope0-mode3-pass1.epub": "24e7349f826f4e7ecf2ef8f1264d681a2c928d494ec185236a7eced5f874e2ff",
+    "tabs-otf-scope0-mode4-pass0.epub": "02078dbd1ab503b17ae57d1b203ddbc591d745103a1608adddbb170c156274ec",
+    "tabs-otf-scope0-mode4-pass1.epub": "1bb45faefda8db9a8b079cdb9506a700370fdbf47222f17b190e35e9147e6dab",
+    "tabs-otf-scope0-mode5-pass0.epub": "cd36517fdac680d7d07c62e0ce80dae0f497e7c797af92fedc9b2e115f319945",
+    "tabs-otf-scope0-mode5-pass1.epub": "cd36517fdac680d7d07c62e0ce80dae0f497e7c797af92fedc9b2e115f319945",
+    "tabs-otf-scope1-mode0-pass0.epub": "a5a5b854bbd25e4150f93f2155ff3d3b59d4e8da39d15ccd898579ec6f22123a",
+    "tabs-otf-scope1-mode0-pass1.epub": "a5a5b854bbd25e4150f93f2155ff3d3b59d4e8da39d15ccd898579ec6f22123a",
+    "tabs-otf-scope1-mode1-pass0.epub": "9d3f8c24bf966af985c94a1cf96077884f95ffa27e9a40ff196c03e01d969a46",
+    "tabs-otf-scope1-mode1-pass1.epub": "9d3f8c24bf966af985c94a1cf96077884f95ffa27e9a40ff196c03e01d969a46",
+    "tabs-otf-scope1-mode2-pass0.epub": "7e17c1f3c540e7bd3a9b644707a1f4921c7ecabf8914183123583853c3595c2d",
+    "tabs-otf-scope1-mode2-pass1.epub": "7e17c1f3c540e7bd3a9b644707a1f4921c7ecabf8914183123583853c3595c2d",
+    "tabs-otf-scope1-mode3-pass0.epub": "25187397ae47a5814f79067c49b1b4325bbf72c8d054804b562f9530f1a319b7",
+    "tabs-otf-scope1-mode3-pass1.epub": "25187397ae47a5814f79067c49b1b4325bbf72c8d054804b562f9530f1a319b7",
+    "tabs-otf-scope1-mode4-pass0.epub": "4e9a8d6dd77d8bcef014e7b1a260c7d4176b38f0c5911315eaea729fb1d32a90",
+    "tabs-otf-scope1-mode4-pass1.epub": "4e9a8d6dd77d8bcef014e7b1a260c7d4176b38f0c5911315eaea729fb1d32a90",
+    "tabs-otf-scope1-mode5-pass0.epub": "c9dd0aad73417bf2f2861ce9654904e079c88c9a934b096925e3973bd6e4f737",
+    "tabs-otf-scope1-mode5-pass1.epub": "958f6c2a08b43d8b458fb70cb3186be6b5a1f655e4e8c5765a10dc50dc963f20",
+    "tabs-otf-scope2-mode0-pass0.epub": "b63c0588bc938defbb997c2d9ed1b8be6767ebe0bfebb3d62a39346ef314478b",
+    "tabs-otf-scope2-mode0-pass1.epub": "b63c0588bc938defbb997c2d9ed1b8be6767ebe0bfebb3d62a39346ef314478b",
+    "tabs-otf-scope2-mode1-pass0.epub": "079949900549a57378dfc4922c3550c31f683a68981950b15fc04e7d8eda9e83",
+    "tabs-otf-scope2-mode1-pass1.epub": "079949900549a57378dfc4922c3550c31f683a68981950b15fc04e7d8eda9e83",
+    "tabs-otf-scope2-mode2-pass0.epub": "fdb081485a1f987fc20b458120df66e6f7351126738bb326c3e44d44a6aedd4a",
+    "tabs-otf-scope2-mode2-pass1.epub": "fdb081485a1f987fc20b458120df66e6f7351126738bb326c3e44d44a6aedd4a",
+    "tabs-otf-scope2-mode3-pass0.epub": "90617c32eaac8e494de42f45cf74ee4727621252910a620577ef484f0596c795",
+    "tabs-otf-scope2-mode3-pass1.epub": "90617c32eaac8e494de42f45cf74ee4727621252910a620577ef484f0596c795",
+    "tabs-otf-scope2-mode4-pass0.epub": "5a253f14e2e2a39c534dffead2b69bff678f9ba9efd9e4f17b2719398179d613",
+    "tabs-otf-scope2-mode4-pass1.epub": "5a253f14e2e2a39c534dffead2b69bff678f9ba9efd9e4f17b2719398179d613",
+    "tabs-otf-scope2-mode5-pass0.epub": "f9bb718fd50f71bd31ad578e252648d0b35a58f7cd9f6516b4a4d62aef678c28",
+    "tabs-otf-scope2-mode5-pass1.epub": "f9bb718fd50f71bd31ad578e252648d0b35a58f7cd9f6516b4a4d62aef678c28",
+    "tabs-otf-scope3-mode0-pass0.epub": "f7f76d550566d0a693c219f02f57d1ef41ca25a4ea0687db8aae469ae2bda281",
+    "tabs-otf-scope3-mode0-pass1.epub": "f7f76d550566d0a693c219f02f57d1ef41ca25a4ea0687db8aae469ae2bda281",
+    "tabs-otf-scope3-mode1-pass0.epub": "9648b03b17752ce29c3efb11f4ba6147ba24f651b6876d10b0117fa13b47163d",
+    "tabs-otf-scope3-mode1-pass1.epub": "9648b03b17752ce29c3efb11f4ba6147ba24f651b6876d10b0117fa13b47163d",
+    "tabs-otf-scope3-mode2-pass0.epub": "5e4c5a86764afb42a94ef3d269112a17c9ce14f165fe249df3350fbfcc8b48bc",
+    "tabs-otf-scope3-mode2-pass1.epub": "5e4c5a86764afb42a94ef3d269112a17c9ce14f165fe249df3350fbfcc8b48bc",
+    "tabs-otf-scope3-mode3-pass0.epub": "1b278e0c1b6a9adb89cf2bc89b5521c2abd108527ebceb6e1c2c5b873767e39c",
+    "tabs-otf-scope3-mode3-pass1.epub": "1b278e0c1b6a9adb89cf2bc89b5521c2abd108527ebceb6e1c2c5b873767e39c",
+    "tabs-otf-scope3-mode4-pass0.epub": "9174379d2d27c1a794d46065ea9f71ffa616c3c38d9559df9188071899476565",
+    "tabs-otf-scope3-mode4-pass1.epub": "9174379d2d27c1a794d46065ea9f71ffa616c3c38d9559df9188071899476565",
+    "tabs-otf-scope3-mode5-pass0.epub": "11d155eec2e1146148f1b1aa8a21cc796bd63e1ea8c7928d380184d59f9b1705",
+    "tabs-otf-scope3-mode5-pass1.epub": "11d155eec2e1146148f1b1aa8a21cc796bd63e1ea8c7928d380184d59f9b1705",
+    "tabs-ttf-scope0-mode0-pass0.epub": "65be275fe392c3e60c8c5223bd8f8f5d534d3d639490fcfc0688c091062ba1dd",
+    "tabs-ttf-scope0-mode0-pass1.epub": "65be275fe392c3e60c8c5223bd8f8f5d534d3d639490fcfc0688c091062ba1dd",
+    "tabs-ttf-scope0-mode1-pass0.epub": "577c181548fe1e04df041b65ce05822616023f9cc3a4c649353882c026b7db9d",
+    "tabs-ttf-scope0-mode1-pass1.epub": "577c181548fe1e04df041b65ce05822616023f9cc3a4c649353882c026b7db9d",
+    "tabs-ttf-scope0-mode2-pass0.epub": "a51cef326b797774523b561b90edd22f5ab1d57d72b7dc59fe4737643fdac9fb",
+    "tabs-ttf-scope0-mode2-pass1.epub": "a51cef326b797774523b561b90edd22f5ab1d57d72b7dc59fe4737643fdac9fb",
+    "tabs-ttf-scope0-mode3-pass0.epub": "e3a308896668052a857c43bf1a2efd41e4d2be5fbdee69809f88600f3fdb9697",
+    "tabs-ttf-scope0-mode3-pass1.epub": "e3a308896668052a857c43bf1a2efd41e4d2be5fbdee69809f88600f3fdb9697",
+    "tabs-ttf-scope0-mode4-pass0.epub": "47e65cd2c37d347a64aa8b70b95897fc22e9699fcfc70b411e2cd2bf0ec89ae1",
+    "tabs-ttf-scope0-mode4-pass1.epub": "47e65cd2c37d347a64aa8b70b95897fc22e9699fcfc70b411e2cd2bf0ec89ae1",
+    "tabs-ttf-scope0-mode5-pass0.epub": "ffdc2442bac8cf01253b9684a30170bd0a57200125add42d37057d3c7cf20bb5",
+    "tabs-ttf-scope0-mode5-pass1.epub": "c80f3c926a28acad25f0ee812f3e250e6e22477efc583f8de5307c36bdb51563",
+    "tabs-ttf-scope1-mode0-pass0.epub": "dc404aaaacc2901bd868811fcc41ab9bad8277e29a4afb292cf8e94423e96803",
+    "tabs-ttf-scope1-mode0-pass1.epub": "dc404aaaacc2901bd868811fcc41ab9bad8277e29a4afb292cf8e94423e96803",
+    "tabs-ttf-scope1-mode1-pass0.epub": "5c26a1c95eb08cc7408d49a6de826454bd035cefde17212b247e2d72ad7927b6",
+    "tabs-ttf-scope1-mode1-pass1.epub": "5c26a1c95eb08cc7408d49a6de826454bd035cefde17212b247e2d72ad7927b6",
+    "tabs-ttf-scope1-mode2-pass0.epub": "83d1a2778f4c4648f98d3c9202f250a99bfded884e751ba1ca7de7f7313f0280",
+    "tabs-ttf-scope1-mode2-pass1.epub": "83d1a2778f4c4648f98d3c9202f250a99bfded884e751ba1ca7de7f7313f0280",
+    "tabs-ttf-scope1-mode3-pass0.epub": "cfbf65534af2c722e84e3ecb0cb83489553b867d548fd11b6536f004a7449ae0",
+    "tabs-ttf-scope1-mode3-pass1.epub": "cfbf65534af2c722e84e3ecb0cb83489553b867d548fd11b6536f004a7449ae0",
+    "tabs-ttf-scope1-mode4-pass0.epub": "e895cbc53e0eb69ec8b6f615585f1ac7d7a6860e9acd0dda635d397309b8b3cc",
+    "tabs-ttf-scope1-mode4-pass1.epub": "e895cbc53e0eb69ec8b6f615585f1ac7d7a6860e9acd0dda635d397309b8b3cc",
+    "tabs-ttf-scope1-mode5-pass0.epub": "aed1de37e09a418d86dd5e894eeacc41ea39a121e37400e2e4b9381bc2bc6e9b",
+    "tabs-ttf-scope1-mode5-pass1.epub": "aed1de37e09a418d86dd5e894eeacc41ea39a121e37400e2e4b9381bc2bc6e9b",
+    "tabs-ttf-scope2-mode0-pass0.epub": "1c090a036ebb4ab232f5b860e5a92bce395fd825e3e1b4c64675e870b82b36d7",
+    "tabs-ttf-scope2-mode0-pass1.epub": "1c090a036ebb4ab232f5b860e5a92bce395fd825e3e1b4c64675e870b82b36d7",
+    "tabs-ttf-scope2-mode1-pass0.epub": "6c6965dec5fa525cdbef26a9db2de64f4340d8219ac232278db81b355465f03e",
+    "tabs-ttf-scope2-mode1-pass1.epub": "6c6965dec5fa525cdbef26a9db2de64f4340d8219ac232278db81b355465f03e",
+    "tabs-ttf-scope2-mode2-pass0.epub": "ec61a0638c056c22e5778449eb0bcb88b1fcba3ed14d6b7530be05886c901074",
+    "tabs-ttf-scope2-mode2-pass1.epub": "ec61a0638c056c22e5778449eb0bcb88b1fcba3ed14d6b7530be05886c901074",
+    "tabs-ttf-scope2-mode3-pass0.epub": "7d8ea88eb710a2fc8d2e4a6c1801a5d63af9c6709861ac2b821eb2b9e7991158",
+    "tabs-ttf-scope2-mode3-pass1.epub": "7d8ea88eb710a2fc8d2e4a6c1801a5d63af9c6709861ac2b821eb2b9e7991158",
+    "tabs-ttf-scope2-mode4-pass0.epub": "4e80f4117d39e5ae86c2ef583ba08c1f145a3105867c4938046005b1cf905f15",
+    "tabs-ttf-scope2-mode4-pass1.epub": "4e80f4117d39e5ae86c2ef583ba08c1f145a3105867c4938046005b1cf905f15",
+    "tabs-ttf-scope2-mode5-pass0.epub": "047ad7c3dcfe0cc7cbecf1e13b5d4c85dafcc68b653a0ba87c462e897fe5c816",
+    "tabs-ttf-scope2-mode5-pass1.epub": "047ad7c3dcfe0cc7cbecf1e13b5d4c85dafcc68b653a0ba87c462e897fe5c816",
+    "tabs-ttf-scope3-mode0-pass0.epub": "ded46f9c150dfe1c7ecf004246c27a4a0ef6e329953d847a1a70ffcbfa248377",
+    "tabs-ttf-scope3-mode0-pass1.epub": "ded46f9c150dfe1c7ecf004246c27a4a0ef6e329953d847a1a70ffcbfa248377",
+    "tabs-ttf-scope3-mode1-pass0.epub": "872bb7f677f9a5a2a3a46fd16c0d02927e7881820dea655519dc526452bc0828",
+    "tabs-ttf-scope3-mode1-pass1.epub": "872bb7f677f9a5a2a3a46fd16c0d02927e7881820dea655519dc526452bc0828",
+    "tabs-ttf-scope3-mode2-pass0.epub": "04bace932c02b639aef8445dc11f94f07e8545ee5784ee8e92e5ac6a851c4119",
+    "tabs-ttf-scope3-mode2-pass1.epub": "04bace932c02b639aef8445dc11f94f07e8545ee5784ee8e92e5ac6a851c4119",
+    "tabs-ttf-scope3-mode3-pass0.epub": "0b70323b32812450507023be6295048733c461b5de8be9df92462d1a5285e10b",
+    "tabs-ttf-scope3-mode3-pass1.epub": "0b70323b32812450507023be6295048733c461b5de8be9df92462d1a5285e10b",
+    "tabs-ttf-scope3-mode4-pass0.epub": "e4cd0925359ef69198b7c09abd8665107960cfc33e4c35e272d7580f7f72dc7e",
+    "tabs-ttf-scope3-mode4-pass1.epub": "e4cd0925359ef69198b7c09abd8665107960cfc33e4c35e272d7580f7f72dc7e",
+    "tabs-ttf-scope3-mode5-pass0.epub": "d68d55ae204402eb7791809229e3d0b8f0d68398af93d48b2220d6e4b6b54282",
+    "tabs-ttf-scope3-mode5-pass1.epub": "d68d55ae204402eb7791809229e3d0b8f0d68398af93d48b2220d6e4b6b54282"
+  },
+  "modifiedFiles": {
+    "production": [
+      "scribus/epubexport.h",
+      "scribus/epubexport.cpp",
+      "scribus/epubdocument.cpp"
+    ],
+    "tests": [
+      "scribus/tests/epubexporttests.cpp",
+      "scribus/tests/testEpubRealWorkflow.cpp",
+      "scribus/tests/testEpubRealWorkflow.h",
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/CMakeLists.txt"
+    ],
+    "documentation": [
+      "doc/epub-fixed-native-tabs-2026-12-06.json",
+      "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.html",
+      "doc/PHASE_7_EPUB_CHECKLIST.md",
+      "doc/phase7-epub.md"
+    ]
+  },
+  "review": {
+    "scope": "Pre-edit backups retained in QA. No unrelated refactor,GPL removal,dependency/version change,real-document edit or installed-app replacement.",
+    "finalDiff": "Final scoped git diff --check passed;generated HTML/Markdown consistent and13 checklist checks pass. Production/native test changes reviewed against pre-edit backups;GPL notices and unrelated edits preserved."
+  },
+  "remaining": [
+    "Native leaders,nonpainting tabs,non-positive tab geometry,hard breaks and other unmapped native typography remain explicit unsupported cases.",
+    "These samples are LTR with static masters;RTL tabs,master fields combined with tabs,copy/search/screen-reader semantics and wider reader/platform acceptance are not certified.",
+    "This bounded component is verified,but X02-01,broader fixed-layout gates and Phase7 remain incomplete."
+  ],
+  "suggestedCommits": [
+    "Preserve native nonleader tabs as separate fixed EPUB whitespace runs",
+    "Verify native tab geometry,SLA reopening and unsupported leader/omission guards",
+    "Record fixed tab reader/package acceptance"
+  ],
+  "localOnly": true,
+  "prerequisites": [
+    "epub-fixed-native-font-identity-2026-12-04.json",
+    "epub-fixed-font-features-2026-12-05.json"
+  ],
+  "checklistOutcome": {
+    "case": "X02-01",
+    "status": "partial",
+    "fixedCasesComplete": 13,
+    "fixedCasesTotal": 22,
+    "fixedGatesComplete": 1,
+    "fixedGatesTotal": 5,
+    "phaseComplete": 26,
+    "phaseTotal": 44,
+    "declaredComplete": false
+  },
+  "notes": [
+    "The full161 run predates only the final first-error diagnostic guard/four extra native negative rows;do not describe it as a full rerun of the final binary.",
+    "Final diagnostic correction rebuilt all targets;9 focused targets and431 writer results pass afterward. Final96 archives were regenerated and independently/officially validated,with all768 resources matching prior proofs except timestamps.",
+    "Existing Homebrew macOS platform-floor linker and sandbox/offscreen font-cache/charpalette warnings remain environment/release limitations."
+  ],
+  "commands": {
+    "build": "cmake --build '/private/tmp/apscribe-fxl-typography-2026-12-04-ucnly0/build' -j4",
+    "full": "ctest --test-dir '/private/tmp/apscribe-fxl-typography-2026-12-04-ucnly0/build' -j2 -V",
+    "finalFocused": "APSCRIBE_EPUB_FIXED_TAB_PROOFS='/private/tmp/apscribe-fxl-tabs-2026-12-06-kYvAYf/proofs-final' ctest --test-dir '/private/tmp/apscribe-fxl-typography-2026-12-04-ucnly0/build' -R '^(epub_fixed_tabs|epub_fixed_layout|epub_fixed_native|epub_fixed_font_features|epub_fixed_font_identity|epub_fixed_master_context|epub_fixed_master_tables|epub_fixed_workflow)$' -j2 -V",
+    "independent": "python3 '/private/tmp/apscribe-fxl-tabs-2026-12-06-kYvAYf/inspect_tabs.py'",
+    "validator": "python3 '/private/tmp/apscribe-fxl-tabs-2026-12-06-kYvAYf/validate_proofs.py'",
+    "generationEquality": "python3 '/private/tmp/apscribe-fxl-tabs-2026-12-06-kYvAYf/compare_generations.py'",
+    "checklist": "node ci/render-epub-checklist.mjs --check;node --test ci/epub-checklist-tests.mjs",
+    "note": "Use a fresh empty proof folder when reproducing;tests refuse to overwrite existing proofs. The retained paths are local Mac QA,not portable release configuration."
+  }
+}

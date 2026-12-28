@@ -95,6 +95,9 @@ public:
 	static DynamicVariable::RunningHeaderFallback runningHeaderFallbackFromString(const QString& fallback);
 	static QString runningHeaderFallbackToString(DynamicVariable::RunningHeaderFallback fallback);
 	static QString resolve(const ScribusDoc* doc, const QString& variableId, const PageItem* frame = nullptr);
+	// Export-only resolution: no relayout, cache entries or mark/source writes.
+	static bool resolveForPage(const ScribusDoc* doc, const QString& variableId, int page,
+		QString& value, QString& problem);
 };
 
 #endif

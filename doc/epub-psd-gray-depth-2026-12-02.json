@@ -1,0 +1,244 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "applicationVersion": "2.0.1",
+  "evidence": "E79",
+  "slice": "RFL-57",
+  "parent": "P7-R04",
+  "scope": "Flattened one-channel16/32-bit grayscale PSD ZIP with/without prediction,under explicit precision/profile/SDR bounds. Not general PSD/Gray ICC/HDR/layer support or phase completion.",
+  "implementation": [
+    "Reuse exact single-zlib expansion and16-bit BE word/32-bit byte-plane prediction with height rows for a one-channel source. Preserve the existing4million-pixel,30000-per-side,128MiB export source/native ZIP payload and64million-byte decoded bounds;pre-existing native resource pipeline otherwise unchanged.",
+    "Replicate grayscale original precision into RGBX64/RGBX32FPx4 only as a neutral sample container. Never attach a Gray ICC to RGB-labelled pixels. Retain the original Gray ICC separately;sourceDepth selects LittleCMS TYPE_GRAY_16 or TYPE_GRAY_FLT,with host-endian original samples and existing relative intent/NOOPTIMIZE/no BPC. Old8-bit TYPE_GRAY_8 path remains bit-identical.",
+    "Tagged16-bit retains existing Gray curve,standard parametric and bounded explicit A2B1 lut16 XYZ/Lab policies.32-bit accepts only finite SDR[0,1] and explicit identity kTRC in XYZ input/display/output Gray ICC:zero-count curv,one-entry gamma1,or type0 para gamma1. Reject nonlinear/sampled/LUT/other-class/PCS/override-tag/ambiguous profiles rather than silently reinterpreting or tone-mapping. Existing CMM independently validates the actual profile and linear curve.",
+    "Untagged16-bit maps neutral encoded-sRGB levels;untagged32-bit maps linear sRGB. Export precision survives to colour conversion,then current8-bit sRGB PNG. Native editor preview stays8bit,with source/profile untouched. Update located preflight assumptions/conversion notices and format guidance.",
+    "No new workspace slot,target,timeout,dependency,workflow,version or platform-specific API. Extend the existing higher-depth data matrix and decoder fixtures without changing earlier RGB source samples or book content."
+  ],
+  "verification": {
+    "build": {
+      "allTargets": true,
+      "repeatBuild": "ninja: no work to do.",
+      "temporaryStage": "/private/tmp/apscribe-epub-2026-11-20-stage/Apscribe.app",
+      "logs": [
+        "/private/tmp/apscribe-epub-gray-depth-2026-12-02-WpcJVl/app-build-final.log",
+        "/private/tmp/apscribe-epub-gray-depth-2026-12-02-WpcJVl/stage-final.log"
+      ],
+      "mainInstalledAppUnchanged": true
+    },
+    "decoder": {
+      "passed": 1682,
+      "additionalDataRows": 144,
+      "newPolicyCase": 1,
+      "deterministicMutations": 108000,
+      "logs": [
+        "/private/tmp/apscribe-epub-gray-depth-2026-12-02-WpcJVl/decoder-tests.log",
+        "/private/tmp/apscribe-epub-gray-depth-2026-12-02-WpcJVl/sanitized-tests.log"
+      ],
+      "scope": "Both depths,ZIP2/3,width1/2/127/128/129/257,zlib0/1/9,tagged/untagged,exact grayscale word/float replication;profile identity/reserved/storage/duplicate/override/nonlinear/PCS/class guards;all truncations,short/long streams,checksum/trailing/extra-channel/mode/4million-pixel/HDR/NaN/Inf/negative controls. ASan+UBSan on Mac;leak detection disabled as before."
+    },
+    "native": {
+      "legacyResults": 535,
+      "focusedResults": 99,
+      "contexts": 624,
+      "newGrayscaleContexts": 48,
+      "plainPredictionComparisons": 48,
+      "directIccConversions": 24,
+      "newBadSources": 28,
+      "logs": [
+        "/private/tmp/apscribe-epub-gray-depth-2026-12-02-WpcJVl/native-verified.log",
+        "/private/tmp/apscribe-epub-gray-depth-2026-12-02-WpcJVl/native-depth.log"
+      ],
+      "oracle": "Authored gamma1/gamma2 neutral analytic sRGB within1code/channel for matrix proofs;alternate TYPE_GRAY_DBL to TYPE_RGB_16 reference for8tagged16-bit variants and4tagged32-bit identity variants,each ZIP2/3. Same CMM for latter:packing/precision/selected-profile proof,not independent measured colour. Source/cache/geometry/attributes/story/dirty state and located invalid-source errors retained."
+    },
+    "independent": {
+      "decoder": "psd-tools1.27.0",
+      "passed": 48,
+      "packages": {
+        "psd-tools": "1.27.0",
+        "numpy": "2.5.5",
+        "Pillow": "13.0.0",
+        "attrs": "26.1.0"
+      },
+      "scope": "48 synthetic one-channel16-bit BE word/32-bit BE float prediction composites match authored samples byte-for-byte. Independent decompression only,not measured colour or real Photoshop files.",
+      "ledger": "/private/tmp/apscribe-epub-gray-depth-2026-12-02-WpcJVl/independent.json",
+      "qaOnlyExistingEnvironment": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/independent-venv"
+    },
+    "packages": {
+      "passed": 1248,
+      "currentEpubcheckRuns": 96,
+      "previousValidatedPayloadsUnchanged": 1152,
+      "reopenPairs": 624,
+      "ledger": "/private/tmp/apscribe-epub-gray-depth-2026-12-02-WpcJVl/proofs/validation.json",
+      "normalization": "OPF dcterms:modified value only, current UTC format/calendar independently checked"
+    },
+    "reader": {
+      "reader": "Thorium3.5.1 on macOS",
+      "date": "2026-12-02",
+      "scope": "Three exact synthetic exports from rebuilt app,after SLA save/reopen;visual and pointer text selection checks only.",
+      "samples": [
+        {
+          "file": "gray-depth16-embedded0-scope0-profile1-crop0-pass1.epub",
+          "rendered": true,
+          "observed": "Neutral grayscale full image,caption and Before/After visible;exact After selected."
+        },
+        {
+          "file": "gray-depth32-embedded1-scope1-profile1-crop1-pass1.epub",
+          "rendered": true,
+          "observed": "Neutral grayscale crop and inline caption render;exact After selected."
+        },
+        {
+          "file": "gray-depth32-embedded1-scope2-profile1-crop0-pass1.epub",
+          "rendered": true,
+          "observed": "Grouped image/caption and Grouped selectable text render;selected exact selectable word,then advanced and selected exact After on next page."
+        }
+      ],
+      "state": "Returned to bookshelf. DEFAULT font,100% text,neutral/paginated reader CSS unchanged;TTS button remains Activate. No VoiceOver,TTS,settings,clipboard,annotations or user-document changes.",
+      "limits": "Not measured colour,screen-reader,Apple Books,real Photoshop corpus,Windows/Linux or all-reader certification."
+    },
+    "mac": {
+      "targets": 141,
+      "failed": 0,
+      "log": "/private/tmp/apscribe-epub-gray-depth-2026-12-02-WpcJVl/full-mac.log",
+      "seconds": 808.79,
+      "coverage": {
+        "allQtTestFunctions": 104,
+        "epubFunctions": 62,
+        "shardA": [
+          "bodyParagraphDefault",
+          "epubArtworkConversion",
+          "epubArtworkInspector",
+          "epubChapterPlanning",
+          "epubConvertedImageProfiles",
+          "epubDecodedImageCrops",
+          "epubDropCapStyles",
+          "epubExportPresets",
+          "epubGrayIccPsdGuards",
+          "epubHeadingImages",
+          "epubImageEffects",
+          "epubImageMasks",
+          "epubPsdGuards",
+          "epubPublicationDialog",
+          "epubRectangleAndNaturalOrder",
+          "epubSourceNavigation",
+          "epubTableCellAppearance",
+          "epubTableLists",
+          "epubTextLanguages",
+          "epubVectorBorderPixels",
+          "preflightNavigation"
+        ],
+        "shardB": [
+          "epubAnchoredGroupValidation",
+          "epubAppearanceDialog",
+          "epubCmykPsdGuards",
+          "epubConvertedImageSources",
+          "epubCoverWorkflow",
+          "epubDropCapStyleGuards",
+          "epubFontDialog",
+          "epubGrayPsdGuards",
+          "epubHatchArtwork",
+          "epubHigherDepthSources",
+          "epubImageDecodeFailures",
+          "epubListAnchoredBlocks",
+          "epubMultitoneKernels",
+          "epubParagraphShading",
+          "epubReadingOrderUndo",
+          "epubRelativeLeading",
+          "epubStyleMappings",
+          "epubTableBorders",
+          "epubVariableText",
+          "epubWorkflowDialog",
+          "liveDocumentPreflight"
+        ],
+        "shardC": [
+          "epubAnchoredGroupOrderUndo",
+          "epubCustomBullets",
+          "epubDropCaps",
+          "epubGroupedNativeNotes",
+          "epubImageDescriptionReview",
+          "epubIndexedPsdGuards",
+          "epubJpegOrientation",
+          "epubNativeNotes",
+          "epubNeutralCharacterMapping",
+          "epubParagraphFontBase",
+          "epubPatternImageMasks",
+          "epubPsdSources",
+          "epubPublicationInclusion",
+          "epubResponsiveDialog",
+          "epubSegmentedTableBorders",
+          "epubSessionSetup",
+          "epubSharpenLimits",
+          "epubTextContainers",
+          "epubTransformedImageCrops",
+          "liveEpubPreflight"
+        ],
+        "disjoint": true,
+        "completeEpubCoverage": true,
+        "dataAndLifecycle": "QtTest invokes original data and lifecycle slots in each process; native matrix separately verified"
+      }
+    },
+    "portable": {
+      "targets": 27,
+      "failed": 0,
+      "host": "macOS,not native Windows/Linux certification"
+    },
+    "warnings": "Existing macOS deployment-target/Qt deprecation/font/offscreen/denied-cache warnings remain. No feature assertion failure or timeout retry in this slice."
+  },
+  "remaining": [
+    "32-bit Gray sampled/nonlinear/LUT/other-profile classes or PCS beyond explicit identity XYZ policy",
+    "Higher-depth CMYK/Lab/other modes,raw/RLE,layer selections,extra/alpha channels and PSB",
+    "HDR/negative/non-finite data needs explicit preparation,not implicit clipping",
+    "Broader real Photoshop/Gray ICC/measured-colour,Apple Books/other-reader and native Windows/Linux/deployment verification",
+    "P7-R01–R06/RFL-23 remain partial;Phase7 is not complete"
+  ],
+  "references": [
+    {
+      "title": "Adobe PSD specification",
+      "url": "https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/"
+    },
+    {
+      "title": "Maintainer prediction implementation:algorithm facts only",
+      "url": "https://raw.githubusercontent.com/psd-tools/psd-tools/main/src/psd_tools/compression/__init__.py"
+    },
+    {
+      "title": "Maintainer depth/sample interpretation",
+      "url": "https://raw.githubusercontent.com/psd-tools/psd-tools/main/src/psd_tools/api/numpy_io.py"
+    },
+    {
+      "title": "Existing LittleCMS sample format API",
+      "url": "https://raw.githubusercontent.com/mm2/Little-CMS/master/include/lcms2.h"
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/psdzip.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/imagedataloaders/scimgdataloader_psd.cpp"
+  ],
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "40924e185acec8399fbb29993ad08c64d1fba81a4a1b404f40bbf6366d595e72",
+    "scribus/epubdocument.h": "4c7333282bc276ee6fc2b5116c038350d58f08c3ed8caa6485c5ac8b7ee84163",
+    "scribus/epubpsd.h": "37ee34b5659f3bc1829c4f5959914fee95b973f64008aca5e6b16b154791091a",
+    "scribus/psdzip.h": "260c9c5ab3590eec8b254ab570d0cc3ef4d2871af94935a25e07f23e358a5712",
+    "scribus/tests/epubpsdfixture.h": "b3dc6e6500bc00e11ca47217dab674c6e0ac553531e8147bd5f0c3e0d49baffd",
+    "scribus/tests/epubpsdtests.cpp": "11befcdf6e915e66124b37c4e870e203f131c6400109748f9bb8d74bfaea1fc5",
+    "scribus/tests/testWorkspaceVerification.cpp": "399fb009f913cfb39bc1ca97163777f84bb14f93e8513a0aa17787e6b41bab7c",
+    "scribus/tests/testWorkspaceVerification.h": "feb96c7ac7053dfb8508934d930d3813d81e6a75e9271bed1834f7312ac625c2",
+    "scribus/tests/CMakeLists.txt": "81df766807b24f33fb2ad3281261339d9b5b6311c33211624bc4ee75a57a065b",
+    "scribus/tests/workspacepartition.h": "51de6ea88cb088fd58dfef8a67954ae1413d41ebe70ca5d186b69bafbdb51f34",
+    "scribus/tests/workspacepartitiontests.cpp": "187840522b23f75390292ba4b86fcd7822be09c398339c1f0fd066d6ad6701a3",
+    "scribus/tests/runtests.cpp": "133af13e590ffebf7900425fd04a9f9fbb3f135a897a2fac9604db474468793a",
+    "ci/portable/CMakeLists.txt": "fff96817da6def4417b23565aede9a64301b04d5871364cbbcb08d7cef47e0d1",
+    "scribus/imagedataloaders/scimgdataloader_psd.cpp": "3485a595667d50cd2ae540b0f55f0cf7aac2a7638a4d44fd9e0f5549cee582f4",
+    ".github/workflows/cross-platform-portability.yml": "a56919b14dfeb4d0e57c159f1b22edd71430efb69e24702b0d8d9b40103cf435"
+  },
+  "qaDirectory": "/private/tmp/apscribe-epub-gray-depth-2026-12-02-WpcJVl",
+  "localOnly": true,
+  "suggestedCommits": [
+    "Support precision-preserving16/32-bit grayscale PSD ZIP conversion",
+    "Verify higher-depth Gray profiles,persistence and rejection guards",
+    "Record RFL-57 verified scope and remaining P7-R04 gaps"
+  ]
+}

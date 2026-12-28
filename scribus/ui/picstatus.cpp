@@ -33,6 +33,7 @@ for which a new license (GPL+exception) is in place.
 #include <QHash>
 #include <QHeaderView>
 #include <QInputDialog>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
@@ -43,12 +44,15 @@ for which a new license (GPL+exception) is in place.
 #include <QPushButton>
 #include <QProgressDialog>
 #include <QScopedPointer>
+#include <QSet>
+#include <QShortcut>
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QDoubleSpinBox>
 #include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
+#include <QTableWidget>
 #include <QVBoxLayout>
 
 #include "effectsdialog.h"
@@ -61,6 +65,7 @@ for which a new license (GPL+exception) is in place.
 #include "imagelinkreplacement.h"
 #include "imagelinkmatcher.h"
 #include "pageitem.h"
+#include "pageitemiterator.h"
 #include "picsearch.h"
 #include "picsearchoptions.h"
 #include "scribuscore.h"
@@ -71,7 +76,147 @@ for which a new license (GPL+exception) is in place.
 #include "util_color.h"
 #include "util_formats.h"
 
+namespace
+{
+bool anchoredInText(const PageItem* item)
+{
+	for (auto* owner = item; owner; owner = owner->Parent)
+		if (owner->isEmbedded)
+			return true;
+	return false;
+}
+}
 
+
+EpubImageAccessibilityDialog::EpubImageAccessibilityDialog(ScribusDoc* document, QWidget* parent)
+	: QDialog(parent), m_document(document)
+{
+	setObjectName(QStringLiteral("epubImageAccessibilityDialog"));
+	setWindowTitle(tr("EPUB Image Descriptions and Roles"));
+	resize(1000, 620);
+	auto* layout = new QVBoxLayout(this);
+	auto* hint = new QLabel(tr("Review images, including anchored and grouped frames. Describe meaningful content; choose Decorative only for images that convey no information. This list does not assign reading order or include/exclude content. Save updates only changed rows as one undoable document edit; Cancel discards drafts."), this);
+	hint->setWordWrap(true);
+	layout->addWidget(hint);
+	m_filter = new QLineEdit(this);
+	m_filter->setObjectName(QStringLiteral("epubImageReviewFilter"));
+	m_filter->setAccessibleName(tr("Find an image to describe"));
+	m_filter->setPlaceholderText(tr("Search frame, file, path or description"));
+	m_filter->setClearButtonEnabled(true);
+	layout->addWidget(m_filter);
+	m_table = new QTableWidget(this);
+	m_table->setObjectName(QStringLiteral("epubImageReviewTable"));
+	m_table->setAccessibleName(tr("Image descriptions and roles, including anchored images"));
+	m_table->setColumnCount(7);
+	m_table->setHorizontalHeaderLabels({tr("Image / frame"), tr("Location"), tr("Description (alt text)"), tr("Role"), tr("Review"), tr("File"), tr("Description language")});
+	m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+	m_table->setIconSize(QSize(64, 64));
+	m_table->verticalHeader()->setVisible(false);
+	m_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
+	m_table->setColumnWidth(0, 150);
+	m_table->setColumnWidth(1, 140);
+	m_table->setColumnWidth(3, 170);
+	m_table->setColumnWidth(4, 140);
+	m_table->setColumnWidth(5, 130);
+	m_table->setColumnWidth(6, 150);
+	const auto images = document ? EpubDocument::imageAccessibilityItems(*document) : QVector<PageItem*>();
+	m_table->setRowCount(images.size());
+	for (int row = 0; row < images.size(); ++row)
+	{
+		auto* image = images[row];
+		m_original.append({image, EpubDocument::savedImageAltText(image), EpubDocument::savedImageDecorative(image), EpubDocument::savedImageAltLanguage(image)});
+		auto readOnly = [&](int column, const QString& text) {
+			auto* cell = new QTableWidgetItem(text);
+			cell->setFlags(cell->flags() & ~Qt::ItemIsEditable);
+			m_table->setItem(row, column, cell);
+			return cell;
+		};
+		auto* name = readOnly(0, image->itemName());
+		if (image->imageIsAvailable)
+			name->setIcon(QPixmap::fromImage(image->pixm.qImage().scaled(64, 64, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
+		bool anchored = false;
+		for (auto* owner = image; owner; owner = owner->Parent)
+			anchored |= owner->isEmbedded;
+		readOnly(1, anchored ? tr("Anchored / stored inline") : image->OwnPage >= 0 ? tr("Page %1").arg(image->OwnPage + 1) : tr("Pasteboard"));
+		m_table->setItem(row, 2, new QTableWidgetItem(m_original.last().description));
+		auto* language = new QTableWidgetItem(*m_original.last().language);
+		language->setToolTip(tr("Explicit description language, e.g. te, ar, en-US. Empty inherits publication language. Does not translate text or change the story/caption language."));
+		m_table->setItem(row, 6, language);
+		auto* role = new QComboBox(m_table);
+		role->setAccessibleName(tr("EPUB role for %1").arg(image->itemName()));
+		role->addItems({tr("Meaningful image"), tr("Decorative image")});
+		role->setCurrentIndex(m_original.last().decorative ? 1 : 0);
+		m_table->setCellWidget(row, 3, role);
+		readOnly(4, QString());
+		readOnly(5, QFileInfo(image->Pfile).fileName())->setToolTip(image->Pfile);
+		m_table->setRowHeight(row, 72);
+		connect(role, &QComboBox::currentIndexChanged, this, [this]() { updateRows(); });
+	}
+	layout->addWidget(m_table, 1);
+	m_summary = new QLabel(this);
+	m_summary->setObjectName(QStringLiteral("epubImageReviewSummary"));
+	m_summary->setWordWrap(true);
+	layout->addWidget(m_summary);
+	m_error = new QLabel(this);
+	m_error->setObjectName(QStringLiteral("epubImageReviewError"));
+	m_error->setWordWrap(true);
+	layout->addWidget(m_error);
+	auto* buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, this);
+	buttons->button(QDialogButtonBox::Save)->setText(tr("Save Descriptions and Roles"));
+	buttons->button(QDialogButtonBox::Save)->setObjectName(QStringLiteral("epubImageReviewSave"));
+	layout->addWidget(buttons);
+	connect(buttons, &QDialogButtonBox::accepted, this, &EpubImageAccessibilityDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+	connect(m_filter, &QLineEdit::textChanged, this, [this]() { updateRows(); });
+	connect(m_table, &QTableWidget::itemChanged, this, [this]() { updateRows(); });
+	updateRows();
+}
+
+void EpubImageAccessibilityDialog::updateRows()
+{
+	QSignalBlocker blocker(m_table);
+	int missing = 0, visible = 0;
+	for (int row = 0; row < m_original.size(); ++row)
+	{
+		auto* image = m_original[row].image.data();
+		const QString description = m_table->item(row, 2)->text();
+		const bool decorative = static_cast<QComboBox*>(m_table->cellWidget(row, 3))->currentIndex() == 1;
+		const bool conflict = decorative && (!description.isEmpty() || (image && !EpubDocument::savedImageCaption(image).isEmpty()));
+		const bool needsDescription = !decorative && description.trimmed().isEmpty();
+		const bool invalidLanguage = !EpubExport::validImageAltLanguage(m_table->item(row, 6)->text());
+		const bool filenameAvailable = image && !image->isImageInline() && !QFileInfo(image->Pfile).fileName().isEmpty();
+		missing += conflict || needsDescription || invalidLanguage || !image;
+		m_table->item(row, 4)->setText(!image ? tr("Image removed") : invalidLanguage ? tr("Invalid language") : conflict ? tr("Role/text conflict") :
+			needsDescription ? (filenameAvailable ? tr("Filename fallback") : tr("Optional description")) : decorative ? tr("Decorative") : tr("Described"));
+		const QString search = m_table->item(row, 0)->text() + QLatin1Char(' ') + description +
+			QLatin1Char(' ') + (image ? image->Pfile : QString()) + QLatin1Char(' ') + m_table->item(row, 6)->text();
+		const bool show = search.contains(m_filter->text(), Qt::CaseInsensitive);
+		m_table->setRowHidden(row, !show);
+		visible += show;
+	}
+	m_summary->setText(tr("%1 of %2 images shown; %3 need review. Descriptions are optional: linked filenames are used when available; missing descriptions produce warnings, not export errors. Visible captions are never removed automatically.")
+		.arg(visible).arg(m_original.size()).arg(missing));
+}
+
+void EpubImageAccessibilityDialog::accept()
+{
+	QVector<EpubDocument::ImageAccessibilityEdit> edits;
+	for (int row = 0; row < m_original.size(); ++row)
+	{
+		const QString description = m_table->item(row, 2)->text();
+		const bool decorative = static_cast<QComboBox*>(m_table->cellWidget(row, 3))->currentIndex() == 1;
+		const QString language = m_table->item(row, 6)->text();
+		if (description != m_original[row].description || decorative != m_original[row].decorative || language != m_original[row].language.value_or(QString()))
+			edits.append({m_original[row].image, description, decorative, language});
+	}
+	QString error;
+	if (!m_document || !EpubDocument::applyImageAccessibility(*m_document, edits, &error))
+	{
+		m_error->setText(error.isEmpty() ? tr("The document is no longer available.") : error);
+		return;
+	}
+	QDialog::accept();
+}
 
 PicItem::PicItem(QListWidget* parent, const QString& text, const QPixmap& pix, PageItem* pgItem)
 	: QListWidgetItem(pix, text, parent)
@@ -91,10 +236,24 @@ PicStatus::PicStatus(QWidget* parent, ScribusDoc *docu) : QDialog( parent )
 	setWindowIcon(IconManager::instance().loadIcon("app-icon"));
 	fillTable();
 	workTab->setCurrentIndex(0);
+	auto* reviewEpubImages = new QPushButton(tr("EPUB Image Descriptions…"), this);
+	reviewEpubImages->setObjectName(QStringLiteral("reviewEpubImageAccessibility"));
+	static_cast<QVBoxLayout*>(layout())->insertWidget(3, reviewEpubImages);
+	connect(reviewEpubImages, &QPushButton::clicked, this, [this]() {
+		EpubImageAccessibilityDialog review(m_Doc, this);
+		review.exec();
+	});
 	connect(closeButton, SIGNAL(clicked()), this, SLOT(accept()));
 	connect(imageViewArea, SIGNAL(itemSelectionChanged()), this, SLOT(newImageSelected()));
 	connect(linkStatusFilter, &QComboBox::currentIndexChanged, this, &PicStatus::applyImageFilters);
 	connect(imageFilterText, &QLineEdit::textChanged, this, &PicStatus::applyImageFilters);
+	imageFilterText->installEventFilter(this);
+	auto* findImage = new QShortcut(QKeySequence::Find, this);
+	findImage->setContext(Qt::WidgetWithChildrenShortcut);
+	connect(findImage, &QShortcut::activated, this, [this]() {
+		imageFilterText->setFocus(Qt::ShortcutFocusReason);
+		imageFilterText->selectAll();
+	});
 	connect(isPrinting, SIGNAL(clicked()), this, SLOT(PrintPic()));
 	connect(isVisibleCheck, SIGNAL(clicked()), this, SLOT(visiblePic()));
 	connect(goPageButton, SIGNAL(clicked()), this, SLOT(GotoPic()));
@@ -109,6 +268,10 @@ PicStatus::PicStatus(QWidget* parent, ScribusDoc *docu) : QDialog( parent )
 	connect(buttonLayers, SIGNAL(clicked()), this, SLOT(doImageExtProp()));
 	connect(buttonEdit, SIGNAL(clicked()), this, SLOT(doEditImage()));
 	connect(imageViewArea, &QListWidget::customContextMenuRequested, this, &PicStatus::slotRightClick);
+	if (imageViewArea->isEnabled())
+		imageViewArea->setFocus();
+	else
+		imageFilterText->setFocus();
 }
 
 QPixmap PicStatus::createImgIcon(PageItem* item)
@@ -141,6 +304,23 @@ QPixmap PicStatus::createImgIcon(PageItem* item)
 	p.drawRect(12, 12, 104, 104);
 	p.end();
 	return pm;
+}
+
+bool PicStatus::eventFilter(QObject* watched, QEvent* event)
+{
+	if (watched == imageFilterText && event->type() == QEvent::KeyPress)
+	{
+		const auto* key = static_cast<QKeyEvent*>(event);
+		if (key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter)
+		{
+			// Search is already live. Return continues into the matching list,
+			// rather than accidentally activating the dialog's default Close.
+			if (imageViewArea->isEnabled() && currItem)
+				imageViewArea->setFocus(Qt::TabFocusReason);
+			return true;
+		}
+	}
+	return QDialog::eventFilter(watched, event);
 }
 
 void PicStatus::enableWidgets(bool enabled)
@@ -223,10 +403,17 @@ void PicStatus::fillTable()
 	}
 	// Inline objects live in FrameItems, not DocItems. Include their image links
 	// so missing anchored images can be found and relinked with the same tools.
-	for (PageItem *frameItem : m_Doc->FrameItems)
+	QSet<PageItem*> listed;
+	for (int i = 0; i < imageViewArea->count(); ++i)
+		listed.insert(static_cast<PicItem*>(imageViewArea->item(i))->PageItemObject);
+	for (PageItemIterator frames(m_Doc->FrameItems.values()); !frames.isNull(); ++frames)
 	{
+		PageItem* frameItem = frames.current();
 		if (!frameItem || !frameItem->isImageFrame() || frameItem->isLatexFrame())
 			continue;
+		if (listed.contains(frameItem))
+			continue;
+		listed.insert(frameItem);
 		const QString name = frameItem->isImageInline() ? tr("Embedded Image")
 			: frameItem->Pfile.isEmpty() ? tr("Empty Image Frame") : QFileInfo(frameItem->Pfile).fileName();
 		tempItem = new PicItem(imageViewArea, name, createImgIcon(frameItem), frameItem);
@@ -721,7 +908,9 @@ void PicStatus::imageSelected(QListWidgetItem *ite)
 		enableWidgets(false);
 		isPrinting->setChecked(false);
 		isVisibleCheck->setChecked(false);
-		for (QLabel* label : { displayName, displayPath, displayFormat, displayColorspace,
+		displayName->clear();
+		displayPath->clear();
+		for (QLabel* label : { displayFormat, displayColorspace,
 			displayDPI, displayEffDPI, displaySizePixel, displayScale, displayPrintSize,
 			displayPage, displayObjekt })
 			label->clear();
@@ -733,13 +922,14 @@ void PicStatus::imageSelected(QListWidgetItem *ite)
 	enableWidgets(true);
 	// An anchored frame has no independent page selection target. It remains
 	// editable and relinkable here, but page navigation must not use OwnPage=-1.
-	goPageButton->setEnabled(!currItem->isEmbedded);
-	selectButton->setEnabled(!currItem->isEmbedded);
+	const bool anchored = anchoredInText(currItem);
+	goPageButton->setEnabled(!anchored && (!currItem->OnMasterPage.isEmpty() || currItem->OwnPage >= 0));
+	selectButton->setEnabled(!anchored);
 	if (!currItem->OnMasterPage.isEmpty())
 		displayPage->setText(currItem->OnMasterPage);
 	else
 	{
-		if (currItem->isEmbedded)
+		if (anchored)
 			displayPage->setText(tr("Anchored in text"));
 		else if (currItem->OwnPage == -1)
 			displayPage->setText(tr("Not on a Page"));
@@ -804,7 +994,7 @@ void PicStatus::imageSelected(QListWidgetItem *ite)
 		displayEffDPI->setText(QString("%1 x %2").arg(qRound(72.0 / currItem->imageXScale())).arg(qRound(72.0 / currItem->imageYScale())));
 		displaySizePixel->setText(QString("%1 x %2").arg(currItem->OrigW).arg(currItem->OrigH));
 		displayScale->setText(QString("%1 x %2 %").arg(currItem->imageXScale() * 100 / 72.0 * currItem->pixm.imgInfo.xres, 5, 'f', 1).arg(currItem->imageYScale() * 100 / 72.0 * currItem->pixm.imgInfo.yres, 5, 'f', 1));
-		displayPrintSize->setText(QString("%1 x %2%3").arg(currItem->OrigW * currItem->imageXScale() * m_Doc->unitRatio(), 7, 'f', 2).arg(currItem->OrigH * currItem->imageXScale() * m_Doc->unitRatio(), 7, 'f', 2).arg(unitGetSuffixFromIndex(m_Doc->unitIndex())));
+		displayPrintSize->setText(QString("%1 x %2%3").arg(currItem->OrigW * currItem->imageXScale() * m_Doc->unitRatio(), 7, 'f', 2).arg(currItem->OrigH * currItem->imageYScale() * m_Doc->unitRatio(), 7, 'f', 2).arg(unitGetSuffixFromIndex(m_Doc->unitIndex())));
 		isPrinting->setChecked(currItem->printEnabled());
 		isVisibleCheck->setChecked(currItem->imageVisible());
 		buttonEdit->setEnabled(currItem->isRaster);
@@ -859,7 +1049,8 @@ void PicStatus::visiblePic()
 
 void PicStatus::GotoPic()
 {
-	if (currItem == nullptr)
+	if (currItem == nullptr || anchoredInText(currItem)
+		|| (currItem->OnMasterPage.isEmpty() && currItem->OwnPage < 0))
 		return;
 
 	if (currItem->OnMasterPage.isEmpty() && m_Doc->masterPageMode())

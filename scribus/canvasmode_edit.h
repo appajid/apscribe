@@ -20,6 +20,7 @@
 
 #include <QElapsedTimer>
 #include <QObject>
+#include <QPointer>
 #include <QRectF>
 #include <QTransform>
 
@@ -66,6 +67,14 @@ private:
 	QTransform anchoredFrameTransform(const PageItem_TextFrame* textframe) const;
 	int anchoredResizeHandleAt(const PageItem_TextFrame* textframe, const QPointF& canvasPoint, QRectF* objectRect = nullptr) const;
 	QRectF anchoredResizePreview(const PageItem_TextFrame* textframe) const;
+	PageItem* selectedImage(QTransform* frameToCanvas = nullptr) const;
+	bool imageContentEditable(PageItem* image) const;
+	bool imageContentActive(PageItem* image) const;
+	QTransform imageContentAxes(PageItem* image, const QTransform& frameToCanvas) const;
+	QRectF imageContentBounds(PageItem* image) const;
+	int imageContentHandleAt(PageItem* image, const QTransform& axes, const QPointF& point) const;
+	QRectF imageContentPreview() const;
+	void drawImageContentControls(QPainter* painter, PageItem* image, const QTransform& frameToCanvas);
 	void drawTextCursor(QPainter* p, PageItem_TextFrame* textframe);
 	bool SeleItem(QMouseEvent *m);
 	void createContextMenu(PageItem *currItem, double mx, double my);
@@ -89,9 +98,19 @@ private:
 	bool m_pressedAnchoredObject {false};
 	int m_pressedAnchorId {-1};
 	int m_anchorResizeHandle {-1};
+	Qt::KeyboardModifiers m_anchorResizeModifiers {Qt::NoModifier};
 	QRectF m_anchorInitialRect;
 	QPointF m_anchorDragStart;
 	QPointF m_anchorDragDelta;
+	QPointer<PageItem> m_contentImage;
+	QPointer<PageItem> m_dragImage;
+	bool m_contentSelectorPressed {false};
+	int m_imageContentHandle {-1};
+	QTransform m_imageDragAxes;
+	QRectF m_imageDragBounds;
+	QPointF m_imageDragStart;
+	QPointF m_imageDragEnd;
+	Qt::KeyboardModifiers m_imageDragModifiers {Qt::NoModifier};
 
 private slots:
 	void blinkTextCursor();

@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "status": "verified",
+  "acceptanceCase": "R02-01",
+  "scope": "Differing supported linked-frame appearance follows current source layout ranges, without splitting paragraph, heading or list identity. Not whole R02 or Phase 7 completion.",
+  "source": ["scribus/epubexport.h", "scribus/epubexport.cpp", "scribus/epubreadingorder.h", "scribus/epubreadingorder.cpp", "scribus/epubdocument.h", "scribus/epubdocument.cpp"],
+  "implementation": [
+    "Uniform chains retain the existing one-container path. Differing chains snapshot current first/last-in-frame boundaries read-only, then map native offsets through generated-marker removal and expanded variables/references/note labels into export-text offsets.",
+    "Validated half-open UTF-16 ranges carry immutable shared paint snapshots. Grapheme splits, overlapping/inconsistent ranges, cyclic chains, invalid appearance and more than 10000 frames fail explicitly. Followers cannot own story ranges.",
+    "Phrasing spans with reader-width block display keep the original p/h/li identity and source Unicode. Adjacent styled runs share one paint fragment; language, links, note calls, inline images and first-only drop caps remain inside it. Promoted tables/images/groups retain semantic blocks in equivalent scoped boxes, never screenshots of text.",
+    "Overset text outside actual frame ranges is retained with reader-default paint; no frame assignment is guessed. Appearance opt-out removes range paint without discarding content. Native geometry, text, layout boundaries, attributes and dirty state are unchanged by extraction/export.",
+    "Stale layout produces a located linked-frame-layout error rather than reflowing the source during preflight. Recompose/update the story before retrying; Python authors can use the existing layoutTextChain API. Disabling Preserve supported text appearance bypasses paint-range requirements."
+  ],
+  "verified": {
+    "model": "407 portable reading-order results pass, including headings/lists/RTL, mid-paragraph boundaries, anchored image/table/group promotion, invalid ranges and grapheme guards.",
+    "writer": "341 writer results pass; new case covers 12 paragraph/heading/list, LTR/RTL and semantic-note combinations plus appearance/invalid-style/no-overwrite guards.",
+    "native": "12 new native scenarios pass before/after SLA reopen with appearance on/off (48 packages); additional 17 existing text-container scenarios pass. Exact fill, opacity, padding, border, source text/cache, layout boundaries, geometry, dirty flag and no-overwrite assertions are retained.",
+    "packages": "60 final packages pass fresh EPUBCheck 5.4.0 with zero messages; 24 complete reopened payload pairs match after normalizing only OPF modification time. Physical-first stored mimetype, unique entries and XML well-formedness checked independently.",
+    "reader": "Actual Thorium 3.5.1 final native proofs: kind0-rtl0-overset0 CSS shows blue/white boxes and borders, selection crosses the range boundary; kind1-rtl1-overset0 CSS exposes exactly one complete RTL heading with distinct painted ranges; kind2-rtl0-overset1 Plain retains one list item and all five repetitions, including overset source text, with no frame paint and observed text selection. Default100%, neutral, paginated; returned to bookshelf."
+  },
+  "limitations": [
+    "Reader-width fragments are not print frame outlines. Padding and borders repeat on semantic fragments; boundaries may introduce visual line breaks inside one semantic paragraph. Print page geometry, rotation, columns and wrapping are not reproduced. Reader themes may override colours; contrast needs review.",
+    "The observed cross-box selection includes complete words/scripts but its accessibility summary joins block-boundary whitespace. No clipboard/exact-whitespace-copy or new specialist shaping/AT claim is made. Existing RFL-23/R06 selection qualification remains open.",
+    "Other R02 artwork/group effects, broad reader/platform qualification and the remaining R03–R06 cases are separate and still pending. The concurrent mesh implementation initially failed pixel comparisons and is not certified by this record."
+  ],
+  "developmentFindings": [
+    "Initial test compilation caught two explicit-size narrowing errors and a wrong border type name; repaired before execution. Two writer assertions initially used the wrong single-chapter filename and counted stylesheet link as li; corrected without changing exporter assertions.",
+    "First native fixture passed ranges but had no intended fill/border because itemAdd did not establish that paint. Actual reader inspection exposed this. Fixture now explicitly sets paint and asserts exact values before export; final reader proofs use a distinct identifier. Initial unpainted proofs are not paint acceptance evidence.",
+    "Package verifier initially assumed central-directory order was physical ZIP order and used the wrong OPF filename. Corrected to check header offsets and actual content.opf; all final validation passes."
+  ],
+  "proofRoot": "/private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM",
+  "proofDirectory": "r02-linked-final",
+  "validation": "r02-linked-frame-packages.json",
+  "localOnly": "No VoiceOver/TTS, reader/system preferences, clipboard, annotations, user documents, installed-main-app replacement, commits, push, GitHub/CI, releases or version/dependency changes. GPL notices and unrelated dirty work preserved."
+}

@@ -1,0 +1,61 @@
+{
+  "schema":1,
+  "id":"E92",
+  "date":"2026-12-03",
+  "status":"static-master-subcheck-verified",
+  "qaRoot":"/private/tmp/apscribe-fxl-masters-2026-12-03-27tORg",
+  "scope":"Read-only static applied-master text, images, grouped artwork and inline images in fixed-layout EPUB. This is not completion of dynamic master folios/running headers, page-dependent anchors, arbitrary master effects or the complete fixed-layout phase.",
+  "implemented":[
+    "Applied FromMaster references are checked against the master catalogue and page assignment. Missing, duplicate, stale or inconsistent references are located errors, not silently missing content.",
+    "Each physical page uses the native master-origin translation. ChangedMasterItem uses document coordinates as the native painter does. Source coordinates, OwnPage, savedOwnPage, current page, caches, stories, total-item counter and applied-master lists are not temporarily rewritten.",
+    "Master objects precede normal page objects within each layer; a higher-layer master object remains above lower-layer local artwork. Logical order uses page-relative positions independently of painter stacking.",
+    "Static native master text stays selectable SVG text; existing native image crop, colour, group and inline-object extraction is reused without flattening pages. Reflowable image extraction still rejects master items; only the private fixed-frame path admits them.",
+    "Page-number/count tokens, dynamic marks and non-inline master anchors receive explicit master-context preflight errors. A cached value or resolved placement is never silently repeated on other pages.",
+    "Fixed-layout preflight now offers Go to source for master roots, opens the correct master editor and selects the object. Export help states the supported static scope and remaining dynamic limitations.",
+    "A publication-wide visited-object/element/clip budget bounds repeated master instances, rather than resetting object traversal limits for each page. A1300-page/80-master-object negative test verifies an early error without changing the document."
+  ],
+  "nativeRulesInspected":["scribus/canvas.cpp:Canvas::DrawMasterItems and per-layer DrawMasterItems/DrawPageItems order","scribus/scpageoutput.cpp:ScPageOutput::drawMasterItems","scribus/scribusdoc.cpp:ScribusDoc::applyMasterPage","scribus/pageitem_textframe.cpp:PageItem_TextFrame::setShadow and layout"],
+  "testRuns":{
+    "build":{"status":"passed","logs":["budget-build.log","budget-install.log"],"scope":"All Mac targets and temporary QA app stage; no main installed-app replacement"},
+    "focusedNative":{"passed":191,"failed":0,"skipped":0,"seconds":21.534,"log":"final-native-regression.log","scope":"32 new positive master contexts,nine master rejection cases,master-source navigation and repeated-instance budget,plus prior native/workflow/image/anchor regressions and shared lifecycle"},
+    "masterProofRun":{"passed":44,"failed":0,"skipped":0,"seconds":4.565,"log":"final-masters.log","scope":"Before adding the separate budget test;60 fresh packages from28 full SLA reopen pairs plus4 runtime-only ChangedMasterItem cases"},
+    "writer":{"passed":415,"failed":0,"skipped":0,"seconds":4.662,"log":"writer.log"},
+    "portable":{"passed":27,"failed":0,"seconds":2.93,"log":"portable.log","scope":"Local Mac portable suite only,not Windows/Linux runtime qualification"},
+    "fullMac":{"status":"passed","passed":153,"failed":0,"notRun":0,"seconds":1097.37,"masterTestSeconds":9.66,"log":"full-ctest.log","scope":"Complete current Mac CTest run after the final implementation,including master source navigation,1300-page instance budget and existing native/workflow/Scripter/reflowable/PSD/utility regressions"},
+    "epubcheck":{"packages":60,"failed":0,"fatal":0,"errors":0,"warnings":0,"info":0,"usage":0,"validator":"Official EPUBCheck5.4.0 API/default rules","logs":["epubcheck.json","epubcheck.log"]},
+    "independent":{"passed":true,"packages":60,"physicalPages":180,"decodedPngs":96,"exactPixelProbes":4608,"liveTextElements":384,"timestampNormalizedCompleteReopenPairs":28,"runtimeOnlyChangedMasterItemProofs":4,"logs":["independent-masters.json","inspect_masters.py"],"checks":"Physical ZIP mimetype storage,XML/unique IDs,three-page spine,A/B/A text and image alternatives,local body text,native master-relative placement,master/local layer stacking,exact image samples and every archive resource through reopening. Only modified timestamp is normalized in the28 full pairs."}
+  },
+  "failedControlsRetained":[
+    "Initial fixture left master mode active when the reflowable-only image-description setter rejected a master image; assertion cleanup then produced SIG11. The synthetic fixture now always restores page mode on early failure and authors native description attributes directly. The production reflowable setter was not weakened.",
+    "Master text must be laid out in the correct native master context in a fixture. Source layout is prepared before capture,not refreshed by export; save/reopen invalidation is handled only in the test setup.",
+    "The second matrix had16passes/28failures because it assumed hardcoded canvas offsets through artificial master-position changes. The oracle now follows the inspected native origin rule on each side of reopening. Final persisted fixtures use native page setup rather than inventing unsupported master-offset persistence. A subsequent44-result matrix and the final60-proof run pass.",
+    "ChangedMasterItem is a native runtime flag not preserved by the current SLA loader/writer. Its four proofs run once and are explicitly excluded from persistence claims; no fake reopen flag reassignment was used."
+  ],
+  "readerChecks":[
+    {"reader":"Thorium3.5.1","file":"proofs/master3-facing1-rotate1-pass1.epub","status":"passed-scoped-rendering-navigation-selection","observed":"Actual loaded pages1,2,3 show Master A,Master B,Master A respectively,with each matching image and local document-page body. Rotated heading/group and upper blue master paint over local green are visible. Exact Selectable master group caption text selected by triple click. Returned to library."},
+    {"reader":"Apple Books","file":"proofs/master3-facing1-rotate1-pass1.epub","status":"passed-scoped-rendering-navigation","observed":"Actual body pages1,2,3 show the same A/B/A sequence,matching images,rotated captions and layer composition. Left/Right page navigation verified after initial generated-cover/loading transition; cover animation is not a content test. No Books selection/speech/font-identity claim. Returned to library."}
+  ],
+  "proofSha256":"3da6b0dbb8648f6ccf235f7cf5dc613ee08565a1aec0d12d937df6d96ca50288",
+  "sourceHashes":{
+    "scribus/epubdocument.cpp":"1f9a2a8bf81ae140f4788342b0f841e840cbd6af47f83ca34174eda1577260c1",
+    "scribus/epubdocument.h":"43bc4a8606ca6acf32b9bc2ff91d3280ae89d409f53e3fa503029e7ccfc858e3",
+    "scribus/scribus.cpp":"dfd8fe18f6839f683df87ec47771a338a73faebac9e0c9cffd891f7831e8b069",
+    "scribus/tests/testWorkspaceVerification.cpp":"90483d756d12b824144c84e427ca88b82fa8c229f04a2514697bb1300bc8dd46",
+    "scribus/tests/testWorkspaceVerification.h":"4707887361fab290b82c07b338e17196f7b5cb8ed42d7a35ea99f9b50a49bcb2",
+    "scribus/tests/CMakeLists.txt":"8a5a5117afbbc4e3e55b7c05fe8c5f257a46479a78c38a0502bff937d8a1cacf"
+  },
+  "reproduce":[
+    "cmake --build /private/tmp/apscribe-epub-2026-11-20-build -j6",
+    "cmake --install /private/tmp/apscribe-epub-2026-11-20-build",
+    "ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build -R '^epub_fixed_masters$' --output-on-failure",
+    "For new proofs,prepare an unused absolute folder and set APSCRIBE_EPUB_FIXED_MASTER_PROOFS for the direct --document-tests --suite=workspace epubFixedMasters epubFixedMasterGuards epubFixedMasterSource epubFixedMasterBudget run. Never reuse an existing proof destination.",
+    "Validate all60 resulting EPUBs with the pinned official EPUBCheck API/default rules and inspect_masters.py. Repeat reader checks on actual body pages; validator or accessibility text alone is not a reader visual pass."
+  ],
+  "review":{"scopedDiffCheck":"passed;scoped-diff-check.log empty","suggestedCommitsOnly":["epub: map static applied masters into physical fixed pages","epub: locate master preflight findings and bound repeated instances","test: verify static masters,layers,persistence and reader proofs"]},
+  "stillPending":[
+    "Per-page native text snapshots for folios,page-count/dynamic marks/running headers and page-dependent/non-inline master anchors. Current explicit blockers stay until native geometry and values can be verified without modifying shared source shadow/layout state.",
+    "Tables,nonrectangular group clips,advanced compositing/effects,full authoritative native font/typography,broader reading-order/accessibility/zoom/reader and native Windows/Linux qualification.",
+    "General master-image metadata editing remains separate from the reflowable metadata setter; fixed extraction reads existing native attributes and retains existing optional description/basename behavior."
+  ],
+  "preserved":"GPL notices and unrelated dirty work; source documents,main installed app,existing reflowable behavior and preferences. No VoiceOver,TTS,clipboard use,reader/system preference changes,bookmarks,annotations,real-document edits,Git commits/push,CI,release,version/dependency updates. Only authorized synthetic reader imports."
+}

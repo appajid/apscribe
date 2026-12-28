@@ -1,0 +1,257 @@
+{
+  "schema": 1,
+  "id": "E105",
+  "date": "2026-12-06",
+  "status": "bounded-native-allcaps-verified-broader-typography-incomplete",
+  "qaRoot": "/private/tmp/apscribe-fxl-allcaps-2026-12-06-HsFuQ0",
+  "scope": "One-to-one printable-ASCII native all-caps source mapping in fixed-layout EPUB only. Original text remains live; effective EPUB language must match native casing. Existing source/style/font-consent/reflowable behavior preserved.",
+  "implemented": [
+    "Pass publication language to the private native text painter. Map supported all-caps glyph clusters back to original story units and retain appearance.allCaps for the existing SVG CSS writer.",
+    "Validate source range, printable ASCII, no marks/expansions, one-to-one length and QLocale(effective EPUB language) uppercase equality against actual native shaped text. Do not silently invent a text language or replace Unicode.",
+    "Keep small caps, outline/shadow, generated hyphen/list, unsupported source casing and language mismatch as located preflight blockers.",
+    "Add an opt-in native real-font CTest covering exact baselines/advances/sizes/features, all-caps/plain run boundaries, full SLA reopening and unchanged story XML/layout selection/cursor/undo/fonts/watches/inventory/dirty state."
+  ],
+  "matrix": {
+    "positiveRows": 24,
+    "guardRows": 16,
+    "lifecycle": 2,
+    "formats": [
+      "Source Serif4 Regular TTF",
+      "Source Serif4 Regular CFF OTF"
+    ],
+    "contexts": [
+      "normal text",
+      "normal table cell",
+      "static master text",
+      "static master table cell"
+    ],
+    "modes": [
+      "English all caps",
+      "English all-caps followed by normal text",
+      "Authored Turkish casing with dotted uppercase I"
+    ],
+    "guards": [
+      "non-ASCII source",
+      "one-to-many source casing",
+      "small caps",
+      "inherited publication-language casing mismatch"
+    ]
+  },
+  "tests": {
+    "build": {
+      "status": "passed",
+      "logs": [
+        "build.log",
+        "final-build.log"
+      ],
+      "scope": "All-target Mac build,existing Qt6.11.2 and dependencies. Four C++/CMake inputs frozen before final regression."
+    },
+    "native": {
+      "status": "passed",
+      "results": 42,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 3951,
+      "ctests": 2,
+      "seconds": 14.17,
+      "log": "native.log"
+    },
+    "regression": {
+      "status": "passed",
+      "targets": 27,
+      "failed": 0,
+      "seconds": 239.74,
+      "writerResults": 450,
+      "writerMilliseconds": 3680,
+      "allcapsResults": 42,
+      "allcapsMilliseconds": 3978,
+      "log": "regression.log",
+      "scope": "Affected fixed/native/font/master/wrap/table/image/tab/drop-cap workflows and reflowable drop-cap/UI/font/source-navigation checks and fixtures,not a fresh all163/whole-Phase7 run or Windows/Linux qualification."
+    },
+    "epubcheck": {
+      "status": "passed",
+      "packages": 48,
+      "failed": 0,
+      "findings": 0,
+      "validator": "Official EPUBCheck5.4.0 CLI/default rules",
+      "script": "validate_proofs.py",
+      "log": "final-epubcheck.log",
+      "report": "epubcheck-all.json",
+      "runtime": "Previously verified temporary official validator reused;no download or installation."
+    },
+    "independent": {
+      "passed": true,
+      "packages": 48,
+      "physicalPages": 96,
+      "liveTextElements": 320,
+      "allcapsRuns": 224,
+      "plainRuns": 96,
+      "exactNativeFonts": 48,
+      "exactReopenPairs": 24,
+      "rasterizedText": 0,
+      "initialResourceEquality": 384,
+      "scope": "All resources match reader-tested initial generation after OPF modification timestamps only.",
+      "script": "inspect_allcaps.py",
+      "report": "independent-allcaps.json"
+    },
+    "checklist": {
+      "status": "passed",
+      "results": 13,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 198.562125,
+      "generatedConsistent": true,
+      "log": "checklist.log"
+    }
+  },
+  "reader": {
+    "status": "bounded-samples-passed",
+    "app": "Books9.0(6655)",
+    "samples": [
+      {
+        "file": "allcaps-ttf-scope0-mode1-pass1.epub",
+        "context": "Ordinary TTF all-caps/plain runs",
+        "bodyPages": [
+          1,
+          2
+        ],
+        "rendered": "MINI IDENTITY: MIXED CASE 123. followed by original-case body text.",
+        "wordSelection": {
+          "page": 2,
+          "word": "MIXED",
+          "passed": true
+        },
+        "importedSha256": "ee563b208ae5b7109863abcc3352393247d4049d8d8a9f1b0f01a2473f8e4a45"
+      },
+      {
+        "file": "allcaps-otf-scope3-mode2-pass1.epub",
+        "context": "CFF static master-table cell,authored Turkish",
+        "bodyPages": [
+          1,
+          2
+        ],
+        "rendered": "MİNİ İDENTİTY: MİXED CASE 123. and matching dotted-I words.",
+        "wordSelection": {
+          "page": 2,
+          "word": "CASE",
+          "passed": true
+        },
+        "importedSha256": "7439e75def012577cbd955572aa88d99072893190fc7c29cc73b753520dcf200"
+      }
+    ],
+    "observations": [
+      "Current SVG CSS casing renders correctly while XML retains the original mixed-case source. AX exposes displayed uppercase text; no clipboard/search/speech precision claim is inferred.",
+      "Initial key/path attempts did not reliably resolve GoTo input;unsupported ENTER alias failed. Exact setValue plus KP_Enter resolved the selected single filename before import. No folder was imported.",
+      "The Turkish opening cover/loading animation was not counted as body acceptance;Page2 URL and Page1 thumbnail/URL/body then verified actual content.",
+      "A command-close attempt did not visibly close its window;fresh File > Close closed only the named synthetic proof. Home restoration confirmed afterward."
+    ],
+    "imports": 2,
+    "maySyncToICloud": true,
+    "restored": "Both QA windows closed;Home restored.",
+    "noVoiceOver": true,
+    "noTts": true,
+    "noSettingsChanges": true,
+    "noClipboard": true,
+    "noAnnotations": true,
+    "noBookmarks": true,
+    "noExistingBookEdits": true
+  },
+  "inputs": {
+    "sources": {
+      "scribus/epubdocument.cpp": "8da82c720a6b88427e3d9eec115bd5037d803a3d43797643ad5c76fc150d12c4",
+      "scribus/tests/testEpubRealWorkflow.cpp": "f9c6085bcbdba47f6ce4a6591d4eeabcccceccf813676979111a61d3a3e87968",
+      "scribus/tests/testEpubRealWorkflow.h": "763bb27d9f609f4a955aedec5777ea700bbaeb7b7487dd06e059d37fd077db5a",
+      "scribus/tests/CMakeLists.txt": "927e7e10afa4d938d1569bf0c7de126057285d53cd737099524a4c0740ebbf6e"
+    },
+    "binary": "455a629258e110a5419b687074c39e1e5026dfa5fd1040e2ec634680c73769a9"
+  },
+  "proofSha256": {
+    "allcaps-otf-scope0-mode0-pass0.epub": "94d808fa781936024b264f3112f841149f0030fcad3002b5da8efae31c3f3ff8",
+    "allcaps-otf-scope0-mode0-pass1.epub": "94d808fa781936024b264f3112f841149f0030fcad3002b5da8efae31c3f3ff8",
+    "allcaps-otf-scope0-mode1-pass0.epub": "7eb39067bc98c685a6405cceba46bc1f4dcc5802a9792b4498c7fee149d0b563",
+    "allcaps-otf-scope0-mode1-pass1.epub": "7eb39067bc98c685a6405cceba46bc1f4dcc5802a9792b4498c7fee149d0b563",
+    "allcaps-otf-scope0-mode2-pass0.epub": "5525d873d06c8b99f848e438a54dbebe9b0c9f100d99f7329f1df7af92357d3d",
+    "allcaps-otf-scope0-mode2-pass1.epub": "5525d873d06c8b99f848e438a54dbebe9b0c9f100d99f7329f1df7af92357d3d",
+    "allcaps-otf-scope1-mode0-pass0.epub": "3a6bbcc3934d8a691d548f29ad69ee5c2b73e00e5609a675c4a61a8caf9dea7a",
+    "allcaps-otf-scope1-mode0-pass1.epub": "3a6bbcc3934d8a691d548f29ad69ee5c2b73e00e5609a675c4a61a8caf9dea7a",
+    "allcaps-otf-scope1-mode1-pass0.epub": "13a1182863f4cc887179368d1b70461e6791552eb5fe420a02ebcc5da05397a8",
+    "allcaps-otf-scope1-mode1-pass1.epub": "13a1182863f4cc887179368d1b70461e6791552eb5fe420a02ebcc5da05397a8",
+    "allcaps-otf-scope1-mode2-pass0.epub": "9fe610dd2bbbc9f66c65ed007541a7a9b5e27ae8608719f8661db25f69a87ae5",
+    "allcaps-otf-scope1-mode2-pass1.epub": "9fe610dd2bbbc9f66c65ed007541a7a9b5e27ae8608719f8661db25f69a87ae5",
+    "allcaps-otf-scope2-mode0-pass0.epub": "155fb918a9b5dba3a09351b9b513ac6059c4cb1f691b9f434d5bcdb2c3aa6a08",
+    "allcaps-otf-scope2-mode0-pass1.epub": "155fb918a9b5dba3a09351b9b513ac6059c4cb1f691b9f434d5bcdb2c3aa6a08",
+    "allcaps-otf-scope2-mode1-pass0.epub": "a3d14ba7d53fe4a4e951aacb4ec3f9759f7854194f0b68ab1a5d411efc7fe88a",
+    "allcaps-otf-scope2-mode1-pass1.epub": "a3d14ba7d53fe4a4e951aacb4ec3f9759f7854194f0b68ab1a5d411efc7fe88a",
+    "allcaps-otf-scope2-mode2-pass0.epub": "1d537b48231b05e132a3b828440413774e6eb325b9c8e4534de4f6ea8aedb47b",
+    "allcaps-otf-scope2-mode2-pass1.epub": "1d537b48231b05e132a3b828440413774e6eb325b9c8e4534de4f6ea8aedb47b",
+    "allcaps-otf-scope3-mode0-pass0.epub": "08523d003645b36572bb14263fa7de0ca7ad0ea6732570d02091c7eb013cc32c",
+    "allcaps-otf-scope3-mode0-pass1.epub": "08523d003645b36572bb14263fa7de0ca7ad0ea6732570d02091c7eb013cc32c",
+    "allcaps-otf-scope3-mode1-pass0.epub": "0755372b82caf415f96a331defeab2c5279202c33db4c0c8ced7e3c651b02377",
+    "allcaps-otf-scope3-mode1-pass1.epub": "0755372b82caf415f96a331defeab2c5279202c33db4c0c8ced7e3c651b02377",
+    "allcaps-otf-scope3-mode2-pass0.epub": "90fed7e2b24fee005457b5869b75ce11e2371c758bb9b4f5ac764ecf904cdb91",
+    "allcaps-otf-scope3-mode2-pass1.epub": "90fed7e2b24fee005457b5869b75ce11e2371c758bb9b4f5ac764ecf904cdb91",
+    "allcaps-ttf-scope0-mode0-pass0.epub": "ee0f7648f0090e42ce62cd81af08acbf917c53fb488460fc35a8e2c4fa11c133",
+    "allcaps-ttf-scope0-mode0-pass1.epub": "ee0f7648f0090e42ce62cd81af08acbf917c53fb488460fc35a8e2c4fa11c133",
+    "allcaps-ttf-scope0-mode1-pass0.epub": "25d39f2910551320b565effdcf80ec2e26b35382e0ac1ef93175001e317ae400",
+    "allcaps-ttf-scope0-mode1-pass1.epub": "25d39f2910551320b565effdcf80ec2e26b35382e0ac1ef93175001e317ae400",
+    "allcaps-ttf-scope0-mode2-pass0.epub": "b8368ec1b601c6268dfbf6d754fcc30cdb52f6bd7efb4d72999fc80e4f964e3a",
+    "allcaps-ttf-scope0-mode2-pass1.epub": "b8368ec1b601c6268dfbf6d754fcc30cdb52f6bd7efb4d72999fc80e4f964e3a",
+    "allcaps-ttf-scope1-mode0-pass0.epub": "01ba5e714c9fa18a49a306b96f7b78cfd6ea7be6ec7c4563ff91ec7560b7c237",
+    "allcaps-ttf-scope1-mode0-pass1.epub": "01ba5e714c9fa18a49a306b96f7b78cfd6ea7be6ec7c4563ff91ec7560b7c237",
+    "allcaps-ttf-scope1-mode1-pass0.epub": "5f422dcfcd018eb928c702fbc4a16df8a93a22ec2582ff174c825913b7e709ba",
+    "allcaps-ttf-scope1-mode1-pass1.epub": "5f422dcfcd018eb928c702fbc4a16df8a93a22ec2582ff174c825913b7e709ba",
+    "allcaps-ttf-scope1-mode2-pass0.epub": "89b243dfb45eb2e1a1bfd36fc97b07f699d995bb49b5d8a85269decaf476668e",
+    "allcaps-ttf-scope1-mode2-pass1.epub": "89b243dfb45eb2e1a1bfd36fc97b07f699d995bb49b5d8a85269decaf476668e",
+    "allcaps-ttf-scope2-mode0-pass0.epub": "a546df69e1ae70f39f4efc8a83ab5bf0a6024b29c98a0dc90a16cfbff65b410a",
+    "allcaps-ttf-scope2-mode0-pass1.epub": "a546df69e1ae70f39f4efc8a83ab5bf0a6024b29c98a0dc90a16cfbff65b410a",
+    "allcaps-ttf-scope2-mode1-pass0.epub": "d51aec4b651824100159ad3457de2e71dbe244d5e1be697e63c6b1f44061c306",
+    "allcaps-ttf-scope2-mode1-pass1.epub": "d51aec4b651824100159ad3457de2e71dbe244d5e1be697e63c6b1f44061c306",
+    "allcaps-ttf-scope2-mode2-pass0.epub": "67d3d4dd9b7fe7bedfea5a70a4b0f41818cee1ffd0f0bf3cfac4c45ad555009a",
+    "allcaps-ttf-scope2-mode2-pass1.epub": "67d3d4dd9b7fe7bedfea5a70a4b0f41818cee1ffd0f0bf3cfac4c45ad555009a",
+    "allcaps-ttf-scope3-mode0-pass0.epub": "4834a04e91bee78c148aa10f167a8588ac4a74fbe6a873a7452343ce89c99bea",
+    "allcaps-ttf-scope3-mode0-pass1.epub": "4834a04e91bee78c148aa10f167a8588ac4a74fbe6a873a7452343ce89c99bea",
+    "allcaps-ttf-scope3-mode1-pass0.epub": "9e0d9a033d31bfc965bee19c75f4301a3f5b712b68c34691fda75de415b181ce",
+    "allcaps-ttf-scope3-mode1-pass1.epub": "9e0d9a033d31bfc965bee19c75f4301a3f5b712b68c34691fda75de415b181ce",
+    "allcaps-ttf-scope3-mode2-pass0.epub": "302b58143d10d9e53d69eb037d0fea3ccc3924cae1586c3926ff778539ba7512",
+    "allcaps-ttf-scope3-mode2-pass1.epub": "302b58143d10d9e53d69eb037d0fea3ccc3924cae1586c3926ff778539ba7512"
+  },
+  "limits": [
+    "Only the bounded printable-ASCII one-to-one mapping is enabled. Non-ASCII original source,expanding casing,small caps and combined transformed drop-cap cases need separate mapping and proofs.",
+    "Reader scope is two current Books samples;no optional Thorium/Noto assets were restored and no fresh complex-script,screen-reader or Windows/Linux qualification is claimed.",
+    "Native dictionary locale and explicit/inherited EPUB language must agree on casing;no automatic language inference or source text modification is introduced.",
+    "Existing linker platform-floor,sandbox charpalette/cache and generic-font fixture warnings remain separate. Explicit licensed proof fonts match native files exactly.",
+    "X02-01 remains partial:13/22 fixed cases,1/5 fixed gates,26/44 phase checkpoints. Phase7 is not complete."
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/tests/testEpubRealWorkflow.cpp",
+    "scribus/tests/testEpubRealWorkflow.h",
+    "scribus/tests/CMakeLists.txt",
+    "doc/epub-fixed-native-allcaps-2026-12-06.json",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/phase7-epub.md"
+  ],
+  "suggestedCommits": [
+    "epub: retain original text for bounded native all-caps styling",
+    "test: verify all-caps language and style boundaries through SLA reopening",
+    "docs: record E105 all-caps evidence and remaining fixed-layout gates"
+  ],
+  "localOnly": true,
+  "review": {
+    "scope": "Four source/test inputs reviewed;GPL and unrelated changes preserved. No public model/writer API changed.",
+    "diff": "Scoped git diff --check plus separate novel-whitespace checks for existing untracked fixture/header.",
+    "stability": "Source,binary and all48 final proof hashes frozen for final handoff."
+  },
+  "commands": [
+    "cmake --build . -j4 > QA/final-build.log 2>&1",
+    "env APSCRIBE_EPUB_FIXED_ALLCAPS_PROOFS=QA/final-proofs ctest -R '^(epub_fixed_.*|epubexporttests|epub_dropcap_styles|epub_drop_caps|epub_dropcap_blocks|epub_real_font_workflow|epub_font_dialog|epub_workflow_dialog|epub_source_navigation)$' -V > QA/regression.log 2>&1",
+    "python3 QA/inspect_allcaps.py",
+    "python3 QA/validate_proofs.py > QA/final-epubcheck.log 2>&1",
+    "node ci/render-epub-checklist.mjs",
+    "node ci/render-epub-checklist.mjs --check",
+    "node --test ci/epub-checklist-tests.mjs > QA/checklist.log 2>&1"
+  ]
+}

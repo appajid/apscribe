@@ -157,7 +157,7 @@ bool containsRunningHeaderVariable(const StoryText& story, int paragraphStart, i
 }
 
 QVector<RunningHeaderCandidate> runningHeaderCandidates(const ScribusDoc* doc, const DynamicVariable& variable,
-	const PageItem* contextFrame, int firstCandidatePage, int lastCandidatePage)
+	const PageItem* contextFrame, int firstCandidatePage, int lastCandidatePage, QString* readOnlyProblem=nullptr)
 {
 	QVector<RunningHeaderCandidate> candidates;
 	if (firstCandidatePage > lastCandidatePage)
@@ -173,7 +173,10 @@ QVector<RunningHeaderCandidate> runningHeaderCandidates(const ScribusDoc* doc, c
 			continue;
 
 		if (item->invalid)
+		{
+			if(readOnlyProblem){*readOnlyProblem=QStringLiteral("Refresh native document layout before resolving running headers; export does not relayout source frames.");return {};}
 			item->layout();
+		}
 		const int first = item->firstInFrame();
 		const int last = item->lastInFrame();
 		if (first < 0 || last < first)
@@ -231,29 +234,30 @@ QVector<RunningHeaderCandidate> runningHeaderCandidates(const ScribusDoc* doc, c
 
 QString resolveRunningHeader(const ScribusDoc* doc, const DynamicVariable& variable,
 	DynamicVariable::RunningHeaderMode mode, DynamicVariable::RunningHeaderFallback fallback,
-	const PageItem* contextFrame)
+	const PageItem* contextFrame, int pageOverride=-1, QString* readOnlyProblem=nullptr)
 {
-	if (!contextFrame || contextFrame->OwnPage < 0 || contextFrame->OwnPage >= doc->DocPages.count())
+	const int contextPage=pageOverride>=0?pageOverride:contextFrame?contextFrame->OwnPage:-1;
+	if (contextPage < 0 || contextPage >= doc->DocPages.count())
 		return QString();
 
-	int firstCandidatePage = contextFrame->OwnPage;
-	int lastCandidatePage = contextFrame->OwnPage;
+	int firstCandidatePage = contextPage;
+	int lastCandidatePage = contextPage;
 	if (mode == DynamicVariable::RunningHeaderMode::MostRecent)
 		firstCandidatePage = 0;
 	else if (mode == DynamicVariable::RunningHeaderMode::FirstOnSpread
 		|| mode == DynamicVariable::RunningHeaderMode::LastOnSpread)
 	{
 		const int columns = qMax(1, doc->pageSets()[doc->pagePositioning()].Columns);
-		const int spreadStart = contextFrame->OwnPage - doc->columnOfPage(contextFrame->OwnPage);
+		const int spreadStart = contextPage - doc->columnOfPage(contextPage);
 		firstCandidatePage = qMax(0, spreadStart);
 		lastCandidatePage = qMin(doc->DocPages.count() - 1, spreadStart + columns - 1);
 	}
 
-	int sectionStart = contextFrame->OwnPage;
-	int sectionEnd = contextFrame->OwnPage;
+	int sectionStart = contextPage;
+	int sectionEnd = contextPage;
 	if (fallback == DynamicVariable::RunningHeaderFallback::Section)
 	{
-		const int sectionKey = doc->getSectionKeyForPageIndex(contextFrame->OwnPage);
+		const int sectionKey = doc->getSectionKeyForPageIndex(contextPage);
 		const auto sectionIt = doc->sections().constFind(sectionKey);
 		if (sectionKey < 0 || sectionIt == doc->sections().constEnd())
 			return QString();
@@ -264,7 +268,8 @@ QString resolveRunningHeader(const ScribusDoc* doc, const DynamicVariable& varia
 	}
 
 	const QVector<RunningHeaderCandidate> candidates = runningHeaderCandidates(doc, variable, contextFrame,
-		firstCandidatePage, lastCandidatePage);
+		firstCandidatePage, lastCandidatePage,readOnlyProblem);
+	if(readOnlyProblem&&!readOnlyProblem->isEmpty())return {};
 	if (!candidates.isEmpty())
 	{
 		return mode == DynamicVariable::RunningHeaderMode::FirstOnPage
@@ -280,7 +285,7 @@ QString resolveRunningHeader(const ScribusDoc* doc, const DynamicVariable& varia
 	const int fallbackFirstPage = fallback == DynamicVariable::RunningHeaderFallback::Section ? sectionStart : 0;
 	const int fallbackLastPage = firstCandidatePage - 1;
 	const QVector<RunningHeaderCandidate> fallbackCandidates = runningHeaderCandidates(doc, variable, contextFrame,
-		fallbackFirstPage, fallbackLastPage);
+		fallbackFirstPage, fallbackLastPage,readOnlyProblem);
 	return fallbackCandidates.isEmpty() ? QString() : fallbackCandidates.constLast().text;
 }
 }
@@ -453,6 +458,30 @@ QString DynamicVariableResolver::runningHeaderFallbackToString(DynamicVariable::
 		break;
 	}
 	return QString();
+}
+
+bool DynamicVariableResolver::resolveForPage(const ScribusDoc* doc,const QString& variableId,int page,QString& value,QString& problem)
+{
+	value.clear();problem.clear();
+	if(!doc||page<0||page>=doc->DocPages.size()){problem=QStringLiteral("Invalid physical page for a dynamic master field.");return false;}
+	if(isKnownBuiltInId(variableId))
+	{
+		if(typeForId(variableId)==CurrentPage)value=doc->getSectionPageNumberForPageIndex(page);
+		else value=resolve(doc,variableId);
+		return true;
+	}
+	const auto* variable=doc->dynamicVariable(variableId);
+	if(!variable){problem=QStringLiteral("A master field references a missing variable.");return false;}
+	if(variable->type==UserDefined){value=variable->value;return true;}
+	const auto mode=runningHeaderModeFromString(variable->runningHeaderMode);
+	const auto textCase=runningHeaderTextCaseFromString(variable->runningHeaderTextCase);
+	const auto fallback=runningHeaderFallbackFromString(variable->runningHeaderFallback);
+	if(variable->type!=RunningHeader||variable->paragraphStyle.isEmpty()||!doc->paragraphStyles().contains(variable->paragraphStyle)||
+		mode==DynamicVariable::RunningHeaderMode::Unsupported||textCase==DynamicVariable::RunningHeaderTextCase::Unsupported||fallback==DynamicVariable::RunningHeaderFallback::Unsupported||
+		(mode==DynamicVariable::RunningHeaderMode::MostRecent&&fallback!=DynamicVariable::RunningHeaderFallback::NoFallback))
+	{problem=QStringLiteral("A running header has unsupported style,mode,case or fallback settings.");return false;}
+	value=formatRunningHeaderText(resolveRunningHeader(doc,*variable,mode,fallback,nullptr,page,&problem),*variable,textCase);
+	return problem.isEmpty();
 }
 
 QString DynamicVariableResolver::resolve(const ScribusDoc* doc, const QString& variableId, const PageItem* frame)

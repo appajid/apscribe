@@ -1,0 +1,789 @@
+{
+  "schema": 1,
+  "date": "2026-11-27",
+  "applicationVersion": "2.0.1",
+  "status": "scoped-whole-side-pagination-verified-parent-and-phase-still-partial",
+  "scope": "P7-R03 whole-side decorative border pagination, retaining native table text and source documents. All changes local; no whole-phase or all-reader certification.",
+  "architecture": {
+    "nativeContract": "Keep the existing native shared-seam precedence, full-cell-side coverage, canonical strokes/dash arrays, reservation validation and zero-width invisibility. No PageItem drawing, source reflow or SLA format mutation. The export-only gridBorders flag still permits partial logical sides; rendering no longer depends on that flag to choose a fragile SVG viewport.",
+    "renderer": "All nonempty TableBorderArtwork now uses shared text-sized tracks and decorative layered point gradients, including whole-side span=0 data. Remove the obsolete absolute border-SVG branch, reuse logical full origin spans, keep exact point widths/dashes, half-width text clearance, fills and vertical alignment. Ordinary resolved solid/dashed/dotted CSS tables remain on the previous native HTML/CSS path. Actual SVG illustrations retain SVG assets/manifest flags; gradient-only table chapters no longer declare SVG.",
+    "semantics": "Keep semantic table/thead/tbody/tr/th/td, original cell order/text/spans, header ids/associations and explicit ARIA roles/indices/spans under feature-gated display:contents. No scripts, print-height percentages, duplicated cell text or rasterized tables.",
+    "compatibilityTradeoff": "Complex whole-side borders now require CSS Grid/display:contents, just like interleaved borders. Preflight emits located table-border-grid warnings; interleaved tables retain their existing warning code. Readers without those features retain semantic text/headers and see a visible compatibility notice, not a promise of border artwork. This changes the prior short-table SVG capability boundary and is explicit, not universal backwards-compatible reader styling.",
+    "fallbackCaption": "Preserve native display:table-caption for a compatibility-only caption outside the feature query; explicitly hide that selector inside the modern grid query. Otherwise the generic display:block notice rule turns a captionless table's notice into an anonymous body cell. Tag the generated English notice en/xml:lang=en/dir=ltr, including an otherwise empty caption, without relabelling authored captions or content. Authored captions retain their normal caption behavior."
+  },
+  "readerDrivenCorrections": [
+    "A synthetic native-cell absolute-div prototype continued side backgrounds across pages, but a rowspan's bottom border ended early while the table continued on another page. Rejected that layout rather than merely replacing SVG with an absolute div.",
+    "Shared-track whole-side proof showed aligned compound side continuation and final bottom dots through all four pages. An RTL colspan proof also continued through four pages with the following row's borders correctly aligned.",
+    "The unsupported-CSS captionless control exposed an inherited notice rule that placed the notice inside the table body. Corrected production CSS, explicitly labelled the generated English text and added writer assertions. Final regenerated controls now show the notice above the table, with correct English punctuation in an RTL table, and modern readers hide it. Rebuilt all targets and reran writer tests; fresh full regression is tracked below.",
+    "The migrated advanced-border test initially assumed all dash-pattern fixtures were blue. The existing dash-dot-dot fixture is green. Corrected the test to assert the actual native colour, keeping strict stop/width/ownership checks. No production colour change.",
+    "Initial new writer assumptions counted aria-rowspan as a second rowspan and rejected the literal display:contents text in the compatibility notice. Corrected the structural checks and asserted the notice, rather than suppressing real source text."
+  ],
+  "tests": {
+    "finalBuild": "All-target build-8 passed after final fallback caption/language changes. Qt/QtTest 6.11.2, macOS 27.0.1 ARM64 Release. Existing Homebrew deployment-target warnings remain; no dependency/minimum-Qt/version change or older-macOS compatibility claim.",
+    "focusedBeforeCaptionCorrection": {"advancedAndInterleaved": {"passed":4,"failed":0,"seconds":57.99},"wholeSideExpanded": {"passed":3,"failed":0,"seconds":15.08}},
+    "firstFull": {"passed":125,"failed":0,"seconds":451.47,"log":"/private/tmp/apscribe-whole-borders-2026-11-27-kaqMLU/full-final.log","note":"Began before the reader-discovered captionless fallback fix; not final-source acceptance. A full fresh run follows, rather than treating this passing run as sufficient."},
+    "finalFull": {"passed":125,"failed":0,"skipped":0,"seconds":483.99,"nativeEpubWorkspaceCases":321,"writerCases":65,"neutralCases":64,"log":"/private/tmp/apscribe-whole-borders-2026-11-27-kaqMLU/full-verified.log","sourceStability":"No application/test source edits after final build-8/full-verified start. Only documentation/evidence edits follow."},
+    "finalWriter": {"passed":65,"failed":0,"log":"/private/tmp/apscribe-whole-borders-2026-11-27-kaqMLU/writer-fixed.log"},
+    "portableOnMac": {"passed":26,"failed":0,"seconds":1.35,"scope":"Rebuilt on Mac; not native Windows/Linux runtime acceptance."},
+    "writer": "Twelve LTR/RTL x ordinary rows/rowspan/colspan x short/long packages, including authored/no authored caption, compound/dash-dot/dotted sides and 200 numbered source words plus a 90-word neighbor. Verify semantic spans, text, correct ARIA count distinction, no scripts/images/obsolete SVG and no overwrite. Existing strict stroke/segment/model negatives remain.",
+    "production": "36 contexts: ordinary rows/rowspan/colspan x LTR/RTL x direct/grouped x anchor modes 0/1/2. Each checks real native preflight, capability warnings without false interleaving, initial/appearance-opt-out/SLA-reopened exports, nonempty native table/story/anchor snapshots, exact origin text and scope/spans, gradient layers/stops, reading order, no images/scripts and no overwrite.",
+    "kernelOracle": "Replace the SVG-only 24-probe test with an independent interpreter of the emitted restricted CSS gradient subset at 96 CSS px/in, painting hard point strips before comparison to native ScPainter strokes. Six compound/native-pattern variants x horizontal/vertical x LTR/RTL; alpha tolerance 2 and exact opaque RGB remain. It tests colour/width/dash/phase kernels, not browser layout, fragmentation or accessibility.",
+    "regressionScope": "Existing 84 advanced production contexts, ordinary and invisible edge cases, all native preset 1–37 extraction, native/neutral/model tests, table headers and opt-out remain. No removed or silently waived acceptance requirements.",
+    "epubCheck": {"passed":180,"failed":0,"findings":0,"version":"5.4.0","scope":"12 writer, 36 long native production, 99 ordinary/advanced/invisible-edge production, 31 individual native-preset and two explicit unsupported-CSS negative-control packages from the final caption/language-fixed source.","logs":["/private/tmp/apscribe-whole-borders-2026-11-27-kaqMLU/validation-verified-first.log","/private/tmp/apscribe-whole-borders-2026-11-27-kaqMLU/validation-verified-presets.log"]},
+    "checklist": {"passed":7,"failed":0,"generation":"Clickable HTML and Markdown regenerated; consistency check passed. RFL-21 ticked; twenty-one bounded slices, 19/44 phase gates and all six R parents still partial."},
+    "finalBuildCheck": "ninja: no work to do. Final all-target check after the full regression confirms build inputs remain current; no later application/test edits."
+  },
+  "reader": {
+    "engine": "Existing temporary official Thorium 3.5.1, approved synthetic-proof workflow. No font/theme/TTS, VoiceOver, Books or system preference changes.",
+    "observedBeforeFinalCaptionCorrection": [
+      "LTR rowspan: compound left side, dashed outer right, red-to-blue inner seam and final dotted bottom remain aligned across all four pages, including word200 and the final neighbor marker.",
+      "Final pre-caption-fix RTL colspan package: mirrored header columns, full-width long cell, following two-origin row and final dotted bottom remain aligned through all four pages; native HTML/ARIA table/header/cell nodes are exposed.",
+      "Forced-unsupported-CSS captionless control retains table/header/colspan/text but its notice is misplaced in the body. This is a caught failure, not a fallback pass."
+    ],
+    "finalSourceAcceptance": [
+      "writer-fixed/ltr-rowspan-long.epub: visited all four pages. Compound outer side and dashed opposite side continue, red-to-blue seam transitions follow the actual row, word200 and both neighbor end markers remain, and dotted bottom ends on the final row.",
+      "writer-fixed/rtl-colspan-long.epub: visited all four pages. Mirrored headers and long full-width cell continue into the following two-cell row; compound/dash sides and final dotted bottom align with those tracks.",
+      "native-final/rowspan-rtl-group-2.epub: real SLA-reopened grouped custom anchored table continues through four pages with compound right, dashed left, solid-to-dash-dot inner seam and dotted bottom. Group tail and After appear after the table on the final page.",
+      "writer-fixed/rtl-colspan-short.epub: modern reader hides the compatibility-only caption, exposes table/header/cell nodes with no decorative graphics and actual drag selection returns exactly Left origin తెలుగు.",
+      "controls-final/no-caption-final.epub: forced-unsupported-CSS negative control shows its English notice above the native table, correct punctuation/order, mirrored headers, colspan and text retained; no decorative border paint.",
+      "controls-final/caption-final.epub: authored caption remains above its English compatibility notice, with headers, rowspan and text retained. These are explicit test-only negative controls, not actual old-reader certification."
+    ],
+    "limits": "No universal reader/CSS-engine, all viewport/font/theme, screen-reader keyboard/speech, specialist shaping or native Windows/Linux approval. Wider reader/platform/accessibility gates remain open. Exact print geometry, continuous cross-segment dash phase, corner joins and advanced effects remain separate."
+  },
+  "localOnly": "No commit, push, GitHub/CI/release/version/dependency change, installed-app replacement, user-document edits or unrelated refactors. GPL notices and preexisting dirty changes preserved. Craft Anything was considered via its skill; this is ordinary source work plus external CUA reader observations, not an internal shipped-reader reverse-engineering investigation.",
+  "proofRoot": "/private/tmp/apscribe-whole-borders-2026-11-27-kaqMLU",
+  "verifiedProofSubdirectory": "verified",
+  "proofPathNote": "Proof paths below are relative to the verified subdirectory, excluding rejected prototypes and earlier-source packages.",
+  "verifiedSourceSha256": {
+    "scribus/epubexport.cpp":"f5125edb0a6433ad82b4edc9c2e193c0b19b1e282db9d7473dd5f99edb43211a",
+    "scribus/epubexport.h":"5dd8946eca045d5566749c2134a0231ce0a33864cd62b8b1fa763bfd43a22eb0",
+    "scribus/epubdocument.cpp":"6aa3139efba8f13ffc163f949b971d388be2c4faa26821742ad5a408d4528c4f",
+    "scribus/tests/epubexporttests.cpp":"6804db9ba2a96b4e353186ca99831ebce08804d8651b5d9b746280bbe857b474",
+    "scribus/tests/testWorkspaceVerification.cpp":"4e12373faf286da47436b43990139aaa86260032b1b3a67e86fc9d6ac2d80fa5",
+    "scribus/tests/scripts/test_epub_table_borders.py":"8ebaebbe22c4fe381c6aa3245a725860709f57040ccdf32c56f4e576028fa48c",
+    "scribus/tests/scripts/test_epub_whole_side_borders.py":"119698b945481630768ef48010f3fc6c298e742daa058f64abf7edb2b8e491c1",
+    "scribus/tests/CMakeLists.txt":"ef572e2159221b979bc81083a77b719dfe6285cd9bfaaa8b8b2dffff2f8bcfb7"
+  },
+  "proofs": [
+  {
+    "file": "borders/group-ltr-0-compound.epub",
+    "sha256": "28384436009266cca0f132055227432f5eaefbc3081330c82c7d4841ad53564d"
+  },
+  {
+    "file": "borders/group-ltr-0-dash-dot-dot.epub",
+    "sha256": "f1e541e6887c3aa1ac8c32789ca178777389235555d5650f5c68fcd3ad8b4320"
+  },
+  {
+    "file": "borders/group-ltr-0-dash-dot.epub",
+    "sha256": "6f12f817248df9816799a3d69f1588909c2f1c4b599f5c8e7295c0036ff000d6"
+  },
+  {
+    "file": "borders/group-ltr-0-extended-33.epub",
+    "sha256": "5883bc7e57900830ac77ba869590ec74a041afd2d69866ab493f6db9f8557563"
+  },
+  {
+    "file": "borders/group-ltr-0-extended-37.epub",
+    "sha256": "d734938336a76cea5120b3c5e74a390e18ca8eea29c17fa563bb263daffe71e5"
+  },
+  {
+    "file": "borders/group-ltr-0-native-custom.epub",
+    "sha256": "8210cdf77b5f0f0fc1840951e3d69d3f7766ecfafd339675a701e2a4aefe2e88"
+  },
+  {
+    "file": "borders/group-ltr-0-segmented-merge.epub",
+    "sha256": "d45addd6e68408df566d9a9462cedc72caf3431d10469838bd6ebf971eb37dde"
+  },
+  {
+    "file": "borders/group-ltr-0.epub",
+    "sha256": "431275ce3aa78a3167e6aa320d83a78921d3126c01128de2f40a6769e39d513e"
+  },
+  {
+    "file": "borders/group-ltr-1-compound.epub",
+    "sha256": "f26b66024823a16e1602233ec9b796aa028120dfb9d4ae1cfa31dd751cd883c9"
+  },
+  {
+    "file": "borders/group-ltr-1-dash-dot-dot.epub",
+    "sha256": "555ddf82989240449ee3df13da43aae0dd3c069080d19630e53ca536bcdf0db0"
+  },
+  {
+    "file": "borders/group-ltr-1-dash-dot.epub",
+    "sha256": "612915e008cbdd110495d116e854eb9f69406f0d7076ff127abf42411a041f0b"
+  },
+  {
+    "file": "borders/group-ltr-1-extended-33.epub",
+    "sha256": "b5c992bd4fbfd7de7369a43326e8c35102a0c773446a573e58c7047a507be42f"
+  },
+  {
+    "file": "borders/group-ltr-1-extended-37.epub",
+    "sha256": "f9a70e9a5c1679faad87c1244a74f3432f47dc01b77e4e61b528c7dd7641a3f9"
+  },
+  {
+    "file": "borders/group-ltr-1-native-custom.epub",
+    "sha256": "9b8b0ba06182074cda20f2a76f15bf7cace205781e8edb804e34882c6d34f40c"
+  },
+  {
+    "file": "borders/group-ltr-1-segmented-merge.epub",
+    "sha256": "d3d60004121a935483e503d655ed29d302ed78c9ffd699e7fdf6d141652a3d4c"
+  },
+  {
+    "file": "borders/group-ltr-1.epub",
+    "sha256": "87d87cf154509ed2a560b0ea46bc3fb6b9c4464805dd128324c42a248858e696"
+  },
+  {
+    "file": "borders/group-ltr-2-compound.epub",
+    "sha256": "4eab8392e50063ac3e0eacced2617ae199fb2fac584a1e98e704e91b7bd94835"
+  },
+  {
+    "file": "borders/group-ltr-2-dash-dot-dot.epub",
+    "sha256": "1ae44f189eeb7f7057bd4cfa10841ceabee1c796f84897cdc15acae612436855"
+  },
+  {
+    "file": "borders/group-ltr-2-dash-dot.epub",
+    "sha256": "9dd9b5495ce07365b3a6405edbb5854bd64057190adc9e498d2961af9d6ddd37"
+  },
+  {
+    "file": "borders/group-ltr-2-extended-33.epub",
+    "sha256": "1c39f4085994ff21f63ff074852bdf6a57d88aa51f8e91bd23e3e0842a29f7c0"
+  },
+  {
+    "file": "borders/group-ltr-2-extended-37.epub",
+    "sha256": "5ff31dfb6510df828c906082848db8b01bfb9d28bcfde30051d22bb21ceeb579"
+  },
+  {
+    "file": "borders/group-ltr-2-native-custom.epub",
+    "sha256": "0aa578819e540f176203fd45324c97555a002c5e58f73ccc63f83e4a267ec107"
+  },
+  {
+    "file": "borders/group-ltr-2-segmented-merge.epub",
+    "sha256": "53d5152c5cbf08b707dd704153126f912d79fa41bbd13a6002d769ae0a5444aa"
+  },
+  {
+    "file": "borders/group-ltr-2.epub",
+    "sha256": "7330477a53c589cda16fc3e37eeff39a7fc223a8bb6529c268f9d90313791284"
+  },
+  {
+    "file": "borders/group-rtl-0-compound.epub",
+    "sha256": "e4e3d941f9710ae1567c02129b4e8bada33851646eb10d60608b913d773f8d72"
+  },
+  {
+    "file": "borders/group-rtl-0-dash-dot-dot.epub",
+    "sha256": "e5bffa476085f832cc84d18f26e201b4a1f7cfb065795ce44fa2bf6707d02c60"
+  },
+  {
+    "file": "borders/group-rtl-0-dash-dot.epub",
+    "sha256": "5ffa99eecc73a8a4b9ded1c4334620468f5babf31e5d0c806725638a6b3e69b2"
+  },
+  {
+    "file": "borders/group-rtl-0-extended-33.epub",
+    "sha256": "8988017c348a5ea8625e4e208f00654ba1c8a1c464bcc854ee9d2d2c0229c124"
+  },
+  {
+    "file": "borders/group-rtl-0-extended-37.epub",
+    "sha256": "6e57b453797bca125c1f2e74886d8dcbee758f374b61a56949c1e1187edb8692"
+  },
+  {
+    "file": "borders/group-rtl-0-native-custom.epub",
+    "sha256": "e23de4844f2bf7cb9c4f5372c3c1bd2e9e205fc240db6352e11b54158e32c9ac"
+  },
+  {
+    "file": "borders/group-rtl-0-segmented-merge.epub",
+    "sha256": "9f5cd091488dde1ab941e1c5d3c702cc6e85ce4d2f2c38d342940a5a0d1ce471"
+  },
+  {
+    "file": "borders/group-rtl-0.epub",
+    "sha256": "13bb7eb7d687857b2f97f5470721fdf19a65117f6652a31843bc5853ea3528b5"
+  },
+  {
+    "file": "borders/group-rtl-1-compound.epub",
+    "sha256": "484aa64c58b2deb12797d42cfc5dd46ec8cca5f9f6f42fd27ad2b3818881c646"
+  },
+  {
+    "file": "borders/group-rtl-1-dash-dot-dot.epub",
+    "sha256": "af81374f54b4626b586b3031acc94b7d55f4fc829ec210ba275afa7681af8583"
+  },
+  {
+    "file": "borders/group-rtl-1-dash-dot.epub",
+    "sha256": "e6fa68ca80f840746336df246e36bf77937fd89feed466c4916b0a94bf9968b7"
+  },
+  {
+    "file": "borders/group-rtl-1-extended-33.epub",
+    "sha256": "aec1e0cb699cd057c46b41b20ffe42fb44073f3721fb2e51088fdae6ff81eebd"
+  },
+  {
+    "file": "borders/group-rtl-1-extended-37.epub",
+    "sha256": "74f64d01e5120141599cfef2e9f8edaf6c8b15d748d9f7b08a8b76ed712a9d5f"
+  },
+  {
+    "file": "borders/group-rtl-1-native-custom.epub",
+    "sha256": "ef2b7b24e6db7a270a3c8d65e5e2446afe177d7ec2f360be6bf70c1cbc0383d6"
+  },
+  {
+    "file": "borders/group-rtl-1-segmented-merge.epub",
+    "sha256": "5bfa571a589f87dfe729468fa8efdde3639f7e7fe409ad9e24f049d5620c4f6e"
+  },
+  {
+    "file": "borders/group-rtl-1.epub",
+    "sha256": "a9cebb13b6b766bb03d43ee1bfaa9f0d709b0817c0fd29a8effb71d1bfab7e03"
+  },
+  {
+    "file": "borders/group-rtl-2-compound.epub",
+    "sha256": "069f4c06ab3bf7cf9a60093c64c0322541a41accbf3da495728324982b1b13ba"
+  },
+  {
+    "file": "borders/group-rtl-2-dash-dot-dot.epub",
+    "sha256": "444a4e85e33ef7eb7feac8e28c8d06ee01d42e6ae2a5dacded1e982ea5bb4d55"
+  },
+  {
+    "file": "borders/group-rtl-2-dash-dot.epub",
+    "sha256": "d07396cb6e4a621d466f2c0fec5d0eb96a2674ccd7df7f80c6a0a83362d5ad8b"
+  },
+  {
+    "file": "borders/group-rtl-2-extended-33.epub",
+    "sha256": "6a7b57855b13f643eeebe92458e83ed938909607e65b31ac9c4b36743d450506"
+  },
+  {
+    "file": "borders/group-rtl-2-extended-37.epub",
+    "sha256": "bc87f0529ac82dc2193c4daac4a42522ac2cb72537fa15b068615548cf324efd"
+  },
+  {
+    "file": "borders/group-rtl-2-native-custom.epub",
+    "sha256": "3c1df57aa15f9598f7ebf66518291d25c2d755a67763e5ef48bbebcb87121314"
+  },
+  {
+    "file": "borders/group-rtl-2-segmented-merge.epub",
+    "sha256": "15e8c2215576ecf7bd279aabc716e3423aa1aac4fe46e3558555e303689c2f25"
+  },
+  {
+    "file": "borders/group-rtl-2.epub",
+    "sha256": "d9409b3097388014dbc21054f7be2bfd950067607e09dcc7f7b2598f6bb7d0f7"
+  },
+  {
+    "file": "borders/invisible-clear.epub",
+    "sha256": "b9999b8475664d90fe14d92344fe663034ad46951ca826cce69f0d70361ac15f"
+  },
+  {
+    "file": "borders/invisible-none-colour.epub",
+    "sha256": "72c3abfc27bc6238ad02967a723c003127babff3d74fb2b1d40e3487040f5ca8"
+  },
+  {
+    "file": "borders/invisible-zero.epub",
+    "sha256": "72c3abfc27bc6238ad02967a723c003127babff3d74fb2b1d40e3487040f5ca8"
+  },
+  {
+    "file": "borders/table-ltr-0-compound.epub",
+    "sha256": "cc47a9e50478e01c4becd3e9593e51c771ec5fc593efea40b86bc5eedc77cf5d"
+  },
+  {
+    "file": "borders/table-ltr-0-dash-dot-dot.epub",
+    "sha256": "1518a3c12282376eb58e645661163c89662da578cfa8ab34f7d2684ebb37bfe2"
+  },
+  {
+    "file": "borders/table-ltr-0-dash-dot.epub",
+    "sha256": "0f99d489030bfc4e1cdb42d3bd522312adb13abd066783327a456c87f627854a"
+  },
+  {
+    "file": "borders/table-ltr-0-extended-33.epub",
+    "sha256": "362f6e079d0ed1dc32a93cecd8bf2246cce3fcfb8677536e8e80269e9c9ed1da"
+  },
+  {
+    "file": "borders/table-ltr-0-extended-37.epub",
+    "sha256": "ec0ec592b558298591d3e60d8567e648cfdc0c6dbc7c0b04f93ccd2866ee40e8"
+  },
+  {
+    "file": "borders/table-ltr-0-native-custom.epub",
+    "sha256": "427e98c7bed65416e1971c9f2fbf82acd2ea361031a19d8a717de4cb600ba2cb"
+  },
+  {
+    "file": "borders/table-ltr-0-segmented-merge.epub",
+    "sha256": "69d4be187dc8665349af41c400179a37f69774c9fc33d4404e67154a5abd0c1d"
+  },
+  {
+    "file": "borders/table-ltr-0.epub",
+    "sha256": "e4d1a8ac9af9ee87256adcff200899407002254475b7e9e7156545d102dbb0ef"
+  },
+  {
+    "file": "borders/table-ltr-1-compound.epub",
+    "sha256": "4895bf1c6ae8325168abe1d5a78b8e5c07a425003c8fa164f93425c5661873e9"
+  },
+  {
+    "file": "borders/table-ltr-1-dash-dot-dot.epub",
+    "sha256": "02f62c25c5b9852a65a4f9a924322c24a02e082fcbeabf4b3fb7474626d5e2ad"
+  },
+  {
+    "file": "borders/table-ltr-1-dash-dot.epub",
+    "sha256": "6d022360bee4a446d668ce2b5bd3f19cd6b7c6433dc940fd45def72e81e2a3c7"
+  },
+  {
+    "file": "borders/table-ltr-1-extended-33.epub",
+    "sha256": "e339f15f6e059017409bbc718fb3541aa55dfa0a536f056dfdae259bebf5629d"
+  },
+  {
+    "file": "borders/table-ltr-1-extended-37.epub",
+    "sha256": "2934b702cef857fd84ad5a2ee977526103a30f40e42479dc14b022bae67fab91"
+  },
+  {
+    "file": "borders/table-ltr-1-native-custom.epub",
+    "sha256": "cb9babafd0a6ebecfd0d37617a19b0287003fc3dadc8319500d6402ca4d4fc17"
+  },
+  {
+    "file": "borders/table-ltr-1-segmented-merge.epub",
+    "sha256": "318c9b023ca233ae4c7ddab398472705fa4272969bef4520c8ab642f9950d6a9"
+  },
+  {
+    "file": "borders/table-ltr-1.epub",
+    "sha256": "1289c584e806975d6642cd7409873aa3bb1ca3e472afeb1c39546859dd67a4e6"
+  },
+  {
+    "file": "borders/table-ltr-2-compound.epub",
+    "sha256": "721108a7130f1be49014422d54712396f5ae3d27813b37eabb293868d48828e4"
+  },
+  {
+    "file": "borders/table-ltr-2-dash-dot-dot.epub",
+    "sha256": "c02e0b549e0cb7277980a24917baf010182e0cda14c39e2f44c89be7d244f97e"
+  },
+  {
+    "file": "borders/table-ltr-2-dash-dot.epub",
+    "sha256": "72d4b5850f69443b21f16a1de4021706fb1784cea205d3a4df4e76049fe3faac"
+  },
+  {
+    "file": "borders/table-ltr-2-extended-33.epub",
+    "sha256": "80602d2684710468d19dbc6ec3fe275138d9b5813faef8b497d8e329cc8a1666"
+  },
+  {
+    "file": "borders/table-ltr-2-extended-37.epub",
+    "sha256": "6b7566e3383014b27d585451608db8e8fd7574ff80ff7e7e7592d54c3b46b5c5"
+  },
+  {
+    "file": "borders/table-ltr-2-native-custom.epub",
+    "sha256": "6022a51a8edc03da689284051c0289e316fd72d9bedba3156ab9787076fb8904"
+  },
+  {
+    "file": "borders/table-ltr-2-segmented-merge.epub",
+    "sha256": "f1f7722cb95f91396674842ea750b7d26a37173f91189a55e0adfde07ad2c662"
+  },
+  {
+    "file": "borders/table-ltr-2.epub",
+    "sha256": "4a5700bbbd7112ddaeedc51cd52883a5c72226b1e4621280e7e3af579dc345df"
+  },
+  {
+    "file": "borders/table-rtl-0-compound.epub",
+    "sha256": "183a308545397c9dc05703ab57356a7f1c26d32afbc1476841bc26d44021ec19"
+  },
+  {
+    "file": "borders/table-rtl-0-dash-dot-dot.epub",
+    "sha256": "19948854d358555345272e9da3f5723e7f4c2f2861ddc9586dbb1d44af8fb10e"
+  },
+  {
+    "file": "borders/table-rtl-0-dash-dot.epub",
+    "sha256": "185545c4600fb0588c1a2c7da7642ecf59665ed88a71d34589c49781cf6bb2c8"
+  },
+  {
+    "file": "borders/table-rtl-0-extended-33.epub",
+    "sha256": "f0aafe9c2b0528fcd3aa9dcee347085b6015ce0266143d0ebb890109bfbf4caf"
+  },
+  {
+    "file": "borders/table-rtl-0-extended-37.epub",
+    "sha256": "744aa7515aa542561b4b2c7ab499b4531ccde26c6734805c28f483d5937695a4"
+  },
+  {
+    "file": "borders/table-rtl-0-native-custom.epub",
+    "sha256": "6192fa7cca8fa84d3b26c880dcb46918bfd96afd0792a5a638ce1817535d5672"
+  },
+  {
+    "file": "borders/table-rtl-0-segmented-merge.epub",
+    "sha256": "2e4563fd7db330fdda0e67eb7d36d229bd385144c6c517787d9a2e3a9d82c00b"
+  },
+  {
+    "file": "borders/table-rtl-0.epub",
+    "sha256": "2ce4af819caf29ecb793190a9a17a332b42f17ab677e68f9217ab6d180e3010a"
+  },
+  {
+    "file": "borders/table-rtl-1-compound.epub",
+    "sha256": "25ee53736341fc39a3174badc57e080b8c5cdaf43983ac8f32221c8106d6b88e"
+  },
+  {
+    "file": "borders/table-rtl-1-dash-dot-dot.epub",
+    "sha256": "74a839697e647b5dfe08ce363cb08e114db3401c161e752ce193bb804212e8af"
+  },
+  {
+    "file": "borders/table-rtl-1-dash-dot.epub",
+    "sha256": "c245ba76eec8caeaf912c3a335cc42c2e32948d22aeb4adf6c26f747a3cf0312"
+  },
+  {
+    "file": "borders/table-rtl-1-extended-33.epub",
+    "sha256": "cd39a60ff1a472b6321ab7600d74f4cad7ba0ef2b06d6d3a520108fcb83bb32f"
+  },
+  {
+    "file": "borders/table-rtl-1-extended-37.epub",
+    "sha256": "d6e4e49448a5751ea78fd550e53279a53428dac16e71a3dbfefad8d3c8311f1a"
+  },
+  {
+    "file": "borders/table-rtl-1-native-custom.epub",
+    "sha256": "bce6ac572ffc122084235ffffb72f181cdbab9135ef9634223baa11c10f67341"
+  },
+  {
+    "file": "borders/table-rtl-1-segmented-merge.epub",
+    "sha256": "be93d2f02b9c7ccb3b5730f88ae5ecf3a2e57332c7d341ee1cc0e06f8e0fd2bf"
+  },
+  {
+    "file": "borders/table-rtl-1.epub",
+    "sha256": "e61b590b9c85d2c6674c8c28666ee8d5fa7b25adb1b4adfed1a1aae7c895f57f"
+  },
+  {
+    "file": "borders/table-rtl-2-compound.epub",
+    "sha256": "1232099f3f5c2eb9c19769478d1fc3bebb66ab8eb159a518a31fe20f20e28b70"
+  },
+  {
+    "file": "borders/table-rtl-2-dash-dot-dot.epub",
+    "sha256": "ad0e6897187747195b1f6763c9db723ee29f8d8c4fc2108867f10ac0ae523d62"
+  },
+  {
+    "file": "borders/table-rtl-2-dash-dot.epub",
+    "sha256": "262b5d378ee1c089ab1ab639937a6db5d4673b0db0031c01910f498b826c52f3"
+  },
+  {
+    "file": "borders/table-rtl-2-extended-33.epub",
+    "sha256": "4ed31a06654aac8b80ee0c2b499c88b12aea48ac0632a12c98f48d2993d40191"
+  },
+  {
+    "file": "borders/table-rtl-2-extended-37.epub",
+    "sha256": "8b2aa95e47f4c4598c1ed2697a644716a4b5ed6345f2b54ed452bc00909e5fb8"
+  },
+  {
+    "file": "borders/table-rtl-2-native-custom.epub",
+    "sha256": "3b64611570a6e02e6d0d0d2c44a073a20cad25c08359dec7f6300a02f750971f"
+  },
+  {
+    "file": "borders/table-rtl-2-segmented-merge.epub",
+    "sha256": "44d6234154113c17912677b9250944f33e19e6019afc28b9b93cd0c296cbefdf"
+  },
+  {
+    "file": "borders/table-rtl-2.epub",
+    "sha256": "8e7eea08a91d765c8e1fa7ef16e59c2dd26dde040f7902ca0b3a64029c27985f"
+  },
+  {
+    "file": "controls-final/caption-final.epub",
+    "sha256": "fada38b4769145ae41141c5f32622314860548eea85e0783a4f58afe4b6d7b34"
+  },
+  {
+    "file": "controls-final/no-caption-final.epub",
+    "sha256": "8da34277825603c25b260a46c4d423a3a999e722fa9b2df6d26b2b7459093213"
+  },
+  {
+    "file": "native-final/colspan-ltr-direct-0.epub",
+    "sha256": "0288d1a40e070ffe9208cc49ec569c77e84af085c9348dcaa02352d51ce30ca1"
+  },
+  {
+    "file": "native-final/colspan-ltr-direct-1.epub",
+    "sha256": "fffad88ff5be85d910c8f45a3e7acafcf2ea22bdaefb95ade162781d290fccf6"
+  },
+  {
+    "file": "native-final/colspan-ltr-direct-2.epub",
+    "sha256": "cdc7f73a6ffc70a3ff1b11cadc2eb180b5dcf1d769243f9af2fdaaad5d47f464"
+  },
+  {
+    "file": "native-final/colspan-ltr-group-0.epub",
+    "sha256": "6f0e61eb52c1c8a81406cfdca4e8c88f9fdc01c528c836f0a4854e674dcb4fbf"
+  },
+  {
+    "file": "native-final/colspan-ltr-group-1.epub",
+    "sha256": "cb7e2738f2d2c52fa893c9406a33ebe159829e499fd366510e438a826a6cf626"
+  },
+  {
+    "file": "native-final/colspan-ltr-group-2.epub",
+    "sha256": "ce5ec25cc01e70fe134a3a30e04e4975b58046179eedc5ed521a4869b0c11948"
+  },
+  {
+    "file": "native-final/colspan-rtl-direct-0.epub",
+    "sha256": "a2a7b91e776e6e6e61cbfb6cf16bf96da799b9d6361f81f05c347b67d080683f"
+  },
+  {
+    "file": "native-final/colspan-rtl-direct-1.epub",
+    "sha256": "87260e14b5fc69367c5883ddedb0c2746c2f8671a6a8687416c46a18505d4348"
+  },
+  {
+    "file": "native-final/colspan-rtl-direct-2.epub",
+    "sha256": "1a097bea70bcafc4d11881748b1e4dbe882e01cf682bfbb8d05eda8b00390fe5"
+  },
+  {
+    "file": "native-final/colspan-rtl-group-0.epub",
+    "sha256": "f8d9e27d4c797dcd9398a5ff2cd42a3aacf67063088ddfff127190c5e6d561c9"
+  },
+  {
+    "file": "native-final/colspan-rtl-group-1.epub",
+    "sha256": "ce1dd981fc24f8726fa8a34244bfb430b694e95eedb09f7e0cadebeb332ffaed"
+  },
+  {
+    "file": "native-final/colspan-rtl-group-2.epub",
+    "sha256": "5061b048247985d3d3ed704fe20dedce9614ce062af1ddfed02ec595ac11967d"
+  },
+  {
+    "file": "native-final/rows-ltr-direct-0.epub",
+    "sha256": "9dab2ba80798b1ea8d2ca6e8dcbe4ba58ae03c8878f19be61b48cfa46bef9f31"
+  },
+  {
+    "file": "native-final/rows-ltr-direct-1.epub",
+    "sha256": "fd5e2387a0c93de19b3eba74d30320cb9b49508886f94917c58a0cc4b302937f"
+  },
+  {
+    "file": "native-final/rows-ltr-direct-2.epub",
+    "sha256": "b0347fe37838099265d6af7392b1888c01329a73636475693f9d19321b27fd37"
+  },
+  {
+    "file": "native-final/rows-ltr-group-0.epub",
+    "sha256": "29c542d887e155c80e0773d2c9ab64035dea34b00fe5842cfaddacc73363ae8e"
+  },
+  {
+    "file": "native-final/rows-ltr-group-1.epub",
+    "sha256": "51c23335c7a7511f77adf5fa804a72115a8d073c43a0b284e4e80472f20f3532"
+  },
+  {
+    "file": "native-final/rows-ltr-group-2.epub",
+    "sha256": "5fe3f164e4fcd87935b75e230e6d0d15cad6cd2d981cc1ab93b83f3c1de04b92"
+  },
+  {
+    "file": "native-final/rows-rtl-direct-0.epub",
+    "sha256": "22d1bddfb4d19998d053674195335f51ba760199b643b9b730c87a556d26c240"
+  },
+  {
+    "file": "native-final/rows-rtl-direct-1.epub",
+    "sha256": "7704ce3fd7d7e249a4c8fdd1086246250c95832691b7cb3689c3bbfdcda17e0a"
+  },
+  {
+    "file": "native-final/rows-rtl-direct-2.epub",
+    "sha256": "a30aa05830ad18e6d5d7796db0d0bd553a5096849b29a32daa301b407214440f"
+  },
+  {
+    "file": "native-final/rows-rtl-group-0.epub",
+    "sha256": "c2c69a298e3a29b5fa164cf44b4ead34c3473944d60c23581fce61c4fc1ee85c"
+  },
+  {
+    "file": "native-final/rows-rtl-group-1.epub",
+    "sha256": "8685fc3836080e1b36514643d5b633c78e361c62c91b1bad39f3ad2d615dce60"
+  },
+  {
+    "file": "native-final/rows-rtl-group-2.epub",
+    "sha256": "140b3676217078f931527d261dfe6c873ccaf577a1bae5fef3dd27290b77bb54"
+  },
+  {
+    "file": "native-final/rowspan-ltr-direct-0.epub",
+    "sha256": "476ee8be3828b91bac66023c9b74c36dbe96fb235bfdd6b780d6cc0208b5923c"
+  },
+  {
+    "file": "native-final/rowspan-ltr-direct-1.epub",
+    "sha256": "f145bd138c0741d699af0f72f44a8c3d0b8e95cb3387a75b223f3017250aeb3b"
+  },
+  {
+    "file": "native-final/rowspan-ltr-direct-2.epub",
+    "sha256": "562f9cf61c701c2671dbaa0276b9cbeb7129547162b5bc65c6d44a7917f2ce04"
+  },
+  {
+    "file": "native-final/rowspan-ltr-group-0.epub",
+    "sha256": "04017728e8b81b5abe751ef82b3786ac4792fa763be037c8596148b91052d4ba"
+  },
+  {
+    "file": "native-final/rowspan-ltr-group-1.epub",
+    "sha256": "f9adfba55fcb35a23d6bafa9c3f922af5d2bb7c0421d264dddd0abf6442dcd86"
+  },
+  {
+    "file": "native-final/rowspan-ltr-group-2.epub",
+    "sha256": "3137ff79b4f1d716b1d9ad3b4b5938fc2c6df8159d0b85258a0b820110dde901"
+  },
+  {
+    "file": "native-final/rowspan-rtl-direct-0.epub",
+    "sha256": "e269b3c61e844c00dcdb14289adeb1d91658a6ec9d4e81b27d50a635ca229f06"
+  },
+  {
+    "file": "native-final/rowspan-rtl-direct-1.epub",
+    "sha256": "36da2e3a68ba3da7cfa8d70f8dd6c92128c2cf93ec7b46d0864ec431720805d6"
+  },
+  {
+    "file": "native-final/rowspan-rtl-direct-2.epub",
+    "sha256": "388efb12d9ed2514036ab13d525c78e43f12a152353129b7053d89e730fe1eaa"
+  },
+  {
+    "file": "native-final/rowspan-rtl-group-0.epub",
+    "sha256": "a3a809eab0db6c1c3d614a0bd6f3f02e9060af392b5380af230b744637e1be06"
+  },
+  {
+    "file": "native-final/rowspan-rtl-group-1.epub",
+    "sha256": "35d9dc24b14ee31ec99b3151c3b8784835a7c27b8ff6ccd0d162b639d5d7a062"
+  },
+  {
+    "file": "native-final/rowspan-rtl-group-2.epub",
+    "sha256": "fe9d943c7dcc2339f81eb24ed92c878e11a647a7d94e2b4ed2bcac9f543cf10a"
+  },
+  {
+    "file": "writer-fixed/ltr-colspan-long.epub",
+    "sha256": "37a2986dde239e5ba592e73734b6f5b36e5961024bf96d38de0e9784e85b585d"
+  },
+  {
+    "file": "writer-fixed/ltr-colspan-short.epub",
+    "sha256": "96b8d4773539ed3b8b4bb0728b7910f86efb356e5a3db8223a69870cbaf39cc9"
+  },
+  {
+    "file": "writer-fixed/ltr-rows-long.epub",
+    "sha256": "f12fd04c5398915f6f4baaf8ebd00c1a52d5edc45cabd0a645a7619bf4008605"
+  },
+  {
+    "file": "writer-fixed/ltr-rows-short.epub",
+    "sha256": "3d7d148509feb02bf50ee9da4ae31994c1a194c33b2c768ab6b16a0e6324e7e4"
+  },
+  {
+    "file": "writer-fixed/ltr-rowspan-long.epub",
+    "sha256": "f02f7252d06b61a68428c713c25432ac0c0655d102a7b1c65d2f2c49f89a5b7a"
+  },
+  {
+    "file": "writer-fixed/ltr-rowspan-short.epub",
+    "sha256": "3eaa0db42768c6dc5eff8897759dfa2c6fc45d48d2d9674514d7c8d741db3094"
+  },
+  {
+    "file": "writer-fixed/rtl-colspan-long.epub",
+    "sha256": "d896cc1d3863380e61b45d699cab26f67a23e6bce3e010288952f2e95798ca42"
+  },
+  {
+    "file": "writer-fixed/rtl-colspan-short.epub",
+    "sha256": "596c7a142abe22f814c880178d3f8b1be9121ade92762c79aefc52b4ec223c84"
+  },
+  {
+    "file": "writer-fixed/rtl-rows-long.epub",
+    "sha256": "c702db2ae0d4406526995e9c51499cc572580182ffde8019a8ea40bc3f16db35"
+  },
+  {
+    "file": "writer-fixed/rtl-rows-short.epub",
+    "sha256": "c91db65e384b94f2ba49a333aef844b92f24f19de813e6cd72d20e18211e6201"
+  },
+  {
+    "file": "writer-fixed/rtl-rowspan-long.epub",
+    "sha256": "1c107efe47589d1b3df771eda1b9bbc3b05acde63dee6e0db7c15ea3152122c2"
+  },
+  {
+    "file": "writer-fixed/rtl-rowspan-short.epub",
+    "sha256": "cc40f6490584c91eb2d9bad662dbd9bff96eccf925a7713927ce927f302359c7"
+  },
+  {
+    "file": "presets/native-preset-10.epub",
+    "sha256": "3357370307cd3a30923fd241889ef258568c284549ac7f92bb92a80358c1b82f"
+  },
+  {
+    "file": "presets/native-preset-11.epub",
+    "sha256": "f52f95403ccbdf87238401ddd701c712560f018176357770714710c62b411d87"
+  },
+  {
+    "file": "presets/native-preset-12.epub",
+    "sha256": "85e163f9e524d0063aa4b44b3900a55baded56e9e80ef8486ef78ffa225fe471"
+  },
+  {
+    "file": "presets/native-preset-13.epub",
+    "sha256": "83b9e2037fccee00aaaa0353a9de1356e2623ccf4460015196fcbeca10cdcdc6"
+  },
+  {
+    "file": "presets/native-preset-14.epub",
+    "sha256": "13e90f570fb3dafe770f309926b1fbf65a65f4befbdbc5ce54831167891d778b"
+  },
+  {
+    "file": "presets/native-preset-15.epub",
+    "sha256": "a73c9e8999fb3f81a4cf073ba79b86ab28add41fbc4c463aa77e6e4780cbe235"
+  },
+  {
+    "file": "presets/native-preset-16.epub",
+    "sha256": "a60beb310dadd77c13a214940f308fa53f3ff9bf59b5bfbe0f3f143e940dd1f5"
+  },
+  {
+    "file": "presets/native-preset-17.epub",
+    "sha256": "47a7bee4583925e451be870f8bf72b14a98f7447652d27e2271d5883d04d2371"
+  },
+  {
+    "file": "presets/native-preset-18.epub",
+    "sha256": "356c341ea08c4190d8c41188d056d46b186fdb0e0a259b90928503fb4703abb5"
+  },
+  {
+    "file": "presets/native-preset-19.epub",
+    "sha256": "44d6ef8a8ea48d955b1071198894daf3fa19684a9c6bb454b885c2cd632309e0"
+  },
+  {
+    "file": "presets/native-preset-20.epub",
+    "sha256": "0dff5afcde034524821ecc26fab840a9fe3558357dfe74a9496600ea95f39130"
+  },
+  {
+    "file": "presets/native-preset-21.epub",
+    "sha256": "2b69adb6ad511d5afe408feb6da4adf1f09eb957ee96f464a1d9bc8a34f662d8"
+  },
+  {
+    "file": "presets/native-preset-22.epub",
+    "sha256": "f4ac7a2b06ad35e3a2dccfde85d6250fb3ff0952d2e62f2b85bef69ea012bb53"
+  },
+  {
+    "file": "presets/native-preset-23.epub",
+    "sha256": "33e78f167fb571183fd24dbc0285119fa9abbb99ffd18f1bf5a90164a4353def"
+  },
+  {
+    "file": "presets/native-preset-24.epub",
+    "sha256": "ce0300628ce42a1057651c453f825ee903d6c1e9fc057a34d14c132c091a73bd"
+  },
+  {
+    "file": "presets/native-preset-25.epub",
+    "sha256": "bb3955159e4c8a4ed81dabd95e9b52e21692f55e9e958d69cd1c6da72e14ee75"
+  },
+  {
+    "file": "presets/native-preset-26.epub",
+    "sha256": "9c5558fd91657f3ff5be94b206e0f35ca8f570c8105fcc5495acaf23e16f0f10"
+  },
+  {
+    "file": "presets/native-preset-27.epub",
+    "sha256": "1287eb6874df7e6df126faffe3d3a9c11dee6f299089c88e5424b98b86fb4d82"
+  },
+  {
+    "file": "presets/native-preset-28.epub",
+    "sha256": "ebc150385abe49c2f85da697e2d93e4e34916042d983eb04ce169b5d3635322f"
+  },
+  {
+    "file": "presets/native-preset-29.epub",
+    "sha256": "a1165435911c0027a848f795bd5afded9f00486f4daa299d6e1abf0ccf2f68d1"
+  },
+  {
+    "file": "presets/native-preset-30.epub",
+    "sha256": "cf953501b93f5e4598ae073346eb2bc65599744ef147163db5529cd0b2d3de62"
+  },
+  {
+    "file": "presets/native-preset-31.epub",
+    "sha256": "5117667f6f339eb8d1125bc871ce99b2cb3b43b912515bd8351170707c2a8e5b"
+  },
+  {
+    "file": "presets/native-preset-32.epub",
+    "sha256": "5eb70b3403e2dfdbd2d3402cfc01a2c0b8277bceab91a4d70263ba2d53e91eef"
+  },
+  {
+    "file": "presets/native-preset-34.epub",
+    "sha256": "89d2dc26280fc8483d8111f7cc827a53a59d0bd868e50a1b415725fbdd03accf"
+  },
+  {
+    "file": "presets/native-preset-35.epub",
+    "sha256": "c1533108553bfa4d6279bee948e624e634bbe55e9205808251217a557f483720"
+  },
+  {
+    "file": "presets/native-preset-36.epub",
+    "sha256": "c4ecef8d30ace086c6122d8bd11ccd7ffefed0abc552bc088efaae1cf62ad286"
+  },
+  {
+    "file": "presets/native-preset-4.epub",
+    "sha256": "b9b084bc287875fca43418d73283e7f4f46e11724f0fb5bcf96a5b638ef27ca5"
+  },
+  {
+    "file": "presets/native-preset-5.epub",
+    "sha256": "8b98a20316b4f48b36eeecc6f5ab75fa6dc9f6efe7b6bad20067c7b2aa27e64f"
+  },
+  {
+    "file": "presets/native-preset-6.epub",
+    "sha256": "69c0d6b96d3bf70cdbe88cc55a357916ad63ea9bb2cbd84ad12f913ba5dbe4c6"
+  },
+  {
+    "file": "presets/native-preset-8.epub",
+    "sha256": "99224d1081c459942876edbfaad8df2657fc98d0b3e98220e7a7e6daaa68b1b5"
+  },
+  {
+    "file": "presets/native-preset-9.epub",
+    "sha256": "c98bd1f5cc1173ae1e2cbe974c9647575161055028f9409f9e45c97bb0ce51b6"
+  }
+]
+}

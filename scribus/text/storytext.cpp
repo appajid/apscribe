@@ -173,6 +173,22 @@ StoryText StoryText::copy() const
 	return result;
 }
 
+StoryText StoryText::copy(ScribusDoc* targetDocument) const
+{
+	StoryText result=copy();
+	result.setDoc(targetDocument);
+	if(targetDocument)
+	{
+		result.d->defaultStyle.charStyle().setContext(&targetDocument->charStyles());
+		result.d->defaultStyle.setContext(&targetDocument->paragraphStyles());
+		result.d->orphanedCharStyle.setContext(&targetDocument->charStyles());
+		for(auto* unit:*result.d)if(unit->parstyle){unit->parstyle->charStyle().setContext(&targetDocument->charStyles());unit->parstyle->setContext(&result.d->pstyleContext);}
+		result.d->trailingStyle.charStyle().setContext(&targetDocument->charStyles());
+		result.d->trailingStyle.setContext(&result.d->pstyleContext);
+	}
+	return result;
+}
+
 StoryText& StoryText::operator= (const StoryText & other)
 {
 	other.d->refs++;
@@ -2306,6 +2322,11 @@ void StoryText::invalidateLayout()
 void StoryText::invalidateAll()
 {
 	d->pstyleContext.invalidate();
+	// The last paragraph has no PARSEP item for invalidate() to visit, and
+	// the story default owns another character context. Invalidate both so
+	// named character-style changes cannot leave cached run metrics behind.
+	d->defaultStyle.charStyleContext()->invalidate();
+	d->trailingStyle.charStyleContext()->invalidate();
 	invalidate(0, length());
 }
 
@@ -2412,15 +2433,44 @@ void StoryText::saxx(SaxHandler& handler, const Xml_string& elemtag) const
 		}
 		else if (this->hasObject(i))
 		{
-			getItem(i)->saxx(handler);
+			// PageItem::saxx is a stub: calling it used to silently erase native
+			// objects from note-body/undo caches. These caches belong to this
+			// document; SLA already persists the registered FrameItems themselves.
+			if (lastStyle != style)
+			{
+				handler.end("span");
+				handler.begin("span", empty);
+				style.saxx(handler);
+				lastStyle = style;
+			}
+			Xml_attr reference;
+			reference.insert("id", QString::number(object(i).getInlineCharID()));
+			reference.insert("document", m_doc->uuidString());
+			handler.beginEnd("inline-reference", reference);
 		}
 		else if (hasMark(i))
 		{
 			Mark* mrk = mark(i);
-			if ((m_doc->m_Selection->itemAt(0)->isNoteFrame() && mrk->isType(MARKNoteMasterType))
-				|| (!m_doc->m_Selection->itemAt(0)->isTextFrame() && mrk->isType(MARKNoteFrameType))
-			    || mrk->isType(MARKBullNumType))
-				continue; //do not insert notes marks into text frames nad vice versa
+			const auto* selected = m_doc && m_doc->m_Selection ? m_doc->m_Selection->itemAt(0) : nullptr;
+			if (mrk->isType(MARKBullNumType) || (selected &&
+				((selected->isNoteFrame() && mrk->isType(MARKNoteMasterType)) ||
+					(!selected->isTextFrame() && mrk->isType(MARKNoteFrameType)))))
+			{
+				// Saving/synchronizing note bodies need not have a canvas selection.
+				// Omitted generated markers must not reappear in a later text span.
+				lastPos = i + 1;
+				continue;
+			}
+			if (lastStyle != style)
+			{
+				// Marks are special tokens and bypass the ordinary-character style
+				// branch below. Preserve their own span when saving note bodies or
+				// copying styled variable/reference marks, including a final mark.
+				handler.end("span");
+				handler.begin("span", empty);
+				style.saxx(handler);
+				lastStyle = style;
+			}
 			Xml_attr mark_attr;
 			mark_attr.insert("label", mrk->label);
 			mark_attr.insert("typ", QString::number((int) mrk->getType()));
@@ -2627,6 +2677,39 @@ public:
 
 struct AppendInlineFrame : public MakeAction<AppendInlineFrame_body>
 {};
+
+class AppendInlineReference_body : public Action_body
+{
+public:
+	void begin(const Xml_string&, Xml_attr attr) override
+	{
+		StoryText* story = this->dig->top<StoryText>();
+		ScribusDoc* document = this->dig->lookup<ScribusDoc>("<scribusdoc>");
+		auto value = attr.find("id");
+		auto owner = attr.find("document");
+		bool ok = false;
+		const int id = value == attr.end() ? -1 : Xml_data(value).toInt(&ok);
+		const bool sameDocument = document && owner != attr.end()
+			&& Xml_data(owner) == document->uuidString();
+		const auto* resource = ok && id >= 0 && sameDocument ? document->FrameItems.value(id, nullptr) : nullptr;
+		if (resource && resource->doc() == document)
+		{
+			// The desaxe factory initially creates a document-less StoryText;
+			// bind it before insertObject accesses the document's inline registry.
+			story->setDoc(document);
+			story->insertObject(-1, id);
+		}
+		else
+		{
+			// Keep an unresolved object token so preflight can report it. Never
+			// dereference a missing item or silently remove the original position.
+			story->insertChars(-1, QString(SpecialChars::OBJECT));
+			qWarning() << "Unresolved document-local inline reference in text cache";
+		}
+	}
+};
+
+struct AppendInlineReference : public MakeAction<AppendInlineReference_body> {};
 
 //marks support
 class AppendMark_body : public Action_body
@@ -2944,6 +3027,7 @@ void StoryText::desaxeRules(const Xml_string& prefixPattern, Digester& ruleset, 
 	
 	//PageItem::desaxeRules(storyPrefix, ruleset); argh, that would be recursive!
 	ruleset.addRule(Digester::concat(spanPrefix, "item"), AppendInlineFrame() );
+	ruleset.addRule(Digester::concat(spanPrefix, "inline-reference"), AppendInlineReference());
 	ruleset.addRule(Digester::concat(spanPrefix, "mark"), AppendMark() );
 	
 }

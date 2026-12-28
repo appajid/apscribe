@@ -148,7 +148,13 @@
     <ClInclude Include="..\..\..\scribus\epubexport.h">
       <Filter>Source Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\..\scribus\epubfont.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\..\scribus\epubreadingorder.h">
+      <Filter>Source Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\scribus\epubexportpresets.h">
       <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\scribus\datamergesource.h">
@@ -173,6 +179,12 @@
       <Filter>Source Files\ui</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\scribus\ui\epubreadingorderdialog.h">
+      <Filter>Source Files\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\scribus\ui\epubfontpanel.h">
+      <Filter>Source Files\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\scribus\ui\epubexportresultdialog.h">
       <Filter>Source Files\ui</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\scribus\ui\modernui.h">
@@ -1117,6 +1129,9 @@
       <Filter>Source Files\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\scribus\ui\epubreadingorderdialog.cpp">
+      <Filter>Source Files\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\scribus\ui\epubexportresultdialog.cpp">
       <Filter>Source Files\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\scribus\ui\widgets\inspector_header.cpp">

@@ -1,0 +1,73 @@
+{
+  "schema":1,
+  "id":"E93",
+  "date":"2026-12-03",
+  "status":"page-dependent-master-subcheck-verified",
+  "qaRoot":"/private/tmp/apscribe-fxl-context-2026-12-03-ZJwhVK",
+  "scope":"Per-physical-page native master snapshots for folios, section counts, variable-text fields, running headers and inline/above-line/custom master images. Grouped master field text is included. This is not certification of all master typography, linked master stories, grouped page-relative anchors, tables, fonts, accessibility or the complete fixed-layout phase.",
+  "implemented":[
+    "Destination-owned PageItem constructors deep-copy story data and rebind style contexts. They do not register identities in the source, share source selection, copy temporary image files, unweld source objects or create undo actions. Existing ordinary constructor entry points are retained.",
+    "An explicit export-snapshot ScribusDoc resource mode avoids application font and file-watch registrations. Clone teardown clears borrowed image paths and destroys all complete/partial graph objects while their document/style contexts are alive; neither document nor image destructors remove source file watches.",
+    "Native layout runs separately for each assigned physical page, using copied page/master geometry, sections, styles, layers and source appearance settings. Layout and mark mutations affect isolated clones only. Static masters continue using the existing read-only static path.",
+    "Page-number fields preserve native section formatting, padding and digit-width-dependent alignment; page-count tokens retain native section counts. Variable-text marks resolve current values instead of stale strings. Running-header page/spread/most-recent selection, case, punctuation and section/document fallback rules are reused without populating source caches or relaying out source body frames.",
+    "Inline identities are discovered in the source story before registering destination FrameItems; checking destination hasObject too early previously lost references. Rendered snapshot anchors map back to original paint/image sources while retaining native ObjectBox geometry.",
+    "Native master shadow changes now clear page-dependent anchor rectangles. Previously above-line positions could retain the preceding folio width and facing-page spine anchors could retain the preceding side.",
+    "TextShaper accessible/copy text now uses expanded HarfBuzz buffer cluster offsets, not original story offsets. Painted glyphs could be correct while expanded fields copied repeated, missing or control characters. Fixed extraction also handles legitimate multiple clusters at one expansion point without treating them as duplicate story text.",
+    "Missing/cyclic/duplicate inline references, unsupported marks, malformed or multiline field values, overset, stale running-header body layout and bounded graph/geometry failures remain located errors. The failing master root is retained so a later bad field does not incorrectly navigate to the first unrelated object. Linked master chains and page/spread-relative anchors inside grouped master text remain explicit context blockers, not guessed output."
+  ],
+  "nativeRulesInspected":[
+    "Canvas::DrawMasterItems physical-page ownership and master-origin pose",
+    "PageItem_TextFrame::setShadow, layout and anchored rectangle resolution",
+    "TextContext::expand native section number/count semantics and mark writes",
+    "DynamicVariableResolver running-header candidates, ordering, fallback and mutable caches",
+    "PageItem, StoryText and ScribusDoc constructor/destructor selection, resource and undo side effects",
+    "TextShaper expanded shaping-buffer clusters versus original story positions"
+  ],
+  "modifiedFiles":{
+    "isolatedNativeOwnership":["scribus/pageitem.cpp","scribus/pageitem.h","scribus/pageitem_textframe.cpp","scribus/pageitem_textframe.h","scribus/pageitem_imageframe.h","scribus/pageitem_group.h","scribus/pageitem_polygon.h","scribus/text/storytext.cpp","scribus/text/storytext.h","scribus/scribusdoc.cpp","scribus/scribusdoc.h"],
+    "fieldResolutionAndText":["scribus/dynamicvariable.cpp","scribus/dynamicvariable.h","scribus/text/textshaper.cpp"],
+    "fixedAdapterAndHelp":["scribus/epubdocument.cpp","scribus/epubdocument.h","scribus/scribus.cpp"],
+    "regressionFixtures":["scribus/tests/testWorkspaceVerification.cpp","scribus/tests/testWorkspaceVerification.h","scribus/tests/CMakeLists.txt"],
+    "evidenceAndChecklist":["doc/epub-fixed-master-context-2026-12-03.json","doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json","doc/PHASE_7_EPUB_CHECKLIST.json","doc/PHASE_7_EPUB_CHECKLIST.html","doc/PHASE_7_EPUB_CHECKLIST.md","doc/phase7-epub.md"]
+  },
+  "testRuns":{
+    "build":{"status":"passed","logs":["context-build.log","final-build.log","review-build.log","flow-guard-build.log"],"scope":"All Mac targets and temporary QA stage rebuilt after the final grouped-reference/non-printing-flow guards and failing-source navigation correction; no main installed-app replacement"},
+    "native":{"status":"passed","passed":55,"failed":0,"skipped":0,"seconds":4.972,"log":"handoff-last-test.log","scope":"40 positive contexts with complete SLA reopening,including narrow-frame multiline variable expansion;12 guards including exact failing-root location and non-printing wrap obstacles,52 mode/case/fallback combinations across four pages (208 comparisons),four actual export refresh/reassignment states and shared lifecycle. Source selection,cursor,mark cache,layout-box identity,geometry,undo,dirty state,font map and file-watch state remain unchanged."},
+    "focusedCtest":{"passed":13,"failed":0,"notRun":0,"seconds":53.73,"log":"handoff-focused-ctest.log","scope":"Final rebuilt fixed writer/native/workflow/image/master/anchor,Indic-RTL shaping and running-header master/spread/section/scale regressions"},
+    "writer":{"passed":415,"failed":0,"skipped":0,"seconds":3.911,"log":"writer-final.log"},
+    "portable":{"passed":27,"failed":0,"seconds":3.02,"log":"portable-ctest.log","scope":"Local portable suite on Mac,not native Windows/Linux runtime qualification"},
+    "fullMac":{"status":"passed","passed":154,"failed":0,"notRun":0,"seconds":1097.76,"log":"full-ctest.log","detailLog":"full-last-test.log","executableSha256":"4e34f69af1ddf55900085a3537666b7ae64e74bede4ec3d3a75e0330d395a0e2","scope":"Complete Mac CTest run covers the feature and core text/resource/cache fixes. It precedes the final fail-closed grouped-reference/non-printing-flow guards,exact failing-source navigation correction and four extra wrapping fixtures; those receive the final all-target rebuild,13 focused CTests,55 native results,415 writer results and regenerated payload validation. This is not described as a final-guard full-suite rerun."},
+    "epubcheck":{"packages":84,"failed":0,"fatal":0,"errors":0,"warnings":0,"info":0,"usage":0,"validator":"Official EPUBCheck5.4.0 API/default rules","logs":["epubcheck-handoff.json","epubcheck-handoff.log"]},
+    "independent":{"passed":true,"packages":84,"physicalPages":256,"decodedPngs":96,"exactPixelProbes":4608,"liveTextElements":783,"timestampNormalizedCompleteReopenPairs":40,"runtimeOnlyRefreshProofs":4,"normalizedPackagesMatchingReaderGeneration":76,"logs":["independent-context.json","inspect_context.py"],"checks":"Stored first ZIP mimetype,unique resources/XML IDs,physical spine order,exact padded decimal/Roman folios and section counts,complete multiline field characters,master placement,image descriptions and complete PNG pixels. Every archive resource matches after native SLA reopening with only the modified timestamp normalized. Four refresh/repagination/reassignment exports are explicitly runtime cases,not persistence claims. All76 prior packages,including the two imported reader samples,match final generated resources with only timestamps normalized."}
+  },
+  "failedControlsRetained":[
+    "Initial native comparisons found missing snapshot anchors because destination hasObject could not resolve unregistered inline identities. Reference discovery was corrected,not the geometry assertions.",
+    "Variable-text clusters initially triggered duplicate-range guards; after handling expansions, exact text assertions exposed the underlying TextShaper offset bug. The corrected text now matches both native glyph geometry and independently authored expected values.",
+    "Source native warm-page oracles exposed stale above-line/spread anchor rectangles when switching master shadows; the native cache is now cleared on that context change. Assertions remain exact against refreshed native layout.",
+    "An initial synthetic section setup called addSection on an empty map,which creates a native default section rather than applying supplied custom values. The fixture explicitly creates the default first,then the requested section; literal 009/010/011 and ix/x values are asserted rather than accepting a matching but incorrect oracle.",
+    "File-watch preservation assertions caught isolated image destructors unregistering borrowed source paths,even after document-level watch ownership was isolated. Explicit clone teardown now clears borrowed image paths; watch lists and active state are compared on positive and negative paths.",
+    "Multiline variable rejection now validates the actual fixed-line contract explicitly; image-alt validation alone permits line breaks and was not sufficient. Invalid self-ownership fixtures restore native master identity so the intended guard is exercised.",
+    "Final review found that a snapshot failure could report the first applied root rather than the actual failing field. A preceding unrelated master object is now added to the missing-variable fixture; the error must locate the later failing text frame exactly.",
+    "Native text can wrap around non-printing master objects even though those objects are absent from the printable snapshot graph. This unverified flow context now produces a specific located error instead of silently changing the master text layout. A dedicated rejection fixture covers it."
+  ],
+  "readerChecks":[
+    {"reader":"Thorium3.5.1","file":"proofs/context3-facing1-right1-pass1.epub","status":"passed-scoped-rendering-navigation-selection","observed":"Actual pages show Folio9/10/11 of3 and Chapter0/0/2,with matching local body content. The exact expanded Folio 9 of 3 / Chapter 0 text selects by triple click; no clipboard copy. Returned to library."},
+    {"reader":"Thorium3.5.1","file":"proofs/context5-facing1-right1-pass1.epub","status":"passed-scoped-rendering-navigation","observed":"All three actual physical pages show the right-page-relative orange master image,correct folio,after-anchor text and corresponding body. Source image remains separate from selectable text. Returned to library."},
+    {"reader":"Apple Books","file":"proofs/context3-facing1-right1-pass1.epub","status":"passed-scoped-rendering-navigation","observed":"After the generated-cover/loading transition,actual pages9,10,11 show the correct 9/10/11 folios and Chapter0/0/2 headers. Header display was inspected after transient toolbar overlay hid,not mistaken for blank content. No Books text-selection or speech claim. Returned to library."},
+    {"reader":"Apple Books","file":"proofs/context5-facing1-right1-pass1.epub","status":"passed-scoped-rendering-navigation","observed":"Actual pages9,10,11 show the orange page-relative anchor at the intended right-side location,correct folios and matching body/after-anchor text. No reader or system preferences changed. Returned to library."}
+  ],
+  "reproduce":[
+    "cmake --build /private/tmp/apscribe-epub-2026-11-20-build -j6",
+    "ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build -R '^epub_fixed_master_context$' --output-on-failure",
+    "Prepare an unused absolute proof directory and set APSCRIBE_EPUB_FIXED_CONTEXT_PROOFS for the focused test; never reuse an existing proof destination. The40 positive cases write80 packages and the refresh test writes four more. Current final proofs are in proofs-handoff/.",
+    "Run inspect_context.py with the final proof directory and the pinned official EPUBCheck API/default rules against all84 packages. Compare normalized resources after any final guard-only change before relying on already imported reader proofs."
+  ],
+  "review":{"status":"passed","scopedDiffCheck":"CR-at-EOL-aware scoped diff check; unrelated existing CRLF work was not normalized","sourceHashesManifest":"source-hashes.log","finalExecutableSha256":"db509dabdb10df20fa4e4b7dcb9c2a4919bdcaa8cb303bfcb458f27a3bf40293","suggestedCommitsOnly":["core: add destination-owned native export snapshots without source resource side effects","text: retain expanded cluster text and reset master-page anchor caches","epub: resolve per-page master fields and anchored geometry in isolated layouts","test: verify dynamic master values,source safety,persistence and reader proofs"]},
+  "warnings":["Existing Homebrew-library macOS deployment-target mismatches remain visible; this does not qualify older macOS releases.","Existing Qt mirrored() deprecation warnings and offscreen fixture attempts to write charpalette.ucp outside the sandbox remain in logs; those external writes were denied. No preference permissions were expanded or unrelated warning cleanup performed."],
+  "stillPending":[
+    "Linked master text chains; page/spread-relative anchors inside grouped master text; non-printing master wrap obstacles; nested anchored-text/table master layouts; note/reference/index/list marks and additional native master typography. Unsupported cases remain preflight errors,not claimed verified by these proofs.",
+    "Tables,nonrectangular group clips,advanced effects,authoritative native font/complex-script fidelity,broader logical order/accessibility/zoom/search/keyboard/reader matrices and native Windows/Linux qualification remain open under the broader fixed-layout gates.",
+    "Phase-wide regression,production packaging and final user review remain separate; this slice does not declare Phase7 complete."
+  ],
+  "preserved":"GPL notices and unrelated dirty work; original stories/mark caches/layout ownership/selection/cursor/undo/dirty state,file-watch lists and font registrations. No real documents,main installed app,VoiceOver,TTS,clipboard,reader/system preference changes,annotations,bookmarks,Git commits/push,CI,release,version/dependency changes. Only previously authorized synthetic reader imports."
+}

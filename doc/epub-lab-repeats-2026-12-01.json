@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "date": "2026-12-01",
+  "applicationVersion": "2.0.1",
+  "evidence": "E74",
+  "slice": "RFL-52",
+  "parent": "P7-R04",
+  "scope": "Bounded ICCv4 Lab DToB1 repeated breakpoints,including zero-width formula/sampled segments and following sampled implicit endpoints. Not complete ICC numeric/profile conformance,measured colour,all PSD/readers/platforms or phase completion.",
+  "implementation": [
+    "Accept equal adjacent finite breakpoints,still reject decreasing/non-finite/out-of-bound entries. Preserve the exact source profile,not sorted/merged/reparameterized curves. Interior domains are(left,right];empty domains cannot own even the repeated boundary itself. Keep first/last formula,32segment,4096sample,storage/reserved/alias and selected-transform checks.",
+    "For zero-width parf,parse/validate known formula type,finite bounded parameters and gamma cap without evaluating an empty domain. For zero-width samf,validate count/storage/finite values without interpolation or endpoint replacement. Positive sampled intervals retain the minimum-normal-width guard. Unknown or malformed empty segments are not ignored.",
+    "Carry the last non-empty endpoint through empty formula/sample runs so a following sampled segment starts at its actual owning value. An isolated reachable sampled right endpoint now has its exact stored value instead of the full segment envelope. Non-empty intervals otherwise retain conservative bounds and defined-domain checks. No output clipping/default-profile/integer-transform substitution.",
+    "Author fixtures for formula-to-formula discontinuity,formula/sample-to-sample transitions,empty samples,consecutive mixed empty runs,signed-zero0/1 boundaries,all31breakpoints equal at32segments,and mixed channels. Large inactive samples and undefined-if-evaluated inactive formulas make accidental evaluation or endpoint pollution observable.64default class/raw-RLE cases plus20single/4096sample cases yield84direct profiles.",
+    "Native raw CMM controls check112input values x3channels at/beside0,.5,1,including signed zero. No FE_INVALID/FE_DIVBYZERO/FE_OVERFLOW flags during read/evaluation;prior floating environment restored. Independent piecewise equations and interpolation feed standard Lab-double/RGB16 and agree within1code/channel. Same final CMM,not measured colour science;class-header derivatives are not full device-profile conformance certificates."
+  ],
+  "bounds": {
+    "maxInputBytes": 134217728,
+    "maxPixels": 16000000,
+    "maxSide": 30000,
+    "totalResourceBytes": 4194304,
+    "labIccBytes": 1048576,
+    "profileTags": 4096,
+    "source": "PSD v1,mode9,three channels,8bit,empty colour-mode/layer data under existing policy,raw or bounded PackBits only",
+    "native": "Existing selected DToB1 matrix/CLUT/curve conversion,now repeated-aware;existing CMM reader range/normality constraints still apply,without bypass or rewriting",
+    "otherBounds": "Previous RGB/indexed/Gray1MiB andCMYK2MiB bounds unchanged",
+    "floatElements": 32,
+    "floatChannels": 3,
+    "floatClutGrid": "2–33 per axis",
+    "intermediateAbsoluteWork": 10000000000,
+    "curveSegments": 32,
+    "storedSamplesPerInteriorSegment": "1–4096 plus implicit origin",
+    "formulaTypes": [
+      0,
+      1,
+      2
+    ],
+    "absoluteGamma": 32,
+    "absoluteCurveParameterOrBreakpoint": 10000000000,
+    "minSampledSegmentWidth": "Zero allowed for empty segments;positive widths >=float32 minimum normal",
+    "domains": "Whole closed finite NON-EMPTY formula intervals validated. Empty segments retain finite parameter/type/storage/count limits but have no functional domain or endpoint ownership.",
+    "breakpoints": "Finite non-decreasing;equal entries accepted as empty interior domains"
+  },
+  "verification": {
+    "build": {
+      "status": "passed",
+      "scope": "Final all-target Mac rebuild and temporary stage install;6source/test files changed,11-file tested snapshot. Main installed app untouched.",
+      "log": "/private/tmp/apscribe-epub-lab-repeats-2026-12-01-rBGMa3/app-build-final.log"
+    },
+    "decoder": {
+      "passed": 943,
+      "failed": 0,
+      "milliseconds": 766,
+      "scope": "Prior906 retained plus36repeat variant/sample-count/raw-RLE rows and1guard method.16bad repeated-curve cases xraw/RLE,prefixes,signed zero,empty formula/sample runs,max32segments/4096samples,isolated boundary ranges and narrow positive interval rejection. Duplicate-breakpoint former rejection replaced by decreasing guard;positive repeated fixture added.78000deterministic mutations total,6000new repeated-policy mutations. Structural scaffold does not certify a valid CMM transform.",
+      "log": "/private/tmp/apscribe-epub-lab-repeats-2026-12-01-rBGMa3/decoder-tests.log"
+    },
+    "sanitizers": {
+      "passed": 943,
+      "failed": 0,
+      "milliseconds": 2805,
+      "scope": "Clang ASan/UBSan standalone decoder/policy suite,78000deterministic mutations,no diagnostics. Qt/CMM internals uninstrumented,leaks off;not exhaustive fuzz/security certification.",
+      "log": "/private/tmp/apscribe-epub-lab-repeats-2026-12-01-rBGMa3/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 463,
+      "failed": 0,
+      "milliseconds": 61362,
+      "contexts": 456,
+      "newRepeatedContexts": 24,
+      "priorContexts": 432,
+      "directRepeatedCases": 84,
+      "rawBoundaryInputs": 112,
+      "channelsPerBoundaryInput": 3,
+      "invalidRepeatedCases": 9,
+      "scope": "All prior coverage retained.24new mixed repeat profiles span raw/RLE,linked/embedded,standalone/inline/group,full/crop before/after SLA reopen.84direct repeated-curve combinations cover four class headers,single/4096samples,max32segments,empty formulas/samples,signed-zero and following implicit endpoints.112raw input cases check3channels and floating flags/environment restoration.9invalid selected profiles block with located errors despite valid integer alternatives,including finite data beyond the CMM reader bound.",
+      "oracle": "Independent authored piecewise/interpolation equations into standard Lab-double/RGB16 agree within1code/channel with production Lab8/RGB8. Pixel comparisons exclude ignored-profile/integer alternatives. Raw CMM boundary comparisons isolate exact endpoint ownership from Lab8 quantization/RGB gamut. Main/direct colour proofs use Lab PCS;PCSXYZ/real/measured corpus pending.",
+      "log": "/private/tmp/apscribe-epub-lab-repeats-2026-12-01-rBGMa3/native-verified.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 1.01,
+      "scope": "Qt-only portable targets rebuilt/run on Mac,not native Windows/Linux runtime certification.",
+      "log": "/private/tmp/apscribe-epub-lab-repeats-2026-12-01-rBGMa3/portable-tests.log"
+    },
+    "fullMac": {
+      "passed": 139,
+      "failed": 0,
+      "seconds": 661.2,
+      "shardTimes": {
+        "workspace_verification_epub": 128.65,
+        "workspace_verification_epub_b": 39.09
+      },
+      "scope": "All139existing CTest targets pass with complete disjoint EPUB coverage and original180second partition limits. Java validation finished first.",
+      "coverage": "/private/tmp/apscribe-epub-lab-repeats-2026-12-01-rBGMa3/shard-coverage.json",
+      "log": "/private/tmp/apscribe-epub-lab-repeats-2026-12-01-rBGMa3/full-mac.log"
+    },
+    "packages": {
+      "checked": 912,
+      "failed": 0,
+      "currentEpubcheckRuns": 48,
+      "unchangedPreviouslyValidatedPayloads": 864,
+      "validator": "EPUBCheck5.4.0",
+      "jarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93",
+      "completePayloadReopenPairs": 456,
+      "scope": "48new repeated-curve Lab EPUBs have no current validator messages;864prior complete normalized payloads unchanged with recursive archive/report/provenance checks. NOT912fresh validator executions. All archives check unique names,physical-first stored mimetype,XML,UTC format/calendar;only OPF modification timestamp normalized.",
+      "ledger": "/private/tmp/apscribe-epub-lab-repeats-2026-12-01-rBGMa3/proofs/validation.json",
+      "baselineLedger": "/private/tmp/apscribe-epub-lab-curves-2026-12-01-ZiJBou/proofs/validation.json"
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "51/52",
+      "phase": "19/44",
+      "books": "7/10",
+      "scope": "Tick RFL-52 only;preserve earlier evidence,slices,gates,readers. All six P7-R01–R06/RFL-23 remain partial;declaredComplete=false.",
+      "log": "/private/tmp/apscribe-epub-lab-repeats-2026-12-01-rBGMa3/checklist-final.log"
+    }
+  },
+  "reader": {
+    "name": "Thorium 3.5.1 temporary official app",
+    "proofRoot": "/private/tmp/apscribe-epub-lab-repeats-2026-12-01-rBGMa3/proofs",
+    "settings": "DEFAULT font100%,neutral paginated,TTS inactive,unchanged. Returned to bookshelf. No VoiceOver,clipboard,annotations,user books or preferences used/changed.",
+    "samples": [
+      {
+        "file": "lab-repeats-rle0-embedded0-scope0-profile1-crop0-pass1.epub",
+        "verified": true,
+        "observed": "Linked raw mixed repeated-formula/empty-sample Lab pattern,caption and Before/image/After flow render;exact After selection verified."
+      },
+      {
+        "file": "lab-repeats-rle1-embedded1-scope1-profile1-crop1-pass1.epub",
+        "verified": true,
+        "observed": "Embedded RLE repeated-curve Lab cropped pattern,caption and inline flow render;exact After selection verified."
+      },
+      {
+        "file": "lab-repeats-rle1-embedded1-scope2-profile1-crop0-pass1.epub",
+        "verified": true,
+        "observed": "Embedded RLE repeated-curve Lab group image/caption/group prose render;exact selectable and next-page After selections verified."
+      }
+    ],
+    "limits": "Three synthetic mixed repeated-curve Lab-PCS proofs,not measured colour/general profile/Books/accessibility/native Windows/Linux acceptance. One file chooser Open button required a fresh observation after path selection;no settings/security changes."
+  },
+  "sourceUse": {
+    "icc": "https://archive.color.org/specifications/ICC.1-2022-05.pdf",
+    "iccSections": "10.16.2.2:non-decreasing breakpoints,first-containing segment and sampled implicit endpoint. Facts only,no implementation copied.",
+    "cmm": "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.19/src/cmsgamma.c",
+    "parser": "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.19/src/cmstypes.c",
+    "numberReader": "https://raw.githubusercontent.com/mm2/Little-CMS/lcms2.19/src/cmsplugin.c",
+    "cmmScope": "Installed2.19 checked against matching official source:open-left/closed-right ownership,implicit endpoint evaluation,and existing float reader range/classification restrictions. No dependency patch/update or implementation copy."
+  },
+  "profiles": [
+    {
+      "file": "resources/profiles/ISOcoated_v2_300_bas.icc",
+      "bytes": 1052612,
+      "sha256": "b424c77f40c3423c925536f8ae08634985ccd0fe80eb253d5d229197ded7e886",
+      "notice": "resources/profiles/ISOcoated_v2_300_bas.txt",
+      "noticeSha256": "5fb00845e419b9a456d8febbb3977a369e01959f56e62004b3b95307384e2452",
+      "credit": "Copyright 2007–2010 basICColor GmbH; bundled zlib/libpng notice preserved."
+    },
+    {
+      "file": "resources/profiles/GenericCMYK.icm",
+      "bytes": 225824,
+      "sha256": "110f20b80a4b04614a1f340c2134770bfe9e70dc5287d8d8195c4308850c023d",
+      "notice": "resources/profiles/GenericCMYK.txt",
+      "noticeSha256": "d2bdd1cbe5ae4d83e0b7461fdac0e7486a137f71212a69ac7aec45550f70a7ab",
+      "credit": "Graeme Gill/Argyll CMS; repository documents public domain and generic/not exacting colour precision."
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp"
+  ],
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "f7d7d634e50cecc8c91c280686cae1bd1b3778a7af004cbcd76f514d5f4bcc62",
+    "scribus/epubdocument.h": "1dccf0a4666411c26dc10e31b065e38bbfdfd8395e7354c1fcf2d1eb57f4420a",
+    "scribus/epubpsd.h": "d3af65e4fc063cf665a2d9d55de13269b241c5cace998da0c2a43ee1abc7ef59",
+    "scribus/tests/epubpsdfixture.h": "f26e148041375cbc25a7dffbd88beacea8c7431ae23dc891268c1af0ec5c3c83",
+    "scribus/tests/epubpsdtests.cpp": "7bb862ac97d2141b572628f3489829da3f5b9d32bf0746b54bbfeb96bf276b10",
+    "scribus/tests/testWorkspaceVerification.cpp": "48352a7a340730da4a2fbf8d3b7fe6449b5d4156ea64b54f590840e5baf6ab2a",
+    "scribus/tests/testWorkspaceVerification.h": "a295f6e89155536eca44824f0672accbe34997bd0f723d7180c76622b618c0de",
+    "scribus/tests/CMakeLists.txt": "5a407a6fb3044be560bc3290a4d0f62aa098765cb87629885416a068db0e603a",
+    "scribus/tests/workspacepartition.h": "e8d18bdfa9566182d6eff39e9b19b208dd240506ebf5838ce1a35e62c7d93938",
+    "scribus/tests/workspacepartitiontests.cpp": "a3a50baa84d2bb8281b9d603dfe1f162f506a1e331371cff50107952e3f49cdb",
+    "scribus/tests/runtests.cpp": "bc22b043bdd2b7da918eb965be84e4ec742a34a35698e92da29fbae5c9e6fc14"
+  },
+  "sourceSnapshot": "/private/tmp/apscribe-epub-lab-repeats-2026-12-01-rBGMa3/verified-source",
+  "developmentFindings": [
+    "Initial943-result decoder run reproduced2isolated sampled-endpoint failures;fixed validator bounds rather than weakening assertions. Earlier failed log retained as decoder-tests-before-endpoint-fix.log.",
+    "Initial focused native run reproduced2failures from diagnostic1e20f samples rounding beyond the existing CMM reader1e20 bound. Standalone instrumented probe isolated reader rejection. Authored supported-scope fixtures changed to1e19;the CMM restriction was not bypassed. Added a1e30finite empty-sample negative export test to retain explicit failure/no fallback. Earlier native log/probe results retained.",
+    "Existing Qt range-loop/deprecation/deployment,offscreen/font and denied character-palette cache writes remain. No final failed assertion,timeout retry or permission/dependency/settings expansion."
+  ],
+  "remaining": "Broader parameter/numeric domains,positive subnormal-width sampled intervals,other processing elements and profiles above1MiB;existing CMM file-reader magnitude/normality limits even for inactive data. Broader real/measured/PCSXYZ/press/monitor/Books/reader/native-platform corpus and other P7-R01–R06/PSD gaps remain. Non-embeddable classes intentionally rejected.",
+  "localOnly": "GPL/unrelated dirty work preserved; no commit/push/GitHub/CI/release/version/dependency/system-font or installed-main-app replacement.",
+  "suggestedCommitsOnly": [
+    "EPUB: preserve boundary ownership across repeated Lab curve breakpoints",
+    "Tests: verify empty segments,implicit endpoints,pixels and SLA persistence",
+    "Docs: record E74 and tick RFL-52 locally"
+  ]
+}

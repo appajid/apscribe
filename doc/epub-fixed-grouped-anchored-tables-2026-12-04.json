@@ -1,0 +1,362 @@
+{
+  "schema": 1,
+  "id": "E97",
+  "date": "2026-12-04",
+  "status": "grouped-anchored-native-table-subcheck-verified",
+  "qaRoot": "/private/tmp/apscribe-fxl-group-tables-2026-12-04-heGl7n",
+  "scope": "Normal-page grouped/nested-group tables, directly anchored tables, anchored table groups/nested groups, and tables anchored in grouped text. Live cell text/solid native paint remains positioned, not rasterized or certified semantic table/header navigation. Master tables and cell objects/fields remain blocked.",
+  "implemented": [
+    "Admit table extraction under the existing validated group/ObjectBox recursion; retain native composed translation,rotation,nonuniform scale,reflections,character scaling/baseline shift and rectangular ancestor clipping. The collapsed-border algorithm and writer are unchanged.",
+    "StoryText::insertObject assigns OwnPage=-1 only to its inline root. Cell page caches are therefore not authoritative for nested placement; use validated parent/group/ObjectBox transforms instead. Keep strict cell page identity for top-level tables, strict document/parent/inventory/chain and master-identity checks everywhere,and reject all cell objects/fields/marks/lists/drop caps before any page-dependent resolution.",
+    "Retain table fills,solid/compound native collapsed borders,merged/interleaved spans,padding and live per-cell runs; effective LTR/RTL logical cell order remains independent of paint stacking and surrounding before/object/caption/after order.",
+    "Expose the supported contexts in fixed-layout help and preserve the explicit table/header accessibility warning. No source relayout,master-table fallback,cell rasterization or reflowable-option change.",
+    "Add a serial synthetic integration suite,convert the previous simple grouped/anchored rejection controls to positive exact-text controls,and add normal-page versus inline page-cache,master-identity,ownership,overset,clipping,field,non-solid-border and cross-page guards."
+  ],
+  "modifiedFiles": {
+    "production": [
+      "scribus/epubdocument.cpp",
+      "scribus/scribus.cpp"
+    ],
+    "tests": [
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/testWorkspaceVerification.h",
+      "scribus/tests/CMakeLists.txt"
+    ],
+    "documentation": [
+      "doc/epub-fixed-grouped-anchored-tables-2026-12-04.json",
+      "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.html",
+      "doc/PHASE_7_EPUB_CHECKLIST.md",
+      "doc/phase7-epub.md"
+    ]
+  },
+  "testRuns": {
+    "build": {
+      "status": "passed",
+      "log": "convex-build.log",
+      "scope": "Final all-target local Mac build after production page-cache context handling and final independent convex-crop/no-overwrite/guard fixtures. Temporary test-stage app only."
+    },
+    "focused": {
+      "passed": 3,
+      "failed": 0,
+      "seconds": 41.63,
+      "log": "convex-native.log",
+      "detailLog": "final-native-detail.log"
+    },
+    "nativeNestedTables": {
+      "passed": 92,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 16.098,
+      "scope": "72 positive rows (six source topologies,three anchor modes where relevant,plain/transformed,LTR/RTL and page-relative facing contexts),18 guard/control rows and Qt lifecycle. Each positive exports before/after native SLA reopening on two or three physical pages."
+    },
+    "normalTableRegression": {
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 20.218,
+      "scope": "Original32 positive rows,21 guards/controls and Qt lifecycle. Simple grouped/direct-anchor cases now succeed with exactly one Cell source; new top-level bad cached page remains rejected."
+    },
+    "fullMac": {
+      "status": "passed",
+      "passed": 158,
+      "failed": 0,
+      "notRun": 0,
+      "seconds": 1244.29,
+      "log": "full-mac.log",
+      "detailLog": "full-detail.log",
+      "scope": "Complete local Mac suite after final production code,independent convex-crop and guard fixtures and final all-target build. No later production/test-source change. Includes normal/reflowable tables/borders,images/anchors/masters/wrap,workspace/undo,Scripter,IDML styles and shaping regressions. Not native Windows/Linux or older-macOS qualification."
+    },
+    "writer": {
+      "passed": 415,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.449,
+      "log": "writer.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 3.15,
+      "log": "portable.log",
+      "scope": "Local Mac portable contracts only."
+    },
+    "epubcheck": {
+      "passed": true,
+      "packages": 144,
+      "failed": 0,
+      "fatal": 0,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0,
+      "usage": 0,
+      "validator": "Official EPUBCheck5.4.0 API/default rules",
+      "logs": [
+        "epubcheck.json",
+        "epubcheck.log"
+      ]
+    },
+    "independent": {
+      "passed": true,
+      "packages": 144,
+      "physicalPages": 320,
+      "liveTextElements": 3352,
+      "clipPaths": 23368,
+      "completeReopenPairs": 72,
+      "timestampOnlyExactPairs": 44,
+      "numericGeometryRoundedPairs": 28,
+      "maxNumericDelta": 0.0004824106939622652,
+      "maxTransformDelta": 7.048583938740194e-12,
+      "rasterImages": 0,
+      "logs": [
+        "inspect_nested_tables.py",
+        "independent-nested-tables.json",
+        "reopen-geometry-differences.json"
+      ],
+      "checks": "Stored-first uncompressed mimetype,unique resources/XML IDs,valid manifest/spine/clip references,pre-paginated metadata,exact complete literal per-cell LTR/RTL/merged text and surrounding prose/captions on all pages. Compare every resource in72 complete native SLA reopen pairs after modified timestamp normalization.44 pairs exact.28 differ only in native clip-rectangle widths/heights rounded to exactly six significant digits (<.001) and transform representation differences <1e-9 (measured maximum7.05e-12). No text,style,color,font/resource,run advance or other-attribute waiver; exact native geometry is separately asserted on each side of reopening."
+    },
+    "checklist": {
+      "status": "passed",
+      "passed": 12,
+      "failed": 0,
+      "log": "checklist-final.log",
+      "scope": "Final generated HTML/Markdown consistency and all Node invariants after completing X02-11; broad fixed-layout/phase gates remain incomplete."
+    }
+  },
+  "acceptanceControls": [
+    "Independent native PageItem::getTransform and PageItem_TextFrame::anchoredObjectTransform provide actual canvas placement,including ObjectBox scale/rotation/baseline adjustments and grouped owner transforms. Every cell run matches exact text,full world baseline and native advance within1e-7 before and after reopening.",
+    "Every solid/compound border has exact native collapsed endpoints,thickness and integer CSS color; every fill matches native local extent,color and all four transformed corners. Paint precedes live cell text in native z-order,while logical text retains before/table/caption/after and effective RTL cell order.",
+    "Every emitted table/cell element retains all native group/table clip bounds and all four transformed clip corners within1e-7. A separate table-local convex-polygon oracle proves transformed group fixtures retain >20 square local units of visible table and remove >20 square units; it does not rely on unstable boolean operations along coincident global-coordinate rotated paths.",
+    "Positive fixtures preserve all captured page/group/table/cell text,positions/sizes,gX/gY,rotation,parent/embedded flags,first/maxChar,cursor/selection,layout-box identity/invalid flags,anchor options and frame paths; full DocItems/FrameItems inventories,current page/item count,fonts,file watches,undo and dirty state stay unchanged. This is not exhaustive certification of every unmeasured cache field.",
+    "Normal-page corrupt cell page identity rejects; nested arbitrary cached OwnPage is a valid read-only control. Invalid master identity still rejects. Topology/reference/cycle/clip/nonfinite/stale/overset/field/non-solid-border/cross-page cases remain located to the owning story/group.",
+    "Every generated destination is exported once,then a repeated write must fail without changing any existing archive bytes. No source document or main installed app is changed."
+  ],
+  "failedControlsRetained": [
+    "An early fixture compile used ambiguous insertChars(0,string literal); replaced with QStringLiteral,then rebuilt.",
+    "Initial nested run:37 passed/52 failed.48 rows exposed the real OwnPage=-1 inline-root versus unchanged cell-cache contract; four largest custom-wrapped groups were genuinely native overset with maxChar10 and no ObjectBox at the anchor. A separate normal-table guard also exposed the inline page-cache mismatch. The exporter now respects nested context without source mutation; fixtures leave700 rather than600 points of vertical room,and an explicit native owner-overset rejection remains.",
+    "A stronger active-crop assertion exposed numerical cancellation in Qt QPainterPath boolean operations on coincident rotated polygons,despite common interior points. Diagnostic captures are retained. Removing only the redundant self-intersection fixed most rows; two remaining subtract-area false results motivated a fully independent table-local convex clipping oracle. Crop visibility/removed-area thresholds and exact exported clip checks were retained,not waived.",
+    "Earlier partial proof directories/runs are retained as exploratory evidence,not substituted for the final144-package generation."
+  ],
+  "readerChecks": [
+    {
+      "reader": "Thorium3.5.1",
+      "file": "proofs-convex/scope3-mode0-turn0-rtl0-page0-pass1.epub",
+      "result": "Both actual pages render inline grouped table,fills/borders,caption and before/after prose; actual P1 cell 2-2 selection succeeds. Logical AX text exposes correct interleaving."
+    },
+    {
+      "reader": "Apple Books",
+      "file": "proofs-convex/scope3-mode0-turn0-rtl0-page0-pass1.epub",
+      "result": "After generated-cover/loading transition,actual page2 then page1 render table/caption/prose and fills/borders. No Books selection or speech claim."
+    },
+    {
+      "reader": "Thorium3.5.1",
+      "file": "proofs-convex/scope5-mode1-turn1-rtl0-page0-pass1.epub",
+      "result": "Both actual pages render the transformed above-line table in grouped text,merged spans,compound edge and before/after prose. The authored owner-group clip cuts the upper table edge; it is retained,not removed to reveal hidden source content. Actual visible P1 cell 2-2 selection succeeds."
+    },
+    {
+      "reader": "Apple Books",
+      "file": "proofs-convex/scope5-mode1-turn1-rtl0-page0-pass1.epub",
+      "result": "Actual page2 then page1 render the same transformed merged table and authored upper-edge clipping with before/after prose; no Books selection or speech claim."
+    },
+    {
+      "reader": "Thorium3.5.1",
+      "file": "proofs-convex/scope4-mode2-turn1-rtl1-page1-pass1.epub",
+      "result": "All three actual pages render the nested page-relative table with authored rotation/reflections/clipping,merged fills/compound border and captions. Logical AX order is Before,RTL cell sequence,caption,After. Actual reflected P1 cell 2-2 selection succeeds; page2 left/page3 right contexts navigate."
+    },
+    {
+      "reader": "Apple Books",
+      "file": "proofs-convex/scope4-mode2-turn1-rtl1-page1-pass1.epub",
+      "result": "Actual page2,page1 and page3 display matching authored transformed/clipped table and prose/caption; exposed cell sequence is effective RTL. No Books selection or speech claim."
+    }
+  ],
+  "readerSafety": "Both readers returned to their libraries. No VoiceOver,TTS,reader/system settings,clipboard,annotations or bookmarks were used/changed. Only authorized synthetic proofs imported; Books may sync them through iCloud. No real documents opened or edited.",
+  "knownLimits": [
+    "Master tables still require per-page cell layout/context mapping.",
+    "Cell objects/fields/marks/generated lists/drop caps and non-solid table borders remain explicit blockers.",
+    "Positioned live text is not certified HTML table/header semantics,cell keyboard navigation or screen-reader access. No VoiceOver was used.",
+    "These Latin fixtures explicitly allow reader-font substitution; native licensed font snapshots,complex-script fidelity and broader reader/zoom/search/platform qualification remain open.",
+    "Existing Homebrew dependency deployment-target warnings (app macOS11 versus dependencies macOS14/27),offscreen fontconfig cache errors and denied charpalette preference writes are recorded; no release/older-macOS qualification is inferred."
+  ],
+  "localOnly": "No Git commits/push,CI,releases,version/dependency updates,main installed-app replacement or user-document changes. GPL notices and unrelated dirty work retained.",
+  "suggestedCommits": [
+    "Export normal-page grouped and anchored tables using native group/ObjectBox geometry",
+    "Respect non-authoritative inline cell page caches while retaining structural/master guards",
+    "Verify native table transforms,active clips,source safety,persistence and reader samples; update Phase7 checklist"
+  ],
+  "sourceSha256": {
+    "scribus/epubdocument.cpp": "fc173181c528138006b66dbd666b6dd680201881dc03b71dcaa677c57db6eb86",
+    "scribus/scribus.cpp": "27f19a455ecacaa23099af7951824b965667658cba2f468b888b4f921d26e4ed",
+    "scribus/tests/testWorkspaceVerification.cpp": "01459216ba0d23625a307b09d7feb40fa93d2c84ad178138835845a131505ec0",
+    "scribus/tests/testWorkspaceVerification.h": "96daa0b289021d902196397d4c0c1f73a9a3395da7af6ad828430c85ce857a93",
+    "scribus/tests/CMakeLists.txt": "beef9b24d24e784532ec8dbb6c80e1cacc5e06a850ecc1fd5534eca9f395c819"
+  },
+  "proofSha256": {
+    "scope0-mode0-turn0-rtl0-page0-pass0.epub": "212bb34134d389a2a8db1d8eca7591c1891374aad8eca1b87c1ec4e26f36c9ff",
+    "scope0-mode0-turn0-rtl0-page0-pass1.epub": "212bb34134d389a2a8db1d8eca7591c1891374aad8eca1b87c1ec4e26f36c9ff",
+    "scope0-mode0-turn0-rtl1-page0-pass0.epub": "2047cc42c4a11a08be14bb9998a66ae2838f4b62371aa4687b08482c9ae4c080",
+    "scope0-mode0-turn0-rtl1-page0-pass1.epub": "2047cc42c4a11a08be14bb9998a66ae2838f4b62371aa4687b08482c9ae4c080",
+    "scope0-mode0-turn1-rtl0-page0-pass0.epub": "b781a0747477bd431e1e78126b22daa6e46ba95f6d369b8897a4aa522f465467",
+    "scope0-mode0-turn1-rtl0-page0-pass1.epub": "3e637b01ac399f30549e05edaa00b3a285a49f8665056e94eac7e6f6ea443952",
+    "scope0-mode0-turn1-rtl1-page0-pass0.epub": "5c8ace97e2b335da3655023a1cc156772c781bc9c31b06d6916c1c2e1b62cddf",
+    "scope0-mode0-turn1-rtl1-page0-pass1.epub": "0f4644d8d5f3e5844fd36d2d623bc1133f38478caf77e932b37552b974c08f41",
+    "scope1-mode0-turn0-rtl0-page0-pass0.epub": "ab96cf1b21111a806cc75a54c80e70fa15c63be0780175e494c086fe6a2553c8",
+    "scope1-mode0-turn0-rtl0-page0-pass1.epub": "ab96cf1b21111a806cc75a54c80e70fa15c63be0780175e494c086fe6a2553c8",
+    "scope1-mode0-turn0-rtl1-page0-pass0.epub": "f0f2ab80b7923bd2dadb4d89d124d545e83b3607f34a8c1cdf8484602c55dd74",
+    "scope1-mode0-turn0-rtl1-page0-pass1.epub": "f0f2ab80b7923bd2dadb4d89d124d545e83b3607f34a8c1cdf8484602c55dd74",
+    "scope1-mode0-turn1-rtl0-page0-pass0.epub": "595ab7ad3f3a2cc50e4f354cd462502b53291bd41807a398570afd547194277e",
+    "scope1-mode0-turn1-rtl0-page0-pass1.epub": "942398f5e2083057773611847ea1bbc43f1fa6b9372bc4803b9fe98a0a3da50c",
+    "scope1-mode0-turn1-rtl1-page0-pass0.epub": "de09900b89c913cfe420af299456368be83da6d240166215e014a7bd296e5e54",
+    "scope1-mode0-turn1-rtl1-page0-pass1.epub": "2fd17ea3101a76d3d607d937e636e26ec858f39622bd0bfb457dceeb699523aa",
+    "scope2-mode0-turn0-rtl0-page0-pass0.epub": "5d8a8be8daf3d85bb7e07210a0af15429c241aa43ea007f849ca95823c17c922",
+    "scope2-mode0-turn0-rtl0-page0-pass1.epub": "5d8a8be8daf3d85bb7e07210a0af15429c241aa43ea007f849ca95823c17c922",
+    "scope2-mode0-turn0-rtl1-page0-pass0.epub": "8f0b217d0a5e0c8a76780f0826fe30f1a0efeca5e54fa4cfd5a957e1e64acee0",
+    "scope2-mode0-turn0-rtl1-page0-pass1.epub": "8f0b217d0a5e0c8a76780f0826fe30f1a0efeca5e54fa4cfd5a957e1e64acee0",
+    "scope2-mode0-turn1-rtl0-page0-pass0.epub": "d098b2feddbaa7dc79a0343ff0ccf91e4c9f6fc105050789f24d542271b51f5a",
+    "scope2-mode0-turn1-rtl0-page0-pass1.epub": "d098b2feddbaa7dc79a0343ff0ccf91e4c9f6fc105050789f24d542271b51f5a",
+    "scope2-mode0-turn1-rtl1-page0-pass0.epub": "d373d8d87cb55243ff173755601d60f37a7254eaec46ae6b699d3b4f0cfff4bf",
+    "scope2-mode0-turn1-rtl1-page0-pass1.epub": "d373d8d87cb55243ff173755601d60f37a7254eaec46ae6b699d3b4f0cfff4bf",
+    "scope2-mode1-turn0-rtl0-page0-pass0.epub": "752966ec7a859a7a675bea0536bf021e344f3b491e9c125c80a8960e5d463e96",
+    "scope2-mode1-turn0-rtl0-page0-pass1.epub": "752966ec7a859a7a675bea0536bf021e344f3b491e9c125c80a8960e5d463e96",
+    "scope2-mode1-turn0-rtl1-page0-pass0.epub": "058d42e79ab006aef2dfb724bbb7df0be5b710b361d2be98cfb482de9d2798f8",
+    "scope2-mode1-turn0-rtl1-page0-pass1.epub": "058d42e79ab006aef2dfb724bbb7df0be5b710b361d2be98cfb482de9d2798f8",
+    "scope2-mode1-turn1-rtl0-page0-pass0.epub": "0206d30f2d79d7ca279a715c4b3de8a231db6ab4faaf15cd5838f2dd10ad96a6",
+    "scope2-mode1-turn1-rtl0-page0-pass1.epub": "0206d30f2d79d7ca279a715c4b3de8a231db6ab4faaf15cd5838f2dd10ad96a6",
+    "scope2-mode1-turn1-rtl1-page0-pass0.epub": "d2d3a012ddd31e522ccdd29572c573f7ff91bf2790b84692ee476731055e351a",
+    "scope2-mode1-turn1-rtl1-page0-pass1.epub": "d2d3a012ddd31e522ccdd29572c573f7ff91bf2790b84692ee476731055e351a",
+    "scope2-mode2-turn0-rtl0-page0-pass0.epub": "dbacd32f581791f1de27fae6a72401cd608fdfc4f11b1670413f3b7a7ab7a5c2",
+    "scope2-mode2-turn0-rtl0-page0-pass1.epub": "dbacd32f581791f1de27fae6a72401cd608fdfc4f11b1670413f3b7a7ab7a5c2",
+    "scope2-mode2-turn0-rtl0-page1-pass0.epub": "51f9ea1b777da282a28bc24ee8c6f114216bc386bfa435d3f7da56ccbdabd32a",
+    "scope2-mode2-turn0-rtl0-page1-pass1.epub": "51f9ea1b777da282a28bc24ee8c6f114216bc386bfa435d3f7da56ccbdabd32a",
+    "scope2-mode2-turn0-rtl1-page0-pass0.epub": "51ebb0b3013a79ca49b2a56dcdf8b274e6aa4e4d7498d683344211820453da0f",
+    "scope2-mode2-turn0-rtl1-page0-pass1.epub": "51ebb0b3013a79ca49b2a56dcdf8b274e6aa4e4d7498d683344211820453da0f",
+    "scope2-mode2-turn0-rtl1-page1-pass0.epub": "1a323f7ffbfe758682ec4c9eb2be9ec85788715c6a06a1f6e70ab315482629c1",
+    "scope2-mode2-turn0-rtl1-page1-pass1.epub": "1a323f7ffbfe758682ec4c9eb2be9ec85788715c6a06a1f6e70ab315482629c1",
+    "scope2-mode2-turn1-rtl0-page0-pass0.epub": "bd033098966348ec786e62dc10f0cd9fec628b9a56fea5d23e3b4d7c28628a72",
+    "scope2-mode2-turn1-rtl0-page0-pass1.epub": "bd033098966348ec786e62dc10f0cd9fec628b9a56fea5d23e3b4d7c28628a72",
+    "scope2-mode2-turn1-rtl0-page1-pass0.epub": "168cf27634f98146b304d0f9ae60fcc757ad41c35beb5ee54ec35d2a926cba22",
+    "scope2-mode2-turn1-rtl0-page1-pass1.epub": "168cf27634f98146b304d0f9ae60fcc757ad41c35beb5ee54ec35d2a926cba22",
+    "scope2-mode2-turn1-rtl1-page0-pass0.epub": "83b7aea29dfac869c256041802a4308d0667b651c223eefe3ef10098530cf13f",
+    "scope2-mode2-turn1-rtl1-page0-pass1.epub": "83b7aea29dfac869c256041802a4308d0667b651c223eefe3ef10098530cf13f",
+    "scope2-mode2-turn1-rtl1-page1-pass0.epub": "e0f16b898baccba2dae6e72c02f390a56277f308f1aaac4f9e5619bcad445cf9",
+    "scope2-mode2-turn1-rtl1-page1-pass1.epub": "e0f16b898baccba2dae6e72c02f390a56277f308f1aaac4f9e5619bcad445cf9",
+    "scope3-mode0-turn0-rtl0-page0-pass0.epub": "1eb553358953a21614325d1f8886eb561b2cf2145b7c1b2c86491788ebf0e755",
+    "scope3-mode0-turn0-rtl0-page0-pass1.epub": "1eb553358953a21614325d1f8886eb561b2cf2145b7c1b2c86491788ebf0e755",
+    "scope3-mode0-turn0-rtl1-page0-pass0.epub": "6d11cfb4c6cb1818cbec09ded0efcafba7f36deb2221830c68dbf8e305e40f36",
+    "scope3-mode0-turn0-rtl1-page0-pass1.epub": "6d11cfb4c6cb1818cbec09ded0efcafba7f36deb2221830c68dbf8e305e40f36",
+    "scope3-mode0-turn1-rtl0-page0-pass0.epub": "4bd7530f8a93d05347028c4f4265779834cdc220eae751cf07ce58c2cdbe1a5e",
+    "scope3-mode0-turn1-rtl0-page0-pass1.epub": "cee5927cb25e29fd6ddf072be13fc180a1f1577562dff18713a4eb6cfc137acb",
+    "scope3-mode0-turn1-rtl1-page0-pass0.epub": "44b1ac83d8c0ffbc95164c519274fa1ed44f4dd1e04e678252ea4915347cb0e5",
+    "scope3-mode0-turn1-rtl1-page0-pass1.epub": "f951c4d484a382ab2b84ba6e9e10b67410f387aa1ca2294635233f48a90cd79a",
+    "scope3-mode1-turn0-rtl0-page0-pass0.epub": "5049cb25773884268aaf789762161db68bc239ad50f22808d121c247069fb7f7",
+    "scope3-mode1-turn0-rtl0-page0-pass1.epub": "5049cb25773884268aaf789762161db68bc239ad50f22808d121c247069fb7f7",
+    "scope3-mode1-turn0-rtl1-page0-pass0.epub": "0cb1644e3b1858c9914c8dda66a6262e34974c5178d4e20acbde20bf9c142475",
+    "scope3-mode1-turn0-rtl1-page0-pass1.epub": "0cb1644e3b1858c9914c8dda66a6262e34974c5178d4e20acbde20bf9c142475",
+    "scope3-mode1-turn1-rtl0-page0-pass0.epub": "24e750aeb5a10b78475f3bad486aa0f99855a05e730b3263f5745363227b831e",
+    "scope3-mode1-turn1-rtl0-page0-pass1.epub": "4b19c3f1de723450ac16f6369c20adf1cf074f55b0733bf0f911a7b21666ae76",
+    "scope3-mode1-turn1-rtl1-page0-pass0.epub": "87cb4fc540c0498b3710f2ede6583daa9dee24ce9b52c91a6b734f3b35aa779a",
+    "scope3-mode1-turn1-rtl1-page0-pass1.epub": "7f77a6f626c6c5559dd92e907529e190913f0317bf80d1a4f88b926966be9176",
+    "scope3-mode2-turn0-rtl0-page0-pass0.epub": "c1ff5e58f7907e252f90d0c8a534c9269d2c8b90186bec2d0b1c8ebff18a0b5a",
+    "scope3-mode2-turn0-rtl0-page0-pass1.epub": "c1ff5e58f7907e252f90d0c8a534c9269d2c8b90186bec2d0b1c8ebff18a0b5a",
+    "scope3-mode2-turn0-rtl0-page1-pass0.epub": "fc827525c59b06330503155a5659340be76854a32a0f47e0209e9c682a17e7b2",
+    "scope3-mode2-turn0-rtl0-page1-pass1.epub": "fc827525c59b06330503155a5659340be76854a32a0f47e0209e9c682a17e7b2",
+    "scope3-mode2-turn0-rtl1-page0-pass0.epub": "752ccd52e20c0866cf225f5d404bba6e69ad97f43174494f36dc34c58304e7dc",
+    "scope3-mode2-turn0-rtl1-page0-pass1.epub": "752ccd52e20c0866cf225f5d404bba6e69ad97f43174494f36dc34c58304e7dc",
+    "scope3-mode2-turn0-rtl1-page1-pass0.epub": "f66ded5f3e613493c6219cc1f9f3c07eb77f0e8e82dc9edcb3249581ac2d9af3",
+    "scope3-mode2-turn0-rtl1-page1-pass1.epub": "f66ded5f3e613493c6219cc1f9f3c07eb77f0e8e82dc9edcb3249581ac2d9af3",
+    "scope3-mode2-turn1-rtl0-page0-pass0.epub": "28628cf34259d9ef484192e319ec8e6d14bafa22b5606b8b972612b9c137d218",
+    "scope3-mode2-turn1-rtl0-page0-pass1.epub": "7eae0c1e35cacffccd43d6db4785cf25dd551ea99428c9f864f579f780af3c9d",
+    "scope3-mode2-turn1-rtl0-page1-pass0.epub": "61af783f78e6d2607c24e2196bd8597f86c2671eb9d25a7aead0654509abcd18",
+    "scope3-mode2-turn1-rtl0-page1-pass1.epub": "1f4bd44eb61b5cef1e83e560ac759035489c123d7e0884540e5a4bb692248119",
+    "scope3-mode2-turn1-rtl1-page0-pass0.epub": "8925a8f6e040bc0f70443e045f2d4b20875c18adeb64dea4abfad8f6c90ca87b",
+    "scope3-mode2-turn1-rtl1-page0-pass1.epub": "8fe43f4ad8014f69232fcd4fdc97228c1312b983ddaecd61c994d3319ea8e67d",
+    "scope3-mode2-turn1-rtl1-page1-pass0.epub": "d5c9f590dcfea78ee7ce548fbb3ce14dd6308b3cba9e4663c0faaffd7f57cef0",
+    "scope3-mode2-turn1-rtl1-page1-pass1.epub": "56ffa07d9307d02b4dfb36657cedbe305ea041f1af80dd12c087a721c46d44a5",
+    "scope4-mode0-turn0-rtl0-page0-pass0.epub": "59fbb781beecb57fa87ee51b25145eaab98264391a7dfad2f65eb3d15ca8e72e",
+    "scope4-mode0-turn0-rtl0-page0-pass1.epub": "59fbb781beecb57fa87ee51b25145eaab98264391a7dfad2f65eb3d15ca8e72e",
+    "scope4-mode0-turn0-rtl1-page0-pass0.epub": "64e177d4ba32e868b231514c607c21973a85eb1f414841e8ede2263158d75e71",
+    "scope4-mode0-turn0-rtl1-page0-pass1.epub": "64e177d4ba32e868b231514c607c21973a85eb1f414841e8ede2263158d75e71",
+    "scope4-mode0-turn1-rtl0-page0-pass0.epub": "0d6b05bf53ad92a881c8f129dd216c8f6f042c4b1b8e7b8c8365fdb8451909b0",
+    "scope4-mode0-turn1-rtl0-page0-pass1.epub": "5f7df232a05e90c4db72c6c6fb30363aea94abef66b169c8518bee505b94e139",
+    "scope4-mode0-turn1-rtl1-page0-pass0.epub": "ec1a7d400e2d990240021bd8b4e1efdba79ff8dc198eded0ea0b4064d2f92853",
+    "scope4-mode0-turn1-rtl1-page0-pass1.epub": "9d5b5382fa667c9c7636f38c252caa26bc36596acf16f0412dfa063f3dc7affe",
+    "scope4-mode1-turn0-rtl0-page0-pass0.epub": "4368f60ac9efe253dd0c3b6884827935c714c38f1bc06e4e0d175ac3366131f5",
+    "scope4-mode1-turn0-rtl0-page0-pass1.epub": "4368f60ac9efe253dd0c3b6884827935c714c38f1bc06e4e0d175ac3366131f5",
+    "scope4-mode1-turn0-rtl1-page0-pass0.epub": "85a7c5ef4a2f1cde29dee5fd49489b9c85277fc450afdea0c82e14689b106029",
+    "scope4-mode1-turn0-rtl1-page0-pass1.epub": "85a7c5ef4a2f1cde29dee5fd49489b9c85277fc450afdea0c82e14689b106029",
+    "scope4-mode1-turn1-rtl0-page0-pass0.epub": "cc21053ac25d78f935143c9a54cb256d5c057ca7e2eb9d3db590e5d9ad956a1f",
+    "scope4-mode1-turn1-rtl0-page0-pass1.epub": "f933f38b12808fa0f688c872702f037e4353d07bf0e3540ff5100a17c5b41026",
+    "scope4-mode1-turn1-rtl1-page0-pass0.epub": "89588ee1ff0e677dbb0afa849ea92bf651a99d9fd3ced2ca5269f72d00259701",
+    "scope4-mode1-turn1-rtl1-page0-pass1.epub": "5a6e0bacea282f40a8deeceb6aaa1d25f1bf0bfdbb69cfb110dba6a6cb11a869",
+    "scope4-mode2-turn0-rtl0-page0-pass0.epub": "5eb64939a228c39e53db8f44d7340c8a9ce45a4d0e80c469d0c7a68d07bbf07b",
+    "scope4-mode2-turn0-rtl0-page0-pass1.epub": "5eb64939a228c39e53db8f44d7340c8a9ce45a4d0e80c469d0c7a68d07bbf07b",
+    "scope4-mode2-turn0-rtl0-page1-pass0.epub": "95b39b18f2c19dd3c26c269a3b78553dc432befa984ec5bc6be8a5e7c1094aae",
+    "scope4-mode2-turn0-rtl0-page1-pass1.epub": "95b39b18f2c19dd3c26c269a3b78553dc432befa984ec5bc6be8a5e7c1094aae",
+    "scope4-mode2-turn0-rtl1-page0-pass0.epub": "4388b3abd8a213099eaf98ec9ac29c032ee4c74e22fc916d95fdd87ecfb2dcf2",
+    "scope4-mode2-turn0-rtl1-page0-pass1.epub": "4388b3abd8a213099eaf98ec9ac29c032ee4c74e22fc916d95fdd87ecfb2dcf2",
+    "scope4-mode2-turn0-rtl1-page1-pass0.epub": "95ef3e4f5b84720ab3f207beb950020ce20a5e70c69f85b948430fb8f254f517",
+    "scope4-mode2-turn0-rtl1-page1-pass1.epub": "95ef3e4f5b84720ab3f207beb950020ce20a5e70c69f85b948430fb8f254f517",
+    "scope4-mode2-turn1-rtl0-page0-pass0.epub": "bb718c8b11a03cf171b42511ebbb0ffc5d8a25dae95c76ea6ea04cb2a90ce06c",
+    "scope4-mode2-turn1-rtl0-page0-pass1.epub": "9a0b46848fdf97375572c570e3cdd54b3a60df466fdf9fad12e07cebaf7e68e4",
+    "scope4-mode2-turn1-rtl0-page1-pass0.epub": "4a34b734f28fc973fffa82f3ff18705296bb3a8e9fe14850e118e32c306d1d5c",
+    "scope4-mode2-turn1-rtl0-page1-pass1.epub": "a76e37861a079059af541a2b2a771f761eeca2015706a96437b93b2422525265",
+    "scope4-mode2-turn1-rtl1-page0-pass0.epub": "84ce5a3183a6d816f9e161fa4a196ce49d8e1f1b3a9a883cf709b1cccb8d187b",
+    "scope4-mode2-turn1-rtl1-page0-pass1.epub": "5833a99381ea25a412edbcc3a7eca290658072154d34370d87e415731dbf4705",
+    "scope4-mode2-turn1-rtl1-page1-pass0.epub": "0865e2893fe577d2becd4e0fcba07601f9645b370f4856f63cfdce9aadc87b92",
+    "scope4-mode2-turn1-rtl1-page1-pass1.epub": "172b928ca72407e642b430a3e3ed5136bd088b51773b27bc7628cd87f771d70c",
+    "scope5-mode0-turn0-rtl0-page0-pass0.epub": "9b1cead3c82f1ae723ffd55f916bcab63ca566e0787fb75b6bd3e8b482e2c4ca",
+    "scope5-mode0-turn0-rtl0-page0-pass1.epub": "9b1cead3c82f1ae723ffd55f916bcab63ca566e0787fb75b6bd3e8b482e2c4ca",
+    "scope5-mode0-turn0-rtl1-page0-pass0.epub": "0ebe7c09622b436b60c7fe42964785745eece8a0ba77a0ed3887d4552f55f871",
+    "scope5-mode0-turn0-rtl1-page0-pass1.epub": "0ebe7c09622b436b60c7fe42964785745eece8a0ba77a0ed3887d4552f55f871",
+    "scope5-mode0-turn1-rtl0-page0-pass0.epub": "4dfe59595696b74f24d901e0772bfb24e7c2abf425b96c67fe92e3c7de08d519",
+    "scope5-mode0-turn1-rtl0-page0-pass1.epub": "0c4ad87739a7fcd555ed3c30b7a32de8d914b1d10ce3f760146e1e10bf243339",
+    "scope5-mode0-turn1-rtl1-page0-pass0.epub": "ecd6829b478f78eefdcfbb5f0407e4b5c7639572ba9971e4050a5f8ec252f718",
+    "scope5-mode0-turn1-rtl1-page0-pass1.epub": "0f87fceb70024c9d4eb1e8763a8acf08970d84523baa7f9a4f0564a5769c467c",
+    "scope5-mode1-turn0-rtl0-page0-pass0.epub": "f362497b95722e75b192ad3e22042d7bdcab0adbdfbb37342922d18018529d8f",
+    "scope5-mode1-turn0-rtl0-page0-pass1.epub": "de4451cdfaa01ec3f3e6cf8466515468d1609b8061439d558482b25145dc5a9a",
+    "scope5-mode1-turn0-rtl1-page0-pass0.epub": "bb6dd7ff2e3550d532a2454ab62d2f53358500d9be4845865dd2f6febd2abf43",
+    "scope5-mode1-turn0-rtl1-page0-pass1.epub": "bb6dd7ff2e3550d532a2454ab62d2f53358500d9be4845865dd2f6febd2abf43",
+    "scope5-mode1-turn1-rtl0-page0-pass0.epub": "c08db613a1c1effa3363cc8d0482255471fa8ed5ae8d7d2bcf4e2f04c4fb66d0",
+    "scope5-mode1-turn1-rtl0-page0-pass1.epub": "d1922f07385d710a185988186bcb014c553a1299de0b54524e37f35b270ba425",
+    "scope5-mode1-turn1-rtl1-page0-pass0.epub": "710b1190fd693fa267769647bc65cfa5502a6e0853bbe36b04233664f828e8c0",
+    "scope5-mode1-turn1-rtl1-page0-pass1.epub": "e49ccf99989c69ee9663cc8add66e64f9dc7de8e8eb5c0bf98bd88999e4fca5d",
+    "scope5-mode2-turn0-rtl0-page0-pass0.epub": "11387039f50f61fc9735467a05213d35e5426d74809111e75f481a3a789ddd38",
+    "scope5-mode2-turn0-rtl0-page0-pass1.epub": "11387039f50f61fc9735467a05213d35e5426d74809111e75f481a3a789ddd38",
+    "scope5-mode2-turn0-rtl0-page1-pass0.epub": "05fcb2dead0491460ea69b351b61a5c0bad26e6dc84c61587d1124ef0738078d",
+    "scope5-mode2-turn0-rtl0-page1-pass1.epub": "136a035a9e3775a4b50274cc36f2fc4f06aa15ebed16d4fab06f52d678a62505",
+    "scope5-mode2-turn0-rtl1-page0-pass0.epub": "8264cbfe3b05a4f5510b9db7d715215074ff379fb9f38e2512be14b2e6afcc02",
+    "scope5-mode2-turn0-rtl1-page0-pass1.epub": "8264cbfe3b05a4f5510b9db7d715215074ff379fb9f38e2512be14b2e6afcc02",
+    "scope5-mode2-turn0-rtl1-page1-pass0.epub": "5159041301ae04a0dd2943f53271e88a24c437de948e988db71afefa6eda8cba",
+    "scope5-mode2-turn0-rtl1-page1-pass1.epub": "5159041301ae04a0dd2943f53271e88a24c437de948e988db71afefa6eda8cba",
+    "scope5-mode2-turn1-rtl0-page0-pass0.epub": "9efe8fbfdd8d0cd9b901ee9d833cfc698b2a0baab86c07f70cdd23a1b2a564ac",
+    "scope5-mode2-turn1-rtl0-page0-pass1.epub": "0e3700142f5deb02f4ba647a8eebe73a7b2e4207b892670abb54da289acf8910",
+    "scope5-mode2-turn1-rtl0-page1-pass0.epub": "d8441bd2cc58e2dd956745e48b31a0a5664941442c03b72b500b439b92147294",
+    "scope5-mode2-turn1-rtl0-page1-pass1.epub": "f371ea6386a7e29d0bc2f7ac701671d74d8fd48cf76fd6fa3b9c99d8b9cbfbae",
+    "scope5-mode2-turn1-rtl1-page0-pass0.epub": "5ae2c2aa1f00e65d32be8a703c215c8edc9296cfe19728c60ee3c4ba48ca7ced",
+    "scope5-mode2-turn1-rtl1-page0-pass1.epub": "fca8f601215d4ae6a99bd8136aee5952f6cee23d5409507664e6230954f81ecb",
+    "scope5-mode2-turn1-rtl1-page1-pass0.epub": "b1b63251f092f8ce7f81bea4542dbaab24a45dc437f0f9f9e285318ee1f480f8",
+    "scope5-mode2-turn1-rtl1-page1-pass1.epub": "7e0f7b35da352bc5f0433310d277a23613e88e12a39f695c9035031b5102cb03"
+  },
+  "stagedExecutableSha256": "eb9ddbad5bcf46ae588d12fa81a217b5cf3a6a1be3c4d37e9c3ec8d1d65417aa",
+  "commands": {
+    "build": "cmake --build /private/tmp/apscribe-epub-2026-11-20-build -j 6",
+    "native": "APSCRIBE_EPUB_FIXED_NESTED_TABLE_PROOFS=/private/tmp/apscribe-fxl-group-tables-2026-12-04-heGl7n/proofs-convex ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build -R '^epub_fixed_(nested_tables|tables)$' --output-on-failure",
+    "fullMac": "ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build --output-on-failure -j 4",
+    "independent": "/opt/homebrew/bin/python3 /private/tmp/apscribe-fxl-group-tables-2026-12-04-heGl7n/inspect_nested_tables.py",
+    "epubcheck": "Official EPUBCheck5.4.0 BatchEpubCheck runner over proofs-convex,expected144 packages",
+    "checklist": [
+      "node ci/render-epub-checklist.mjs",
+      "node ci/render-epub-checklist.mjs --check",
+      "node --test ci/epub-checklist-tests.mjs"
+    ]
+  },
+  "checklist": {
+    "fixedCasesVerified": 12,
+    "fixedCasesTotal": 21,
+    "fixedGatesVerified": 1,
+    "fixedGatesTotal": 5,
+    "phaseCheckpointsVerified": 26,
+    "phaseCheckpointsTotal": 44,
+    "declaredComplete": false
+  }
+}

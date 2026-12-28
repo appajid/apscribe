@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "applicationVersion": "2.0.1",
+  "evidence": "E65",
+  "slice": "RFL-43",
+  "parent": "P7-R04",
+  "scope": "Bounded embedded CMYK press-profile support up to2MiB in the existing flattened8bit PSD v1 raw/RLE source-to-sRGB pipeline; not general PSD/press/profile or parent-phase completion.",
+  "implementation": [
+    "Select ICC resource ceiling by inspected PSD source mode: CMYK2MiB, RGB/indexed/Gray1MiB. Resource-directory checks, duplicate/size/type/transform guards and source-located errors remain. Global4MiB resources/4096records,128MiB input,16million pixels,30000side and bounded RLE work unchanged.",
+    "Reuse existing isolated LittleCMS conversion, fixed relative intent/noBPC/no optimization, profile-required/no-default policy and semantic image/crop/effect path. No changes to conversion implementation, Qt baseline, CMS settings, document attributes or native PSD importer.",
+    "Exercise existing GenericCMYK and newly supported existing ISOcoated_v2_300_bas.icc in decoder/native matrices. No new downloaded profile, third-party source/artwork or dependency. Preserve source/editor cache, linked/embedded state, geometry, owner text, attributes and dirty state."
+  ],
+  "bounds": {
+    "cmykIccBytes": 2097152,
+    "rgbIndexedGrayIccBytes": 1048576,
+    "totalResourceBytes": 4194304,
+    "maxInputBytes": 134217728,
+    "maxPixels": 16000000,
+    "maxSide": 30000,
+    "maxResources": 4096,
+    "maxProfileTags": 4096
+  },
+  "verification": {
+    "build": {
+      "status": "passed",
+      "scope": "All-target Mac build and temporary stage install; eight-source snapshot checked, only four changed this slice. Main installed app untouched.",
+      "log": "/private/tmp/apscribe-epub-press-icc-2026-11-30-SbcDnL/app-build.log"
+    },
+    "decoder": {
+      "passed": 264,
+      "failed": 0,
+      "milliseconds": 176,
+      "scope": "Prior251 results plus12 ISO width/raw-RLE rows and one boundary guard method. Width1/2/127/128/129/257,exact normalized ink/profile/size. All truncations and20000 deterministic mutations retained.",
+      "log": "/private/tmp/apscribe-epub-gray-psd-2026-11-30-N1mzLE/portable/Testing/Temporary/LastTest.log"
+    },
+    "boundaries": {
+      "status": "passed",
+      "scope": "CMYK storage1MiB/1MiB+1/exact2MiB accepts;2MiB+1 rejects. RGB/indexed/Gray1MiB+1 still reject; exact4MiB resources accepts/4MiB+2 rejects. Native actual ISO and exact2MiB padding-only derivative convert identically;2MiB+1/+2 reject with located preflight errors and unchanged cache/document.",
+      "fixtureIntegrity": "Smaller-than-real-ISO storage boundaries use existing explicitly non-transformable scaffold, not a truncated real profile or colour oracle. Exact2MiB padding-only QA derivatives zero-fill, update size, mark creator ApsQ and clear profile ID in memory. Colour tables and original on-disk profiles/notices unchanged."
+    },
+    "sanitizers": {
+      "passed": 264,
+      "failed": 0,
+      "milliseconds": 643,
+      "scope": "Clang ASan/UBSan Debug standalone decoder; no diagnostics. Qt and native LittleCMS uninstrumented, leak checking off. Not exhaustive fuzzing or security certification.",
+      "log": "/private/tmp/apscribe-epub-press-icc-2026-11-30-SbcDnL/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 247,
+      "failed": 0,
+      "milliseconds": 32034,
+      "contexts": 240,
+      "newIsoContexts": 24,
+      "priorContexts": 216,
+      "scope": "Raw/RLE x linked/embedded x standalone/inline/anchored-group x full/crop, before/after SLA reopen; five guard methods plus lifecycle rows. Profile replacement versus stale preview, source/cache/attributes/text/geometry/dirty state and no-overwrite checks retained.",
+      "oracle": "Independent legacy PSD loader raw CMYKA bytes exactly match authored ink samples. Separate original-sample CMYK16-to-RGB16 reference agrees within1code/channel; same LittleCMS library, so not independent colour science, physical press or monitor calibration.",
+      "log": "/private/tmp/apscribe-epub-press-icc-2026-11-30-SbcDnL/native-verified.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 0.93,
+      "scope": "Portable Qt-only suite rebuilt/run on Mac using existing Qt6.5 API baseline, not a separate Qt6.5 runtime or Windows/Linux runtime certification.",
+      "log": "/private/tmp/apscribe-epub-press-icc-2026-11-30-SbcDnL/portable-tests.log"
+    },
+    "fullMac": {
+      "passed": 138,
+      "failed": 0,
+      "seconds": 620.1,
+      "scope": "Complete configured Mac suite, original timeouts/assertions/coverage; started only after EPUBCheck validation completed.",
+      "log": "/private/tmp/apscribe-epub-press-icc-2026-11-30-SbcDnL/full-mac.log"
+    },
+    "packages": {
+      "validator": "EPUBCheck5.4.0, retained checksum-verified runtime",
+      "passed": 480,
+      "failed": 0,
+      "completePayloadReopenPairs": 240,
+      "scope": "Physical-first stored mimetype, XML and EPUBCheck with no messages. Full package payload pairs match after normalizing OPF dcterms:modified only. All432 previous E64 package payloads unchanged.",
+      "ledger": "/private/tmp/apscribe-epub-press-icc-2026-11-30-SbcDnL/proofs/validation.json",
+      "jarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93"
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "42/43",
+      "phase": "19/44",
+      "books": "7/10",
+      "scope": "Tick RFL-43 only. All six P7-R01–R06/RFL-23 remain partial; declaredComplete=false. Prior evidence/gates/readers/slices preserved.",
+      "log": "/private/tmp/apscribe-epub-press-icc-2026-11-30-SbcDnL/checklist-final.log"
+    }
+  },
+  "reader": {
+    "name": "Thorium3.5.1 temporary official app",
+    "proofRoot": "/private/tmp/apscribe-epub-press-icc-2026-11-30-SbcDnL/proofs",
+    "settings": "DEFAULT font100%,paginated neutral theme retained; no settings changed. TTS not activated; no VoiceOver/clipboard/annotations/user books. Returned to bookshelf.",
+    "samples": [
+      {
+        "file": "cmyk-press-rle0-embedded0-scope0-profile1-crop0-pass1.epub",
+        "observed": "Linked raw full colour image/caption and Before/image/After order render; exact After text selection passes."
+      },
+      {
+        "file": "cmyk-press-rle1-embedded1-scope1-profile1-crop1-pass1.epub",
+        "observed": "Embedded RLE cropped colour image/caption renders at inline anchor; exact After selection passes."
+      },
+      {
+        "file": "cmyk-press-rle1-embedded1-scope2-profile1-crop0-pass1.epub",
+        "observed": "Embedded RLE group full colour image/caption and grouped text render; exact selectable word and next-page After selection pass."
+      }
+    ],
+    "limits": "Enlarged19x11/full and10x7/crop structural samples, not calibrated colour/resolution/press proofs. No new Books/AT/native Windows/Linux/older macOS certification."
+  },
+  "profiles": [
+    {
+      "file": "resources/profiles/ISOcoated_v2_300_bas.icc",
+      "bytes": 1052612,
+      "sha256": "b424c77f40c3423c925536f8ae08634985ccd0fe80eb253d5d229197ded7e886",
+      "notice": "resources/profiles/ISOcoated_v2_300_bas.txt",
+      "noticeSha256": "5fb00845e419b9a456d8febbb3977a369e01959f56e62004b3b95307384e2452",
+      "credit": "Copyright 2007–2010 basICColor GmbH; bundled zlib/libpng notice preserved."
+    },
+    {
+      "file": "resources/profiles/GenericCMYK.icm",
+      "bytes": 225824,
+      "sha256": "110f20b80a4b04614a1f340c2134770bfe9e70dc5287d8d8195c4308850c023d",
+      "notice": "resources/profiles/GenericCMYK.txt",
+      "noticeSha256": "d2bdd1cbe5ae4d83e0b7461fdac0e7486a137f71212a69ac7aec45550f70a7ab",
+      "credit": "Graeme Gill/Argyll CMS; repository documents public domain and generic/not exacting colour precision."
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp"
+  ],
+  "sourceSnapshot": "/private/tmp/apscribe-epub-press-icc-2026-11-30-SbcDnL/verified-source",
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "aa35870503b041e1bce0c57f65b0863ed2323c214937e106815208b4f7190df8",
+    "scribus/epubdocument.h": "5d5a061ec836a22469f13896c2ea269001a4720cf9650d56e652f1aef844e560",
+    "scribus/epubpsd.h": "ae1860e8655b21d90cf0036e6149863fbfd92839a92c86906fa600529f58cc54",
+    "scribus/tests/epubpsdfixture.h": "be48cbb2fb4e1c15c40de240a1b2d6ff8c92bff0c5fae45d47d5d35dcc98bfdd",
+    "scribus/tests/epubpsdtests.cpp": "5354e45e91b6fa4d6101b4ec1624bab592b42b83801756e43bb54474c3cf7766",
+    "scribus/tests/testWorkspaceVerification.cpp": "653b715a3e1a9e79712bae01225807c06f67e2dc28e9ab04f010c8daa81fd665",
+    "scribus/tests/testWorkspaceVerification.h": "a295f6e89155536eca44824f0672accbe34997bd0f723d7180c76622b618c0de",
+    "scribus/tests/CMakeLists.txt": "c33d3c2d580ed1f15b58fd48a318b66ca96e1c251ca351858094c71d070f55ca"
+  },
+  "warnings": "Existing Qt deprecation/deployment, offscreen/font messages and sandbox-denied global character-palette cache writes remain; no permission expansion or user-preference changes.",
+  "remaining": "Above2MiB/untagged/other CMYK and Gray ICC/LUT/PCS variants, production press/monitor proofing; Lab/duotone/bitmap/multichannel,extra alpha/high depths/ZIP/PSB/layers/selections; vector/multipage and codec deployment/reader/platform matrix remain pending.",
+  "localOnly": "GPL notices and unrelated dirty work preserved. No commit/push/GitHub/CI/release/version/dependency/system-font or installed-main-app replacement.",
+  "suggestedCommitsOnly": [
+    "EPUB: allow bounded CMYK ICC profiles up to2MiB",
+    "Tests: cover ISO Coated profile ceilings, conversion and persistence",
+    "Docs: record E65 and tick only verified RFL-43 locally"
+  ]
+}

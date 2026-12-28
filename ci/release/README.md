@@ -1,4 +1,9 @@
-# Apscribe 2.0.0 RC2 test installers
+# Apscribe test installers
+
+The current development app version is `2.0.1`; packaging defaults now target
+`2.0.1-rc1` when a new candidate is explicitly built. No such release is
+published by this source-only update. Existing `2.0.0-rc1`/`2.0.0-rc2` assets
+and tags are unchanged. The RC2 packaging notes below remain historical.
 
 These packages are release candidates, not a stable release. Keep the `rc2`
 suffix in published asset names and mark the GitHub release as a prerelease.
@@ -39,6 +44,6 @@ installer also requires a real Windows user acceptance test.
 Check every `.sha256` file against its adjacent binary before upload. The
 release tag and all three packaged binaries must come from the same source
 revision. A draft release is appropriate until every installer is verified;
-only then publish it as a prerelease. Do not promote to a stable `v2.0.0`
+only then publish it as a prerelease. Do not promote a candidate to a stable
 release until platform install, launch, document-open, and uninstall testing
 are complete.

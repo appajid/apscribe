@@ -188,14 +188,21 @@ void TableCell::unsetDirectFormatting()
 	d->style.update(d->style.context());
 }
 
-void TableCell::updateContent()
+QRectF TableCell::resolvedContentRect() const
 {
+	if (!isValid())
+		return QRectF();
 	QRectF contentRect = boundingRect();
 	contentRect.setLeft(contentRect.left() + leftPadding() + maxLeftBorderWidth()/2);
 	contentRect.setTop(contentRect.top() + topPadding() + maxTopBorderWidth()/2);
 	contentRect.setWidth(qMax(contentRect.width() - (rightPadding() + maxRightBorderWidth()/2), 1.0));
 	contentRect.setHeight(qMax(contentRect.height() - (bottomPadding() + maxBottomBorderWidth()/2), 1.0));
+	return contentRect;
+}
 
+void TableCell::updateContent()
+{
+	const auto contentRect = resolvedContentRect();
 	d->textFrame->setXYPos(contentRect.x(), contentRect.y(), true);
 	d->textFrame->setWidthHeight(contentRect.width(), contentRect.height(), true);
 	// Push the cell's resolved vertical alignment onto its text frame. This

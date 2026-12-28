@@ -53,39 +53,7 @@ void CollapsedTablePainter::paintTable(ScPainter* p)
 		}
 	}
 
-	// Pass 2: Paint vertical borders.
-	for (int row = 0; row < table()->rows(); ++row)
-	{
-		int colSpan = 0;
-		for (int col = 0; col < table()->columns(); col += colSpan)
-		{
-			TableCell cell = table()->cellAt(row, col);
-			if (row == cell.row())
-			{
-				paintCellRightBorders(cell, p);
-				if (col == 0)
-					paintCellLeftBorders(cell, p);
-			}
-			colSpan = cell.columnSpan();
-		}
-	}
-
-	// Pass 3: Paint horizontal borders.
-	for (int row = 0; row < table()->rows(); ++row)
-	{
-		int colSpan = 0;
-		for (int col = 0; col < table()->columns(); col += colSpan)
-		{
-			TableCell cell = table()->cellAt(row, col);
-			if (row == cell.row())
-			{
-				paintCellBottomBorders(cell, p);
-				if (row == 0)
-					paintCellTopBorders(cell, p);
-			}
-			colSpan = cell.columnSpan();
-		}
-	}
+	paintBorders(p);
 
 	// Pass 4: Paint grid lines.
 	if (table()->m_Doc->guidesPrefs().framesShown)
@@ -134,6 +102,43 @@ void CollapsedTablePainter::paintTable(ScPainter* p)
 	}
 
 	p->restore();
+}
+
+void CollapsedTablePainter::paintBorders(ScPainter* p) const
+{
+	// Pass 2: Paint vertical borders.
+	for (int row = 0; row < table()->rows(); ++row)
+	{
+		int colSpan = 0;
+		for (int col = 0; col < table()->columns(); col += colSpan)
+		{
+			TableCell cell = table()->cellAt(row, col);
+			if (row == cell.row())
+			{
+				paintCellRightBorders(cell, p);
+				if (col == 0)
+					paintCellLeftBorders(cell, p);
+			}
+			colSpan = cell.columnSpan();
+		}
+	}
+
+	// Pass 3: Paint horizontal borders.
+	for (int row = 0; row < table()->rows(); ++row)
+	{
+		int colSpan = 0;
+		for (int col = 0; col < table()->columns(); col += colSpan)
+		{
+			TableCell cell = table()->cellAt(row, col);
+			if (row == cell.row())
+			{
+				paintCellBottomBorders(cell, p);
+				if (row == 0)
+					paintCellTopBorders(cell, p);
+			}
+			colSpan = cell.columnSpan();
+		}
+	}
 }
 
 void CollapsedTablePainter::paintTableFill(ScPainter* p) const
@@ -481,6 +486,8 @@ void CollapsedTablePainter::paintBorder(const TableBorder& border, const QPointF
 										const QPointF& startOffsetFactors, const QPointF& endOffsetFactors,
 										ScPainter *p) const
 {
+	if (!p)
+		return;
 	p->save();
 	p->setStrokeMode(ScPainter::Solid);
 	p->setFillMode(ScPainter::None);

@@ -1,0 +1,306 @@
+{
+  "schema": 1,
+  "date": "2026-11-28",
+  "applicationVersion": "2.0.1",
+  "status": "implementation-and-regressions-pass-reader-acceptance-partial",
+  "scope": "Bounded export-local sharpening for existing reflowable image crop conversion; no VoiceOver or user document/pref changes.",
+  "qaRoot": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B",
+  "capability": {
+    "enabledBy": "Existing explicit EPUB image-frame crop/effect conversion setting; opting out keeps original image bytes.",
+    "limits": "At most8 total effects,16million source pixels globally; sharpening at most1million pixels, explicit finite radius >0 and <=8, sigma0(native no-op) or0.25..8; <=64million cumulative convolution samples across the chain. Native small-width/no-op behavior retained.",
+    "excluded": "Adaptive radius, unvalidated tone/curve/colorize effects, larger/expensive kernels remain actionable rejections. No new native image editor/API, assigned print-colour policy or general performance claim.",
+    "safety": "Validate the entire list before ScImage processing on export-local pixels. Original effects/parameters, preview cache, source text/native snapshots/anchor/group placement, modified state and no-overwrite retained."
+  },
+  "sourceSha256": {
+    "scribus/epubdocument.cpp": "5459fba09a5373aa359998398e27b3e90b65f6e4de5b8ba33094d5193dd8dcc9",
+    "scribus/tests/testWorkspaceVerification.cpp": "ca747a5ede55486bc5c9e4a3e215d7b848bd31a283eefc5a71c8c062682d4bf8",
+    "scribus/tests/testWorkspaceVerification.h": "fb9b6e0f2102cab133f36ca6e6b6f447ee5d77c19d867d254dcf1935af19df98",
+    "scribus/tests/scripts/test_epub_image_effects.py": "33d97ac6d59e85e6d19ab18ee494468502969edba8b0c6140de47a7cbd2cc193",
+    "ci/epub-checklist-tests.mjs": "93271351dd37b11ebf69953a14bd37a76ec319433fa731ec52d41e4dbc0e48eb"
+  },
+  "tests": {
+    "build": "All-target build/stage installation exit0 before focused/full checks. Later build after checklist-test update is no work; checklist JS is not in CTest and passes separately10/10. No app/test source edits after full run started.",
+    "native": {
+      "passed": 42,
+      "failed": 0,
+      "seconds": 2.163,
+      "log": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-tests-final.log",
+      "scope": "39 existing/extended image-effect rows,1 five-context sharpening-limit method and2Qt lifecycle checks. Pixel comparison with native ScImage (<=1 premultiply rounding), alpha, ordered invert/flip, finite/fractional/sigma0/narrow-image cases and malformed/adaptive/overflow/parameter/count/size/cumulative-work negatives."
+    },
+    "production": {
+      "passed": 2,
+      "failed": 0,
+      "seconds": 5.1,
+      "log": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-tests.log",
+      "scope": "CTest app-install fixture+production image-effects test. Twelve page/inline-anchor/anchored-group x ordinary/masked x invert/sharpen contexts, each initial/SLA reopened;24retained EPUBs. Native object snapshots must be nonempty and exact within session, prose preserved, repeated export does not overwrite. Original inversion RGB assertions retained, sharpen data varied/non-noop and output/mask consistency checked across contexts/reopening."
+    },
+    "fullMac": {
+      "passed": 125,
+      "failed": 0,
+      "seconds": 396.3,
+      "log": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/full-mac.log",
+      "scope": "All configured Mac CTests on final app/test source; no native Windows/Linux runtime claim."
+    },
+    "portable": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 0.3,
+      "log": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/portable-tests.log",
+      "scope": "Rebuilt portable tests on macOS ARM64, not Windows/Linux native acceptance."
+    },
+    "validator": {
+      "version": "EPUBCheck5.4.0",
+      "passed": 37,
+      "failed": 0,
+      "scope": "13native accepted-effect proofs+24production initial/reopened inputs, all0fatals/0errors/0warnings/0infos.",
+      "packages": [
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/blur.epub",
+          "sha256": "8e04161d0f4145e90957ab7504ee81b7c64a265964148e08c790d44c9b10ee8f",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-blur-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/brightness.epub",
+          "sha256": "71c5302df5c9ee684fecb551be7b1ec290b75a3b5422b089e6ee4c60ade20b24",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-brightness-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/contrast.epub",
+          "sha256": "8ac3cdab85eecf6c02655a39d5091927b5ed26578603318c8ed9e377b62c0aba",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-contrast-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/fractional-blur.epub",
+          "sha256": "8f37d26bd9334e39b218e4e2fee6e9737f60c034f5ce47f2da83d5743e349241",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-fractional-blur-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/fractional-sharpen.epub",
+          "sha256": "0a388877f9e37102065dd97d439ed198fd7885d6f687568afee62fe91bb3143d",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-fractional-sharpen-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/grayscale.epub",
+          "sha256": "8a727afe85c799b5870fd912d0158251f8a52b4e28cf896999328234b7468939",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-grayscale-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/invert.epub",
+          "sha256": "9ad2ba2d4c5789a64d823a08b96d2dc842f960f6699fb597db6cbe9b8ae7e5ca",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-invert-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/ordered-chain-flipped.epub",
+          "sha256": "8a820f4a75b162263af50702198ed5bba7b8d9db47165c6f202ca5b2c05a6ff2",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-ordered-chain-flipped-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/posterize.epub",
+          "sha256": "2a6c02e4efdaa5735013c0a71570a554129a1e9e4748efb9498b9b73cb8992d7",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-posterize-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/sharpen-chain-flipped.epub",
+          "sha256": "af10ec3d255e7f276b83e3a87ad13374240d900cdb6f676afaa56ed9701173ab",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-sharpen-chain-flipped-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/sharpen-small-image-noop.epub",
+          "sha256": "ad829593d8988f029d31caa75a552d98a8023a8ec2ee7e23bf2a64fbe429f4f7",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-sharpen-small-image-noop-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/sharpen-zero-sigma.epub",
+          "sha256": "fb64645798bc505eba39fdabea43a29faff54f268d5795fbd8c0e8412e2767b3",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-sharpen-zero-sigma-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native/sharpen.epub",
+          "sha256": "31d3a1e8c4bf4cf82fea9a40dce7f0b430705313e7c5fd0e011a25a49cc21a44",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/native-sharpen-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/anchor-effect-initial.epub",
+          "sha256": "21d9e2905434095a447bae9d1d0c0983ebba7d700f32ba17c0deabe41974cba6",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-anchor-effect-initial-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/anchor-effect-reopened.epub",
+          "sha256": "21d9e2905434095a447bae9d1d0c0983ebba7d700f32ba17c0deabe41974cba6",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-anchor-effect-reopened-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/anchor-effect-sharpen-initial.epub",
+          "sha256": "ed2a477115bf59ab72261b5dfd8d9e47a8f5b637662f44f1beafb1cef684b383",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-anchor-effect-sharpen-initial-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/anchor-effect-sharpen-reopened.epub",
+          "sha256": "ed2a477115bf59ab72261b5dfd8d9e47a8f5b637662f44f1beafb1cef684b383",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-anchor-effect-sharpen-reopened-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/anchor-mask-initial.epub",
+          "sha256": "74bab04f4094b5e24a1c1b207bc13f917cd2e783d93e144bd91dead82127e1c8",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-anchor-mask-initial-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/anchor-mask-reopened.epub",
+          "sha256": "74bab04f4094b5e24a1c1b207bc13f917cd2e783d93e144bd91dead82127e1c8",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-anchor-mask-reopened-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/anchor-mask-sharpen-initial.epub",
+          "sha256": "84504d01061cdc3ea14964a6d707c19eb5e8ae10201bd17fef906c887d7337a4",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-anchor-mask-sharpen-initial-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/anchor-mask-sharpen-reopened.epub",
+          "sha256": "84504d01061cdc3ea14964a6d707c19eb5e8ae10201bd17fef906c887d7337a4",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-anchor-mask-sharpen-reopened-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/group-effect-initial.epub",
+          "sha256": "d8d02bc5ae55f27fe651f8ab2ec0bd2af03df49ce038099531dc0a6f047eb98e",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-group-effect-initial-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/group-effect-reopened.epub",
+          "sha256": "d8d02bc5ae55f27fe651f8ab2ec0bd2af03df49ce038099531dc0a6f047eb98e",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-group-effect-reopened-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/group-effect-sharpen-initial.epub",
+          "sha256": "ba5f399c9d7f363cff4ddb4f6f4cd215baf9b99958745a56dade2d83faa66e3a",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-group-effect-sharpen-initial-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/group-effect-sharpen-reopened.epub",
+          "sha256": "ba5f399c9d7f363cff4ddb4f6f4cd215baf9b99958745a56dade2d83faa66e3a",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-group-effect-sharpen-reopened-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/group-mask-initial.epub",
+          "sha256": "e01dccd48419a746df76c29cb444a8778e6d5acc179f94a42c506f5bb5ba0ee8",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-group-mask-initial-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/group-mask-reopened.epub",
+          "sha256": "e01dccd48419a746df76c29cb444a8778e6d5acc179f94a42c506f5bb5ba0ee8",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-group-mask-reopened-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/group-mask-sharpen-initial.epub",
+          "sha256": "3edb73fa0e005abf76a2253283351a3a3e802b656460a4f15ab6385f7b93aa1c",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-group-mask-sharpen-initial-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/group-mask-sharpen-reopened.epub",
+          "sha256": "3edb73fa0e005abf76a2253283351a3a3e802b656460a4f15ab6385f7b93aa1c",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-group-mask-sharpen-reopened-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/page-effect-initial.epub",
+          "sha256": "2cdc96cdbb438469a5575cbdecb15668dded3cd835badd01a19325cbf96bef15",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-page-effect-initial-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/page-effect-reopened.epub",
+          "sha256": "2cdc96cdbb438469a5575cbdecb15668dded3cd835badd01a19325cbf96bef15",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-page-effect-reopened-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/page-effect-sharpen-initial.epub",
+          "sha256": "53702e8be223deb36621ac340d4abbda2d35dfe8546f62b78f36ddc4b5f74060",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-page-effect-sharpen-initial-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/page-effect-sharpen-reopened.epub",
+          "sha256": "53702e8be223deb36621ac340d4abbda2d35dfe8546f62b78f36ddc4b5f74060",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-page-effect-sharpen-reopened-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/page-mask-initial.epub",
+          "sha256": "69c4cfd7e878fa0351959c9fb79ea4c68bf40c8fe830363098c7fe1ec086fba3",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-page-mask-initial-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/page-mask-reopened.epub",
+          "sha256": "69c4cfd7e878fa0351959c9fb79ea4c68bf40c8fe830363098c7fe1ec086fba3",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-page-mask-reopened-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/page-mask-sharpen-initial.epub",
+          "sha256": "98c829aa14047d9d75d192d96f7e989858de7837e2c2cd5bd1fdb1bbc7035715",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-page-mask-sharpen-initial-epubcheck.log"
+        },
+        {
+          "file": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production/page-mask-sharpen-reopened.epub",
+          "sha256": "98c829aa14047d9d75d192d96f7e989858de7837e2c2cd5bd1fdb1bbc7035715",
+          "validatorLog": "/private/tmp/apscribe-epub-sharpen-2026-11-28-Y8yj9B/production-page-mask-sharpen-reopened-epubcheck.log"
+        }
+      ]
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "scope": "Partial slices render unticked and cannot gain undated completion; parent/phase counters independent. Generated HTML/Markdown consistency passes."
+    }
+  },
+  "reader": {
+    "name": "Thorium3.5.1",
+    "method": "External CUA only, no reader internals or spoken checks.",
+    "result": "Grouped sharpen+mask reopened proof imports successfully, but reading window fails to initialize with timeout. Previously imported control titled Whole Borders rtl-colspan-long writer-fixed also fails with same reader initialization timeout. Fresh visual acceptance not established; do not infer a sharpening/EPUB or internal reader root cause.",
+    "restart": "Ordinary Quit via menu attempted; reopening exact temporary reader then times out in computer-use service. No force kill, reinstallation, permission/security change or preference reset.",
+    "scope": "New proof exact package SHA retained below; prior control's internal library bytes not inspected/certified. No visible image or text selection acceptance claimed."
+  },
+  "settings": {
+    "voiceOver": "Stays Off; app inventory reports not running. No switch/keyboard/TTS actions performed.",
+    "readerPreferences": "No font/size/theme or other settings changed; no restoration needed.",
+    "library": "One synthetic proof imported into existing temporary Thorium library. No existing publication removed or annotated."
+  },
+  "checklist": {
+    "parent": "P7-R05 remains partial",
+    "slice": "RFL-22 partial pending actual reader visual/text selection acceptance",
+    "phaseComplete": 19,
+    "phaseTotal": 44,
+    "booksComplete": 7,
+    "booksTotal": 10,
+    "declaredComplete": false
+  },
+  "cautions": [
+    "First native command aborted before tests because its fresh preferences directory did not exist. Created scoped temporary directory and reran successfully; no stale test result counted.",
+    "Existing macOS framework deployment-target/offscreen/font and denied charpalette.ucp user-library write warnings retained. No older-macOS compatibility or successful user-library write claimed.",
+    "Craft Clean-room working memory only, external reader observations retained here; no formal internal evidence IDs or unsupported reader-engine finding.",
+    "Adding the honestly partial RFL22 exposed two old checklist-test assumptions that all listed slices were complete. Tests now retain dated-evidence checks for completed slices, assert ticks according to status and add an explicit undated-completion/unticked-partial regression. Generator/product completion rules unchanged."
+  ],
+  "localOnly": "No Git commit/push/CI/release/dependency/version change, installed main-app replacement, user document edit, font install, unrelated refactor or GPL notice removal.",
+  "review": {
+    "scopedDiff": "Compared five source/test files against per-task baseline; changes limited to sharpening validation, native/persistence fixtures and status-correct checklist regressions. GPL preserved.",
+    "whitespace": "Scoped git diff --check clean; unrelated dirty-worktree changes preserved.",
+    "integrity": "Five final source/test and37 exact EPUB hashes verified after full regression; each validator log zero findings."
+  },
+  "modifiedFiles": {
+    "product": [
+      "scribus/epubdocument.cpp"
+    ],
+    "tests": [
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/testWorkspaceVerification.h",
+      "scribus/tests/scripts/test_epub_image_effects.py",
+      "ci/epub-checklist-tests.mjs"
+    ],
+    "documents": [
+      "doc/epub-image-sharpening-2026-11-28.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.html",
+      "doc/PHASE_7_EPUB_CHECKLIST.md",
+      "doc/phase7-epub.md"
+    ]
+  },
+  "suggestedCommits": [
+    "Support bounded export-local native image sharpening with pixel/persistence regressions",
+    "Keep incomplete EPUB checklist slices unticked with dated-completion guards",
+    "Record E42 validation and pending reader acceptance locally"
+  ]
+}

@@ -86,7 +86,9 @@ void ShapePlugin::addToMainWindowMenu(ScribusMainWindow* mw)
 	mw->scrMenuMgr->addMenuItemStringsToMenuBar("Windows", m_actions);
 
 	// For some reason we can't call addDockWidget(...) directly. If we do so Scribus crashes.
-	mw->dockManager->addDockFromPlugin(sc_palette, false);
+	// Keep the utility available from Windows > Custom Shapes without
+	// opening an empty palette on every launch.
+	mw->dockManager->addDockFromPlugin(sc_palette, true);
 
 }
 

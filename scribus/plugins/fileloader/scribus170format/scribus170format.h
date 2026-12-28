@@ -109,6 +109,7 @@ class PLUGIN_API Scribus170Format : public LoadSavePlugin
 
 			PageItem::ItemKind itemKind { PageItem::StandardItem };
 			bool    loadingPage { false };
+			bool restoreInlineMaster {false}; // Full native load only, not clipboard/pattern import.
 			QString baseDir;
 			QString renamedMasterPage;
 		};
@@ -139,8 +140,8 @@ class PLUGIN_API Scribus170Format : public LoadSavePlugin
 		bool readHyphen(ScribusDoc *doc, ScXmlStreamReader& reader) const;
 		bool readStoryText(ScribusDoc *doc, ScXmlStreamReader& reader, StoryText& story, PageItem* item) const;
 		bool readItemText(StoryText& story, const ScXmlStreamAttributes& attrs, LastStyles* last) const;
-		bool readItemTableData(PageItem_Table* item, ScXmlStreamReader& reader, ScribusDoc *doc) const;
-		bool readItemTableCell(PageItem_Table* item, ScXmlStreamReader& reader, ScribusDoc *doc) const;
+		bool readItemTableData(PageItem_Table* item, ScXmlStreamReader& reader, ScribusDoc *doc);
+		bool readItemTableCell(PageItem_Table* item, ScXmlStreamReader& reader, ScribusDoc *doc);
 		bool readLatexInfo(PageItem_LatexFrame* item, ScXmlStreamReader& reader) const;
 		void readLayers(ScLayer& layer, const ScXmlStreamAttributes& attrs) const;
 		bool readMultiline(MultiLine& ml, ScXmlStreamReader& reader) const;

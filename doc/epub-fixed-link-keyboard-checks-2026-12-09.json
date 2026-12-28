@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "id": "E121",
+  "date": "2026-12-09",
+  "status": "bounded-thorium-keyboard-checks-verified-books-focus-open",
+  "readerTaskComplete": false,
+  "qaRoot": "/private/tmp/apscribe-fxl-keyboard-2026-12-09-FrUXuv",
+  "priorEvidence": [
+    "doc/epub-fixed-link-reader-checks-2026-12-09.json",
+    "doc/epub-fixed-native-links-2026-12-08.json"
+  ],
+  "scope": "Actual keyboard entry, visible focus, traversal, activation and reader history on exact native fixed-layout link proofs. This closes the named Thorium subchecks, not all links, exact source-link focus restoration, Books keyboard compatibility or the broad fixed-layout gate.",
+  "summary": "E121 completes the authorized bounded keyboard test without VoiceOver. macOS Keyboard Navigation was observed Off, temporarily enabled for Books 9.0, restored Off before Thorium, and rechecked Off at the end; Settings returned to General. Books still exposed no usable link focus or Return activation after reopening the basic proof, although Left/Right page turns worked. This is retained as unresolved reader/configuration/automation/exporter compatibility, not an exporter diagnosis or a pass. Official notarized Thorium 3.5.1 arm64 was run from a temporary folder after its published SHA256, disk image, code signature and normal Gatekeeper assessment passed. Three unchanged synthetic native EPUBs were imported. In Thorium, Skip to content and Tab produce focused native links with visible outlines; forward/reverse traversal and Return activation pass on basic and styled-master samples. Both basic paragraph links reach page2/TARGET; the styled master link reaches page2/TARGET; a rotated grouped master link on page2 returns to page1. Destination HTML content receives focus. Keyboard history restores the basic source page but leaves focus on the history button; Skip to content and Tab re-enter its first link. Automatic restoration to the original link is not certified. An early batched re-entry landed on reader navigation controls; single-step re-entry succeeded, so it is not counted as a clean all-attempts pass. Four source/copy archives remain SHA256-identical and pass fresh EPUBCheck 5.4.0 with zero findings. App source and staged binary still match E119 pins; no app code change, rebuild or CTest rerun is claimed. Self-page activation, external HTTP/mail activation, selected-text/hotspot contexts and wider reader/platform/accessibility gates remain open. X03-02/P7-X03 remain partial; counts stay 14/22 fixed cases, 2/5 fixed gates, 27/44 phase checkpoints and 112/133 technical entries. Stable IDs and personal-review storage are preserved. No VoiceOver/TTS, reader preference change, real user document, external target activation, GitHub, commit, release or installed-main-app change.",
+  "proofs": [
+    {
+      "copy": "basic.epub",
+      "name": "link3-context0-master0-format0-pass0.epub",
+      "sha256": "e0111828a98cd5e96a184215eaa67999398fcd77e5e1001e7123ca0104336306",
+      "href": "page-2.xhtml#page",
+      "thoriumImported": true,
+      "validator": "EPUBCheck 5.4.0",
+      "validatorFindings": 0
+    },
+    {
+      "copy": "self.epub",
+      "name": "link3-context1-master0-format0-pass0.epub",
+      "sha256": "2b4534b6257a0313416d042eab44b61ae2860c9bea627be423248af912466d88",
+      "href": "page-1.xhtml#page",
+      "thoriumImported": false,
+      "validator": "EPUBCheck 5.4.0",
+      "validatorFindings": 0
+    },
+    {
+      "copy": "reverse-master.epub",
+      "name": "link3-context1-master1-format1-pass1.epub",
+      "sha256": "b3a22c1fd7708e6c259fc6189c8c4ea540694d7a7f0aea3dc4f20c702b984556",
+      "href": "page-1.xhtml#page",
+      "thoriumImported": true,
+      "validator": "EPUBCheck 5.4.0",
+      "validatorFindings": 0
+    },
+    {
+      "copy": "styled-master.epub",
+      "name": "link3-context2-master1-format1-pass1.epub",
+      "sha256": "17811c76a20d20dcbf4c17b956b935243fdd9af0b353d33b236b4b030a11f29f",
+      "href": "page-2.xhtml#page",
+      "thoriumImported": true,
+      "validator": "EPUBCheck 5.4.0",
+      "validatorFindings": 0
+    }
+  ],
+  "readers": [
+    {
+      "name": "Apple Books",
+      "version": "9.0",
+      "platform": "macOS",
+      "keyboardNavigationDuringTest": "On"
+    },
+    {
+      "name": "Thorium",
+      "version": "3.5.1",
+      "architecture": "arm64",
+      "platform": "macOS",
+      "keyboardNavigationDuringTest": "Off (original setting)",
+      "path": "/private/tmp/apscribe-fxl-keyboard-2026-12-09-FrUXuv/Thorium.app",
+      "source": "https://github.com/edrlab/thorium-reader/releases/download/v3.5.1/Thorium-3.5.1-arm64.dmg",
+      "releaseMetadata": "https://api.github.com/repos/edrlab/thorium-reader/releases/tags/v3.5.1",
+      "bytes": 130155509,
+      "sha256": "23b7d9ab62eaae7a7ef67cbbef579a655c556dce5877278be8c28e96d1fca3a5",
+      "identity": "Developer ID Application: European Digital Reading Lab (327YA3JNGT)",
+      "verification": {
+        "publishedSha256Matches": true,
+        "dmgValid": true,
+        "deepStrictCodeSignatureValid": true,
+        "gatekeeper": "accepted; source=Notarized Developer ID",
+        "readOnlyMountDetached": true,
+        "securityBypassUsed": false
+      },
+      "note": "Same previously approved version for reproducible testing; not claimed to be the latest release. Existing reader data retained; installed only in the temporary QA folder."
+    }
+  ],
+  "observations": {
+    "books": {
+      "status": "keyboard-link-focus-not-verified",
+      "attempts": [
+        "With Keyboard Navigation On, raise basic proof source page and use Tab/Return: no observed focused link, visible outline or activation.",
+        "Close only the synthetic reader window and reopen basic proof with Keyboard Navigation still On; Right reaches TARGET, then Left returns to the source page. Tab/Return/Shift-Tab do not expose a usable focus or activate a link."
+      ],
+      "limits": "Keyboard delivery/page navigation works, but link-focus causality remains unresolved. Do not infer an exporter defect, all reader failure or keyboard pass. Prior E120 pointer activation evidence remains separate."
+    },
+    "thoriumBasic": {
+      "status": "verified-for-exact-sample",
+      "focus": [
+        "Tab focuses Skip to content with visible outline; Return focuses page-1.xhtml HTML content.",
+        "Tab focuses first native SVG link with visible outline; next Tab focuses second link; Shift-Tab returns to first.",
+        "Return on first link changes to page-2.xhtml#page, shows TARGET and focuses destination HTML content.",
+        "Tab traverses Go backward, Go forward, then Jump back in navigation history. Return restores page1; history button retains focus.",
+        "Tab reaches forward-history then Skip to content. Single-step Return and Tab focus page1 and the first link; next Tab reaches second link.",
+        "Return on second link again reaches page2/TARGET and focuses destination HTML content."
+      ],
+      "retainedNonPass": "An earlier batched Skip-to-content/re-entry sequence ended on Go forward rather than the expected second link. Later single-step focus observations succeeded; no all-attempts reliability claim.",
+      "historyLimits": "Source page restoration and keyboard re-entry verified. No automatic return to the exact source link, authored backlink or forward-history activation certification."
+    },
+    "thoriumStyledMaster": {
+      "status": "verified-for-exact-sample",
+      "result": "Skip to content/Return/Tab focuses styled Read run with a visible outline. Tab reaches the adjacent styled link run; Shift-Tab returns to Read. Return reaches page2.xhtml#page and TARGET with destination HTML focus. Physical layout and page1 folio remain visible; source text is native, not a screenshot."
+    },
+    "thoriumReverseMaster": {
+      "status": "verified-for-exact-sample",
+      "result": "Right moves to physical page2. Skip to content/Return/Tab focuses the rotated grouped master link with visible outline and page-1.xhtml#page target. Return reaches page1 with CAPTION and folio1 visible; destination HTML content is focused."
+    },
+    "selfPage": {
+      "status": "not-certified",
+      "result": "Self proof copied and validated but not imported into Thorium; earlier E120 Books rendering evidence remains. Merely staying on a self-target page would not prove activation."
+    },
+    "restoration": {
+      "originalKeyboardNavigation": "Off",
+      "temporarilyEnabled": true,
+      "booksTest": "On",
+      "restoredBeforeThorium": "Off",
+      "finalVerified": "Off",
+      "settingsViewRestored": "General",
+      "readerPreferencesChanged": false,
+      "voiceOverUsed": false,
+      "ttsUsed": false
+    },
+    "evidenceMethod": "Fresh native CUA AX focus states, physical page/resource transitions and inline screenshots after each decision point. No DOM injection, hidden reader protocol or UI automation outside CUA. Dynamic local session URLs are deliberately omitted from this record."
+  },
+  "remaining": [
+    "Books keyboard link focus and Return activation in a usable supported route.",
+    "Automatic focus restoration to the exact source link; reader history restoration is not an authored backlink.",
+    "Observable same-page activation, wider styled/master and linked/anchored/table-cell link matrix.",
+    "Selected-text/imported metadata, image/box hotspots, run languages and image alternatives in fixed-layout output.",
+    "External HTTP/mail activation intentionally not tested; no external navigation authorized or attempted.",
+    "Broader fixed-layout reader/platform/accessibility acceptance; Phase7 is not complete."
+  ],
+  "checks": {
+    "sourceAndBinary": "E119 source and staged binary SHA256 pins unchanged",
+    "archives": "Four source EPUBs and four QA copies match the pinned SHA256 values after testing",
+    "epubcheck": {
+      "version": "5.4.0",
+      "books": 4,
+      "findings": 0,
+      "reportFiles": [
+        "basic.epubcheck.json",
+        "self.epubcheck.json",
+        "reverse-master.epubcheck.json",
+        "styled-master.epubcheck.json"
+      ]
+    },
+    "checklist": {
+      "status": "passed",
+      "tests": 24,
+      "failed": 0,
+      "stableChecklistEntries": 143,
+      "stableFixedEntries": 27,
+      "personalBrowserStorageReadOrWritten": false,
+      "sourceAndBinaryPinsUnchanged": true,
+      "report": "verified-checklist.json"
+    },
+    "regression": "App code is unchanged. E119 affected CTest results are prior evidence only, not rerun or recounted here."
+  },
+  "safety": {
+    "voiceOverUsed": false,
+    "ttsUsed": false,
+    "keyboardSettingChangedTemporarily": true,
+    "keyboardSettingRestored": true,
+    "readerPreferencesChanged": false,
+    "securityProtectionsBypassed": false,
+    "externalTargetsOpened": false,
+    "realDocumentsOpened": false,
+    "gitHubUpdated": false,
+    "commitsCreated": false,
+    "appCodeChanged": false,
+    "sourceEpubsChanged": false,
+    "readerData": "Three synthetic publications and reading progress added to the existing local Thorium library. Existing library/preferences retained. Books only reopened the already imported basic proof; no new Books import this turn. No sync settings changed.",
+    "leftOpen": "Thorium reverse-master proof on page1; Books basic proof on source page1; Settings General. Temporary reader app retained for reproducible follow-up; read-only disk image detached."
+  },
+  "modifiedDocumentationFiles": [
+    "doc/epub-fixed-link-keyboard-checks-2026-12-09.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/phase7-epub.md"
+  ]
+}

@@ -32,6 +32,7 @@ for which a new license (GPL+exception) is in place.
 #include <QRegion>
 #include <cairo.h>
 #include <cassert>
+#include <functional>
 
 #include "actionmanager.h"
 #include "appmodes.h"
@@ -45,6 +46,7 @@ for which a new license (GPL+exception) is in place.
 #include "pageitem.h"
 #include "pageitem_group.h"
 #include "pageitem_noteframe.h"
+#include "pageitem_table.h"
 #include "prefsmanager.h"
 #include "prefsstructs.h"
 #include "scconfig.h"
@@ -83,6 +85,12 @@ PageItem_TextFrame::PageItem_TextFrame(ScribusDoc *pa, double x, double y, doubl
 }
 
 PageItem_TextFrame::PageItem_TextFrame(const PageItem & p) : PageItem(p)
+{
+	init();
+	m_notesFramesMap.clear();
+}
+
+PageItem_TextFrame::PageItem_TextFrame(const PageItem& p, ScribusDoc* snapshotDocument) : PageItem(p,snapshotDocument)
 {
 	init();
 	m_notesFramesMap.clear();
@@ -301,6 +309,81 @@ PageItem* PageItem_TextFrame::selectedAnchoredImage() const
 	return item && item->isImageFrame() ? item : nullptr;
 }
 
+bool PageItem_TextFrame::anchoredObjectTransform(int position, QTransform& objectToCanvas, QTransform* frameToCanvas) const
+{
+	// Reuse ObjectBox's rendering calculations, including baseline shifts,
+	// drop-cap/character scaling and rotation corrections, without drawing.
+	class TransformPainter : public TextLayoutPainter
+	{
+	public:
+		QTransform transform;
+		bool found { false };
+		void drawGlyph(const GlyphCluster&) override {}
+		void drawGlyphOutline(const GlyphCluster&, bool) override {}
+		void drawLine(const QPointF&, const QPointF&) override {}
+		void drawRect(const QRectF&) override {}
+		void drawObjectDecoration(PageItem*) override {}
+		void drawObject(PageItem* item) override
+		{
+			transform.translate(x(), y());
+			transform.scale(scaleH(), scaleV());
+			transform = matrix() * transform;
+			transform.rotate(item->rotation());
+			found = true;
+		}
+	};
+	const Box* root = textLayout.box();
+	if (!root || position < 0 || position >= itemText.length() || !itemText.hasObject(position))
+		return false;
+	for (const Box* column : root->boxes())
+		for (const Box* line : column->boxes())
+			for (const Box* box : line->boxes())
+			{
+				if (box->type() != Box::T_Object || box->firstChar() != position)
+					continue;
+				TransformPainter painter;
+				painter.translate(root->x() + column->x() + line->x(),
+					root->y() + column->y() + line->y() + line->ascent());
+				box->render(&painter);
+				if (!painter.found)
+					return false;
+				std::function<QTransform(const PageItem*)> world = [&](const PageItem* item) {
+					QTransform result;
+					if (item->Parent)
+					{
+						result = world(item->Parent);
+						if (item->Parent->isTable())
+							result.translate(item->Parent->asTable()->gridOffset().x(), item->Parent->asTable()->gridOffset().y());
+					}
+					result.translate(item->isGroupChild() ? item->gXpos : item->xPos(),
+						item->isGroupChild() ? item->gYpos : item->yPos());
+					result.rotate(item->rotation());
+					if (item->isGroup() || item == this)
+					{
+						if (item->imageFlippedH())
+						{
+							result.translate(item->width(), 0);
+							result.scale(-1, 1);
+						}
+						if (item->imageFlippedV())
+						{
+							result.translate(0, item->height());
+							result.scale(1, -1);
+						}
+					}
+					if (item->isGroup())
+						result.scale(item->width() / item->groupWidth, item->height() / item->groupHeight);
+					return result;
+				};
+				const QTransform frame = world(this);
+				objectToCanvas = painter.transform * frame;
+				if (frameToCanvas)
+					*frameToCanvas = frame;
+				return objectToCanvas.isAffine() && objectToCanvas.isInvertible();
+			}
+	return false; // Overset/unlaid-out occurrences have no page position to keep.
+}
+
 int PageItem_TextFrame::anchoredObjectAtCanvas(const QPointF& canvasPoint, int* storyPosition)
 {
 	if (invalid)
@@ -317,6 +400,16 @@ int PageItem_TextFrame::anchoredObjectAtCanvas(const QPointF& canvasPoint, int* 
 	return anchoredObjectAt(framePoint, storyPosition);
 }
 
+QTransform PageItem_TextFrame::anchorFrameToCanvas() const
+{
+	// getTransform includes every ancestor's translation, rotation, scale and
+	// reflection. Text content flips belong to this frame and are applied last.
+	auto transform=getTransform();
+	if(imageFlippedH()){transform.translate(width(),0);transform.scale(-1,1);}
+	if(imageFlippedV()){transform.translate(0,height());transform.scale(1,-1);}
+	return transform;
+}
+
 QRectF PageItem_TextFrame::pageRectInFrameCoordinates(int pageIndex) const
 {
 	if (pageIndex < 0 || pageIndex >= m_Doc->Pages->count())
@@ -324,9 +417,7 @@ QRectF PageItem_TextFrame::pageRectInFrameCoordinates(int pageIndex) const
 
 	const ScPage* page = m_Doc->Pages->at(pageIndex);
 	QRectF pageRect(page->xOffset(), page->yOffset(), page->width(), page->height());
-	QTransform frameToCanvas;
-	frameToCanvas.translate(xPos(), yPos());
-	frameToCanvas.rotate(rotation());
+	const auto frameToCanvas=anchorFrameToCanvas();
 	bool invertible = false;
 	QTransform canvasToFrame = frameToCanvas.inverted(&invertible);
 	return invertible ? canvasToFrame.mapRect(pageRect) : QRectF(0.0, 0.0, width(), height());
@@ -346,9 +437,7 @@ QRectF PageItem_TextFrame::spreadRectInFrameCoordinates(int pageIndex) const
 		spreadRect = spreadRect.united(QRectF(page->xOffset(), page->yOffset(), page->width(), page->height()));
 	}
 
-	QTransform frameToCanvas;
-	frameToCanvas.translate(xPos(), yPos());
-	frameToCanvas.rotate(rotation());
+	const auto frameToCanvas=anchorFrameToCanvas();
 	bool invertible = false;
 	QTransform canvasToFrame = frameToCanvas.inverted(&invertible);
 	return invertible ? canvasToFrame.mapRect(spreadRect) : QRectF(0.0, 0.0, width(), height());
@@ -514,12 +603,18 @@ bool PageItem_TextFrame::updateAnchoredObjectRects()
 
 void PageItem_TextFrame::setShadow()
 {
+	// Export graphs have one isolated, shared story per native chain and page.
+	// Creating separate per-frame shadows here would split that chain again.
+	if(m_Doc->isExportSnapshot())return;
 	if (OnMasterPage.isEmpty())
 		return;
 
 	QString newShadow = m_Doc->masterPageMode() ? OnMasterPage : QString::number(OwnPage);
 	if (newShadow == m_currentShadow)
 		return;
+	// Anchor rectangles belong to a physical page's text shadow. Reusing the
+	// previous page's rectangles freezes folio-dependent/left-right placement.
+	m_anchoredObjectRects.clear();
 
 	if (m_currentShadow == OnMasterPage)
 	{
@@ -5152,7 +5247,14 @@ void PageItem_TextFrame::deleteSelectedTextFromFrame(/*bool findNotes*/)
 			{
 				added = false;
 				lastIsDelete = false;
-				if (is && ts && is->get("ETEA") == "delete_frametext" && lastPos < is->getInt("START"))
+				QList<QPair<int, int>> inlineObjects;
+				for (int pos = lastPos; pos < i; ++pos)
+					if (itemText.hasObject(pos))
+						inlineObjects.append(qMakePair(pos - lastPos, itemText.object(pos).getInlineCharID()));
+				// Do not coalesce object-bearing deletions into plain-text history:
+				// its string alone cannot retain an inline frame's identity.
+				const bool mergePlainText = inlineObjects.isEmpty() && is && !is->contains("INLINE_FRAMES");
+				if (mergePlainText && ts && is->get("ETEA") == "delete_frametext" && lastPos < is->getInt("START"))
 				{
 					int oldStart = is->getInt("START");
 					if (is->getItem().equiv(lastParent) && (i - lastPos > 0) && (start + i - lastPos == oldStart))
@@ -5163,7 +5265,7 @@ void PageItem_TextFrame::deleteSelectedTextFromFrame(/*bool findNotes*/)
 						lastIsDelete = true;
 					}
 				}
-				else if (is && ts && is->get("ETEA") == "delete_frametext"  && lastPos >= is->getInt("START"))
+				else if (mergePlainText && ts && is->get("ETEA") == "delete_frametext"  && lastPos >= is->getInt("START"))
 				{
 					int oldStart = is->getInt("START");
 					if (is->getItem().equiv(lastParent) && (i - lastPos > 0) && (oldStart == start))
@@ -5185,6 +5287,15 @@ void PageItem_TextFrame::deleteSelectedTextFromFrame(/*bool findNotes*/)
 						is->set("TEXT_STR", itemText.text(lastPos, i - lastPos));
 						is->set("START", start);
 						is->setItem(lastParent);
+						if (!inlineObjects.isEmpty())
+						{
+							is->set("INLINE_FRAMES", inlineObjects.count());
+							for (int object = 0; object < inlineObjects.count(); ++object)
+							{
+								is->set(QString("INLINE_POSITION_%1").arg(object), inlineObjects[object].first);
+								is->set(QString("INLINE_ID_%1").arg(object), inlineObjects[object].second);
+							}
+						}
 					}
 					//delete selected notes from notes frame
 					if (isNoteFrame())
@@ -5380,7 +5491,19 @@ void PageItem_TextFrame::updateBulletsNum()
 		}
 
 		bool bullet = false;
-		if (index == 0 || itemText.text(index - 1) == SpecialChars::PARSEP)
+		// Anchor/index marks have no visible insert. A paragraph may begin with
+		// several of them; its generated bullet belongs after that prefix, not
+		// only at the literal first UTF-16 position (notably after SLA reload).
+		int prefixStart = index;
+		while (prefixStart > 0 && (itemText.hasMark(prefixStart - 1, MARKAnchorType) || itemText.hasMark(prefixStart - 1, MARKIndexType)))
+			--prefixStart;
+		const bool paragraphStart = index == 0 || itemText.text(index - 1) == SpecialChars::PARSEP ||
+			(prefixStart != index && (prefixStart == 0 || itemText.text(prefixStart - 1) == SpecialChars::PARSEP) &&
+				itemText.paragraphStyle(index).hasBullet());
+		const bool notePrefix = isNoteFrame() && paragraphStart && itemText.hasMark(index, MARKNoteFrameType);
+		const bool afterNotePrefix = isNoteFrame() && index > 0 && itemText.hasMark(index - 1, MARKNoteFrameType) &&
+			(index == 1 || itemText.text(index - 2) == SpecialChars::PARSEP);
+		if ((paragraphStart && !notePrefix) || afterNotePrefix)
 		{
 			const ParagraphStyle& style = itemText.paragraphStyle(index);
 			if (style.hasBullet() || style.hasNum())
@@ -6315,6 +6438,12 @@ NotesInFrameMap PageItem_TextFrame::updateNotesFrames(QMap<int, Mark*> noteMarks
 					//create new endnotes frame
 					double x, y, w, h;
 					const ScPage* scP = m_Doc->page4EndNotes(NS, this);
+					if (!scP)
+					{
+						qWarning() << "Cannot place endnote frame: the source story has no document page";
+						++it;
+						continue;
+					}
 					x = scP->Margins.left() + m_Doc->rulerXoffset + scP->xOffset();
 					y = scP->Margins.top() + m_Doc->rulerYoffset + scP->yOffset();
 					w = scP->width() - scP->Margins.left() - scP->Margins.right();
@@ -6344,6 +6473,12 @@ NotesInFrameMap PageItem_TextFrame::updateNotesFrames(QMap<int, Mark*> noteMarks
 			else if (NS->isEndNotes())
 			{//check endnotes frame proper page
 				const ScPage* scP = m_Doc->page4EndNotes(NS, this);
+				if (!scP)
+				{
+					qWarning() << "Cannot position endnote frame: the source story has no document page";
+					++it;
+					continue;
+				}
 				if (scP->pageNr() != nF->OwnPage)
 				{
 					double x,y;

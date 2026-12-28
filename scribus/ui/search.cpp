@@ -121,7 +121,9 @@ SearchReplace::SearchReplace(QWidget* parent, ScribusDoc *doc)
 
 	for (int i = 0; i < doc->paragraphStyles().count(); ++i)
 	{
-		const auto name = doc->paragraphStyles()[i].name();
+		// Matching uses the style index, not this display label. Keep the stable
+		// SLA identity while presenting the same Body label as the inspector.
+		const auto name = doc->paragraphStyles()[i].displayName();
 		searchStyleComboBox->addItem(name);
 		replaceStyleComboBox->addItem(name);
 	}
@@ -1538,7 +1540,8 @@ void SearchReplace::collapseFormat()
 	collapseButton->setAccessibleName(collapseButton->text());
 	// It's important to call QApplication::processEvents() before calling adjustSize()
 	// https://stackoverflow.com/questions/1675499/how-do-i-auto-adjust-the-size-of-a-qdialog-depending-on-the-text-length-of-one-o#comment82074153_1679399
-	QTimer::singleShot(0, [this](){adjustSize();});
+	// Closing the dialog before the queued resize must cancel the callback.
+	QTimer::singleShot(0, this, [this]() { adjustSize(); });
 }
 
 void SearchReplace::enableTextSearch()

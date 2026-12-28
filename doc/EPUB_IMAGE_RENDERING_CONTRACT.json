@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "scope": "Finite R05 export-local rendering contract; not universal native/print/HDR/ICC equivalence.",
+  "sampling": [
+    "Image crops read original linked/embedded samples,apply declared source-profile conversion,then native8-bit sRGB effect kernels and native Cairo-compatible sampling. Frame and image transforms,flips and closed paths remain distinct.",
+    "Pattern resources with original members render fresh source image pixels/vector shapes/groups at the target sampling density,including nested group scaling. A500px sampling floor is freshly rendered for small repeated tiles,not copied/enlarged from the cached tile.",
+    "Static SVG image members receive the needed minimum sampling scale before rendering; exceeding the8192-side/16-million-pixel bound is an explicit error,not silent undersampling.",
+    "Raster-only pattern resources are authoritative and need adequate existing pixels. Tagged resources convert to sRGB; untagged resources explicitly assume sRGB."
+  ],
+  "colour": [
+    "Original image ICC handling follows EPUB_IMAGE_FORMAT_CONTRACT.json; precision is retained through conversion before native8-bit effect processing.",
+    "Original vector shade values produced in document working RGB are converted through the selected valid RGB ICC to sRGB when CMS is active. Missing/unsupported working profiles do not silently relabel output. Working profile bound2MiB. With native CMS off,the declared native RGB appearance is treated as sRGB.",
+    "Process-CMYK duotone/tritone/quadtone follows the existing bounded native process-ink approximation and curves; it is not an ICC press simulation or spot-ink separation. Spot/registration/unsupported effect inks require a prepared colour-managed copy."
+  ],
+  "supportedPatternMembers": [
+    "Original raster/staticSVG image members with declared native image effects,crops,flips/rotation and supported image masks; no thumbnail substitute.",
+    "Bounded non-text closed shapes using the existing solid/gradient/mesh/hatch/pattern/gradient-mask renderer,normal shape/shadow blending.",
+    "Nested groups with native clipping,rotation,flips,scale,opacity and supported group blend modes; nested original pattern fills/masks with cycle guards."
+  ],
+  "limits": [
+    "Up to8nested patterns/groups,256members and16million cumulative tile/source/intermediate sample pixels per root render;8192pixels per side. Original source input/decode bounds still apply. No global process-memory guarantee is implied.",
+    "A valid bounded native pattern resource is required even when its member detail is re-rendered; malformed/missing cache/resource metadata is not silently repaired.",
+    "Text/tables/annotations are never flattened automatically as pattern members. Image-frame painted fills/borders/transparency/blend/shadows,group masks/shadows and non-normal shape/shadow blend combinations need a deliberately prepared source-resolution artwork copy. Unsupported content is not dropped.",
+    "No source resource,cache,profile,attributes,geometry,anchor/story,dirty flag or native print/PDF setting is changed by rendering.",
+    "Exact screen colour,press ink,soft-proof,HDR and all-reader/AT/native-platform qualification remain separate."
+  ]
+}

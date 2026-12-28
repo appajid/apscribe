@@ -17,7 +17,7 @@ jobs:
     env:
       QT_QPA_PLATFORM: offscreen
       APPIMAGE_EXTRACT_AND_RUN: '1'
-      RELEASE_VERSION: 2.0.0-rc2
+      RELEASE_VERSION: 2.0.1-rc1
     steps:
       - uses: actions/checkout@v4
 
@@ -131,7 +131,7 @@ jobs:
           chmod +x "Apscribe-${RELEASE_VERSION}-linux-x86_64.AppImage"
           env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH \
             "./Apscribe-${RELEASE_VERSION}-linux-x86_64.AppImage" \
-            --appimage-extract-and-run --version | grep -F 'Apscribe Version 2.0.0'
+            --appimage-extract-and-run --version | grep -Fx "Apscribe Version ${RELEASE_VERSION%%-*}"
           marker="$(mktemp)"
           APSCRIBE_SMOKE_RESULT="$marker" \
             env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH \

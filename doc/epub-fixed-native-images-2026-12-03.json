@@ -1,0 +1,282 @@
+{
+  "schema": 1,
+  "id": "E90",
+  "date": "2026-12-03",
+  "status": "ordinary-native-page-images-and-cropping-subcheck-verified",
+  "scope": "Ordinary normal-page native image frames and frame-local crops in fixed-layout EPUB. Grouped/anchored/master images, tables, masks, compositing and full fixed-layout qualification are not closed.",
+  "qaRoot": "/private/tmp/apscribe-fxl-images-2026-12-03-Lzx5CY",
+  "implemented": [
+    "Fixed-layout extraction reuses the bounded source-byte/colour/crop pipeline with an explicit export-local fixed-frame policy; no saved reflowable crop flag is required or changed.",
+    "Frame position/rotation remains in the page affine transform; internal image offset/scale/rotation/flips and clipping are applied exactly once within the image asset.",
+    "Frame fill, cropped image and border have separate stacking elements; no page/story text is rasterized.",
+    "Common pixel/image effects and static-source conversion use existing guarded code. Unsupported/missing sources or native effects produce located errors. Explicit image/publication resource budgets stop oversized extraction.",
+    "Authored description/language/decorative metadata is retained. Linked basename fallback or missing descriptions are warnings, not mandatory export blockers. Reflowable-only caption metadata warns rather than inventing page text.",
+    "Final coverage correction samples curved/image-clipped alpha at least on the CSS-pixel grid, keeping ordinary rectangular integer crops lossless. Static SVG sources request sufficient resolution for physical fixed-page size."
+  ],
+  "testRuns": {
+    "firstBuild": "Passed adapter build; new fixture initially had3 compile errors, corrected without app-side workarounds.",
+    "initialNative": {
+      "passed": 45,
+      "failed": 34,
+      "log": "native-image-tests.log",
+      "cause": "Most native drawing-oracle comparisons failed only after SLA reopening because native editor previews are downsampled. Runtime-only imageClip fields assigned to PNGs are not reconstructible SLA source clipping metadata."
+    },
+    "correctedBaselineNative": {
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "log": "native-image-final-tests.log",
+      "seconds": 6.447,
+      "scope": "Before final clipping-edge/SVG sampling correction;46 image contexts,10 rejection cases,27 prior native/UI data rows plus lifecycle."
+    },
+    "writer": {
+      "passed": 414,
+      "failed": 0,
+      "skipped": 0,
+      "log": "writer-tests.log",
+      "seconds": 3.901
+    },
+    "baselinePackages": {
+      "count": 88,
+      "completeSlaReopenPairs": 42,
+      "transientClipRuntimeProofs": 4,
+      "epubcheckMessages": 0,
+      "validator": "Official EPUBCheck5.4.0",
+      "logs": [
+        "epubcheck.log",
+        "epubcheck.json",
+        "independent-images.json"
+      ],
+      "status": "Verified before final clipping-edge/SVG sampling correction"
+    },
+    "fullMac": {
+      "passed": 151,
+      "failed": 0,
+      "seconds": 1052.4,
+      "log": "full-mac-ctest.log",
+      "scope": "Complete regression after initial native image/crop integration and new UI scenario, before final CSS-grid coverage/static-SVG sampling changes.",
+      "appSha256": "23380df13cfe78179cfce2cd35acbb97f9b6dafd7215418b022dd59474c54c7c",
+      "note": "This full run is not represented as occurring after the final reader-driven quality correction."
+    },
+    "finalNative": {
+      "passed": 396,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 30.843,
+      "log": "sharp-native-regression.log",
+      "includes": "87 fixed-layout lifecycle/data results (48 linked/embedded image contexts,10 rejection cases,27 prior native/UI data rows plus lifecycle), plus309 existing decoded/transformed-image/SVG/EXIF/image-effect results. Final CSS-grid coverage, physical SVG sampling and even-odd native image-frame clipping are included."
+    },
+    "finalWriter": {
+      "passed": 414,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.056,
+      "log": "sharp-writer-tests.log"
+    },
+    "finalFocusedCTest": {
+      "passed": 9,
+      "failed": 0,
+      "log": "sharp-ctest.log",
+      "includes": [
+        "epubexporttests",
+        "epubreadingordertests",
+        "runningheader_test_install",
+        "epub_fixed_native",
+        "epub_fixed_workflow",
+        "epub_fixed_images",
+        "epub_workflow_dialog",
+        "epub_source_navigation",
+        "epub_image_frame_preflight"
+      ],
+      "seconds": 23.78
+    },
+    "finalPackages": {
+      "count": 92,
+      "completeSlaReopenPairs": 44,
+      "transientClipRuntimeProofs": 4,
+      "imageDecodes": 92,
+      "independentPixelChecks": 2016,
+      "epubcheckMessages": 0,
+      "validator": "Official EPUBCheck5.4.0 default rules",
+      "validatorJarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93",
+      "logs": [
+        "epubcheck-sharp.log",
+        "epubcheck-sharp.json",
+        "independent-sharp-images.json"
+      ],
+      "script": "verify-images.py",
+      "scriptSha256": "a3ea1cecc9d481b0ca9725f18935537f1eb7cf0ed90d3b964c36bd2b635b7260",
+      "checks": [
+        "Stored first MIME, safe unique archive paths and XML/namespaces/manifest/spine/page-list",
+        "Exact physical viewport/body/image geometry, affine frame position/rotation, independent logical live heading and image structure",
+        "Rectangular fill-image-border z-order; red stroke and green fill preserved separately",
+        "Descriptions, te-local language inside en publication, decorative roles and no full linked-path leak",
+        "Independent decoded pixel/alpha probes, sharp ellipse coverage bounds, explicit runtime image clip, and static SVG red/blue regions",
+        "Every resource in44 SLA reopen pairs equals the original after OPF timestamp normalization only"
+      ]
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 3.21,
+      "log": "portable-tests.log",
+      "scope": "Local Mac portable checks; not native Linux/Windows execution or native image sanitization"
+    },
+    "build": {
+      "status": "passed",
+      "logs": [
+        "image-adapter-build.log",
+        "image-tests-fixed-build.log",
+        "source-oracle-build.log",
+        "sharp-build.log",
+        "sharp-install.log"
+      ],
+      "warnings": "Existing macOS11 target versus installed Qt/dependency deployment versions, offscreen propagateSizeHints and blocked personal charpalette writes remain separate from these passing feature checks. No unrelated warning refactor or expanded permissions."
+    },
+    "finalBuildAppSha256": "3585c65306de6beab63d89872339949dff3f828bd50f76c0e68e6f1818dc915d",
+    "checklist": {
+      "passed": 12,
+      "failed": 0,
+      "log": "checklist-final-tests.log"
+    }
+  },
+  "readerTests": [
+    {
+      "reader": "Thorium3.5.1",
+      "proof": "proofs-final/frame-turn-embedded-pass1.epub",
+      "observed": [
+        "Rotated embedded image renders once at its physical page position.",
+        "Native heading remains exactly selectable, with image description exposed.",
+        "Bookmark(Add),value0 and TTS Activate observed; no preferences or TTS changed."
+      ]
+    },
+    {
+      "reader": "Thorium3.5.1",
+      "proof": "proofs-final/fill-border-linked-pass1.epub",
+      "observed": [
+        "Red border remains above the image with green fill visible through the transparent edge.",
+        "Reader content loaded after its initial empty transition."
+      ]
+    },
+    {
+      "reader": "Thorium3.5.1",
+      "proof": "proofs-final/ellipse-embedded-pass1.epub",
+      "observed": [
+        "Detected soft/blocky low-resolution crop boundary; not a final reader pass."
+      ],
+      "action": "Resolved by minimum CSS-grid coverage; exact new sharp-v2 output verified below, without changing reader settings or inventing source detail."
+    },
+    {
+      "reader": "Thorium3.5.1",
+      "proofs": [
+        "proofs-sharp/ellipse-embedded-pass1.epub",
+        "proofs-sharp/jpeg-exif-turn-linked-pass1.epub",
+        "proofs-sharp/fill-border-linked-pass1.epub"
+      ],
+      "observed": [
+        "Corrected elliptical frame has a clean curved boundary rather than the old source-resolution outline.",
+        "Exact heading Fixed image: ellipse-embedded remains selectable.",
+        "Camera JPEG is upright/portrait with expected independently tested orientation; image description exposed.",
+        "Red border remains over the image and green fill shows through its transparent edge."
+      ],
+      "limits": "Representative current default-fit visual checks only; no expert colour, arbitrary zoom, screen-reader or all-reader/platform claim.",
+      "restoration": "Closed each proof to library; Bookmark(Add),value0/TTS Activate observed; no settings, bookmarks, annotations or clipboard changed."
+    },
+    {
+      "reader": "Apple Books",
+      "proofs": [
+        "proofs-sharp/ellipse-embedded-pass1.epub",
+        "proofs-sharp/frame-turn-embedded-pass1.epub",
+        "proofs-sharp/fill-border-linked-pass1.epub"
+      ],
+      "observed": [
+        "Actual body after loading shows the clean curved boundary and retained heading/image description.",
+        "Embedded image is positioned and rotated once at its expected location, without a baked bounding-box rotation/stretch.",
+        "Complete red border paints over the image, with green under transparent pixels."
+      ],
+      "limits": "Books cover/import loading was distinguished from actual body; Right used to reach/refresh the one-page view. Not a reliable-startup, precise colourimetric, arbitrary-zoom, keyboard-focus or speech qualification.",
+      "restoration": "Returned Books to library without changing preferences or using VoiceOver/TTS."
+    }
+  ],
+  "testOracleNotes": [
+    "Export is tested against original source samples and a native DrawObj_Item frame-local rendering oracle, not a duplicated exporter transform.",
+    "For native oracle comparisons after SLA reopening only, the synthetic downsampled preview is temporarily replaced with original full-resolution source samples and restored. The actual exporter never reloads or modifies that cache; before/after cache/source/geometry/metadata/dirty checks remain enforced.",
+    "Four runtime imageClip proofs deliberately run once. They are not declared SLA round trips, restored artificially or used to claim named-source-path persistence. Ordinary native frame paths, crops and all other declared cases retain real save/reopen comparisons."
+  ],
+  "remaining": [
+    "Grouped/anchored and master-page images, native tables and broader compositing remain explicitly unsupported in fixed-layout extraction.",
+    "Real named source-image clipping-path persistence is not closed by PNG fixtures with manually assigned runtime clip caches.",
+    "Prior Books page-pairing/mixed-size facing findings, keyboard/accessibility and native Windows/Linux qualification remain open.",
+    "Nonrectangular frame fill/border vectors, item/layer opacity, blend modes, masks and shadows remain explicitly rejected rather than silently omitted. This finite subcheck covers ordinary image frames with rectangular paint and tested bare custom clips."
+  ],
+  "localOnly": {
+    "commits": false,
+    "push": false,
+    "ci": false,
+    "releases": false,
+    "versionOrDependencyChange": false,
+    "voiceOver": false,
+    "tts": false,
+    "readerOrSystemPreferencesChanged": false,
+    "realDocumentsChanged": false,
+    "mainInstalledAppReplaced": false
+  },
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/scribus.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/tests/testWorkspaceVerification.h",
+    "scribus/tests/CMakeLists.txt",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/phase7-epub.md",
+    "doc/epub-fixed-native-images-2026-12-03.json"
+  ],
+  "suggestedCommits": [
+    "feat(epub): map native fixed-page image placement and automatic local crops",
+    "fix(epub): preserve image fill-border stacking and sharp crop coverage",
+    "test(epub): verify fixed native linked/embedded image transforms, source safety and SLA persistence",
+    "docs(epub): record native image acceptance and reader evidence"
+  ],
+  "sourceHashesPending": false,
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "707e7a308dc979d15e7d39b61fb2b1ecadd274445a46cf25058c5c9172a1d2c3",
+    "scribus/epubdocument.h": "87de0dcba9cb8d4e8e5d7f36ee96a999b0ec933f8b91a97e6c3520fd3a89d1a4",
+    "scribus/scribus.cpp": "1a703a615ef972d200f3a2905a03e4d8ffa26cc37197e0039b463f9d1d356ed8",
+    "scribus/tests/testWorkspaceVerification.cpp": "7ad41d412b095d9eed0f125642e0e23bddb332abe971c53e9a0762473c6a9ae1",
+    "scribus/tests/testWorkspaceVerification.h": "4217c2aa08bd14d618a88bf16567b1dabb1fd11137d9ded503f3a03782aa7082",
+    "scribus/tests/CMakeLists.txt": "680164a4cda313aac5168abeb62c8015ca6ece23af228c3fdce5616b4e39f94c"
+  },
+  "checklist": {
+    "verifiedSubcheck": "X02-04",
+    "verifiedOn": "2026-12-03",
+    "broaderFixedNativeGate": "P7-X02 remains partial",
+    "phaseDeclaredComplete": false,
+    "phaseCheckpoints": 26,
+    "totalPhaseCheckpoints": 44,
+    "fixedGatesVerified": 1,
+    "totalFixedGates": 5,
+    "fixedCasesVerified": 5,
+    "totalFixedCases": 14,
+    "note": "The new image-only row decomposes an existing mixed native-content requirement; it does not waive the original grouped/anchored/master/table requirement."
+  },
+  "reproduce": {
+    "testBundle": "/private/tmp/apscribe-epub-2026-11-20-stage/Apscribe.app",
+    "command": "QT_QPA_PLATFORM=offscreen /private/tmp/apscribe-epub-2026-11-20-stage/Apscribe.app/Contents/MacOS/Apscribe --no-splash --prefs /private/tmp/apscribe-epub-2026-11-20-build/scribus/tests/prefs-epub_fixed_images --document-tests --suite=workspace epubFixedImages epubFixedImageGuards",
+    "ctest": "ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build --output-on-failure -R '^epub_fixed_'",
+    "proofs": "Set APSCRIBE_EPUB_FIXED_IMAGE_PROOFS to a fresh existing absolute directory. Files are copied without overwriting. Standard tests use temporary output when it is unset.",
+    "savedFixtureNote": "Copied linked SLA proof files retain temporary fixture paths; the suite reopens them while original sources live. Regenerate via the test command for a linked native fixture; standalone linked SLA evidence is not a packaged example document. Embedded SLA and all generated EPUBs retain their own content."
+  },
+  "diffReview": {
+    "status": "passed-scoped-review",
+    "notes": [
+      "Reviewed source diff against this step's snapshots; no unrelated refactor/GPL changes.",
+      "Scoped whitespace checks pass; private fixed-frame flag defaults preserve existing reflowable behavior.",
+      "Reviewed automatic crop/source safety, no double frame rotation, alpha coverage, SVG sampling, paint ordering, resource limits and located rejection behavior.",
+      "Original unrelated dirty worktree and existing deployment/offscreen warnings preserved. No source staging or GitHub writes."
+    ]
+  }
+}

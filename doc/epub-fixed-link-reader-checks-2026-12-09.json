@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "id": "E120",
+  "date": "2026-12-09",
+  "status": "partial-books-link-activation-observed-keyboard-open",
+  "readerTaskComplete": false,
+  "qaRoot": "/private/tmp/apscribe-fxl-link-reader-2026-12-09-jgZVrg",
+  "priorEvidence": "doc/epub-fixed-native-links-2026-12-08.json",
+  "scope": "Actual reader activation and keyboard-focus investigation on two exact synthetic native fixed-layout EPUBs in Books,without VoiceOver. Not a completed keyboard/reader/accessibility gate.",
+  "reader": {
+    "name": "Apple Books",
+    "version": "9.0",
+    "bundleIdentifier": "com.apple.iBooksX",
+    "platform": "macOS",
+    "identitySource": "/System/Applications/Books.app/Contents/Info.plist"
+  },
+  "proofs": [
+    {
+      "name": "link3-context0-master0-format0-pass0.epub",
+      "title": "Native link link3-context0-master0-format0",
+      "sha256": "e0111828a98cd5e96a184215eaa67999398fcd77e5e1001e7123ca0104336306",
+      "href": "page-2.xhtml#page",
+      "scope": "Two paragraph links in ordinary normal-page text;three clear activations reached the TARGET on physical page2.",
+      "path": "/private/tmp/apscribe-fxl-native-links-2026-12-08-0fjCjs/final-proofs/link3-context0-master0-format0-pass0.epub",
+      "epubcheck": "5.4.0",
+      "validatorMessages": 0
+    },
+    {
+      "name": "link3-context1-master0-format0-pass0.epub",
+      "title": "Native link link3-context1-master0-format0",
+      "sha256": "2b4534b6257a0313416d042eab44b61ae2860c9bea627be423248af912466d88",
+      "href": "page-1.xhtml#page",
+      "scope": "Rotated group and separate caption render;self-page link activation is not certified because remaining on the same page would not prove activation.",
+      "path": "/private/tmp/apscribe-fxl-native-links-2026-12-08-0fjCjs/final-proofs/link3-context1-master0-format0-pass0.epub",
+      "epubcheck": "5.4.0",
+      "validatorMessages": 0
+    }
+  ],
+  "observations": {
+    "basicLinkActivation": {
+      "status": "observed-for-exact-sample",
+      "successfulNavigations": 3,
+      "method": "Fresh CUA native accessibility state and inline screenshot after each action;source page-1.xhtml changes to page-2.xhtml and TARGET appears.",
+      "events": [
+        "After native source links were exposed,element-targeted first paragraph activation opened page2/TARGET.",
+        "After returning by Left,direct coordinate click on first paragraph opened page2/TARGET.",
+        "After returning,activation of the rich native second-paragraph link opened page2/TARGET."
+      ],
+      "limits": "Not3/3 reliability:earlier no-effect/transient attempts are retained below;no universal pointer or all-links pass."
+    },
+    "retainedNoEffectAttempts": [
+      "Two initial coordinate clicks while reader toolbar/lazy accessibility state was changing did not navigate. Their cause was not established.",
+      "One later coordinate click returned AXError.noValue;no navigation success was inferred.",
+      "Activating a flattened AXWebArea link first exposed rich native link wrappers but did not navigate;the subsequent rich link activation did."
+    ],
+    "keyboardPageNavigation": {
+      "status": "observed-for-exact-samples",
+      "keys": [
+        "Right",
+        "Left"
+      ],
+      "result": "The basic and rotated-group proofs move between source page1 and page2/TARGET. This is a keyboard-delivery/page-turn control,not link focus or backlink restoration."
+    },
+    "keyboardLinkFocus": {
+      "status": "not-verified",
+      "attempts": [
+        "Basic source page:Left,Tab,Return left the source page displayed;no usable focused link was reported.",
+        "Option-Tab produced no observed focused link or visible outline.",
+        "After reopening basic proof:Left,Control-F6,Tab,Return left page1 displayed without an observed focus outline or focused link."
+      ],
+      "unknowns": [
+        "Exact DOM/keyboard focus was not available from the native state.",
+        "No Return activation,Shift-Tab traversal,focus visibility or focus restoration pass.",
+        "Reader/configuration/automation/exporter causality is unresolved."
+      ]
+    },
+    "rotatedGroup": {
+      "status": "rendering-observed-only",
+      "result": "Rotated linked body and a separate CAPTION render;Left/Right page navigation works. The source self-link points to page1,so remaining on page1 is insufficient evidence of activation."
+    },
+    "readerImport": {
+      "status": "two-synthetic-books-imported",
+      "notes": "Normal Books Import dialog used. Go-to-field keyboard completion was initially inconsistent;committing the resolved suggestion and double-clicking it selected the intended file. Do not misclassify pre-open dialog problems as EPUB failures."
+    },
+    "keyboardSetting": {
+      "observed": "Off",
+      "changed": false,
+      "restored": "Not needed;never toggled.",
+      "method": "Read System Settings > Keyboard switch and on-screen state. Returned Settings to its original General view."
+    },
+    "thorium": {
+      "status": "not-run",
+      "searched": [
+        "previous approved path /private/tmp/apscribe-thorium-2026-11-22-IlxKUN/Thorium.app",
+        "/Applications and /private/tmp filename inventory",
+        "CUA running/app inventory"
+      ],
+      "result": "Previous temporary app path is absent;no known usable Thorium located in these boundaries. This does not prove no copy exists elsewhere."
+    }
+  },
+  "remaining": [
+    "Authorized keyboard-navigation-on test with the original Off state restored afterwards,if user approves.",
+    "Independent reader keyboard focus,visible outline,Tab/Shift-Tab,Return activation and repeatable return/history tests.",
+    "Master/styled and reverse-page reader activation matrix.",
+    "Self-page activation evidence beyond simply remaining on the same page.",
+    "External HTTP/mail activation was intentionally not attempted.",
+    "Broader fixed-layout reader/accessibility/platform acceptance remains open."
+  ],
+  "approvals": {
+    "keyboardNavigation": "asked asynchronously;no answer received in this turn;not changed",
+    "temporaryThorium": "asked asynchronously;no answer received in this turn;not downloaded or run",
+    "voiceOver": "explicitly prohibited;never invoked"
+  },
+  "checks": {
+    "sourceAndBinary": "E119 source/binary SHA256 pins unchanged",
+    "archives": "Both source EPUB SHA256 values unchanged after import/reader testing",
+    "epubcheck": {
+      "version": "5.4.0",
+      "books": 2,
+      "findings": 0,
+      "reportFiles": [
+        "link3-context0-master0-format0-pass0.epub.epubcheck.json",
+        "link3-context1-master0-format0-pass0.epub.epubcheck.json"
+      ]
+    },
+    "checklist": {
+      "status": "passed",
+      "tests": 24,
+      "failed": 0,
+      "stableChecklistEntries": 143,
+      "stableFixedEntries": 27,
+      "personalBrowserStorageReadOrWritten": false,
+      "report": "verified-checklist.json"
+    },
+    "regression": "No app code change;the E11946-target run is retained as prior evidence,not rerun or counted as a new reader test."
+  },
+  "documentationReference": {
+    "title": "Keyboard shortcuts and gestures in Books on Mac,Books9.0/macOS27",
+    "url": "https://support.apple.com/en-euro/guide/books/ibk0a716cf4-9a70-485b-9835-72e3c7ed6c29/9.0/mac/27",
+    "use": "Consulted for page-turn controls only;not proof of Tab link-focus support."
+  },
+  "safety": {
+    "voiceOverUsed": false,
+    "ttsUsed": false,
+    "externalTargetsOpened": false,
+    "readerPreferencesChanged": false,
+    "keyboardPreferencesChanged": false,
+    "realDocumentsOpened": false,
+    "gitHubUpdated": false,
+    "commitsCreated": false,
+    "appCodeChanged": false,
+    "sourceEpubsChanged": false,
+    "readerData": "Two synthetic publications and their reading progress were added to Books under the existing synthetic-proof approval. Books library/iCloud behaviour is unchanged and may sync these test books;no sync setting was altered.",
+    "leftOpen": "Basic synthetic link proof on source page1;Settings original General view restored."
+  },
+  "evidenceMethod": "Fresh native CUA states,explicit reader resource/page/TARGET transitions and inline screenshots. No browser DOM mutation,hidden reader protocol,UI scripting outside CUA or retained screenshots. Successful navigation is separate from attempted/no-effect actions.",
+  "modifiedDocumentationFiles": [
+    "doc/epub-fixed-link-reader-checks-2026-12-09.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/phase7-epub.md"
+  ]
+}

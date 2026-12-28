@@ -1,0 +1,184 @@
+{
+  "schema": 1,
+  "date": "2026-12-01",
+  "applicationVersion": "2.0.1",
+  "evidence": "E72",
+  "slice": "RFL-50",
+  "parent": "P7-R04",
+  "scope": "Bounded ICC v4 DToB1 mpet matrix/float-CLUT Lab PSD conversion. Not all floating ICC processing elements,full IEEE32 numeric domain,general profile conformance,measured colour/press,broader PSD/readers/platforms or phase completion.",
+  "implementation": [
+    "Validate selected DToB1 before CMM execution: exact matrix/CLUT payload storage,aligned bounded offsets,zero reserved fields,three-channel connectivity,finite IEEE32 parameters,1–32 elements,CLUT2–33 grids per axis. Allow exactly shared element storage; reject partial element overlap. Existing profile1MiB/4096tag,PSD/pixel/resource bounds unchanged.",
+    "Interval-propagate physical Lab L[0,100],a/b[-128,127]. Bound matrix absolute work and CLUT extrema by1e10; this conservative export safety policy is NOT an ICC-mandated domain restriction or output normalization. Never clip element outputs; CLUT inputs clip to0–1 through the CMM as specified. Out-of-sRGB final values use existing gamut clipping.",
+    "Relative intent chooses supported DToB1 ahead of AToB1/A2B0. An unsafe,malformed or unsupported selected DToB1 fails explicitly rather than substituting integer tables. DToB0/2/3 do not override this intent; DToB0 is not its fallback. Existing isolated relative/noBPC/noOptimization context,embeddability/white-point checks and source/profile/preview safety retained.",
+    "Runtime-authored synthetic mpet fixtures:physical diagonal matrix;normalization plus affine float CLUT;negative intermediate L followed by recovery;CLUT input clipping. Independent physical-Lab equations feed standard Lab-double toRGB16,not the floating profile being tested. Matrix/CLUT packing and precedence checked against original samples and distinct integer tables. Same final CMM is used for sRGB,so not an independent measured colour-science oracle.",
+    "Native save/reopen matrix adds24 contexts across raw/RLE,linked/embedded,standalone/inline/group,full/crop. Four class-header derivatives and grids2/3/33 in48 direct cases,including float-only forward models. Device-class derivatives are forward-plumbing controls,not complete device-profile conformance certificates. No copied implementation/new dependency/binary fixture."
+  ],
+  "bounds": {
+    "maxInputBytes": 134217728,
+    "maxPixels": 16000000,
+    "maxSide": 30000,
+    "totalResourceBytes": 4194304,
+    "labIccBytes": 1048576,
+    "profileTags": 4096,
+    "source": "PSD v1,mode9,three channels,8bit,empty colour-mode/layer data under existing policy,raw or bounded PackBits only",
+    "native": "Bounded selected v4 DToB1 mpet matrix/CLUT or existing AToB1/A2B0;physical Lab/no intermediate output clipping;relative/noBPC;existing embeddable classes and media white checks",
+    "otherBounds": "Previous RGB/indexed/Gray1MiB andCMYK2MiB bounds unchanged",
+    "floatElements": 32,
+    "floatChannels": 3,
+    "floatClutGrid": "2–33 per axis",
+    "intermediateAbsoluteWork": 10000000000
+  },
+  "verification": {
+    "build": {
+      "status": "passed",
+      "scope": "All-target Mac rebuild and temporary stage install;6 source/test files changed,11-file tested snapshot. Main installed app untouched.",
+      "log": "/private/tmp/apscribe-epub-lab-float-2026-12-01-C4PW9k/app-build-final.log"
+    },
+    "decoder": {
+      "passed": 883,
+      "failed": 0,
+      "milliseconds": 615,
+      "scope": "Prior858 plus24 float variant/grid/raw-RLE rows and1negative method.28 malformed float payload faults x raw/RLE,tag prefixes,NaN/Inf/huge values,partial overlap,unsupported elements,32-element/shared-storage and exact numeric-boundary checks.66000 deterministic mutations total,including6000 new profile-policy mutations. Portable structural scaffold does not prove a valid CMM transform.",
+      "log": "/private/tmp/apscribe-epub-lab-float-2026-12-01-C4PW9k/decoder-tests.log"
+    },
+    "sanitizers": {
+      "passed": 883,
+      "failed": 0,
+      "milliseconds": 2230,
+      "scope": "Standalone Clang ASan/UBSan decoder/policy tests;66000 deterministic mutations,no diagnostics. Qt/CMM internals uninstrumented,leaks off;not exhaustive fuzzing/security certification.",
+      "log": "/private/tmp/apscribe-epub-lab-float-2026-12-01-C4PW9k/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 415,
+      "failed": 0,
+      "milliseconds": 61568,
+      "contexts": 408,
+      "newFloatContexts": 24,
+      "priorContexts": 384,
+      "directFloatCases": 48,
+      "otherIntentControls": 2,
+      "invalidFloatCases": 8,
+      "scope": "All prior cases retained. Native float-only and conflicting-integer profiles,matrix/CLUT grids2/3/33,negative intermediates and input clipping. Source profiles/cache/text/attributes/geometry/dirty/no-overwrite invariants and located notices/errors persist before/after SLA reopen.",
+      "oracle": "Physical authored transform equations into standard Lab-double/RGB16 agree within1code/channel with production Lab8/RGB8;pixel-colour comparisons prove output differs from ignored-profile and integer-table alternatives. Main and direct float proofs use Lab PCS;PCSXYZ/real/measured corpus remains pending.",
+      "log": "/private/tmp/apscribe-epub-lab-float-2026-12-01-C4PW9k/native-verified.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 1.21,
+      "scope": "Qt-only portable targets rebuilt/run on Mac. No native Windows/Linux runtime certification.",
+      "log": "/private/tmp/apscribe-epub-lab-float-2026-12-01-C4PW9k/portable-tests.log"
+    },
+    "fullMac": {
+      "passed": 139,
+      "failed": 0,
+      "seconds": 690.93,
+      "shardTimes": {
+        "workspace_verification_epub": 124.86,
+        "workspace_verification_epub_b": 42.4
+      },
+      "scope": "All139 existing CTest targets pass;complete disjoint EPUB coverage and original180second partition limits retained. Java validation finished first.",
+      "coverage": "/private/tmp/apscribe-epub-lab-float-2026-12-01-C4PW9k/shard-coverage.json",
+      "log": "/private/tmp/apscribe-epub-lab-float-2026-12-01-C4PW9k/full-mac.log"
+    },
+    "packages": {
+      "checked": 816,
+      "failed": 0,
+      "currentEpubcheckRuns": 48,
+      "unchangedPreviouslyValidatedPayloads": 768,
+      "validator": "EPUBCheck5.4.0",
+      "jarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93",
+      "completePayloadReopenPairs": 408,
+      "scope": "48 new floating-Lab EPUBs validated now without messages;768 prior complete payloads unchanged after normalization of OPF modification timestamp only,with recursive baseline archive/report/provenance checks. NOT816 fresh EPUBCheck executions. All archives check first/stored mimetype,unique names,XML,current UTC time.",
+      "ledger": "/private/tmp/apscribe-epub-lab-float-2026-12-01-C4PW9k/proofs/validation.json",
+      "baselineLedger": "/private/tmp/apscribe-epub-lab-icc-2026-11-30-f3vORc/proofs/validation.json"
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "49/50",
+      "phase": "19/44",
+      "books": "7/10",
+      "scope": "Tick RFL-50 only. Preserve earlier evidence/slices/gates/readers;all six P7-R01–R06 and RFL-23 remain partial;declaredComplete=false.",
+      "log": "/private/tmp/apscribe-epub-lab-float-2026-12-01-C4PW9k/checklist-final.log"
+    }
+  },
+  "reader": {
+    "name": "Thorium 3.5.1 temporary official app",
+    "proofRoot": "/private/tmp/apscribe-epub-lab-float-2026-12-01-C4PW9k/proofs",
+    "settings": "DEFAULT font 100%, neutral paginated, TTS inactive, all unchanged. Returned to bookshelf. No VoiceOver, clipboard, annotations, user books or reader preference changes.",
+    "samples": [
+      {
+        "file": "lab-float-rle0-embedded0-scope0-profile1-crop0-pass1.epub",
+        "verified": true,
+        "observed": "Linked raw floating-CLUT Lab full colour pattern, caption and Before/image/After order render; exact After text selection verified."
+      },
+      {
+        "file": "lab-float-rle1-embedded1-scope1-profile1-crop1-pass1.epub",
+        "verified": true,
+        "observed": "Embedded RLE floating-CLUT Lab cropped pattern, caption and inline order render; exact After selection verified."
+      },
+      {
+        "file": "lab-float-rle1-embedded1-scope2-profile1-crop0-pass1.epub",
+        "verified": true,
+        "observed": "Embedded RLE floating-CLUT Lab group image/caption/group text render; exact selectable text and next-page After selection verified."
+      }
+    ],
+    "limits": "Three synthetic Lab-PCS floating-CLUT full/crop/group proofs only, not measured colour, general floating-profile, Books, accessibility, older OS or native Windows/Linux certification. Initial opening capture was loading; actual full loaded page then verified. Import helper initially did not match diff-prefixed AX path field; corrected to fresh full state without changing app/settings."
+  },
+  "sourceUse": {
+    "icc": "https://archive.color.org/specifications/ICC.1-2022-05.pdf",
+    "iccSections": "10.16 mpet,matf,float clut,physical Lab units,clipping rules,element alignment/storage;facts only.",
+    "cmm": "https://raw.githubusercontent.com/mm2/Little-CMS/master/src/cmsio1.c",
+    "cmmScope": "Confirmed selected relative Device2PCSFloat/DToB1 precedence,absence of DToB0 fallback and physical-Lab normalization. Existing installed dependency retained;no implementation copied."
+  },
+  "profiles": [
+    {
+      "file": "resources/profiles/ISOcoated_v2_300_bas.icc",
+      "bytes": 1052612,
+      "sha256": "b424c77f40c3423c925536f8ae08634985ccd0fe80eb253d5d229197ded7e886",
+      "notice": "resources/profiles/ISOcoated_v2_300_bas.txt",
+      "noticeSha256": "5fb00845e419b9a456d8febbb3977a369e01959f56e62004b3b95307384e2452",
+      "credit": "Copyright 2007–2010 basICColor GmbH; bundled zlib/libpng notice preserved."
+    },
+    {
+      "file": "resources/profiles/GenericCMYK.icm",
+      "bytes": 225824,
+      "sha256": "110f20b80a4b04614a1f340c2134770bfe9e70dc5287d8d8195c4308850c023d",
+      "notice": "resources/profiles/GenericCMYK.txt",
+      "noticeSha256": "d2bdd1cbe5ae4d83e0b7461fdac0e7486a137f71212a69ac7aec45550f70a7ab",
+      "credit": "Graeme Gill/Argyll CMS; repository documents public domain and generic/not exacting colour precision."
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp"
+  ],
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "fc9a4c56ee07f8babd94eb3201f1d497bb049a88b591fed596973522c0c37c77",
+    "scribus/epubdocument.h": "3d714ab8902274411061d8b3708c00316cf57552daf6462538b676a6448c37e2",
+    "scribus/epubpsd.h": "cadeed9882924713defa639c5b75afb4197ca9bc56a284196a9320cce801bbf4",
+    "scribus/tests/epubpsdfixture.h": "8ba13d787db9df998f0d272a6038ee39d8b8b7a66641aa7b71ab8a3804d1fd50",
+    "scribus/tests/epubpsdtests.cpp": "94c1ec0363437813c7a470fd6f128476d30c11af0c2d96abf311e99cdf526a0d",
+    "scribus/tests/testWorkspaceVerification.cpp": "9a5ac6bd91f5ded9cc0a478ff555aa7721e3005ff12cef44a1582d676c297ea1",
+    "scribus/tests/testWorkspaceVerification.h": "a295f6e89155536eca44824f0672accbe34997bd0f723d7180c76622b618c0de",
+    "scribus/tests/CMakeLists.txt": "5a407a6fb3044be560bc3290a4d0f62aa098765cb87629885416a068db0e603a",
+    "scribus/tests/workspacepartition.h": "e8d18bdfa9566182d6eff39e9b19b208dd240506ebf5838ce1a35e62c7d93938",
+    "scribus/tests/workspacepartitiontests.cpp": "a3a50baa84d2bb8281b9d603dfe1f162f506a1e331371cff50107952e3f49cdb",
+    "scribus/tests/runtests.cpp": "bc22b043bdd2b7da918eb965be84e4ec742a34a35698e92da29fbae5c9e6fc14"
+  },
+  "sourceSnapshot": "/private/tmp/apscribe-epub-lab-float-2026-12-01-C4PW9k/verified-source",
+  "warnings": "Existing Qt range-loop/deprecation/deployment,offscreen/font and denied character-palette cache writes remain. No failed final assertion,timeout retry,dependency/permission/settings expansion. Tests cover conservative finite bounds,not the complete ICC numeric domain.",
+  "remaining": "DToB1 curve sets/other processing elements,above1MiB and other unverified Lab profiles;broader real/measured/PCSXYZ/colour/press/monitor/readers/platforms. Other Gray floating/LUT/intent paths and PSD alpha/depth/ZIP/PSB/layered/multichannel/duotone and vector/multipage/codec deployment gaps remain. Non-embeddable classes intentionally rejected.",
+  "localOnly": "GPL/unrelated dirty work preserved; no commit/push/GitHub/CI/release/version/dependency/system-font or installed-main-app replacement.",
+  "suggestedCommitsOnly": [
+    "EPUB: support bounded floating Lab matrix and CLUT profiles",
+    "Tests: verify float precedence,physical units,bounds,pixels and SLA persistence",
+    "Docs: record E72 and tick RFL-50 locally"
+  ]
+}

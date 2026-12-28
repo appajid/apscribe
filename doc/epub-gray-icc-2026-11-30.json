@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "applicationVersion": "2.0.1",
+  "evidence": "E63",
+  "slice": "RFL-41",
+  "parent": "P7-R04",
+  "scope": "Export-local conversion of bounded flattened one-channel 8-bit PSD raw/RLE with embedded v2/v4 Gray ICC tone-curve profiles to sRGB PNG. Not all Gray/print profile variants, other PSD formats, P7-R04 or Phase 7 completion.",
+  "implementation": [
+    "Retain matching Gray ICC bytes separately from the decoded gray sample image. Validate v2/v4 header, profile length, a nonempty bounded directory, unique tag signatures and aligned/in-bounds tag payloads. Do not attach Gray ICC metadata to expanded RGB sample pixels or depend on newer Qt Gray-profile APIs.",
+    "The native adapter uses the application’s existing required LittleCMS2 dependency in a separate export-local context. Require Gray data, XYZ/Lab PCS, an input/display/output/colour-space class, an interpretable gray tone curve and finite media white point. Invalid profiles, missing/broken tags, device links and untransformable profiles remain source-located export errors, with a prepared-copy remedy rather than silent relabelling.",
+    "Convert Gray8 to sRGB RGB8 with fixed relative-colorimetric intent, no black-point compensation and no optimization. Use bounded per-row input and RGB output. RAII guards free transform, profiles and context. Do not touch the document/profile strategy or description-keyed application transform cache; same-name profiles can have different curves.",
+    "Emit source-located psd-gray-profile conversion-policy notices in standalone, inline and anchored-group contexts. Emit the existing psd-gray-assumption warning only for actual untagged source bytes. Both classifications survive source replacement without refreshing the editor preview. Untagged print dot-gain is not inferred and document soft proofs are not reproduced.",
+    "Reuse semantic images/captions, source crop, linked/embedded persistence and existing PNG encoding. Original bytes/profile/cache/geometry/owner text/attributes/dirty state remain unchanged. No source text/table rasterization, new document attribute, dependency install, app version change or native PSD importer rewrite.",
+    "Other Gray ICC/LUT/PCS variants beyond these tone-curve fixtures, untagged dot-gain, production print/monitor proofing, CMYK/Lab/duotone/bitmap/multichannel PSD, extra alpha/spot channels, high depth, ZIP/PSB/layers and vector/multipage work remain pending."
+  ],
+  "bounds": {
+    "inputBytes": 134217728,
+    "sourcePixels": 16000000,
+    "maximumSide": 30000,
+    "resourceBytes": 4194304,
+    "resources": 4096,
+    "iccBytes": 1048576,
+    "rleRowBytes": "At most 2 * width + 2; every row must expand to exactly width. Noncanonical excessive no-ops require a prepared copy.",
+    "globalSettings": "No process-wide QImageReader allocation limit or colour-management settings changed.",
+    "grayProfileTags": 4096,
+    "grayProfileBytes": 1048576,
+    "grayConversion": "At most 30000 input bytes per row and 16 million RGB output pixels; existing PSD/input/resource/row bounds unchanged. CMM allocation internals are not independently certified."
+  },
+  "verification": {
+    "build": "All-target Mac build and temporary stage install passed on the eight-file snapshot. Existing Qt deprecation/deployment warnings remain; no installed-main-app replacement or older-macOS certification.",
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "40/41",
+      "phase": "19/44",
+      "books": "7/10",
+      "parents": "All six P7-R01–R06 and RFL-23 remain partial; declaredComplete=false.",
+      "audit": "Previous evidence/gate/reader/slice statuses preserved; only RFL-41 newly complete. Eight tested source hashes and incremental whitespace reviewed.",
+      "log": "/private/tmp/apscribe-epub-gray-icc-2026-11-30-KvDn7u/checklist-final.log"
+    },
+    "decoder": {
+      "passed": 238,
+      "failed": 0,
+      "scope": "Previous165 results plus72 Gray ICC v2/v4 width/compression/gamma rows and one profile-directory guard method. Width1/2/127/128/129/257,raw/RLE,gamma1.0/461-over-256/563-over-256. Profile-type/version/count/duplicate/signature/offset/length/conflict guards; all truncations and16000 deterministic mutations across RGB/indexed/untagged-gray/tagged-gray. Decoder validates storage/directory; native CMM validates actual tone curves/white points."
+    },
+    "sanitizers": {
+      "passed": 238,
+      "failed": 0,
+      "milliseconds": 336,
+      "instrumentation": "Clang ASan/UBSan Debug standalone decoder suite including malformed Gray directories, truncations and16000 mutations; no diagnostics.",
+      "limits": "Qt and the native LittleCMS conversion are not instrumented. Leak checks disabled (ASAN_OPTIONS=detect_leaks=0). Native CMM guards pass separately; this is not exhaustive fuzzing or security certification.",
+      "log": "/private/tmp/apscribe-epub-gray-icc-2026-11-30-KvDn7u/sanitized-verified.log"
+    },
+    "native": {
+      "passed": 198,
+      "failed": 0,
+      "milliseconds": 21819,
+      "contexts": 192,
+      "rgbContexts": 48,
+      "untaggedGrayContexts": 24,
+      "grayIccContexts": 24,
+      "indexedContexts": 96,
+      "guardCases": "64 positive Gray profile/class/curve/replacement combinations and12 malformed Gray ICC assertions inside the new guard method, plus all prior PSD guards. Internal assertions are not extra counted QtTest rows.",
+      "log": "/private/tmp/apscribe-epub-gray-icc-2026-11-30-KvDn7u/native-verified.log",
+      "matrix": "Raw/RLE x linked/embedded x standalone/inline/anchored-group x full/crop, each before/after SLA reopen. New24 contexts use an authored linear D50 Gray v2 profile; prior168 RGB/untagged-gray/palette cases retained.",
+      "oracles": "Independent analytic sRGB transfer for the linear Gray matrix and gamma curves; piecewise interpolation of the actual authored17-entry table for sampled curves. Visible RGB tolerance<=1code/channel. Native guards test v2/v4, gamma1.0/1.80078125/2.19921875, sampled curves, four permitted profile classes, same path/name with changed curves, and tagged-to-untagged restoration without preview refresh. Exact payload, source/cache/path/embed/attributes/geometry/scale/offset/owner-SAX/dirty-state/no-overwrite checks persist.",
+      "correction": "native-first.log had197pass/one failed reference assertion: it incorrectly treated a sampled curve as continuous gamma near black (expected3 versus actual7). The oracle was corrected to interpolate stored quantized entries and tolerance tightened from2to1. No CMM output was changed to satisfy that assertion; final expanded tests pass.",
+      "warnings": "Existing offscreen/font messages and sandbox-denied global character-palette cache writes remain. No permission expansion or user-preference mutation."
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 0.84,
+      "scope": "Rebuilt portable suite on Mac using the existing Qt6.5 API baseline; no separate Qt6.5 build/runtime run was performed. No LCMS dependency added to this suite. Full native apps already require LittleCMS2 on all platforms; Windows/Linux runtimes not certified here.",
+      "log": "/private/tmp/apscribe-epub-gray-icc-2026-11-30-KvDn7u/portable-verified.log"
+    },
+    "fullMac": {
+      "status": "passed",
+      "passed": 138,
+      "failed": 0,
+      "seconds": 601.09,
+      "scope": "Complete configured Mac CTest suite, run after EPUBCheck completed rather than concurrently. Original test limits/assertions/coverage unchanged.",
+      "log": "/private/tmp/apscribe-epub-gray-icc-2026-11-30-KvDn7u/full-mac.log"
+    },
+    "packages": {
+      "validator": "EPUBCheck5.4.0 using retained checksum-verified temporary runtime",
+      "passed": 384,
+      "failed": 0,
+      "completePayloadReopenPairs": 192,
+      "normalization": "OPF dcterms:modified value only. All resource names and other bytes match. Physical-first stored mimetype, XML and EPUBCheck checked without messages.",
+      "ledger": "/private/tmp/apscribe-epub-gray-icc-2026-11-30-KvDn7u/proofs-verified/validation.json",
+      "priorRegression": "All336 previous E62 RGB/untagged-gray/indexed normalized complete payloads remain unchanged."
+    }
+  },
+  "reader": {
+    "name": "Thorium3.5.1 temporary official app",
+    "settings": "Existing DEFAULT font,100%,paginated neutral theme unchanged. No VoiceOver/TTS/clipboard/annotations/user books. Returned to bookshelf.",
+    "proofRoot": "/private/tmp/apscribe-epub-gray-icc-2026-11-30-KvDn7u/proofs-verified",
+    "samples": [
+      {
+        "file": "gray-rle0-embedded0-scope0-profile1-crop0-pass1.epub",
+        "observed": "Colour-managed full linked raw Gray raster, caption/description and Before/image/After flow resolve. Exact After selection passes."
+      },
+      {
+        "file": "gray-rle1-embedded1-scope1-profile1-crop1-pass1.epub",
+        "observed": "Embedded RLE tagged Gray frame crop and caption resolve at the inline anchor; exact After selection passes."
+      },
+      {
+        "file": "gray-rle1-embedded1-scope2-profile1-crop0-pass1.epub",
+        "observed": "Full embedded RLE tagged Gray group image/caption and grouped selectable text resolve; exact selectable-word and next-page After selections pass. One intermediate loading capture was blank; subsequent loaded state shows content, not a persistent blank-rendering result."
+      }
+    ],
+    "limits": "Small authored19x11/full and10x7/crop rasters enlarged for structural reader checks, not monitor/print colour calibration. Actual reader proofs use the v2 linear fixture; v4/classes/sampled curves are native guard checks, not a full reader corpus. No Apple Books, speech/AT, professional print-profile corpus, older-macOS or native Windows/Linux certification."
+  },
+  "sourceUse": "Official Adobe/ICC format facts for PSD embedded profiles and ICC headers/tags/curves, including v4 localized metadata. Implementation and synthetic ICC/PSD fixtures authored here; no decoder/CMM source or artwork copied.",
+  "sourceSnapshot": "/private/tmp/apscribe-epub-gray-icc-2026-11-30-KvDn7u/verified-source",
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "5ae1880065ab81cc0112f8596e177027e3feb1ca4ad582e90abb72661e55106a",
+    "scribus/epubdocument.h": "eb9afd7ad0ea1e2c7876937ab25ce740d511b33fd917a32aaf04047dc1f4c5c7",
+    "scribus/epubpsd.h": "ca1454628be9c0f6fad680a6869f6d0f933f1e4d1be6e829acaa0c3dc6bdca0f",
+    "scribus/tests/epubpsdfixture.h": "3e3aaa01158bca67a283c0b1ca60f51d980ddfac189d7e3ea7a06e4d765e62fe",
+    "scribus/tests/epubpsdtests.cpp": "05d21fb6a045c24cf28f003dca88472a549ef1af46e1acdf5ca201136764af15",
+    "scribus/tests/testWorkspaceVerification.cpp": "ab36dbd6e3fa05eddde1f41fc9be36145c85e024dfedde9c375c184b592e99b1",
+    "scribus/tests/testWorkspaceVerification.h": "1e3862e28e36a5819c8447137fed8fa6c674cdc6be5d4e81b4406187056e3cf7",
+    "scribus/tests/CMakeLists.txt": "55e6fbad58dd2b136adcc1ae02d4e63df76a89536e5be3b31ccc2d2d7719c492"
+  },
+  "suggestedCommitsOnly": [
+    "EPUB: convert bounded embedded Gray ICC PSD sources in an isolated CMM context",
+    "Tests: cover Gray ICC v2/v4 curves, profile replacement, malformed tags and persistence",
+    "Docs: record E63 and tick only the verified Gray ICC slice locally"
+  ],
+  "publication": "Local only. No commit/push, GitHub write, CI dispatch, release, version/dependency change, system font install or main-app replacement. GPL notices and unrelated dirty work preserved.",
+  "sources": [
+    "https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/",
+    "https://archive.color.org/files/ICC_Minor_Revision_for_Web.pdf",
+    "https://archive.color.org/specifications/ICC.1-2022-05.pdf"
+  ]
+}

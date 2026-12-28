@@ -7,6 +7,7 @@ a copyright and/or license notice that predates the release of Scribus 1.3.2
 for which a new license (GPL+exception) is in place.
 */
 #include <algorithm>
+#include <cmath>
 
 #include <QDebug>
 #include <QList>
@@ -65,6 +66,76 @@ PageItem_Table::PageItem_Table(ScribusDoc *pa, double x, double y, double w, dou
 PageItem_Table::~PageItem_Table()
 {
 	delete m_tablePainter;
+}
+
+PageItem_Table* PageItem_Table::createExportSnapshot(const PageItem_Table& source, ScribusDoc* destination, bool allowLinkedCells)
+{
+	if (!destination || !destination->isExportSnapshot() || destination == source.doc() ||
+		source.m_rows <= 0 || source.m_columns <= 0 || source.m_rows > 1024 || source.m_columns > 1024 ||
+		qint64(source.m_rows)*source.m_columns > 4096 || source.m_cellRows.size()!=source.m_rows ||
+		source.m_rowPositions.size()!=source.m_rows || source.m_rowHeights.size()!=source.m_rows ||
+		source.m_columnPositions.size()!=source.m_columns || source.m_columnWidths.size()!=source.m_columns)
+		return nullptr;
+	if(source.m_cellAreas.size()>4096)return nullptr;
+	QSet<const PageItem*> frames;
+	qint64 textUnits=0;
+	for (int r=0;r<source.m_rows;++r)
+	{
+		if(source.m_cellRows[r].size()!=source.m_columns)return nullptr;
+		for(int c=0;c<source.m_columns;++c)
+		{
+			const auto& cell=source.m_cellRows[r][c];
+			if(!cell.isValid()||cell.d->table!=&source||cell.row()<0||cell.column()<0||cell.row()>r||cell.column()>c||
+				cell.rowSpan()<=0||cell.columnSpan()<=0||cell.rowSpan()>source.m_rows-cell.row()||cell.columnSpan()>source.m_columns-cell.column()||
+				r-cell.row()>=cell.rowSpan()||c-cell.column()>=cell.columnSpan()||source.m_cellRows[cell.row()][cell.column()]!=cell)
+				return nullptr;
+			if(cell.row()!=r||cell.column()!=c)continue;
+			const auto* frame=cell.textFrame();
+			if(!frame||frame->doc()!=source.doc()||frame->Parent!=&source||(!allowLinkedCells&&frame->isInChain())||frames.contains(frame)||
+				frame->itemText.length()>1024*1024||!std::isfinite(frame->width())||!std::isfinite(frame->height())||frame->width()<=0||frame->height()<=0)
+				return nullptr;
+			frames.insert(frame);
+			textUnits+=frame->itemText.length();if(textUnits>16*1024*1024)return nullptr;
+		}
+	}
+	return new PageItem_Table(source,destination);
+}
+
+PageItem_Table::PageItem_Table(const PageItem_Table& source, ScribusDoc* destination)
+	: PageItem(source,destination),m_rows(source.m_rows),m_columns(source.m_columns),
+	  m_rowPositions(source.m_rowPositions),m_rowHeights(source.m_rowHeights),
+	  m_columnPositions(source.m_columnPositions),m_columnWidths(source.m_columnWidths),
+	  m_cellAreas(source.m_cellAreas),m_style(source.m_style),m_tablePainter(new CollapsedTablePainter(this))
+{
+	Q_ASSERT(destination&&destination->isExportSnapshot());
+	m_style.setContext(&destination->tableStyles());
+	rebuildAreaStyles();
+	QHash<const TableCellData*,TableCell> copied;
+	for(const auto& row:source.m_cellRows)
+	{
+		QList<TableCell> targetRow;
+		for(const auto& cell:row)
+		{
+			const auto* identity=cell.d.constData();
+			if(!copied.contains(identity))
+			{
+				TableCell target;
+				target.d->isValid=true;target.d->row=cell.row();target.d->column=cell.column();
+				target.d->rowSpan=cell.rowSpan();target.d->columnSpan=cell.columnSpan();target.d->table=this;
+				target.d->style=cell.d->style;
+				target.d->style.setContext(cell.d->style.context()==&source.m_areaStyles?static_cast<const StyleContext*>(&m_areaStyles):static_cast<const StyleContext*>(&destination->cellStyles()));
+				target.d->userStyleName=cell.d->userStyleName;target.d->appliedParagraphStyleName=cell.d->appliedParagraphStyleName;
+				target.d->textFrame=new PageItem_TextFrame(*cell.textFrame(),destination);
+				target.d->textFrame->setIsTableCellTextFrame(true);target.d->textFrame->Parent=this;
+				copied.insert(identity,target);
+			}
+			targetRow.append(copied.value(identity));
+		}
+		m_cellRows.append(targetRow);
+	}
+	m_activeCell=cellAt(0,0);
+	// No updateCells/resize/activation: preserve saved native geometry and
+	// never share source selection or toggle the application undo manager.
 }
 
 void PageItem_Table::adjustTable()
@@ -411,6 +482,14 @@ void PageItem_Table::layout()
 			{
 				PageItem* textFrame = cell.textFrame();
 				textFrame->layout();
+				// Cell stories are not in DocItems, so document numbering never
+				// refreshes their local placeholders. Use the native cell-local
+				// counter engine, then reflow once with the actual label widths.
+				const int invalid = m_Doc->updateLocalNums(textFrame->itemText);
+				if (invalid >= 0) {
+					textFrame->asTextFrame()->invalidateLayout(invalid);
+					textFrame->layout();
+				}
 			}
 		}
 	}

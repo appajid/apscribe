@@ -79,6 +79,7 @@ void ActionSearch::readMenuActions(QMenu* menu, const QStringList& parentMenus)
 		info.shortcut = action->shortcut().toString(QKeySequence::NativeText);
 		info.icon = action->icon();
 		info.enabled = action->isEnabled();
+		info.searchKeywords = action->property("searchKeywords").toString();
 		m_actionInfo.append(info);
 		m_actions.insert(info.id, action);
 

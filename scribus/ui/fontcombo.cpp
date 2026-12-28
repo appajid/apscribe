@@ -30,6 +30,7 @@ for which a new license (GPL+exception) is in place.
 #include <QLabel>
 #include <QPixmap>
 #include <QPixmapCache>
+#include <QStandardItemModel>
 #include <QStringList>
 #include <QToolTip>
 
@@ -41,6 +42,32 @@ for which a new license (GPL+exception) is in place.
 #include "util.h"
 
 #include "fonts/scface.h"
+
+namespace
+{
+void appendFontItems(QComboBox* combo, QList<QStandardItem*> items)
+{
+	// Respect the same item limit as QComboBox::addItem(), including zero.
+	const int available = qMax(0, combo->maxCount() - combo->count());
+	while (items.size() > available)
+		delete items.takeLast();
+	if (items.isEmpty())
+		return;
+	if (auto* model = qobject_cast<QStandardItemModel*>(combo->model()))
+	{
+		// Populate detached items, then notify the view/accessibility bridge once.
+		// Inserting each font separately repeatedly rebuilds the native AX table.
+		model->invisibleRootItem()->appendRows(items);
+		return;
+	}
+	// FontCombo exposes setModel(); retain support for external custom models.
+	for (auto* item : items)
+	{
+		combo->addItem(item->icon(), item->text());
+		delete item;
+	}
+}
+}
 
 FontCombo::FontCombo(QWidget* pa) : QComboBox(pa),
 									prefsManager(PrefsManager::instance())
@@ -82,6 +109,7 @@ void FontCombo::RebuildList(ScribusDoc *currentDoc, bool forAnnotation, bool for
 				rlist.insert(it.currentKey().toLower(), it.currentKey());
 		}
 	}
+	QList<QStandardItem*> items;
 	for (auto it2 = rlist.cbegin(); it2 != rlist.cend(); ++it2)
 	{
 		ScFace fon = prefsManager.appPrefs.fontPrefs.AvailFonts[it2.value()];
@@ -93,14 +121,15 @@ void FontCombo::RebuildList(ScribusDoc *currentDoc, bool forAnnotation, bool for
 		if (forSubstitute && fon.isReplacement())
 			continue;
 		if (fon.isReplacement())
-			addItem(substFont, it2.value());
+			items.append(new QStandardItem(substFont, it2.value()));
 		else if (type == ScFace::OTF)
-			addItem(otfFont, it2.value());
+			items.append(new QStandardItem(otfFont, it2.value()));
 		else if (type == ScFace::TYPE1)
-			addItem(psFont, it2.value());
+			items.append(new QStandardItem(psFont, it2.value()));
 		else if (type == ScFace::TTF)
-			addItem(ttfFont, it2.value());
+			items.append(new QStandardItem(ttfFont, it2.value()));
 	}
+	appendFontItems(this, items);
 	QAbstractItemView *tmpView = view();
 	int tmpWidth = tmpView->sizeHintForColumn(0);
 	if (tmpWidth > 0)
@@ -316,16 +345,18 @@ void FontComboH::rebuildList(ScribusDoc *currentDoc, bool forAnnotation, bool fo
 			flist.insert(*it2, fon.type());
 		}
 	}
+	QList<QStandardItem*> items;
 	for (auto it2a = flist.constBegin(); it2a != flist.constEnd(); ++it2a)
 	{
 		ScFace::FontType type = it2a.value();
 		if (type == ScFace::OTF)
-			fontFamily->addItem(otfFont, it2a.key());
+			items.append(new QStandardItem(otfFont, it2a.key()));
 		else if (type == ScFace::TYPE1)
-			fontFamily->addItem(psFont, it2a.key());
+			items.append(new QStandardItem(psFont, it2a.key()));
 		else if (type == ScFace::TTF)
-			fontFamily->addItem(ttfFont, it2a.key());
+			items.append(new QStandardItem(ttfFont, it2a.key()));
 	}
+	appendFontItems(fontFamily, items);
 	QString family = fontFamily->currentText();
 	QStringList slist = prefsManager.appPrefs.fontPrefs.AvailFonts.fontMap[family];
 	slist.sort();

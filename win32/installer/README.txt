@@ -81,4 +81,4 @@ Manual staging (optional)
 For advanced use, place a ready-made application tree into app\ (Apscribe.exe,
 runtime DLLs, qtplugins\, plugins\, python\, libs\, share\...) and run directly:
 
-    makensis /DVERSION=2.0.0 Scribus.nsi
+    makensis /DVERSION=2.0.1 Scribus.nsi

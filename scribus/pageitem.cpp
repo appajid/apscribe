@@ -166,9 +166,13 @@ AnchorPosition storedAnchorPosition(const SimpleState* state, const QString& pre
 }
 
 PageItem::PageItem(const PageItem & other)
-	: QObject(other.parent()),
+	: PageItem(other, nullptr)
+{}
+
+PageItem::PageItem(const PageItem & other, ScribusDoc* snapshotDocument)
+	: QObject(snapshotDocument ? snapshotDocument : other.parent()),
 	 UndoObject(other),
-	 SingleObservable<PageItem>(other.m_Doc->itemsChanged()),
+	 SingleObservable<PageItem>((snapshotDocument ? snapshotDocument : other.m_Doc)->itemsChanged()),
 	 TextContext(this),
 
 // 200 attributes! That is madness, or to quote some famous people from Kriquet:
@@ -250,7 +254,7 @@ PageItem::PageItem(const PageItem & other)
 	BBoxH(other.BBoxH),
 	CurX(other.CurX),
 	CurY(other.CurY),
-	itemText(other.itemText),
+	itemText(snapshotDocument ? other.itemText.copy(snapshotDocument) : other.itemText),
 	textLayout(&itemText, this),
 	isBookmark(other.isBookmark),
 	HasSel(other.HasSel),
@@ -284,7 +288,7 @@ PageItem::PageItem(const PageItem & other)
 	BottomLine(other.BottomLine),
 	isTableItem(other.isTableItem),
 	isSingleSel(other.isSingleSel),
-	groupItemList(other.groupItemList),
+	groupItemList(snapshotDocument ? QList<PageItem*>() : other.groupItemList),
 	groupWidth(other.groupWidth),
 	groupHeight(other.groupHeight),
 	BoundingX(other.BoundingX),
@@ -305,7 +309,7 @@ PageItem::PageItem(const PageItem & other)
 	oldLocalScY(other.oldLocalScY),
 	oldLocalX(other.oldLocalX),
 	oldLocalY(other.oldLocalY),
-	m_Doc(other.m_Doc),
+	m_Doc(snapshotDocument ? snapshotDocument : other.m_Doc),
 	m_lineWidth(other.m_lineWidth),
 	m_oldLineWidth(other.m_oldLineWidth),
 	patternStrokeVal(other.patternStrokeVal),
@@ -428,7 +432,13 @@ PageItem::PageItem(const PageItem & other)
 	
 	uniqueNr = m_Doc->TotalItems;
 	invalid = true;
-	if (other.isInlineImage)
+	if (snapshotDocument)
+	{
+		Q_ASSERT(snapshotDocument != other.m_Doc);
+		isInlineImage=false;isTempFile=false;HasSel=false;m_isSelected=false;
+		m_leftLink=m_rightLink=m_topLink=m_bottomLink=nullptr;
+	}
+	else if (other.isInlineImage)
 	{
 		QFileInfo inlFi(Pfile);
 		QString ext = inlFi.suffix();
@@ -450,7 +460,7 @@ PageItem::PageItem(const PageItem & other)
 		isTempFile = false;
 	}
 	Parent = nullptr;
-	unWeld();
+	if (!snapshotDocument) unWeld();
 }
 
 
@@ -1276,6 +1286,24 @@ void PageItem::link(PageItem* nxt, bool addPARSEP)
 		is->setItem(qMakePair(this, m_nextBox));
 		undoManager->action(this, is);
 	}
+}
+
+bool PageItem::linkExportSnapshot(PageItem* nextFrame)
+{
+	if (!m_Doc->isExportSnapshot() || !nextFrame || nextFrame->doc()!=m_Doc ||
+		!isTextFrame() || !nextFrame->isTextFrame() || m_nextBox || nextFrame->m_backBox ||
+		OnMasterPage!=nextFrame->OnMasterPage)
+		return false;
+	QSet<const PageItem*> seen;
+	for (const PageItem* frame=nextFrame;frame;frame=frame->nextInChain())
+	{
+		if (frame==this || seen.contains(frame) || seen.size()>=100000)return false;
+		seen.insert(frame);
+	}
+	m_nextBox=nextFrame;nextFrame->m_backBox=this;
+	nextFrame->itemText=itemText;nextFrame->firstChar=0;
+	invalid=nextFrame->invalid=true;
+	return true;
 }
 
 void PageItem::unlink(bool createUndo)
@@ -4382,15 +4410,14 @@ void PageItem::setImageScalingMode(bool freeScale, bool keepRatio)
 		if (freeScale != ScaleType)
 		{
 			ss->set("SCALE_TYPE", freeScale);
-			if (!freeScale)
-			{
-				//if switching from free scaling to frame size
-				//in undo must be offset and scale saved
-				ss->set("OLD_IMAGEXOFFSET", m_imageXOffset);
-				ss->set("OLD_IMAGEYOFFSET", m_imageYOffset);
-				ss->set("OLD_IMAGEXSCALE", m_imageXScale);
-				ss->set("OLD_IMAGEYSCALE", m_imageYScale);
-			}
+			if (freeScale)
+				ss->set("RESTORE_FITTED_TRANSFORM", true);
+			// Preserve the original crop in either direction, including imported
+			// Auto-Fit pictures whose existing offsets are not zero.
+			ss->set("OLD_IMAGEXOFFSET", m_imageXOffset);
+			ss->set("OLD_IMAGEYOFFSET", m_imageYOffset);
+			ss->set("OLD_IMAGEXSCALE", m_imageXScale);
+			ss->set("OLD_IMAGEYSCALE", m_imageYScale);
 		}
 		if (keepRatio != AspectRatio)
 			ss->set("ASPECT_RATIO", keepRatio);
@@ -5106,6 +5133,18 @@ void PageItem::restore(UndoState *state, bool isUndo)
 	{
 		if (ss->contains("ANCHOR_POSITION"))
 			restoreAnchorPosition(ss, isUndo);
+		else if (ss->contains("EPUB_READING_ORDER"))
+		{
+			const auto* saved = dynamic_cast<ScOldNewState<ObjAttrVector>*>(ss);
+			if (saved)
+			{
+				const QString attributeName = ss->get("EPUB_READING_ORDER");
+				for (auto it = pageItemAttributes.begin(); it != pageItemAttributes.end();)
+					it = it->name == attributeName ? pageItemAttributes.erase(it) : std::next(it);
+				pageItemAttributes.append(isUndo ? saved->getOldState() : saved->getNewState());
+				m_Doc->changed();
+			}
+		}
 		else if (ss->contains("APPLY_OBJECT_STYLE"))
 			restoreObjectStyle(ss, isUndo);
 		else if (ss->contains("ARC"))
@@ -7346,6 +7385,17 @@ void PageItem::restoreDeleteFrameText(SimpleState *ss, bool isUndo)
 	if (isUndo)
 	{
 		itemText.insertChars(start, text);
+		for (int object = 0; object < is->getInt("INLINE_FRAMES", 0); ++object)
+		{
+			const int position = start + is->getInt(QString("INLINE_POSITION_%1").arg(object));
+			const int id = is->getInt(QString("INLINE_ID_%1").arg(object));
+			if (position >= start && position < start + text.length()
+				&& itemText.text(position) == SpecialChars::OBJECT && m_Doc->FrameItems.contains(id))
+			{
+				itemText.removeChars(position, 1);
+				itemText.insertObject(position, id);
+			}
+		}
 		itemText.applyCharStyle(start, text.length(), is->getItem());
 		itemText.setCursorPosition(start + text.length());
 		invalid = true;
@@ -7479,6 +7529,7 @@ void PageItem::restoreMove(SimpleState *state, bool isUndo)
 
 void PageItem::restoreResize(SimpleState *state, bool isUndo)
 {
+	const QPointF imageOffset(m_imageXOffset, m_imageYOffset);
 	double  ow = state->getDouble("OLD_WIDTH");
 	double  oh = state->getDouble("OLD_HEIGHT");
 	double   w = state->getDouble("NEW_WIDTH");
@@ -7519,6 +7570,15 @@ void PageItem::restoreResize(SimpleState *state, bool isUndo)
 	oldYpos = m_yPos;
 	oldOwnPage = OwnPage;
 	oldRot = m_rotation;
+	// The transaction restores image offsets before undoing its geometry.
+	// sizeItem re-fits automatic images and would discard that restored crop.
+	if (isUndo && isImageFrame() && fitImageToFrame()
+		&& imageOffset != QPointF(m_imageXOffset, m_imageYOffset))
+	{
+		Selection selection(nullptr, false);
+		selection.addItem(this);
+		m_Doc->itemSelection_SetImageOffset(imageOffset.x(), imageOffset.y(), &selection);
+	}
 }
 
 void PageItem::restoreRotate(SimpleState *state, bool isUndo)
@@ -7785,6 +7845,7 @@ void PageItem::restoreTextFlowing(SimpleState *state, bool isUndo)
 
 void PageItem::restoreImageScaleMode(SimpleState *state, bool isUndo)
 {
+	const bool restoreFittedTransform = isUndo && state->getBool("RESTORE_FITTED_TRANSFORM", false);
 	bool type = ScaleType;
 	if (state->contains("SCALE_TYPE"))
 	{
@@ -7805,7 +7866,7 @@ void PageItem::restoreImageScaleMode(SimpleState *state, bool isUndo)
 			m_Doc->itemSelection_SetImageScale(oscx, oscy, &tempSelection);
 			m_Doc->itemSelection_SetImageOffset(ox, oy, &tempSelection);
 		}
-		else
+		else if (!restoreFittedTransform)
 		{
 			state->set("OLD_IMAGEXOFFSET", m_imageXOffset);
 			state->set("OLD_IMAGEYOFFSET", m_imageYOffset);
@@ -7824,6 +7885,15 @@ void PageItem::restoreImageScaleMode(SimpleState *state, bool isUndo)
 	}
 
 	setImageScalingMode(type, ratio);
+	if (restoreFittedTransform)
+	{
+		const double sx = state->getDouble("OLD_IMAGEXSCALE");
+		const double sy = state->getDouble("OLD_IMAGEYSCALE");
+		Selection selection(nullptr, false);
+		selection.addItem(this);
+		m_Doc->itemSelection_SetImageScaleAndOffset(sx, sy,
+			state->getDouble("OLD_IMAGEXOFFSET") * sx, state->getDouble("OLD_IMAGEYOFFSET") * sy, &selection);
+	}
 }
 
 void PageItem::restoreImageScaleChange(SimpleState *state, bool isUndo)
@@ -9671,7 +9741,9 @@ QTransform PageItem::getTransform() const
 		}
 		result.translate(ite->xPos(), ite->yPos());
 		result.rotate(ite->rotation());
-	/*	if (ite->isGroup() || ite->isSymbol())
+		// A child's frame inherits ancestor reflections. Its own content flip
+		// remains in DrawObj_Item and must not be applied to its frame twice.
+		if (ite->isGroup() || ite->isSymbol())
 		{
 			if (ite->imageFlippedH())
 			{
@@ -9683,7 +9755,7 @@ QTransform PageItem::getTransform() const
 				result.translate(0, ite->height());
 				result.scale(1, -1);
 			}
-		}*/
+		}
 		if (ite == this)
 			return result;
 		if (ite->isGroup())
@@ -9693,7 +9765,9 @@ QTransform PageItem::getTransform() const
 			ite = itList.at(aa);
 			result.translate(ite->gXpos, ite->gYpos);
 			result.rotate(ite->rotation());
-		/*	if (ite->isGroup() || ite->isSymbol())
+			if (ite == this)
+				return result;
+			if (ite->isGroup() || ite->isSymbol())
 			{
 				if (ite->imageFlippedH())
 				{
@@ -9705,9 +9779,7 @@ QTransform PageItem::getTransform() const
 					result.translate(0, ite->height());
 					result.scale(1, -1);
 				}
-			}*/
-			if (ite == this)
-				return result;
+			}
 			if (ite->isGroup())
 				result.scale(ite->width() / ite->groupWidth, ite->height() / ite->groupHeight);
 		}
@@ -9734,7 +9806,7 @@ QTransform PageItem::getTransform(double deltaX, double deltaY) const
 		}
 		result.translate(ite->xPos(), ite->yPos());
 		result.rotate(ite->rotation());
-	/*	if (ite->isGroup() || ite->isSymbol())
+		if (ite->isGroup() || ite->isSymbol())
 		{
 			if (ite->imageFlippedH())
 			{
@@ -9746,7 +9818,7 @@ QTransform PageItem::getTransform(double deltaX, double deltaY) const
 				result.translate(0, ite->height());
 				result.scale(1, -1);
 			}
-		}*/
+		}
 		if (ite == this)
 			return result;
 		if (ite->isGroup())
@@ -9758,7 +9830,9 @@ QTransform PageItem::getTransform(double deltaX, double deltaY) const
 			if (ite == this)
 				result.translate(deltaX, deltaY);
 			result.rotate(ite->rotation());
-		/*	if (ite->isGroup() || ite->isSymbol())
+			if (ite == this)
+				return result;
+			if (ite->isGroup() || ite->isSymbol())
 			{
 				if (ite->imageFlippedH())
 				{
@@ -9770,9 +9844,7 @@ QTransform PageItem::getTransform(double deltaX, double deltaY) const
 					result.translate(0, ite->height());
 					result.scale(1, -1);
 				}
-			}*/
-			if (ite == this)
-				return result;
+			}
 			if (ite->isGroup())
 				result.scale(ite->width() / ite->groupWidth, ite->height() / ite->groupHeight);
 		}
@@ -11968,7 +12040,9 @@ void PageItem::unWeld()
 
 QString PageItem::getItemTextSaxed(int selStart, int selLength)
 {
-	if (selStart < 0 || selLength < 0)
+	// Zero length means one selected character in this legacy API, not an
+	// empty range. Do not ask StoryText to copy past an empty story or end.
+	if (selStart < 0 || selLength < 0 || selStart >= itemText.length() || selLength > itemText.length() - selStart)
 		return QString();
 
 	StoryText it(m_Doc);

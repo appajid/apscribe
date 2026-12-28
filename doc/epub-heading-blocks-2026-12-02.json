@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "scope": "R01-02: heading-hosted semantic tables and anchored groups",
+  "status": "verified",
+  "source": ["scribus/epubexport.h", "scribus/epubexport.cpp", "scribus/epubreadingorder.cpp", "scribus/epubdocument.cpp"],
+  "representation": "A labelled section preserves source-order flow blocks. One real h1–h6 owns the full authored host title; later title fragments remain selectable styled paragraphs. Host navigation targets the section, member headings remain subordinate entries, and chapter splitting never separates a host section.",
+  "tests": {
+    "native": "epubHeadingBlocks: 64 data rows plus two lifecycle results, 66 passed. Levels 1/6, four placements including two objects, table/group, LTR/RTL metadata, linked/single story. Appearance on/off and chapter split on/off before/after native SLA reopen produce 512 packages.",
+    "neutral": "epubreadingordertests: 403 passed at the heading snapshot; 192 new heading rows cover levels 1–6, placements, groups and appearance. Later table-note build passes 404 including additional nested-member assertions.",
+    "writer": "epubexporttests: 192 passed at the heading snapshot, including 96 new heading rows; verifies TOC destination order, unique labels, source-order text, no tables inside h1–h6, invalid metadata and no overwrite.",
+    "sanitizers": "403 neutral results pass ASan/UBSan at the heading snapshot. This does not instrument Qt internals or certify later edits.",
+    "packages": "608/608 fresh EPUBCheck 5.4.0 executions have zero messages (512 native, 96 writer). All XML parses, first physical mimetype is uncompressed. 256 complete save/reopen package payload pairs match after normalizing only the OPF modification timestamp.",
+    "build": "All-target Mac build and installation to the temporary stage passed before reader proofs. A full final regression of the entire R01 gate is still required."
+  },
+  "reader": {
+    "application": "Thorium 3.5.1",
+    "proofs": [
+      "h1-place1-group0-rtl0-linked0-pass1-css1-split1-native.epub",
+      "h1-place0-group1-rtl0-linked1-pass1-css1-split1-native.epub",
+      "h6-place3-group1-rtl1-linked1-pass1-css1-split1-native.epub"
+    ],
+    "observed": "Host TOC and member entries, table/header/cell accessibility nodes, leading/middle/multiple object flow and text selection passed. Tab/Return activates the host section. Multiple-object continuation remains selectable after pagination. Reader returned to bookshelf; no preferences changed, no VoiceOver/TTS or annotations.",
+    "limits": "RTL proof uses English text with RTL paragraph metadata; it is not an Arabic linguistic or speech certification. No new Apple Books, native Windows/Linux or screen-reader approval."
+  },
+  "failureHistory": [
+    "Initial native heading fragments inherited a body-only anchor-fragment flag; fixed and rerun successfully.",
+    "Initial TOC targets could point backwards when a member heading preceded host text (EPUBCheck NAV-011). Host entries now target their earlier labelled section; all 608 final packages pass."
+  ],
+  "evidenceDirectory": "/private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM",
+  "records": ["heading-packages.json", "heading-reader.json", "heading-native-final.log", "heading-neutral-tests.log", "heading-writer-tests.log", "heading-sanitizer-tests.log", "heading-tested-source"],
+  "boundaries": "Object-only headings without host title text remain a located authoring error rather than inventing a title from a table/group. Print overlap/wrap/coordinates do not become reflow geometry. Parent R01 and Phase 7 are not complete. Local changes only."
+}

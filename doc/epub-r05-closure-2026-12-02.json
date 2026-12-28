@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "status": "verified-finite-contract",
+  "scope": "R05 source-resolution crop/effect/pattern and explicit colour policy;not wholePhase7,universal print/ICC or native-platform/AT certification.",
+  "acceptance": {
+    "R05-01": "Final645native results cover original pixel crops,offset/scale/rotation/flip/clip,linked/embedded/inline/grouped paths,SVG sampling and source/state persistence. Source-content transforms remain distinct from frame placement;existing strict native per-pixel crop assertions are retained.",
+    "R05-02": "Declared native effects and process-CMYK multi-tone kernels retain original-source sampling and explicit8-bit sRGB processing/approximation policy. Artwork working RGB now converts through the selected valid document RGB ICC before sRGB tagging;6sRGB/P3/AdobeRGB shade cases match independent LittleCMS within1code. Unsupported spot/print/HDR/profile effects are not inferred.",
+    "R05-03": "Pattern image/vector/group members are freshly rendered at required output density,including nested group scale,member image effects and bounded nested patterns. Original1001px detail survives a deliberately degraded5px cache and SLA reopen. Native alpha/luminance/inversion/transforms and paint-state isolation pass;cycles/missing/unsafe/excessive content fail with actionable preflight.",
+    "R05-04": "645/645final native,343writer,407neutral and27portable tests pass.792fresh clean EPUBCheck packages,396complete normalized reopenpairs and792independent PNG decodes pass. Actual Thorium source-group and skewed translucent crop proofs preserve before/after flow and exact English/Telugu/Arabic group selections,without VoiceOver."
+  },
+  "contract": "EPUB_IMAGE_RENDERING_CONTRACT.json",
+  "implementation": [
+    "Export-local bounded original-member pattern renderer:source image pixels,typed vector snapshots,nested groups/patterns,cycle/work limits and no DrawObj/createPreview call on source items.",
+    "Pure ArtworkPaint renderer shared with explicit non-text artwork conversion; source objects/caches are not cloned or mutated.",
+    "Fixed genuine ScPainter mask-state leak between pattern members:save/restore only preserves Cairo state,not all paint fields. New fully masked first-image/unmasked second-image regression fails before reset and passes afterward.",
+    "Working RGB swatch conversion before sRGB output tagging;independentCMM controls for sRGB,P3,AdobeRGB with25/100shade and missing-profile rejection.",
+    "Required SVG minimum sampling propagated through nested source-image members;bounded dense3800x2200 positive control and9500px/Inf rejection."
+  ],
+  "tests": {
+    "build": "Final all-target Mac build/install passes. Existing deployment-target/deprecation/font/cache warnings remain;no dependency change or olderMac support claim.",
+    "native": "645/645final post-sampling native results,65.162seconds. Includes144original-source contexts/288EPUB,106legacy pattern-mask cases,30artwork pattern contexts,workingRGB/guard tests,native effect/multi-tone/crop matrices and37SVG cases. Earlier608post-mask-reset results pass in58.863seconds;new SVG density path is included in final645.",
+    "core": "343/343writer,407/407neutral and27/27portable tests pass;portable run2.93seconds. No full nativeWindows/Linux or native ASan claim.",
+    "packages": "288original+384mask+120artwork=792new representative EPUBs,allzero-messageEPUBCheck5.4.0 defaultAPI validations.396complete normalized all-resource reopenpairs and792independent PillowRGBA/ICC decodes.288original-source images match independent1001px stripe/alpha/composited channel math,not a cached-thumbnail oracle.",
+    "validatorControls": "Official CLI positive gives0fatals/errors/warnings/infos; malformed MIME negative through same batchAPI givesstatus6,1fatal/1error andnonzeroexit. No validator rules overridden."
+  },
+  "reader": {
+    "settings": "Thorium3.5.1DEFAULT100%,neutral,paginated,noVoiceOver,TTS,prefs,clipboard orannotations;returned tolibrary.",
+    "proofs": [
+      "Reopened kind2-embedded1-scope2-mask3: visible translucent stripe strip,Before/After and bilingual group prose;actual triple-click selects exactly Source-resolution group text తెలుగు العربية.",
+      "Reopened mask7-transform2-scope1-alpha CSS:r05-masks-final: crop appears on following reader page with translucent skewed pattern and complete After;triple-click selects exactly Selectable mask group tail."
+    ]
+  },
+  "developmentFindings": [
+    "Initial intermediate crop then enlargement added resampling and was replaced with direct original-source drawing into the final tile.",
+    "Initial path fixture exceeded the actual8192point budget;two-pixel stripes retain independent detail while keeping valid geometry. Budget was not raised.",
+    "Initial white inverted-luminance alpha expectation incorrectly assumed invert-alpha. Corrected to native RGB inversion with transparent pixels staying zero;independent final oracle records the actual policy.",
+    "Old native preview comparison used cached tiles. Replaced with fresh source-resolution native DrawObj oracle in tests only,restoring source pixel/cache/embedding/invalid fields. Initial hardcoded125scale was corrected to actual persisted tile dimensions;strict1-code tolerance retained.",
+    "New paint-state leak was reproduced asalpha0instead255 and fixed. Failed/red logs retained;debug instrumentation removed."
+  ],
+  "limits": [
+    "Exact supported-member/memory/colour limits are explicit in the rendering contract;prepared-copy errors are not claimed as fidelity passes.",
+    "Source-only rendering may differ from an aliased/colour-converted editor preview;original-pixel/CMM/native-source oracles are authoritative here,not production press proofing.",
+    "Books short-book blank view,actualAT failures and nativeplatform qualification remain separate and unticked. R06marker/cap/tab/selection stillpending."
+  ],
+  "evidenceRoot": "/private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM",
+  "records": [
+    "r05-post-sampling-native-tests.log",
+    "r05-final-green-native-tests.log",
+    "r05-mask-state-red-test.log",
+    "r05-final-writer-tests.log",
+    "r05-final-model-tests.log",
+    "r05-portable-tests.log",
+    "r05-original-final-epubcheck.json",
+    "r05-masks-final-epubcheck.json",
+    "r05-artwork-final-epubcheck.json",
+    "r05-independent-packages.json",
+    "validator-negative-result.json",
+    "r05-validator-cli-positive.log"
+  ],
+  "publication": "Localonly;noGitHub,commits,CI,releases,versions/dependencies,maininstalledapp oruserdocuments changed. GPL/unrelateddirtywork preserved."
+}

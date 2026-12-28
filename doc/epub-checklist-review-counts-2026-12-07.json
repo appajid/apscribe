@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "E110",
+  "date": "2026-12-07",
+  "status": "verified-personal-and-technical-counts-separated",
+  "scope": "Checklist reporting and isolated review-state regressions only; no EPUB exporter or application binary changes.",
+  "qaRoot": "/private/tmp/apscribe-checklist-counts-2026-12-07-g2B2ZB",
+  "implemented": [
+    "Show technically verified checklist entries and personal cross-checks in separate labelled panels, while retaining the distinct phase-gate progress indicator.",
+    "Explain saved-review provenance and separately count verified entries that are personally unchecked and unfinished entries that are personally ticked. Equal net totals cannot conceal opposite overrides.",
+    "Retain existing storage key, schema, item IDs, import/export format and tick semantics. Opening/regenerating the checklist never resets or writes personal review state; only explicit tick changes or review-copy imports persist it.",
+    "Clarify that entry totals combine overlapping phase gates, reader samples and implementation slices, not development-effort percentage or additional phase-completion gates."
+  ],
+  "reportedCase": {
+    "technicallyVerifiedEntries": 111,
+    "allEntries": 133,
+    "phaseGates": "26/44",
+    "readerSamples": "26/30",
+    "reflowableSlices": "59/59",
+    "controlledSavedFalseOverrides": 9,
+    "reproducedPersonalCount": "102/133",
+    "actualUserReviewInspected": false,
+    "limitation": "The prior direct local-file browser attempt was denied by URL policy. Its actual storage was not inspected, reset or accessed through an alternative route. This isolated reproduction demonstrates the mechanism, not the identity of the user's nine entries."
+  },
+  "tests": {
+    "checklist": {"passed": 23, "failed": 0, "skipped": 0, "newCases": 10, "log": "final-tests.log"},
+    "coverage": [
+      "Fresh technical/personal totals with no storage write",
+      "Nine saved false overrides without resetting or rewriting them",
+      "Opposite overrides remain explained even when net totals cancel",
+      "Explicit tick persistence and reload without technical-status changes",
+      "Older review false values remain personal after technical verification",
+      "Malformed saved review is not overwritten",
+      "Unavailable storage fallback and honest durability feedback",
+      "Write failure retains open-page ticks and warns to save a copy",
+      "Valid review-copy import and transactional invalid-copy rejection",
+      "All personal ticks cannot declare an unfinished phase complete"
+    ],
+    "harness": "Execute the actual rendered offline script in an isolated Node VM DOM/storage model; no actual browser profile or user ticks are accessed.",
+    "generatedDocuments": "Renderer and --check pass; technical completion remains111/133 entries and26/44 phase checkpoints.",
+    "applicationBuild": "Not rerun: no C++/CMake/export implementation changed. E109's all-target build and30 affected native CTests are prior evidence, not claimed as new tests here.",
+    "nativeBrowserVisualReview": "Not performed; the existing local-file URL restriction is respected."
+  },
+  "unchanged": ["Personal-review storage schema/key and item IDs", "All verified statuses and phase counts", "EPUB implementation and dependencies", "Application version and binaries", "Real documents and browser/system/reader preferences", "GPL notices and unrelated worktree changes"],
+  "modifiedFiles": ["ci/render-epub-checklist.mjs", "ci/epub-checklist-tests.mjs", "doc/epub-checklist-review-counts-2026-12-07.json", "doc/PHASE_7_EPUB_CHECKLIST.json", "doc/PHASE_7_EPUB_CHECKLIST.html", "doc/PHASE_7_EPUB_CHECKLIST.md", "doc/phase7-epub.md"],
+  "suggestedCommits": ["docs: separate technical checklist progress from personal review ticks", "test: preserve saved overrides and explain review-count differences"],
+  "limits": ["The actual user's browser storage and specific nine overrides remain unknown.", "No new native-browser visual, EPUB reader, platform or exporter acceptance is inferred.", "Persistent fixed-layout export presets remain pending; this addresses the intervening checklist-reporting question first.", "Phase7 remains incomplete:13/22 fixed cases,1/5 fixed gates,26/44 phase checkpoints."],
+  "noVoiceOver": true,
+  "localOnly": true
+}

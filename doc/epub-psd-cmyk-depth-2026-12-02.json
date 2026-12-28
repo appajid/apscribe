@@ -1,0 +1,257 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "applicationVersion": "2.0.1",
+  "evidence": "E80",
+  "slice": "RFL-58",
+  "parent": "P7-R04",
+  "scope": "Bounded flattened four-channel16-bit-per-channel CMYK PSD ZIP2/3 with matching embedded ICC. Not32-bit CMYK,HDR,general PSD/profile/print-proof support or phase completion.",
+  "implementation": [
+    "Allow16-bit CMYK only,exactly4channels;explicitly reject32-bit CMYK before sample interpretation. Adobe documents CMYK8/16bpc and rejects32-bit CMYK mode/depth combinations. This is a format boundary,not an invented pending float encoding.",
+    "Reuse bounded exact/checksum-valid zlib expansion and16-bit word prediction across height*4 channel scan lines. Read BE stored complement words,subtract once from65535 and interleave host-endian full-range ink words. sourceDepth selects8-bit or16-bit storage/readiness and LittleCMS TYPE_CMYK_8/16. Never attach CMYK ICC to RGB-labelled pixels or treat K as alpha.",
+    "Retain existing matching embedded CMYK ICC requirement,2MiB profile ceiling,class/PCS/white-point/transform validation,relative intent,NOOPTIMIZE and no BPC/default profile. Source/profile/cache/document state unchanged. Final EPUB output remains8-bit sRGB PNG;native preview rounds stored samples to8bits before the existing raw CMYK inverse interpretation.",
+    "Native16-bit import requires a bounded parsable CMYK profile;actual export transform validation remains in the isolated CMM. The intentionally non-transformable structural fuzz scaffold is an export-negative control,not a real CMYK profile or native colour oracle.",
+    "Existing4million-pixel,30000-side,128MiB export source/native ZIP payload and64million expanded-byte bounds remain. Existing native resource pipeline otherwise unchanged. No new dependency,workflow,version,Qt requirement,test target/slot/partition/timeout or platform-specific API."
+  ],
+  "verification": {
+    "build": {
+      "allTargets": true,
+      "repeatBuild": "ninja: no work to do.",
+      "temporaryStage": "/private/tmp/apscribe-epub-2026-11-20-stage/Apscribe.app",
+      "logs": [
+        "/private/tmp/apscribe-epub-cmyk-depth-2026-12-02-RcAeUG/app-build-final.log",
+        "/private/tmp/apscribe-epub-cmyk-depth-2026-12-02-RcAeUG/stage-final.log"
+      ],
+      "mainInstalledAppUnchanged": true
+    },
+    "decoder": {
+      "passed": 1755,
+      "newDataRows": 72,
+      "newGuardCase": 1,
+      "deterministicMutations": 114000,
+      "logs": [
+        "/private/tmp/apscribe-epub-cmyk-depth-2026-12-02-RcAeUG/decoder-tests.log",
+        "/private/tmp/apscribe-epub-cmyk-depth-2026-12-02-RcAeUG/sanitized-tests.log"
+      ],
+      "cases": "width1/2/127/128/129/257,ZIP2/3,zlib0/1/9,generic/press profiles;exact full-range C/M/Y/K words,individual ink/paper/black/mixed patches and low bits;all truncations,checksum/trailing/concatenated/short/long payloads,channel/mode/raw-RLE/layer/4million-pixel/side/untagged/32-bit/readiness guards. ASan+UBSan on Mac;leak detection disabled as before."
+    },
+    "native": {
+      "legacyResults": 535,
+      "focusedResults": 123,
+      "contexts": 648,
+      "newCmykContexts": 24,
+      "newPlainPredictionComparisons": 24,
+      "newDirectIccCases": 6,
+      "newExportBadSources": 19,
+      "newNativeBadChecks": 18,
+      "logs": [
+        "/private/tmp/apscribe-epub-cmyk-depth-2026-12-02-RcAeUG/native-verified.log",
+        "/private/tmp/apscribe-epub-cmyk-depth-2026-12-02-RcAeUG/native-depth.log"
+      ],
+      "oracle": "Native5-channel decoded C/M/Y/K preview equals rounded original ink words,so inversion/channel order/K-not-alpha are checked separately. Export PNG compares to authored TYPE_CMYK_DBL percent inputs and TYPE_RGB_16 output within1code/channel,same CMM not independent measured colour. Generic/real press/exact2MiB padding-only derivative,both ZIP modes;located errors and stale RGB preview/source/geometry/attributes/story/dirty-state preservation."
+    },
+    "independent": {
+      "decoder": "psd-tools1.27.0",
+      "passed": 24,
+      "scope": "24 synthetic four-channel16-bit CMYK prediction composites match authored BE complement words and full-range ink amounts exactly. Independent decompression/packing only,not measured colour or real Photoshop files.",
+      "packages": {
+        "psd-tools": "1.27.0",
+        "numpy": "2.5.5",
+        "Pillow": "13.0.0",
+        "attrs": "26.1.0"
+      },
+      "ledger": "/private/tmp/apscribe-epub-cmyk-depth-2026-12-02-RcAeUG/independent.json",
+      "qaOnlyExistingEnvironment": "/private/tmp/apscribe-epub-psd-prediction-2026-12-02-TI2Ouh/independent-venv"
+    },
+    "packages": {
+      "passed": 1296,
+      "currentEpubcheckRuns": 48,
+      "previousValidatedPayloadsUnchanged": 1248,
+      "reopenPairs": 648,
+      "ledger": "/private/tmp/apscribe-epub-cmyk-depth-2026-12-02-RcAeUG/proofs/validation.json",
+      "normalization": "OPF dcterms:modified value only, current UTC format/calendar independently checked"
+    },
+    "reader": {
+      "reader": "Thorium3.5.1 on macOS",
+      "date": "2026-12-02",
+      "scope": "Three exact synthetic CMYK exports from the rebuilt app,after SLA save/reopen. Visual rendering and pointer text selection only.",
+      "samples": [
+        {
+          "file": "cmyk-depth16-embedded0-scope0-profile1-crop0-pass1.epub",
+          "rendered": true,
+          "observed": "Full colour ink patches and caption render;Before/After visible,exact After selected."
+        },
+        {
+          "file": "cmyk-depth16-embedded1-scope1-profile1-crop1-pass1.epub",
+          "rendered": true,
+          "observed": "Cropped ink patches and inline caption render;exact After selected."
+        },
+        {
+          "file": "cmyk-depth16-embedded1-scope2-profile1-crop0-pass1.epub",
+          "rendered": true,
+          "observed": "Grouped image/caption and Grouped selectable text render;exact selectable word selected,then next page reached and exact After selected after scroll animation settled."
+        }
+      ],
+      "state": "Returned to bookshelf. DEFAULT font,100% text,neutral/paginated reader CSS unchanged;TTS remains Activate. No VoiceOver,TTS,settings,clipboard,annotations or user-document changes.",
+      "limits": "Not measured colour,screen-reader,Apple Books,real Photoshop corpus,Windows/Linux or all-reader certification. One chooser action was refused due to app state change;fresh state was queried before retry. One pointer selection repeated after the page animation,then verified by screenshot and AX Selected text."
+    },
+    "mac": {
+      "targets": 141,
+      "failed": 0,
+      "log": "/private/tmp/apscribe-epub-cmyk-depth-2026-12-02-RcAeUG/full-mac.log",
+      "seconds": 783.61,
+      "coverage": {
+        "allQtTestFunctions": 104,
+        "epubFunctions": 62,
+        "shardA": [
+          "bodyParagraphDefault",
+          "epubArtworkConversion",
+          "epubArtworkInspector",
+          "epubChapterPlanning",
+          "epubConvertedImageProfiles",
+          "epubDecodedImageCrops",
+          "epubDropCapStyles",
+          "epubExportPresets",
+          "epubGrayIccPsdGuards",
+          "epubHeadingImages",
+          "epubImageEffects",
+          "epubImageMasks",
+          "epubPsdGuards",
+          "epubPublicationDialog",
+          "epubRectangleAndNaturalOrder",
+          "epubSourceNavigation",
+          "epubTableCellAppearance",
+          "epubTableLists",
+          "epubTextLanguages",
+          "epubVectorBorderPixels",
+          "preflightNavigation"
+        ],
+        "shardB": [
+          "epubAnchoredGroupValidation",
+          "epubAppearanceDialog",
+          "epubCmykPsdGuards",
+          "epubConvertedImageSources",
+          "epubCoverWorkflow",
+          "epubDropCapStyleGuards",
+          "epubFontDialog",
+          "epubGrayPsdGuards",
+          "epubHatchArtwork",
+          "epubHigherDepthSources",
+          "epubImageDecodeFailures",
+          "epubListAnchoredBlocks",
+          "epubMultitoneKernels",
+          "epubParagraphShading",
+          "epubReadingOrderUndo",
+          "epubRelativeLeading",
+          "epubStyleMappings",
+          "epubTableBorders",
+          "epubVariableText",
+          "epubWorkflowDialog",
+          "liveDocumentPreflight"
+        ],
+        "shardC": [
+          "epubAnchoredGroupOrderUndo",
+          "epubCustomBullets",
+          "epubDropCaps",
+          "epubGroupedNativeNotes",
+          "epubImageDescriptionReview",
+          "epubIndexedPsdGuards",
+          "epubJpegOrientation",
+          "epubNativeNotes",
+          "epubNeutralCharacterMapping",
+          "epubParagraphFontBase",
+          "epubPatternImageMasks",
+          "epubPsdSources",
+          "epubPublicationInclusion",
+          "epubResponsiveDialog",
+          "epubSegmentedTableBorders",
+          "epubSessionSetup",
+          "epubSharpenLimits",
+          "epubTextContainers",
+          "epubTransformedImageCrops",
+          "liveEpubPreflight"
+        ],
+        "disjoint": true,
+        "completeEpubCoverage": true,
+        "dataAndLifecycle": "QtTest invokes original data and lifecycle slots in each process; native matrix separately verified"
+      }
+    },
+    "portable": {
+      "targets": 27,
+      "failed": 0,
+      "host": "macOS,not native Windows/Linux certification"
+    },
+    "warnings": "Existing macOS deployment-target/Qt deprecation/font/offscreen/denied-cache warnings remain. No feature assertion failure or timeout retry in this slice."
+  },
+  "remaining": [
+    "CMYK16 raw/RLE,layered/extra/spot-channel/PSB selections and broader profile/real-file corpus",
+    "Above2MiB/untagged/other CMYK profile variants and production colour/press/monitor proofing",
+    "Higher-depth Lab/other modes;existing32-bit Gray/RGB transfer/HDR limits",
+    "Apple Books/other readers and native Windows/Linux/deployment verification",
+    "32-bit CMYK remains deliberately unsupported,not marked as a future standard-format feature",
+    "All P7-R01–R06/RFL-23 remain partial;Phase7 is not complete"
+  ],
+  "references": [
+    {
+      "title": "Adobe valid mode/depth combinations:CMYK8/16,not32",
+      "url": "https://developer.adobe.com/firefly-services/docs/photoshop/guides/photoshop-v2-beta/v1-to-v2/document-creation-migration"
+    },
+    {
+      "title": "Adobe32-bpc HDR modes",
+      "url": "https://helpx.adobe.com/photoshop/desktop/adjust-color/hdr-and-channel-manipulation/features-that-support-32-bpc-hdr-images.html"
+    },
+    {
+      "title": "Adobe PSD specification",
+      "url": "https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/"
+    },
+    {
+      "title": "Maintainer prediction facts",
+      "url": "https://raw.githubusercontent.com/psd-tools/psd-tools/main/src/psd_tools/compression/__init__.py"
+    },
+    {
+      "title": "Maintainer16-bit normalization",
+      "url": "https://raw.githubusercontent.com/psd-tools/psd-tools/main/src/psd_tools/api/numpy_io.py"
+    },
+    {
+      "title": "Maintainer CMYK inversion",
+      "url": "https://raw.githubusercontent.com/psd-tools/psd-tools/main/src/psd_tools/api/pil_io.py"
+    },
+    {
+      "title": "Existing LittleCMS formats",
+      "url": "https://raw.githubusercontent.com/mm2/Little-CMS/master/include/lcms2.h"
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/imagedataloaders/scimgdataloader_psd.cpp"
+  ],
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "1e29826a52546bdee7f7262242d59a2f9bd24346fe6e9634cb120e3c71486199",
+    "scribus/epubdocument.h": "c7fe553ad6794a9443f10236e144ce895cc6d274d68e82bf2d4ddfd59cf76a60",
+    "scribus/epubpsd.h": "d4b7ae3e12d559734d053093da8293c5d2728384146b5fd6472230da05441172",
+    "scribus/psdzip.h": "260c9c5ab3590eec8b254ab570d0cc3ef4d2871af94935a25e07f23e358a5712",
+    "scribus/tests/epubpsdfixture.h": "6fcb7d5cf5833ef41c7991945a7ca936b11d3405914dd9d6df1840f9043f8ccd",
+    "scribus/tests/epubpsdtests.cpp": "b45e61602e8c1d113f2bbc515c11a74b0e818177ae6f7ede4e0e9d878490a6b8",
+    "scribus/tests/testWorkspaceVerification.cpp": "5e73b3ddb5105ba2f6867f60b954600c5434760308f35798681a63879f191135",
+    "scribus/tests/testWorkspaceVerification.h": "feb96c7ac7053dfb8508934d930d3813d81e6a75e9271bed1834f7312ac625c2",
+    "scribus/tests/CMakeLists.txt": "81df766807b24f33fb2ad3281261339d9b5b6311c33211624bc4ee75a57a065b",
+    "scribus/tests/workspacepartition.h": "51de6ea88cb088fd58dfef8a67954ae1413d41ebe70ca5d186b69bafbdb51f34",
+    "scribus/tests/workspacepartitiontests.cpp": "187840522b23f75390292ba4b86fcd7822be09c398339c1f0fd066d6ad6701a3",
+    "scribus/tests/runtests.cpp": "133af13e590ffebf7900425fd04a9f9fbb3f135a897a2fac9604db474468793a",
+    "ci/portable/CMakeLists.txt": "fff96817da6def4417b23565aede9a64301b04d5871364cbbcb08d7cef47e0d1",
+    "scribus/imagedataloaders/scimgdataloader_psd.cpp": "19ab02f7e8fc436768a82f82351e44465592d28e44f9afad38f60365f2a4eefd",
+    ".github/workflows/cross-platform-portability.yml": "a56919b14dfeb4d0e57c159f1b22edd71430efb69e24702b0d8d9b40103cf435"
+  },
+  "qaDirectory": "/private/tmp/apscribe-epub-cmyk-depth-2026-12-02-RcAeUG",
+  "localOnly": true,
+  "suggestedCommits": [
+    "Support precision-preserving16-bit CMYK PSD ZIP conversion",
+    "Verify ink inversion,profiles,persistence and invalid-source rejection",
+    "Record RFL-58 verified scope and remaining P7-R04 gaps"
+  ]
+}

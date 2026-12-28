@@ -111,11 +111,12 @@ image_only_path = os.path.abspath(os.path.join(output_dir, "epub-image-only.epub
 crop_image_path = os.path.abspath(os.path.join(output_dir, "epub-crop-source.png"))
 crop_document_path = os.path.abspath(os.path.join(output_dir, "epub-crop.sla"))
 crop_path = os.path.abspath(os.path.join(output_dir, "epub-crop.epub"))
+transformed_path = os.path.abspath(os.path.join(output_dir, "epub-transformed-crop.epub"))
 decorative_path = os.path.abspath(os.path.join(output_dir, "epub-decorative-only.epub"))
 decorative_document_path = os.path.abspath(os.path.join(output_dir, "epub-decorative-only.sla"))
 rejected_path = os.path.abspath(os.path.join(output_dir, "epub-mixed-rejected.epub"))
 for generated_path in (document_path, epub_path, image_only_path, decorative_path,
-                       decorative_document_path, crop_document_path, crop_path, rejected_path):
+                       decorative_document_path, crop_document_path, crop_path, transformed_path, rejected_path):
     if os.path.exists(generated_path):
         os.remove(generated_path)
 write_png(image_path)
@@ -239,16 +240,38 @@ check(scribus.epubMixedReadingOrderPreflight()["status"] == "invalid-order",
 check(scribus.exportEpubTextAndImages(rejected_path, *publication)["status"] == "invalid-order",
       "mixed export accepted a missing image rank")
 check(not os.path.exists(rejected_path), "failed export created an output file")
+# The public rank setter participates in the same item-backed undo history.
+# Only its rank changes: alt text, caption and image geometry stay intact.
+scribus.undo()
+check_mixed()
+scribus.redo()
+check(scribus.epubMixedReadingOrderPreflight()["status"] == "invalid-order",
+      "redo did not clear the image rank")
+scribus.undo()
+check_mixed()
 scribus.setEpubImageReadingOrder(image, 1)
 check(scribus.epubMixedReadingOrderPreflight()["status"] == "invalid-order",
       "duplicate text/image rank was accepted")
 scribus.setEpubImageReadingOrder(image, 2)
+scribus.setEpubImageReadingOrder(image, 2)  # Repeating the value adds no action.
+scribus.undo()
+check(scribus.epubMixedReadingOrderPreflight()["status"] == "invalid-order",
+      "unchanged image rank created a spurious undo step")
+scribus.redo()
+check_mixed()
 scribus.setEpubImageAltText(image, "")
-check(scribus.epubMixedReadingOrderPreflight()["status"] == "unsupported-content",
-      "missing image alt text was accepted")
-check(scribus.exportEpubTextAndImages(rejected_path, *publication)["status"] == "unsupported-content",
-      "mixed export accepted missing alt text")
-check(not os.path.exists(rejected_path), "failed alt-text export created an output file")
+fallback = scribus.epubMixedReadingOrderPreflight()
+check(fallback["status"] == "ready", fallback)
+check(any(issue["code"] == "image-description-fallback" and issue["severity"] == "warning"
+          for issue in fallback["issues"]), "missing filename-fallback warning")
+check(scribus.exportEpubTextAndImages(rejected_path, *publication)["status"] == "exported",
+      "mixed export blocked optional image descriptions")
+with zipfile.ZipFile(rejected_path) as archive:
+    chapter = ET.fromstring(archive.read("OEBPS/chapter.xhtml"))
+    picture = chapter.find(".//{http://www.w3.org/1999/xhtml}img")
+    check(picture.get("alt") == os.path.basename(image_path), "filename fallback lost")
+    check(picture.get("role") != "presentation", "missing description inferred decorative role")
+os.remove(rejected_path)
 scribus.setEpubImageAltText(image, "Blue square & తెలుగు")
 check_mixed()
 try:
@@ -328,7 +351,7 @@ try:
 except TypeError:
     pass
 
-scribus.createRect(300, 100, 30, 30, "Unsupported Shape")
+scribus.createEllipse(300, 100, 30, 30, "Unsupported Shape")
 check(scribus.epubMixedReadingOrderPreflight()["status"] == "unsupported-content",
       "an unsupported shape was silently omitted")
 check(scribus.exportEpubTextAndImages(rejected_path, *publication)["status"] == "unsupported-content",
@@ -376,12 +399,28 @@ check(scribus.epubImageFramePreflight(cropped_frame)["byteSize"] == os.path.gets
 scribus.setEpubUseImageFrameCrop(cropped_frame, True)
 scribus.setImageScale(1, 1, cropped_frame)
 fractional_report = scribus.epubImageFramePreflight(cropped_frame)
-check("integer-pixel viewport" in fractional_report["detail"],
-      "fractional-pixel viewport was silently cropped: " + repr(fractional_report))
+check(fractional_report["status"] == "ready" and fractional_report["frameCropApplied"],
+      "fractional-pixel crop was not rendered: " + repr(fractional_report))
 scribus.setImageScale(4 / 3, 4 / 3, cropped_frame)
 scribus.setImageRotation(10, cropped_frame)
-check(scribus.epubImageFramePreflight(cropped_frame)["status"] == "unsupported-content",
-      "rotated PNG frame crop was silently approximated")
+check(scribus.epubImageFramePreflight(cropped_frame)["status"] == "ready",
+      "image rotation was not rendered in the crop")
+check("rotation" not in scribus.epubMixedReadingOrderPreflight()["imageFidelityWarnings"][0]["omitted"],
+      "applied image rotation was still reported as omitted")
+source_scale = scribus.getImageScale(cropped_frame)
+source_offset = scribus.getImageOffset(cropped_frame)
+transformed = scribus.exportEpubTextAndImages(transformed_path,
+    "urn:apscribe:transformed-crop", "Transformed Crop", "en")
+check(transformed["status"] == "exported", transformed)
+with zipfile.ZipFile(transformed_path) as archive:
+    resource = archive.read("OEBPS/images/image-1.png")
+    check(struct.unpack_from(">II", resource, 16) == (2, 2), "transformed crop dimensions changed")
+check(scribus.getImageScale(cropped_frame) == source_scale and
+      scribus.getImageOffset(cropped_frame) == source_offset, "export changed native image transform")
+scribus.rotateObjectAbs(10, cropped_frame)
+check(scribus.epubImageFramePreflight(cropped_frame)["status"] == "ready",
+      "frame rotation was not rendered in the crop")
+scribus.rotateObjectAbs(0, cropped_frame)
 scribus.setObjectAttributes([{
     "Name": "scribus:epub-image-alt-text", "Type": "String",
     "Value": "Central two-by-two pixels", "Parameter": "", "Relationship": "",
@@ -420,8 +459,8 @@ check(scribus.newDocument(scribus.PAPER_A4, (36, 36, 36, 36),
     "could not create decorative-image document")
 decoration = scribus.createImage(72, 72, 100, 100, "Decorative EPUB Picture")
 scribus.loadImage(image_path, decoration)
-check(scribus.epubMixedReadingOrderPreflight()["status"] == "unsupported-content",
-      "an undescribed image was accepted before marking it decorative")
+check(scribus.epubMixedReadingOrderPreflight()["status"] == "ready",
+      "an undescribed image should export without a decorative role")
 scribus.setEpubImageDecorative(decoration, True)
 check(scribus.epubImageFramePreflight(decoration)["decorative"] is True,
       "decorative flag is absent from image preflight")
@@ -452,8 +491,8 @@ with zipfile.ZipFile(decorative_path) as archive:
     check(chapter.find(".//{http://www.w3.org/1999/xhtml}figcaption") is None,
           "decorative image acquired a visible caption")
 scribus.setEpubImageDecorative(decoration, False)
-check(scribus.epubMixedReadingOrderPreflight()["status"] == "unsupported-content",
-      "clearing decorative flag did not restore the missing-alt error")
+check(scribus.epubMixedReadingOrderPreflight()["status"] == "ready",
+      "clearing decorative flag did not restore the filename fallback")
 scribus.setEpubImageAltText(decoration, "A meaningful image")
 try:
     scribus.setEpubImageDecorative(decoration, True)
@@ -491,6 +530,12 @@ bad_second = scribus.createImage(50, 200, 100, 100, "Second invalid EPUB image")
 for bad_image in (bad_first, bad_second):
     scribus.loadImage(image_path, bad_image)
     scribus.setEpubImageReadingOrder(bad_image, 1)
+    bad_attributes = scribus.getObjectAttributes(bad_image)
+    bad_attributes.append({
+        "Name": "scribus:epub-image-alt-text", "Type": "String", "Value": "bad\x01text",
+        "Parameter": "", "Relationship": "", "RelationshipTo": "", "AutoAddTo": "",
+    })
+    scribus.setObjectAttributes(bad_attributes, bad_image)
 problems = scribus.epubMixedReadingOrderPreflight()
 check(problems["status"] != "ready", problems)
 errors = [issue for issue in problems["issues"] if issue["severity"] == "error"]
@@ -525,7 +570,7 @@ check(scribus.newDocument(scribus.PAPER_A4, (36, 36, 36, 36),
     scribus.PORTRAIT, 1, scribus.UNIT_POINTS, scribus.PAGE_1, 0, 1),
     "could not create inline-token preflight document")
 inline_story = scribus.createText(50, 50, 300, 150, "EPUB Unsupported Inline Tokens")
-scribus.setText("One\u2028Two\u2028Three\nFour\u2028Five", inline_story)
+scribus.setText("One\u2029Two\u2029Three\nFour\u2029Five", inline_story)
 inline_report = scribus.epubMixedReadingOrderPreflight()
 check(inline_report["status"] == "unsupported-content", inline_report)
 inline_errors = [issue for issue in inline_report["issues"]
@@ -541,8 +586,8 @@ scribus.closeDoc()
 check(scribus.newDocument(scribus.PAPER_A4, (36, 36, 36, 36),
     scribus.PORTRAIT, 1, scribus.UNIT_POINTS, scribus.PAGE_1, 0, 1),
     "could not create mixed object-error preflight document")
-unsupported_shape_first = scribus.createRect(40, 40, 30, 30, "First unsupported EPUB shape")
-unsupported_shape_second = scribus.createRect(90, 40, 30, 30, "Second unsupported EPUB shape")
+unsupported_shape_first = scribus.createEllipse(40, 40, 30, 30, "First unsupported EPUB shape")
+unsupported_shape_second = scribus.createEllipse(90, 40, 30, 30, "Second unsupported EPUB shape")
 unsupported_text = scribus.createText(50, 150, 250, 50, "Unsupported EPUB story beside shapes")
 scribus.setText("Custom bullet", unsupported_text)
 scribus.createParagraphStyle("EPUB Shape Fixture Bullet", bullet="→")

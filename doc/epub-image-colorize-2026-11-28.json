@@ -1,0 +1,785 @@
+{
+  "schema": 1,
+  "date": "2026-11-28",
+  "applicationVersion": "2.0.1",
+  "status": "implementation-and-regressions-pass-reader-review-partial",
+  "qaRoot": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb",
+  "scope": "Single-colour Colorize in the existing opt-in EPUB image-frame conversion path, limited to RGB process swatches; native image-effect integer-parser fidelity corrected in the same path.",
+  "capability": {
+    "accepted": "Existing named RGB process swatches, exact case-sensitive/Unicode names (<=255UTF16 units), a newline delimiter and one native integer shade0..100. Parameters<=512UTF16 units. Name/range/control/Unicode/process-model and defensive finite-RGB-component checks occur before any native effect kernel.",
+    "colourPolicy": "Native ScImage RGB Colorize uses the existing export sRGB pixel domain and raw RGB swatch values/shade rules. No CMYK/Lab/spot/registration or assigned/print-profile colour conversion is inferred; prepared images remain the alternative. This is not print-soft-proof or all-profile native-appearance equivalence.",
+    "sourceSafety": "Normalize only a local effect copy. Original swatches/models/flags, effect strings, cached image, modified state, source pixels and original-byte crop opt-out retained. Existing8effect/global16million-pixel,curve/sharpen/blur limits unchanged.",
+    "integerCompatibility": "ScTextStream integer reads delegate to QTextStream with native base detection. A local Qt probe confirms010->8 natively versus10 with QString::toInt;0x32->50. The export helper now uses the same stream rules with successful full-token consumption for Colorize shade, brightness/contrast, curve count/mode. Other SLA attributes remain unchanged. Canonical decimal UI values are unchanged; partial/fractional/junk inputs rejected.",
+    "excluded": "Missing/None/non-RGB/non-process swatches and malformed/oversized names/shades remain errors. Duotone/tritone/quadtone, assigned/print-colour policies and app-wide legacy authoring/import parser hardening are not enabled."
+  },
+  "sourceSha256": {
+    "scribus/epubdocument.cpp": "d37ab67799c0032d14bf32bd0483f6b06ad83fef34aa5d5e326a51da47a410fb",
+    "scribus/tests/testWorkspaceVerification.cpp": "4617890b6c1ca87f7094505f567763fb63132557ca12665ca8e94d092c02fc38",
+    "scribus/tests/scripts/test_epub_image_effects.py": "cd339ed0c402a2bda58ff87144d0e799797310ffde4b90a4638a9ae885dc3aab"
+  },
+  "tests": {
+    "build": "Final all-target build/install succeeds before refreshed focused/full tests; no source edits after final full-suite start.",
+    "native": {
+      "passed": 105,
+      "failed": 0,
+      "seconds": 4.685,
+      "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified.log",
+      "scope": "102data rows+sharpen-limit method+2Qt lifecycle. Nine accepted Colorize rows,18new Colorize negatives,7accepted native-integer and3partial-token negatives; existing CMYK rejection retained explicitly. Pixel/alpha/native comparisons plus independent RGB red/black/white, chained flip/invert and brightness8/32 goldens. Long/Unicode names, shade0/50/100, normalization, palette identity, source cache/effect/raw parameters/modified state and original-byte opt-out checked."
+    },
+    "production": {
+      "passed": 2,
+      "failed": 0,
+      "seconds": 13.29,
+      "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified.log",
+      "scope": "App-install fixture+production image-effect test:48page/anchor/group x8effect forms xplain/mask contexts, each initial/SLA reopened;96retained EPUBs. RGB Unicode tint definitions are required and exact colour-node/object snapshots compared. Prose/group members, no-overwrite, dimensions/alpha/pixels, independent full-red formula and native hexadecimal shade equivalence to decimal50 checked."
+    },
+    "integerProbe": {
+      "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/qt-integer-probe.cpp",
+      "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/integer-probe.log",
+      "scope": "Small public Qt API diagnostic, not app modification. Observes base0/full-token status; informs shared image-effect parser, not a claim about every malformed native importer."
+    },
+    "portable": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 0.3,
+      "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/portable-verified.log",
+      "scope": "Rebuilt portable suite on Mac ARM64, not Windows/Linux native runtime acceptance."
+    },
+    "fullMac": {
+      "passed": 125,
+      "failed": 0,
+      "seconds": 431.12,
+      "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/full-mac-verified.log"
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true
+    },
+    "integrity": {
+      "sourceHashes": 3,
+      "packageHashes": 134,
+      "stableAssetGroups": 16,
+      "unchangedCanonicalAssets": 103,
+      "scope": "Read-only source/package/validator/PNG/prose audit after final full regression."
+    }
+  },
+  "validation": {
+    "validator": "EPUBCheck5.4.0",
+    "passed": 134,
+    "failed": 0,
+    "packages": [
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/blur.epub",
+        "sha256": "ec25dc5ac7f2186bd3e8d160022140930bc58e376918151cb35bc3abaa5c7e32",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-blur-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/brightness-native-hex.epub",
+        "sha256": "be367c983ef0d0481ea798601ea25dffe2a18ba89ffce3c4404c1faffcfe0e94",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-brightness-native-hex-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/brightness-native-octal.epub",
+        "sha256": "973efeef386ac60de12a94177bc14f421f85149ed45af5594a40518a5745bd20",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-brightness-native-octal-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/brightness.epub",
+        "sha256": "29f2278716c5c3b99931d4b12f1bab894aa38675761e5ffcb724befb91047a7e",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-brightness-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/colorize-chain-flipped.epub",
+        "sha256": "becf5a082c44b48c29e8dc3265cb672d12b5e214fce9320de90548b187a3dbe3",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-colorize-chain-flipped-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/colorize-half.epub",
+        "sha256": "9a0073b06976d15b7a8a6ff7f3ad518267aef90753a180687076967ae64b8251",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-colorize-half-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/colorize-max-name.epub",
+        "sha256": "30f3dcd56afef10fc9537fa43f9c1bb64502e3c917aa2da7f0bed280bc61929a",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-colorize-max-name-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/colorize-native-hex.epub",
+        "sha256": "9e8880fd685f8ec5c270a804b18dca775e6872775c40c0caa889342a7234847a",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-colorize-native-hex-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/colorize-native-octal.epub",
+        "sha256": "b7c84aca8abfb487d7f1d8be79b04426dcca6e2481b9a3b1df1e90a5da60e524",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-colorize-native-octal-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/colorize-red.epub",
+        "sha256": "f7ae7081d876753a7d817d0c4b5e65f94ed2c484a69a59d121418f9ed9bfa27e",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-colorize-red-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/colorize-rgb-black.epub",
+        "sha256": "349fa003a43eedb79be56f2d90ebea1c1a2629db4dc82d6d80075c981d475950",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-colorize-rgb-black-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/colorize-rgb-white.epub",
+        "sha256": "ae8b733135acd1a35043c95ec778f9355b1715d051897a11f0d25ab040d5de97",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-colorize-rgb-white-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/colorize-shade-whitespace.epub",
+        "sha256": "c4bb0ffab44dbd22220e770a1be5ceeff282184043ced82ff5a3071ed3742dd7",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-colorize-shade-whitespace-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/colorize-unicode.epub",
+        "sha256": "24388e5e79b84372ca2e6f0c462986183ba7d068525d4b9d88d6d02a453ee04e",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-colorize-unicode-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/colorize-zero.epub",
+        "sha256": "ef438aff8e01548262a3750531e49c28163bb7ff1f330220aacb1715de9c83d8",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-colorize-zero-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/contrast-native-octal.epub",
+        "sha256": "6163f89a9674fceb2a42ad0b4f14503079d748029493ba22a5c86945d28bc6a9",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-contrast-native-octal-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/contrast.epub",
+        "sha256": "0e881f5e4c17476f822e208e9ed3dfdfb413ac95796309ebdbc9c7686ebf405e",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-contrast-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/curves-chain-flipped.epub",
+        "sha256": "1ca117bf5b0a9ca9a9486f48897c31ea0f5fc83a73457c64fac3f637d4a53f1f",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-curves-chain-flipped-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/curves-constant.epub",
+        "sha256": "8304700b13ba058b4f5af4e28e1f3071a4999ca36b12e3282e2b8d05c5ddd912",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-curves-constant-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/curves-endpoint-holding.epub",
+        "sha256": "d9099aa037a6cf23ee71d11fa610ac2e10ed264dfd63f22f4be2850caea58d21",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-curves-endpoint-holding-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/curves-identity.epub",
+        "sha256": "9fca70a9a789c1f723810fef321b0c609b737c87e5525ef01625ac66aaa23356",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-curves-identity-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/curves-linear-invert.epub",
+        "sha256": "779475659be5ef205335ff6ba1849d1fbc75f7d7f0b3437e8f0dde718bba247a",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-curves-linear-invert-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/curves-max-points.epub",
+        "sha256": "9a1daf97cbddbc412d4e357cd66fc4fb852c1ce7785fa151822ded72fbb1a147",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-curves-max-points-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/curves-native-count.epub",
+        "sha256": "8ef500866930fa04090f7ead8d1ac40479915fe5aff0f4941d73191f638c9839",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-curves-native-count-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/curves-native-mode.epub",
+        "sha256": "335ce49bb93d427de9d1d02c27fc95de47e0511963ccf900cf188b9deaffde10",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-curves-native-mode-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/curves-normalized-numbers.epub",
+        "sha256": "98ebdce70a2cd4781d48ab6ba06b6373dd3aa50773524065a3ac09fb0978764c",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-curves-normalized-numbers-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/curves-spline-reversal.epub",
+        "sha256": "06da2e7ee2c743176633705b2d039e9b22b9b2986f80523cb38bcdc970dd8602",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-curves-spline-reversal-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/curves-spline.epub",
+        "sha256": "2fc1a803ea9e7e6af86db6c30dfe55bdd7520099418d7c69188721611c1e0b92",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-curves-spline-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/fractional-blur.epub",
+        "sha256": "4fb5f4b8d4d1bee2788841b9541949c01748c1b35b09b065dfe0c1212fd6139a",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-fractional-blur-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/fractional-sharpen.epub",
+        "sha256": "9836258dbbefe493c3f7a3850a37fbdbf591ae2b439c0402881d317d03735a15",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-fractional-sharpen-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/grayscale.epub",
+        "sha256": "f656329b6f4662e3ef32ce0defcc8a6c7a262cd720124afd523f30c8b3dd7c09",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-grayscale-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/invert.epub",
+        "sha256": "2dda0512e394be3780a9f3052431a2681fc716137b8fd25d87a3a52de8213223",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-invert-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/ordered-chain-flipped.epub",
+        "sha256": "7d6fc808068d3c4b550fcb3065875f8bd49105f00ba4c07c55cf6dd69498f912",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-ordered-chain-flipped-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/posterize.epub",
+        "sha256": "e33d135e36d90c4a07e13e50e8ef1002c2bda7a6ad8b9b02c8c6798e65d2d63f",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-posterize-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/sharpen-chain-flipped.epub",
+        "sha256": "20679c412571afd8e34b7c1b2dacd96da2e11698beaf3c90fc64f869f1f16905",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-sharpen-chain-flipped-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/sharpen-small-image-noop.epub",
+        "sha256": "e399ad85901db0eb772f87e040ec57b81062674782f5390af540971c20275ceb",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-sharpen-small-image-noop-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/sharpen-zero-sigma.epub",
+        "sha256": "7c550c8207d967c8a3358b08bedf0038482540fd4fb10c4f5b47218a8fa76e9b",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-sharpen-zero-sigma-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified/sharpen.epub",
+        "sha256": "14e6fc6afe3c19130fa415d0f703964ae1593e644328082daddaee899b1c6efc",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/native-verified-sharpen-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-colorize-full-initial.epub",
+        "sha256": "6b7b14bb64cc9d7b66574475c7b89b7004d8ac2235cc8a6672bf9f150e88ba11",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-colorize-full-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-colorize-full-reopened.epub",
+        "sha256": "6b7b14bb64cc9d7b66574475c7b89b7004d8ac2235cc8a6672bf9f150e88ba11",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-colorize-full-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-colorize-half-initial.epub",
+        "sha256": "708b692ce2a2bf17cc3d277a706503f72a63c182ce1f7c59718b2164ebc0fe1a",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-colorize-half-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-colorize-half-reopened.epub",
+        "sha256": "708b692ce2a2bf17cc3d277a706503f72a63c182ce1f7c59718b2164ebc0fe1a",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-colorize-half-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-colorize-native-hex-initial.epub",
+        "sha256": "e170a58fecbd24e94f47996a298e08a66a04cfe882c636b424f06aa0959e4e9f",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-colorize-native-hex-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-colorize-native-hex-reopened.epub",
+        "sha256": "e170a58fecbd24e94f47996a298e08a66a04cfe882c636b424f06aa0959e4e9f",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-colorize-native-hex-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-colorize-native-octal-initial.epub",
+        "sha256": "78f7f46a4b85c211c4efd8e7972eb2d971c8a12e1d9706cb4158045c3859deae",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-colorize-native-octal-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-colorize-native-octal-reopened.epub",
+        "sha256": "78f7f46a4b85c211c4efd8e7972eb2d971c8a12e1d9706cb4158045c3859deae",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-colorize-native-octal-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-curve-linear-initial.epub",
+        "sha256": "5f9c47bd3f6d0c9654b7afc64333159b175eac729e2167e8af563fb8606d37fe",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-curve-linear-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-curve-linear-reopened.epub",
+        "sha256": "5f9c47bd3f6d0c9654b7afc64333159b175eac729e2167e8af563fb8606d37fe",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-curve-linear-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-curve-spline-initial.epub",
+        "sha256": "c92524b07a0cecd4f9dcafe8a1112703f3bd5309b24de2ad23525ce17dce29d4",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-curve-spline-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-curve-spline-reopened.epub",
+        "sha256": "c92524b07a0cecd4f9dcafe8a1112703f3bd5309b24de2ad23525ce17dce29d4",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-curve-spline-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-initial.epub",
+        "sha256": "196a92770f0326138ddf93b23360bcad53770727e8b420ffa3f0198e01acf3e9",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-reopened.epub",
+        "sha256": "196a92770f0326138ddf93b23360bcad53770727e8b420ffa3f0198e01acf3e9",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-sharpen-initial.epub",
+        "sha256": "9118f54245d29a3aa27fb8c0ff503e1d2c505843a2aca8b08c0b184d90fbb047",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-sharpen-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-effect-sharpen-reopened.epub",
+        "sha256": "9118f54245d29a3aa27fb8c0ff503e1d2c505843a2aca8b08c0b184d90fbb047",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-effect-sharpen-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-colorize-full-initial.epub",
+        "sha256": "fc9794108c42e45891ca0d9e1f41dca6ebd4e69054f21770e4c5051464542dd6",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-colorize-full-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-colorize-full-reopened.epub",
+        "sha256": "fc9794108c42e45891ca0d9e1f41dca6ebd4e69054f21770e4c5051464542dd6",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-colorize-full-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-colorize-half-initial.epub",
+        "sha256": "eaf66a5cf0a1389350826fb731a7b8565c62f850b1a707eae78ef46389aede5f",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-colorize-half-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-colorize-half-reopened.epub",
+        "sha256": "eaf66a5cf0a1389350826fb731a7b8565c62f850b1a707eae78ef46389aede5f",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-colorize-half-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-colorize-native-hex-initial.epub",
+        "sha256": "08e7af3b024404132e997f0bed7035c50aee294b01284b181af4995aa3aea2ff",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-colorize-native-hex-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-colorize-native-hex-reopened.epub",
+        "sha256": "08e7af3b024404132e997f0bed7035c50aee294b01284b181af4995aa3aea2ff",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-colorize-native-hex-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-colorize-native-octal-initial.epub",
+        "sha256": "4c89cc50f0f01ebfde3f17e4beeda1a6ee86dca5af8d8de564fe8eebd2a77fde",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-colorize-native-octal-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-colorize-native-octal-reopened.epub",
+        "sha256": "4c89cc50f0f01ebfde3f17e4beeda1a6ee86dca5af8d8de564fe8eebd2a77fde",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-colorize-native-octal-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-curve-linear-initial.epub",
+        "sha256": "b4e2c28ef98e68bd8dd658198ef9bba643653135599648d56f1f93ea4f665536",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-curve-linear-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-curve-linear-reopened.epub",
+        "sha256": "b4e2c28ef98e68bd8dd658198ef9bba643653135599648d56f1f93ea4f665536",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-curve-linear-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-curve-spline-initial.epub",
+        "sha256": "bce48efe8f44428d6b96f803c01535099936cf642392334930e04c4ffc3c11b4",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-curve-spline-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-curve-spline-reopened.epub",
+        "sha256": "bce48efe8f44428d6b96f803c01535099936cf642392334930e04c4ffc3c11b4",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-curve-spline-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-initial.epub",
+        "sha256": "ab0ae5c3f8d1a5f1c9b0e5873fb3a6d9d2caa99162998625563de713628a3ec4",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-reopened.epub",
+        "sha256": "ab0ae5c3f8d1a5f1c9b0e5873fb3a6d9d2caa99162998625563de713628a3ec4",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-sharpen-initial.epub",
+        "sha256": "03227bf242425749b2b87de5cc748ec5381844efce7facc21ec83a86781353ad",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-sharpen-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/anchor-mask-sharpen-reopened.epub",
+        "sha256": "03227bf242425749b2b87de5cc748ec5381844efce7facc21ec83a86781353ad",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-anchor-mask-sharpen-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-colorize-full-initial.epub",
+        "sha256": "c1fce35223fb72e7bad2403f644a7740fc096d048fe7ac816dad8cf129a1f676",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-colorize-full-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-colorize-full-reopened.epub",
+        "sha256": "c1fce35223fb72e7bad2403f644a7740fc096d048fe7ac816dad8cf129a1f676",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-colorize-full-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-colorize-half-initial.epub",
+        "sha256": "f11ec347cc58e31c65f8ab82a6fb1f80130917b154fc3988ca3db1513572af50",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-colorize-half-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-colorize-half-reopened.epub",
+        "sha256": "f11ec347cc58e31c65f8ab82a6fb1f80130917b154fc3988ca3db1513572af50",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-colorize-half-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-colorize-native-hex-initial.epub",
+        "sha256": "dd948140b89c470acce5ff3c0f93161554966f3df669077513bd05810d054994",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-colorize-native-hex-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-colorize-native-hex-reopened.epub",
+        "sha256": "dd948140b89c470acce5ff3c0f93161554966f3df669077513bd05810d054994",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-colorize-native-hex-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-colorize-native-octal-initial.epub",
+        "sha256": "7540187ef19e1393125bc23ecb4930f820329533a3d47c2dfeaf9be6d2eca740",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-colorize-native-octal-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-colorize-native-octal-reopened.epub",
+        "sha256": "7540187ef19e1393125bc23ecb4930f820329533a3d47c2dfeaf9be6d2eca740",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-colorize-native-octal-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-curve-linear-initial.epub",
+        "sha256": "a2c7ac1ffb76eb7342b5500812e74500326bd914f2474b0191d3b9d938a8f1d1",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-curve-linear-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-curve-linear-reopened.epub",
+        "sha256": "92c4917c06916e5c271794721eca439a9950da10d7445b18d6b547fe8bb9559f",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-curve-linear-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-curve-spline-initial.epub",
+        "sha256": "5b088e79330a82cdab8061667a3f2b6974b261ea653fffa411f470a9a40d96ac",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-curve-spline-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-curve-spline-reopened.epub",
+        "sha256": "5b088e79330a82cdab8061667a3f2b6974b261ea653fffa411f470a9a40d96ac",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-curve-spline-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-initial.epub",
+        "sha256": "a789e13b7beb6a91ea699f6f5be27d697ea6b53b1efe1c48f6c42f0e881a4262",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-reopened.epub",
+        "sha256": "0b84adcdd024466801211830d1bb5214808584f8df53ebdcaeda4d8cb29c6754",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-sharpen-initial.epub",
+        "sha256": "5d104d9f5481f893f1bf6fa373cecea77a2319275de3e03bba6336c21c2d3038",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-sharpen-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-effect-sharpen-reopened.epub",
+        "sha256": "5d104d9f5481f893f1bf6fa373cecea77a2319275de3e03bba6336c21c2d3038",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-effect-sharpen-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-colorize-full-initial.epub",
+        "sha256": "0bb1af6c8091c9d7af63b63ff3b177fa55d7c69d1fb1875e4d17a2ecb5c68f7e",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-colorize-full-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-colorize-full-reopened.epub",
+        "sha256": "0bb1af6c8091c9d7af63b63ff3b177fa55d7c69d1fb1875e4d17a2ecb5c68f7e",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-colorize-full-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-colorize-half-initial.epub",
+        "sha256": "24bc16725303e3e925a2651b916b6495d7576e8825776f7a1fbba510a85bc29b",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-colorize-half-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-colorize-half-reopened.epub",
+        "sha256": "24bc16725303e3e925a2651b916b6495d7576e8825776f7a1fbba510a85bc29b",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-colorize-half-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-colorize-native-hex-initial.epub",
+        "sha256": "41eb2224efd3accda66c9ce59b01d389fb84d5ba62faec850d8797eda89ade6b",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-colorize-native-hex-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-colorize-native-hex-reopened.epub",
+        "sha256": "41eb2224efd3accda66c9ce59b01d389fb84d5ba62faec850d8797eda89ade6b",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-colorize-native-hex-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-colorize-native-octal-initial.epub",
+        "sha256": "bfec7190206d891c79419896716a43b2bdd145c56f399ca819ae2650024922a7",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-colorize-native-octal-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-colorize-native-octal-reopened.epub",
+        "sha256": "bfec7190206d891c79419896716a43b2bdd145c56f399ca819ae2650024922a7",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-colorize-native-octal-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-curve-linear-initial.epub",
+        "sha256": "1fcbb3a67ca1a306b00a2f4bf56e2b7030a1af02bc96f5a3b8f26ba32d46db55",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-curve-linear-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-curve-linear-reopened.epub",
+        "sha256": "1fcbb3a67ca1a306b00a2f4bf56e2b7030a1af02bc96f5a3b8f26ba32d46db55",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-curve-linear-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-curve-spline-initial.epub",
+        "sha256": "ac397007ed52f196ec8d52d151a1b32cf4ad29dcf3b6552359cf170284901f7d",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-curve-spline-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-curve-spline-reopened.epub",
+        "sha256": "ac397007ed52f196ec8d52d151a1b32cf4ad29dcf3b6552359cf170284901f7d",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-curve-spline-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-initial.epub",
+        "sha256": "ffedbe231c8da819db6af12bfef288dc81b6d77fad0fff2d85a0fdc42c03b2af",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-reopened.epub",
+        "sha256": "ffedbe231c8da819db6af12bfef288dc81b6d77fad0fff2d85a0fdc42c03b2af",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-sharpen-initial.epub",
+        "sha256": "174265afb3819490686a5560b2301249451eff33269474076ba746e70e6660c0",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-sharpen-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/group-mask-sharpen-reopened.epub",
+        "sha256": "174265afb3819490686a5560b2301249451eff33269474076ba746e70e6660c0",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-group-mask-sharpen-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-colorize-full-initial.epub",
+        "sha256": "f61d3e0d9070d547409860791d49caf2c1cfaf072523bdc45ecce1749e076acc",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-colorize-full-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-colorize-full-reopened.epub",
+        "sha256": "f61d3e0d9070d547409860791d49caf2c1cfaf072523bdc45ecce1749e076acc",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-colorize-full-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-colorize-half-initial.epub",
+        "sha256": "525e15811527756e01407030f2817373dcf1492c56c3b310ddcea5cd0a735cc8",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-colorize-half-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-colorize-half-reopened.epub",
+        "sha256": "525e15811527756e01407030f2817373dcf1492c56c3b310ddcea5cd0a735cc8",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-colorize-half-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-colorize-native-hex-initial.epub",
+        "sha256": "ae9e3ba03151c214a5ce6354a5794dada6cf1b98666cf9cb0e7b4f0bd65aed0c",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-colorize-native-hex-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-colorize-native-hex-reopened.epub",
+        "sha256": "e4f6bdcd3c8bf3ced0b6c3c799f79e647a9a040afddd684cf7bbd79d6fa1307b",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-colorize-native-hex-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-colorize-native-octal-initial.epub",
+        "sha256": "c613db3fa3b508599343f990395e3cdce225a0eb7561e9fe713137a9d64e0756",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-colorize-native-octal-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-colorize-native-octal-reopened.epub",
+        "sha256": "c613db3fa3b508599343f990395e3cdce225a0eb7561e9fe713137a9d64e0756",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-colorize-native-octal-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-curve-linear-initial.epub",
+        "sha256": "f4ef52f8bb6c74aa303da3a7ea954e0511e8c9e7c4b0eaafbc349cf1d9e4dfe2",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-curve-linear-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-curve-linear-reopened.epub",
+        "sha256": "f4ef52f8bb6c74aa303da3a7ea954e0511e8c9e7c4b0eaafbc349cf1d9e4dfe2",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-curve-linear-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-curve-spline-initial.epub",
+        "sha256": "8612360ecd321005bcc5e02d17872d5da431e3684c0e18262ed4756b18fcbe5c",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-curve-spline-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-curve-spline-reopened.epub",
+        "sha256": "8612360ecd321005bcc5e02d17872d5da431e3684c0e18262ed4756b18fcbe5c",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-curve-spline-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-initial.epub",
+        "sha256": "1f20698aa40b843ea6f71fbde1e6d4e0b00ae489321f6ec85b90681f314c511c",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-reopened.epub",
+        "sha256": "1f20698aa40b843ea6f71fbde1e6d4e0b00ae489321f6ec85b90681f314c511c",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-sharpen-initial.epub",
+        "sha256": "0ed3598e15130d5769412fc4ca7025c837a57187b5145b597a1ade65c514cfb3",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-sharpen-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-effect-sharpen-reopened.epub",
+        "sha256": "0ed3598e15130d5769412fc4ca7025c837a57187b5145b597a1ade65c514cfb3",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-effect-sharpen-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-colorize-full-initial.epub",
+        "sha256": "159705545a40eba3647e12169575d6b9b0a42ecb89a2d9de31a7a68904fd812b",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-colorize-full-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-colorize-full-reopened.epub",
+        "sha256": "159705545a40eba3647e12169575d6b9b0a42ecb89a2d9de31a7a68904fd812b",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-colorize-full-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-colorize-half-initial.epub",
+        "sha256": "0e53161d08eeaed6b65b4b33d75fbe522abc0a887d45a54fca5e7f1cf600e83b",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-colorize-half-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-colorize-half-reopened.epub",
+        "sha256": "0e53161d08eeaed6b65b4b33d75fbe522abc0a887d45a54fca5e7f1cf600e83b",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-colorize-half-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-colorize-native-hex-initial.epub",
+        "sha256": "f09de6554d8439efec1ca54beed765380c8421ef91d6b5f58651973a993c4118",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-colorize-native-hex-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-colorize-native-hex-reopened.epub",
+        "sha256": "f09de6554d8439efec1ca54beed765380c8421ef91d6b5f58651973a993c4118",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-colorize-native-hex-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-colorize-native-octal-initial.epub",
+        "sha256": "5916300d35f5db65145f3b071aa8975ced332f1b09f7602b819c84dafe3777e2",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-colorize-native-octal-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-colorize-native-octal-reopened.epub",
+        "sha256": "5916300d35f5db65145f3b071aa8975ced332f1b09f7602b819c84dafe3777e2",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-colorize-native-octal-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-curve-linear-initial.epub",
+        "sha256": "c8ab71e3d3954ab35c019315cfcde731c2e0830a787241b8d4939c91f009669c",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-curve-linear-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-curve-linear-reopened.epub",
+        "sha256": "c8ab71e3d3954ab35c019315cfcde731c2e0830a787241b8d4939c91f009669c",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-curve-linear-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-curve-spline-initial.epub",
+        "sha256": "2e38821dae37fb64f150fec3762eea9d4d9c2bfc9f986d5a96ef8c74c65d84d8",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-curve-spline-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-curve-spline-reopened.epub",
+        "sha256": "2e38821dae37fb64f150fec3762eea9d4d9c2bfc9f986d5a96ef8c74c65d84d8",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-curve-spline-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-initial.epub",
+        "sha256": "5fb2add09f08a17276e1f0a9cf65c9ad87256ec8268d30db73887637fe3ddac1",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-reopened.epub",
+        "sha256": "5fb2add09f08a17276e1f0a9cf65c9ad87256ec8268d30db73887637fe3ddac1",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-sharpen-initial.epub",
+        "sha256": "03242b7fd089a2696d94a49cc387d376162145892f940289a231838b2a3a5a02",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-sharpen-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified/page-mask-sharpen-reopened.epub",
+        "sha256": "03242b7fd089a2696d94a49cc387d376162145892f940289a231838b2a3a5a02",
+        "log": "/private/tmp/apscribe-epub-colorize-2026-11-28-vpsTHb/production-verified-page-mask-sharpen-reopened-epubcheck.log"
+      }
+    ]
+  },
+  "reader": {
+    "status": "not-verified",
+    "scope": "No VoiceOver/TTS/reader/browser/system settings actions this pass. E42reader initialization and E43file-protocol policy constraints remain historical, not retested or bypassed. Native/pixel/SLA/package verification does not certify fresh visual flow or actual reader text selection."
+  },
+  "discardedRuns": [
+    "Initial95native/36context/103package results predate the integer-parser correction. Their retained assets are used only as a canonical regression baseline, not final-source acceptance.",
+    "The first full run was interrupted with exit130 after the parser discrepancy was confirmed; excluded from final counts.",
+    "After parser correction, two new brightness rows reached an old golden that assumed every brightness input was35. Scoped that original golden to35, retained the explicit8/32 independent goldens, rebuilt and reran105/105 plus regenerated96production packages. Those earlier103/105 results are not final acceptance.",
+    "The ad-hoc Qt diagnostic initially needed its QIODevice header added; that compile attempt was not an application build or test pass."
+  ],
+  "warnings": [
+    "Existing macOS framework deployment-target/offscreen/font/denied-charpalette user-library-write warnings remain; no older-macOS compatibility or successful user-library write claim.",
+    "Defensive RGB component checks precede the colour kernel; public swatch setters clamp components, so no unsafe private-memory malformed-colour injection is used in tests."
+  ],
+  "checklist": {
+    "evidence": "E45",
+    "slice": "RFL-25 partial pending visual-reader review",
+    "parent": "P7-R05 partial",
+    "phaseComplete": 19,
+    "phaseTotal": 44,
+    "booksComplete": 7,
+    "booksTotal": 10,
+    "declaredComplete": false
+  },
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/tests/scripts/test_epub_image_effects.py",
+    "doc/epub-image-colorize-2026-11-28.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/phase7-epub.md"
+  ],
+  "review": "Task-only source/test baseline diff reviewed; source hashes unchanged after full regression. Scoped diff whitespace checks clean. Large unrelated dirty-tree changes preserved.",
+  "suggestedCommits": [
+    "EPUB: support bounded RGB process Colorize and preserve native effect integer semantics",
+    "Tests: cover Colorize source-state, pixel fidelity and native numeric formats",
+    "Docs: record E45 evidence and pending reader acceptance"
+  ],
+  "localOnly": "Three source/test files plus local documentation. GPL notices, existing unrelated dirty tree and user documents preserved. No Git commit/push/CI/release/version/dependency change, font installation, installed main-app replacement or colour-profile/reader preference change."
+}

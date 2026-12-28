@@ -6026,7 +6026,7 @@ PageItem* Scribus150Format::pasteItem(ScribusDoc *doc, const ScXmlStreamAttribut
 	bool mirrorX = attrs.valueAsBool("pMirrorXS", false);
 	bool mirrorY = attrs.valueAsBool("pMirrorYS", false);
 	bool atPath = attrs.valueAsBool("pAtPathS", false);
-	currItem->setPatternFlip(mirrorX, mirrorY);
+	currItem->setStrokePatternFlip(mirrorX, mirrorY);
 	currItem->setStrokePatternToPath(atPath);
 	currItem->GrTypeStroke = attrs.valueAsInt("GRTYPS", 0);
 	if (((currItem->GrTypeStroke != 0) && (currItem->GrTypeStroke != Gradient_Pattern)) && (currItem->strokeGradient().isEmpty()))

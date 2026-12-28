@@ -174,7 +174,7 @@ if (-not $Version) {
     $vm = [regex]::Match([string]$vc, 'SCRIBUS_FULL_VERSION_STRING\s+"([^"]+)"')
     if ($vm.Success) { $Version = $vm.Groups[1].Value }
 }
-if (-not $Version) { $Version = '2.0.0' }
+if (-not $Version) { $Version = '2.0.1' }
 
 if (-not $Makensis) { $Makensis = Find-Makensis }
 if ((-not $SkipNsis) -and -not $Makensis) {

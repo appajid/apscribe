@@ -1,0 +1,451 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "applicationVersion": "2.0.1",
+  "status": "implementation-and-regressions-pass-reader-acceptance-partial",
+  "scope": "First local P7-R01/R06 closure step: a single source drop cap survives before promoted body-paragraph block objects, with source order and continuation semantics. Not closure of the whole gate.",
+  "qaRoot": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm",
+  "sourceSnapshotRoot": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/dropcap-verified-source",
+  "sourceSha256": {
+    "scribus/epubdocument.cpp": "d7aa2f35ab58d4d9f2a9d7c9655ad31db9979c59520e65313328c77cb147273c",
+    "scribus/epubreadingorder.cpp": "b7f2caca4a8c5826a0d53c9f44be45f630919b6a15df03c3ae806aea3303075c",
+    "scribus/epubexport.cpp": "419ba2743680909fdc1c6839101b7b28695b94516577dae8bbe3fe54cb39f2be",
+    "scribus/tests/testWorkspaceVerification.cpp": "922b088dde3a311b83f4a03935e76358f503b35fe4babf6a2126efcf9de8f113",
+    "scribus/tests/epubreadingordertests.cpp": "6836294f42d1bcc724382a208a3a12555aed24a5625b48e634f0c755a7b232b6",
+    "scribus/tests/scripts/test_epub_dropcap_blocks.py": "a6f29f2e4f5d9c9593f22122c88fc5f52f12c5b987e15f346c0e7e56dca3f3a7",
+    "scribus/tests/CMakeLists.txt": "9573783c8ddc7b8c7c25766844920884523129e73a3442509af5027f30a2dd8c"
+  },
+  "implementation": "Remove blanket block-object rejection in drop-cap body paragraphs. Require actual opening text before any object. Retain initial once on the first fragment; clear it on promoted images/tables and following fragments, retain independent group-member caps. Permit cap-bearing paragraph-flow prefix fragments. Warning explains clear-before-block/no print-wrap continuity. Custom-position images retain existing inline-at-anchor semantics; warning only for actual block promotion. Heading/list hosts and advanced cap styles remain separate requirements.",
+  "tests": {
+    "build": "All-target build/stage install succeeds; copy of the exact first-step source retained before the next closure change.",
+    "native": {
+      "passed": 31,
+      "failed": 0,
+      "seconds": 0.94,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/native-dropcap-verified.log"
+    },
+    "neutral": {
+      "passed": 65,
+      "failed": 0,
+      "seconds": 0.008,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/neutral-full.log",
+      "scope": "Whole neutral suite, including promoted image/table/group pairs with first-only cap, shared shading/margins, Unicode prefixes and continuation clearing."
+    },
+    "writer": {
+      "passed": 67,
+      "failed": 0,
+      "seconds": 0.844,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/writer-full.log"
+    },
+    "production": {
+      "contexts": 24,
+      "packages": 72,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/production-dropcap-verified.log",
+      "scope": "Three object types x above-line/custom x LTR/RTL x plain/spaced-shaded; initial appearance-on, appearance-off and SLA reopen. Custom images remain inline. Source order, single cap, strong prefix, semantic cells/group text, exact images, source object/style/anchor snapshots and no-overwrite pass."
+    },
+    "portable": {
+      "passed": 26,
+      "failed": 0,
+      "seconds": 2.16,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/portable.log",
+      "scope": "Rebuilt portable tests on Mac only; not native Windows/Linux acceptance."
+    },
+    "fullMac": {
+      "passed": 128,
+      "failed": 0,
+      "seconds": 435.2,
+      "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/full-mac-dropcap.log",
+      "scope": "Exact retained first-step compiled source snapshot; subsequent closure work is a separate change, not certified by this regression."
+    }
+  },
+  "validation": {
+    "validator": "EPUBCheck5.4.0",
+    "passed": 72,
+    "failed": 0,
+    "packages": [
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode1-rtl0-spaced0-initial.epub",
+        "sha256": "107923027fa71ae47d83ba0b13f215263a45f49c7ef596defd301fbefc4acabf",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode1-rtl0-spaced0-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode1-rtl0-spaced0-plain.epub",
+        "sha256": "289fb31e649d3c2c0af918be1bc96db925d84ac1286f1e244d86f4010fb98e16",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode1-rtl0-spaced0-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode1-rtl0-spaced0-reopened.epub",
+        "sha256": "107923027fa71ae47d83ba0b13f215263a45f49c7ef596defd301fbefc4acabf",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode1-rtl0-spaced0-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode1-rtl0-spaced1-initial.epub",
+        "sha256": "e832a0d6a4acc645ad93803f4226b01d983c26e41a65e5641b42a673d87144b0",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode1-rtl0-spaced1-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode1-rtl0-spaced1-plain.epub",
+        "sha256": "42bbcdec5fa2c59be01f3a25d1116ce35803218167f93a5e3c2c11d5129e3786",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode1-rtl0-spaced1-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode1-rtl0-spaced1-reopened.epub",
+        "sha256": "e832a0d6a4acc645ad93803f4226b01d983c26e41a65e5641b42a673d87144b0",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode1-rtl0-spaced1-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode1-rtl1-spaced0-initial.epub",
+        "sha256": "a2e1ac62a471a2ed249c5e0bbae241ee7f71cb38039b338e4e3dd9bda84557c9",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode1-rtl1-spaced0-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode1-rtl1-spaced0-plain.epub",
+        "sha256": "c70ccbecdf4b0a344b3762932f763447a0395f857fcea460417037d499349e1f",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode1-rtl1-spaced0-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode1-rtl1-spaced0-reopened.epub",
+        "sha256": "a2e1ac62a471a2ed249c5e0bbae241ee7f71cb38039b338e4e3dd9bda84557c9",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode1-rtl1-spaced0-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode1-rtl1-spaced1-initial.epub",
+        "sha256": "1503b5a3a7f39f30b3e7b1ad4de35b4ca66b92d5b2dee96c363f2588498090e9",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode1-rtl1-spaced1-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode1-rtl1-spaced1-plain.epub",
+        "sha256": "c659dc5da559174f4e9e4ebae68988069775a8045ed02d2680f3fba370ed4a0f",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode1-rtl1-spaced1-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode1-rtl1-spaced1-reopened.epub",
+        "sha256": "1503b5a3a7f39f30b3e7b1ad4de35b4ca66b92d5b2dee96c363f2588498090e9",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode1-rtl1-spaced1-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode2-rtl0-spaced0-initial.epub",
+        "sha256": "6e6afe0b3294756acb89256d5f09fe503024a8a9a7da7d4dff0cadf62ae80f0d",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode2-rtl0-spaced0-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode2-rtl0-spaced0-plain.epub",
+        "sha256": "ba82bd25ea8c6921675e08093d1e2870c1a15d999a772f2c034697db03bf6dd2",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode2-rtl0-spaced0-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode2-rtl0-spaced0-reopened.epub",
+        "sha256": "6e6afe0b3294756acb89256d5f09fe503024a8a9a7da7d4dff0cadf62ae80f0d",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode2-rtl0-spaced0-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode2-rtl0-spaced1-initial.epub",
+        "sha256": "365ec80868cc59ed799739f0e7d395283e28b07d29385ba660672002be9f0ce7",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode2-rtl0-spaced1-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode2-rtl0-spaced1-plain.epub",
+        "sha256": "2134b4e93c76e9c2ef4b738a03695ea40d93bf928b9aa650ea01efd21808e350",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode2-rtl0-spaced1-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode2-rtl0-spaced1-reopened.epub",
+        "sha256": "365ec80868cc59ed799739f0e7d395283e28b07d29385ba660672002be9f0ce7",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode2-rtl0-spaced1-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode2-rtl1-spaced0-initial.epub",
+        "sha256": "ee73271fdda6711804fe638a0701f06354116ca5897995ed37fdef7750297a68",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode2-rtl1-spaced0-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode2-rtl1-spaced0-plain.epub",
+        "sha256": "21cdd998998d8466464b943232f8402d25bf911d7777b20c635a789de963c576",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode2-rtl1-spaced0-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode2-rtl1-spaced0-reopened.epub",
+        "sha256": "ee73271fdda6711804fe638a0701f06354116ca5897995ed37fdef7750297a68",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode2-rtl1-spaced0-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode2-rtl1-spaced1-initial.epub",
+        "sha256": "06a3d7c17377d69f944e38e40691b79818c424767640f51482bd4ece6cb7ac5f",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode2-rtl1-spaced1-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode2-rtl1-spaced1-plain.epub",
+        "sha256": "c7980e6189a986a5f758b2fda15788c0edef02df7f391fad205185a1cd962d37",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode2-rtl1-spaced1-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/group-mode2-rtl1-spaced1-reopened.epub",
+        "sha256": "06a3d7c17377d69f944e38e40691b79818c424767640f51482bd4ece6cb7ac5f",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/group-mode2-rtl1-spaced1-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode1-rtl0-spaced0-initial.epub",
+        "sha256": "c29b7845ad1974c8d2d14858222b5497e04332ad167e10ccf54880503219ac91",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode1-rtl0-spaced0-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode1-rtl0-spaced0-plain.epub",
+        "sha256": "ba186e2f454889398a37c2f8f1c029bc4d088f943ee6f200a1ba3c2af057decd",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode1-rtl0-spaced0-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode1-rtl0-spaced0-reopened.epub",
+        "sha256": "c29b7845ad1974c8d2d14858222b5497e04332ad167e10ccf54880503219ac91",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode1-rtl0-spaced0-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode1-rtl0-spaced1-initial.epub",
+        "sha256": "198f6db164736d88b4e9b691dd4ed5d0594480f5f645b8f4d600ea7d83bcc71d",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode1-rtl0-spaced1-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode1-rtl0-spaced1-plain.epub",
+        "sha256": "3b3c2da340633f125f79b5e5e553ae14e3200c3911265e9d1f92aa2150e1336c",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode1-rtl0-spaced1-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode1-rtl0-spaced1-reopened.epub",
+        "sha256": "198f6db164736d88b4e9b691dd4ed5d0594480f5f645b8f4d600ea7d83bcc71d",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode1-rtl0-spaced1-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode1-rtl1-spaced0-initial.epub",
+        "sha256": "d9b1935231b8fc0db4d009c447f43b50e52bc7506c14cbc777b2fd3ff6f13236",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode1-rtl1-spaced0-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode1-rtl1-spaced0-plain.epub",
+        "sha256": "3354c177f1e3f1d8e55d99cc70742a2dd5e9b1b3b09e5ed62c74817aa3df5017",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode1-rtl1-spaced0-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode1-rtl1-spaced0-reopened.epub",
+        "sha256": "d9b1935231b8fc0db4d009c447f43b50e52bc7506c14cbc777b2fd3ff6f13236",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode1-rtl1-spaced0-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode1-rtl1-spaced1-initial.epub",
+        "sha256": "6358bf747f5fa16fba8a388f6743c5f55e9ab05e60dcfdd08edcb4e947143805",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode1-rtl1-spaced1-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode1-rtl1-spaced1-plain.epub",
+        "sha256": "8ec04bb7fbc662255defbbc28eb6701b1eb4b9ca72b9c759887caf5c56fd7299",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode1-rtl1-spaced1-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode1-rtl1-spaced1-reopened.epub",
+        "sha256": "6358bf747f5fa16fba8a388f6743c5f55e9ab05e60dcfdd08edcb4e947143805",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode1-rtl1-spaced1-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode2-rtl0-spaced0-initial.epub",
+        "sha256": "2b9c8686d1b15b05fda2c0f748b0ac8050154ab937d388812b4a1b7d3b193589",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode2-rtl0-spaced0-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode2-rtl0-spaced0-plain.epub",
+        "sha256": "89c715151e52deda0bc9f736c4eea0af9fe671de5a83ead70bac43171dbdc6b5",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode2-rtl0-spaced0-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode2-rtl0-spaced0-reopened.epub",
+        "sha256": "dc80b0f2298a6cda0c776d3c22af2a0144c37ef935c40e5c5ff113d66569c7ed",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode2-rtl0-spaced0-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode2-rtl0-spaced1-initial.epub",
+        "sha256": "14a716d12acd96f43fe68a11101be03309d90275249b629075e6494348f14139",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode2-rtl0-spaced1-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode2-rtl0-spaced1-plain.epub",
+        "sha256": "19efe87584b88f8e79b0ee0316539a200a86e466b6783506389e036aaa890d93",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode2-rtl0-spaced1-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode2-rtl0-spaced1-reopened.epub",
+        "sha256": "14a716d12acd96f43fe68a11101be03309d90275249b629075e6494348f14139",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode2-rtl0-spaced1-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode2-rtl1-spaced0-initial.epub",
+        "sha256": "fafafe7ca7733ef1c65ca1b5b80774e051871d8c65aaee19a0e96c0e5b3467c5",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode2-rtl1-spaced0-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode2-rtl1-spaced0-plain.epub",
+        "sha256": "8bd68f3ac75b9ce8475560736c994dfd167ed97e5e2bf08458d9c62933e0f28e",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode2-rtl1-spaced0-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode2-rtl1-spaced0-reopened.epub",
+        "sha256": "fafafe7ca7733ef1c65ca1b5b80774e051871d8c65aaee19a0e96c0e5b3467c5",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode2-rtl1-spaced0-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode2-rtl1-spaced1-initial.epub",
+        "sha256": "6e4e5f3e193768edbf4eeafff845881fc5982269c7136aec9e672ee186e813c4",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode2-rtl1-spaced1-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode2-rtl1-spaced1-plain.epub",
+        "sha256": "c8f227537b5d7a042f76fc29b6e4d08118aa8b48218e6176bd83fd3109804655",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode2-rtl1-spaced1-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/image-mode2-rtl1-spaced1-reopened.epub",
+        "sha256": "6e4e5f3e193768edbf4eeafff845881fc5982269c7136aec9e672ee186e813c4",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/image-mode2-rtl1-spaced1-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode1-rtl0-spaced0-initial.epub",
+        "sha256": "103fd7ed49e71bd1741b1b7821bff8edbae7303db5a77f93fea2673672fb33bc",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode1-rtl0-spaced0-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode1-rtl0-spaced0-plain.epub",
+        "sha256": "614e402e9707bbe8ccf29b925cc8b58716ef4f75a4cc2c2203f0cf90ba9de33e",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode1-rtl0-spaced0-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode1-rtl0-spaced0-reopened.epub",
+        "sha256": "103fd7ed49e71bd1741b1b7821bff8edbae7303db5a77f93fea2673672fb33bc",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode1-rtl0-spaced0-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode1-rtl0-spaced1-initial.epub",
+        "sha256": "7d12b4b5b58fcd607d5cc2bbe614a998276b906a141a7e8214983a641fc2e61e",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode1-rtl0-spaced1-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode1-rtl0-spaced1-plain.epub",
+        "sha256": "3f2028f4ee71a712418c8e8cc817d6aa6e29ada3d04a6a1629bcd94289df9d54",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode1-rtl0-spaced1-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode1-rtl0-spaced1-reopened.epub",
+        "sha256": "7d12b4b5b58fcd607d5cc2bbe614a998276b906a141a7e8214983a641fc2e61e",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode1-rtl0-spaced1-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode1-rtl1-spaced0-initial.epub",
+        "sha256": "717dd3a9b3aee637c470af56303d522cea772c0782ab9281384d038609076922",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode1-rtl1-spaced0-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode1-rtl1-spaced0-plain.epub",
+        "sha256": "1cc74822c2aaf648f28408e59ffa1f60e7daa949e9808c5fa88adb207037dff3",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode1-rtl1-spaced0-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode1-rtl1-spaced0-reopened.epub",
+        "sha256": "717dd3a9b3aee637c470af56303d522cea772c0782ab9281384d038609076922",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode1-rtl1-spaced0-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode1-rtl1-spaced1-initial.epub",
+        "sha256": "dbd854b7b189f58843d7f4b03b1c791cae01fbadbeb70764a9afbe3296520256",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode1-rtl1-spaced1-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode1-rtl1-spaced1-plain.epub",
+        "sha256": "4b4d881c2eab7b623c978f05dc70cf122234c8c6087a1a4f86dce240ca0b964f",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode1-rtl1-spaced1-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode1-rtl1-spaced1-reopened.epub",
+        "sha256": "dbd854b7b189f58843d7f4b03b1c791cae01fbadbeb70764a9afbe3296520256",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode1-rtl1-spaced1-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode2-rtl0-spaced0-initial.epub",
+        "sha256": "ee034a9d731179a550ba592ef013c30fd1cd896329df76256e1c728bc3341295",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode2-rtl0-spaced0-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode2-rtl0-spaced0-plain.epub",
+        "sha256": "8703316a1a83f80b65f543108bc21efe183b5bf0f78a5b122e2efe1b2b258729",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode2-rtl0-spaced0-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode2-rtl0-spaced0-reopened.epub",
+        "sha256": "ee034a9d731179a550ba592ef013c30fd1cd896329df76256e1c728bc3341295",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode2-rtl0-spaced0-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode2-rtl0-spaced1-initial.epub",
+        "sha256": "1bca3712b6deafe8271dea4e2d5d41695e6a0a45d4b88b85edeb016470a69854",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode2-rtl0-spaced1-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode2-rtl0-spaced1-plain.epub",
+        "sha256": "e71962926d8298a40a5bfac3ac4e5add0547423137ceb23b68e22c04d5fd61ca",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode2-rtl0-spaced1-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode2-rtl0-spaced1-reopened.epub",
+        "sha256": "edea8c5129f1b721be1a426febe34e9cb7ed9cdf15bdf2a1401cd7cc99fb8851",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode2-rtl0-spaced1-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode2-rtl1-spaced0-initial.epub",
+        "sha256": "a4f0ff2a8156de583137828136ffed071fd8e532440c8bdad1e2a03aebd972bd",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode2-rtl1-spaced0-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode2-rtl1-spaced0-plain.epub",
+        "sha256": "60cd51d4dee719a66839e97597ee68e6277f7934fa15f9d4a0d95818b403057e",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode2-rtl1-spaced0-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode2-rtl1-spaced0-reopened.epub",
+        "sha256": "a4f0ff2a8156de583137828136ffed071fd8e532440c8bdad1e2a03aebd972bd",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode2-rtl1-spaced0-reopened-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode2-rtl1-spaced1-initial.epub",
+        "sha256": "b956fbb2d85ca90b8fb853a9a6a9f639160649581d12b78837816472531954ce",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode2-rtl1-spaced1-initial-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode2-rtl1-spaced1-plain.epub",
+        "sha256": "bca5aa4bdf6cb47447dc126ac5fcbd41f7024300e05dec54a9a552b0e4ed7249",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode2-rtl1-spaced1-plain-epubcheck.log"
+      },
+      {
+        "file": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/proofs-dropcap-verified/table-mode2-rtl1-spaced1-reopened.epub",
+        "sha256": "b956fbb2d85ca90b8fb853a9a6a9f639160649581d12b78837816472531954ce",
+        "log": "/private/tmp/apscribe-epub-r01-closure-2026-11-29-av2Ksm/table-mode2-rtl1-spaced1-reopened-epubcheck.log"
+      }
+    ]
+  },
+  "reader": {
+    "status": "not-verified",
+    "ordinaryLaunch": "CUA exact existing official Thorium bundle launch failed before book opening: Cocoa256/launchd spawn163.",
+    "craft": "Craft Anything skill read and clean-room brief/plan/unknown/handoff used. No target-open/Apple inspection exposed; no target bytes analyzed, no evidence IDs or root-cause finding claimed. Unknown unk_4b26ea20d19b634d; no Deep mode/security/permission changes.",
+    "voiceOver": "Not used; inventory reports VoiceOver not running.",
+    "scope": "No Books import/iCloud or reader preferences changed. Prior browser file-policy restriction not bypassed; reader failure is not an EPUB-rendering conclusion."
+  },
+  "intermediate": [
+    "Production command initially lacked a test-owned prefs directory; created it and reran.",
+    "Native/production fixture initially assumed custom-position images promote as blocks; corrected to existing inline-at-anchor behavior and scoped warning accordingly."
+  ],
+  "checklist": {
+    "evidence": "E48",
+    "slice": "RFL-28 partial pending reader visual review",
+    "parents": [
+      "P7-R01 partial",
+      "P7-R06 partial"
+    ],
+    "declaredComplete": false,
+    "phaseComplete": 19,
+    "phaseTotal": 44
+  },
+  "localOnly": "No commit/push/CI/release/version/dependency/settings or user-document changes. GPL notices and unrelated edits preserved. Broad six-gate closure remains active; do not ask routine questions or declare completion prematurely."
+}

@@ -33,6 +33,7 @@ for which a new license (GPL+exception) is in place.
 #include "pageitem_regularpolygon.h"
 #include "pageitem_spiral.h"
 #include "pageitem_table.h"
+#include "pageitemiterator.h"
 #include "pagesize.h"
 #include "prefsmanager.h"
 #include "qtiocompressor.h"
@@ -83,12 +84,21 @@ QString Scribus171Format::saveElements(double xp, double yp, double wp, double h
 		PageItem *currItem = selection->itemAt(i);
 		currItem->getNamedResources(lists);
 		emG.append(currItem);
+	}
+	// A selected group/table can contain text containers with inline resources
+	// even when the selected root itself has no story. Use the existing item
+	// iterator to visit those containers without copying unrelated doc resources.
+	for (PageItemIterator it(emG, PageItemIterator::IterateInGroups | PageItemIterator::IterateInTables); *it; ++it)
+	{
+		PageItem* currItem = *it;
 		if ((!currItem->isTextFrame()) && (!currItem->isPathText()))
 			continue;
 		//for notes frames text should not be saved
 		if (currItem->isNoteFrame())
 			continue;
-		for (int j = currItem->firstInFrame(); j <= currItem->lastInFrame(); ++j)
+		// writeStoryText() serializes the full story, not only its visible
+		// range. Include resources from overset or not-yet-laid-out text too.
+		for (int j = 0; j < currItem->itemText.length(); ++j)
 		{
 			QChar chr = currItem->itemText.text(j);
 			if (chr != SpecialChars::OBJECT)
@@ -96,7 +106,7 @@ QString Scribus171Format::saveElements(double xp, double yp, double wp, double h
 			if (!currItem->itemText.hasObject(j))
 				continue;
 			PageItem* pi = currItem->itemText.object(j).getPageItem(currItem->doc());
-			if (!emF.contains(pi))
+			if (pi && !emF.contains(pi))
 				emF.append(pi);
 		}
 	}
@@ -854,6 +864,8 @@ void Scribus171Format::putPStyle(ScXmlStreamWriter & docu, const ParagraphStyle 
 		docu.writeAttribute("ParagraphEffectCharStyle", style.peCharStyleName());
 	if (!style.isInhGrepStyleRulesJson())
 		docu.writeAttribute("GrepStyleRules", style.grepStyleRulesJson());
+	if (!style.isInhEpubHeadingLevel())
+		docu.writeAttribute("EpubHeadingLevel", style.epubHeadingLevel());
 	if (!style.isInhParEffectOffset())
 		docu.writeAttribute("ParagraphEffectOffset", style.parEffectOffset());
 	if (!style.isInhParEffectIndent())
@@ -950,6 +962,8 @@ void Scribus171Format::writeCharStyles(ScXmlStreamWriter & docu) const
 
 void Scribus171Format::putCStyle(ScXmlStreamWriter & docu, const CharStyle & style) const
 {
+	if (!style.isInhEpubSemantic())
+		docu.writeAttribute("EpubSemantic", style.epubSemantic());
 	if (!style.parent().isEmpty() )
 		docu.writeAttribute("CParent", style.parent());
 	if (!style.isInhFont())
@@ -1884,6 +1898,8 @@ void Scribus171Format::WritePages(ScribusDoc *doc, ScXmlStreamWriter& docu, QPro
 			page = doc->DocPages.at(i);
 		}
 		docu.writeAttribute("PageXPosition",page->xOffset());
+		if(!master)docu.writeAttribute("EPUBORDERID",page->epubOrderId());
+		if(!master&&!page->epubStoryOrder().isEmpty())docu.writeAttribute("EPUBSTORYORDER",page->epubStoryOrder());
 		docu.writeAttribute("PageYPosition",page->yOffset());
 		docu.writeAttribute("PageWidth",page->width());
 		docu.writeAttribute("PageHeight",page->height());
@@ -2112,13 +2128,11 @@ void Scribus171Format::WriteObjects(ScribusDoc *doc, ScXmlStreamWriter& docu, co
 			items = &doc->DocItems;
 			break;
 		case ItemSelectionFrame:
-			if (some_items != nullptr)
-				items = some_items;
-			else
 			{
 				// A table cell (or another inline text container) can itself contain
 				// inline frames. Write those dependencies first so the loader can
-				// resolve their object markers while reading the parent story.
+				// resolve their object markers while reading the parent story. This
+				// also applies to clipboard subsets, not only full-document saves.
 				QSet<PageItem*> visiting;
 				QSet<PageItem*> written;
 				std::function<void(PageItem*)> appendFrame;
@@ -2160,8 +2174,12 @@ void Scribus171Format::WriteObjects(ScribusDoc *doc, ScXmlStreamWriter& docu, co
 					written.insert(frame);
 					itemList.append(frame);
 				};
-				for (PageItem* frame : doc->FrameItems)
-					appendFrame(frame);
+				if (some_items != nullptr)
+					for (PageItem* frame : std::as_const(*some_items))
+						appendFrame(frame);
+				else
+					for (PageItem* frame : doc->FrameItems)
+						appendFrame(frame);
 				items = &itemList;
 			}
 			break;
@@ -2414,6 +2432,10 @@ void Scribus171Format::WriteObjects(ScribusDoc *doc, ScXmlStreamWriter& docu, co
 				while (prevTopParent && prevTopParent->Parent)
 					prevTopParent = prevTopParent->Parent;
 				prevTopParentCheck = items->contains(prevTopParent);
+				// A full native save writes FrameItems, masters and normal objects
+				// in separate passes. A predecessor in another pass still owns the
+				// shared story; writing it again here duplicates text on relinking.
+				if(!some_items)prevTopParentCheck|=doc->DocItems.contains(prevTopParent)||doc->MasterItems.contains(prevTopParent)||doc->FrameItems.values().contains(prevTopParent);
 			}
 
 			if (item->prevInChain() != nullptr && prevTopParentCheck)
@@ -2744,6 +2766,8 @@ void Scribus171Format::WriteObjects(ScribusDoc *doc, ScXmlStreamWriter& docu, co
 					docu.writeStartElement("Cell");
 					docu.writeAttribute("Row", cell.row());
 					docu.writeAttribute("Column", cell.column());
+					docu.writeAttribute("TextFrameID", qHash(textFrame) & 0x7FFFFFFF);
+					if(textFrame->nextInChain())docu.writeAttribute("NextItem",qHash(textFrame->nextInChain())&0x7FFFFFFF);
 					docu.writeAttribute("Style", cell.styleName());
 					docu.writeAttribute("TextColumns", textFrame->columns());
 					docu.writeAttribute("TextColGap", textFrame->columnGap());
@@ -2837,7 +2861,10 @@ void Scribus171Format::WriteObjects(ScribusDoc *doc, ScXmlStreamWriter& docu, co
 					}
 					//End Cell
 					
-					writeStoryText(doc, docu, cell.textFrame()->itemText);
+					const auto* previous=textFrame->prevInChain();const auto* previousRoot=previous;
+					while(previousRoot&&previousRoot->Parent)previousRoot=previousRoot->Parent;
+					const bool previousSaved=previous&&(master==ItemSelectionGroup||items->contains(const_cast<PageItem*>(previousRoot))||(!some_items&&(doc->DocItems.contains(const_cast<PageItem*>(previousRoot))||doc->MasterItems.contains(const_cast<PageItem*>(previousRoot))||doc->FrameItems.values().contains(const_cast<PageItem*>(previousRoot)))));
+					if(!previousSaved)writeStoryText(doc, docu, cell.textFrame()->itemText);
 					docu.writeEndElement();
 				}
 			}

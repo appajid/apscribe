@@ -281,7 +281,9 @@
     <moc Include="..\..\..\scribus\ui\grepstyleeditor.h" />
     <ClInclude Include="..\..\..\scribus\epubdocument.h" />
     <ClInclude Include="..\..\..\scribus\epubexport.h" />
+    <ClInclude Include="..\..\..\scribus\epubfont.h" />
     <ClInclude Include="..\..\..\scribus\epubreadingorder.h" />
+    <ClInclude Include="..\..\..\scribus\epubexportpresets.h" />
     <ClInclude Include="..\..\..\scribus\datamergesource.h" />
     <ClInclude Include="..\..\..\scribus\embeddedimageextractor.h" />
     <ClInclude Include="..\..\..\scribus\imagelinkmatcher.h" />
@@ -325,6 +327,8 @@
     <ClInclude Include="..\..\..\scribus\ui\dynamicvariablemanager.h" />
     <ClInclude Include="..\..\..\scribus\ui\datamergedialog.h" />
     <ClInclude Include="..\..\..\scribus\ui\epubreadingorderdialog.h" />
+    <ClInclude Include="..\..\..\scribus\ui\epubfontpanel.h" />
+    <ClInclude Include="..\..\..\scribus\ui\epubexportresultdialog.h" />
     <ClInclude Include="..\..\..\scribus\ui\modernui.h" />
     <moc Include="..\..\..\scribus\ui\widgets\inspector_header.h" />
     <moc Include="..\..\..\scribus\actionmanager.h" />
@@ -1094,6 +1098,7 @@
     <ClCompile Include="..\..\..\scribus\ui\dynamicvariablemanager.cpp" />
     <ClCompile Include="..\..\..\scribus\ui\datamergedialog.cpp" />
     <ClCompile Include="..\..\..\scribus\ui\epubreadingorderdialog.cpp" />
+    <ClCompile Include="..\..\..\scribus\ui\epubexportresultdialog.cpp" />
     <ClCompile Include="..\..\..\scribus\ui\widgets\inspector_header.cpp" />
     <ClCompile Include="..\..\..\scribus\actionmanager.cpp" />
     <ClCompile Include="..\..\..\scribus\ui\actionsearchdialog.cpp" />

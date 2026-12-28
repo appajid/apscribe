@@ -7,6 +7,9 @@ for which a new license (GPL+exception) is in place.
 #include "checkDocument.h"
 
 #include <QComboBox>
+#include <QApplication>
+#include <QCheckBox>
+#include <QElapsedTimer>
 #include <QEvent>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -15,6 +18,11 @@ for which a new license (GPL+exception) is in place.
 #include <QPixmap>
 #include <QPushButton>
 #include <QSpacerItem>
+#include <QScopedValueRollback>
+#include <QSignalBlocker>
+#include <QSet>
+#include <QTimer>
+#include <QTextEdit>
 #include <QToolTip>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
@@ -22,6 +30,7 @@ for which a new license (GPL+exception) is in place.
 
 #include "commonstrings.h"
 #include "documentchecker.h"
+#include "epubdocument.h"
 #include "pdfoptions.h"
 #include "prefsmanager.h"
 #include "scpage.h"
@@ -37,6 +46,31 @@ constexpr int COLUMN_ITEM = 0;
 constexpr int COLUMN_PROBLEM = 1;
 constexpr int COLUMN_LAYER = 2;
 
+static bool nativeWarning(PreflightError error, const PageItem* item = nullptr)
+{
+	switch (error)
+	{
+		case PreflightError::MissingImage:
+			return item && item->externalFile().isEmpty(); // Empty frame, not a broken link.
+		case PreflightError::ObjectNotOnPage:
+		case PreflightError::ImageDPITooLow:
+		case PreflightError::ImageDPITooHigh:
+		case PreflightError::PDFAnnotField:
+		case PreflightError::PlacedPDF:
+		case PreflightError::ImageIsGIF:
+		case PreflightError::NotCMYKOrSpot:
+		case PreflightError::OffConflictLayers:
+		case PreflightError::PartFilledImageFrame:
+		case PreflightError::MarksChanged:
+		case PreflightError::AppliedMasterDifferentSide:
+		case PreflightError::EmptyTextFrame:
+		case PreflightError::ImageHasProgressiveEncoding:
+			return true;
+		default:
+			return false;
+	}
+}
+
 CheckDocument::CheckDocument( QWidget* parent, bool modal )
 	: ScrPaletteBase( parent, "checkDocument", modal )
 {
@@ -49,6 +83,28 @@ CheckDocument::CheckDocument( QWidget* parent, bool modal )
 	checkDocumentLayout = new QVBoxLayout( this );
 	checkDocumentLayout->setContentsMargins(12, 12, 12, 12);
 	checkDocumentLayout->setSpacing(10);
+	m_checkTarget = new QComboBox(this);
+	m_checkTarget->setObjectName(QStringLiteral("preflightTarget"));
+	m_checkTarget->addItem(tr("Document / print profile"));
+	m_checkTarget->addItem(tr("EPUB — reflowable content"));
+	checkDocumentLayout->addWidget(m_checkTarget);
+	m_liveEnabled = new QCheckBox(tr("Live preflight"), this);
+	m_liveEnabled->setObjectName(QStringLiteral("preflightLive"));
+	m_liveEnabled->setChecked(true);
+	checkDocumentLayout->addWidget(m_liveEnabled);
+	m_liveSummary = new QLabel(this);
+	m_liveSummary->setObjectName(QStringLiteral("preflightLiveSummary"));
+	m_liveSummary->setWordWrap(true);
+	checkDocumentLayout->addWidget(m_liveSummary);
+	m_scopeHint = new QLabel(this);
+	m_scopeHint->setWordWrap(true);
+	m_scopeHint->setObjectName(QStringLiteral("preflightScope"));
+	checkDocumentLayout->addWidget(m_scopeHint);
+	m_liveTimer = new QTimer(this);
+	m_liveTimer->setObjectName(QStringLiteral("preflightLiveTimer"));
+	m_liveTimer->setSingleShot(true);
+	m_liveTimer->setInterval(750);
+	connect(m_liveTimer, &QTimer::timeout, this, [this]() { runChecks(false); });
 
 	layout1 = new QHBoxLayout;
 	layout1->setContentsMargins(0, 0, 0, 0);
@@ -67,6 +123,25 @@ CheckDocument::CheckDocument( QWidget* parent, bool modal )
 	reportDisplay->setSortingEnabled(false);
 	reportDisplay->setAlternatingRowColors(true);
 	checkDocumentLayout->addWidget( reportDisplay );
+	auto* issueDetails = new QTextEdit(this);
+	issueDetails->setObjectName(QStringLiteral("preflightDetails"));
+	issueDetails->setReadOnly(true);
+	issueDetails->setPlaceholderText(tr("Select an issue to read its full description."));
+	issueDetails->setMinimumHeight(64);
+	issueDetails->setMaximumHeight(130);
+	checkDocumentLayout->addWidget(issueDetails);
+	connect(reportDisplay, &QTreeWidget::currentItemChanged, this, [issueDetails](QTreeWidgetItem* item) {
+		if (!item)
+		{
+			issueDetails->clear();
+			return;
+		}
+		QString text = item->text(COLUMN_ITEM) + QLatin1Char('\n') + item->text(COLUMN_PROBLEM);
+		const auto description = item->toolTip(COLUMN_PROBLEM);
+		if (!description.isEmpty() && description != item->text(COLUMN_PROBLEM))
+			text += QLatin1Char('\n') + description;
+		issueDetails->setPlainText(text);
+	});
 
 	layout2 = new QHBoxLayout;
 	layout2->setContentsMargins(0, 0, 0, 0);
@@ -96,6 +171,20 @@ CheckDocument::CheckDocument( QWidget* parent, bool modal )
 	connect(ignoreErrors, SIGNAL(clicked()), this, SIGNAL(ignoreAllErrors()));
 	connect(curCheckProfile, SIGNAL(textActivated(QString)), this, SLOT(newScan(QString)));
 	connect(reScan, SIGNAL(clicked()), this, SLOT(doReScan()));
+	connect(m_liveEnabled, &QCheckBox::toggled, this, [this]() {
+		m_liveTimer->stop();
+		scheduleLiveCheck();
+	});
+	connect(m_checkTarget, &QComboBox::currentIndexChanged, this, [this]() {
+		curCheckProfile->setEnabled(m_checkTarget->currentIndex() == 0 && !isIgnoreEnabled());
+		clearErrorList();
+		scheduleLiveCheck();
+	});
+	connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+		if (state == Qt::ApplicationActive)
+			scheduleLiveCheck();
+	});
+	scheduleLiveCheck();
 }
 
 void CheckDocument::changeEvent(QEvent *e)
@@ -127,6 +216,9 @@ void CheckDocument::languageChange()
 	textLabel1->setText( tr("Current Profile:"));
 	ignoreErrors->setText( tr("&Ignore Errors"));
 	reScan->setText( tr("Check again"));
+	m_liveEnabled->setText(tr("Live preflight"));
+	m_checkTarget->setItemText(0, tr("Document / print profile"));
+	m_checkTarget->setItemText(1, tr("EPUB — reflowable content"));
 
 	textLabel1->setToolTip( "<qt>"+ tr( "Preflight profile to base the report generation on. Options can be set in Document Setup or Preferences.") + "</qt>");
 	ignoreErrors->setToolTip( "<qt>"+ tr( "Ignore found errors and continue to export or print. Be sure to understand the errors you are ignoring before continuing.") + "</qt>");
@@ -198,16 +290,215 @@ QString CheckDocument::bestCheckerProfileForCheckMode(CheckMode mode, const QStr
 
 void CheckDocument::setDoc(ScribusDoc *doc)
 {
+	m_liveTimer->stop();
+	if (m_Doc)
+		disconnect(m_Doc, nullptr, this, nullptr);
 	m_Doc = doc;
 	clearErrorList();
+	curCheckProfile->clear();
+	if (!doc)
+	{
+		publishStatus(tr("Preflight: no document"), tr("Open a document to check its content."), 2);
+		return;
+	}
+	connect(doc, &ScribusDoc::docChanged, this, &CheckDocument::scheduleLiveCheck);
+	connect(doc, &QObject::destroyed, this, [this]() { setDoc(nullptr); });
 	CheckerPrefsList::Iterator itend = doc->checkerProfiles().end();
 	for (auto it = doc->checkerProfiles().begin(); it != itend ; ++it)
 		curCheckProfile->addItem(it.key());
 	setCurrentComboItem(curCheckProfile, doc->curCheckProfile());
+	scheduleLiveCheck();
+}
+
+void CheckDocument::publishStatus(const QString& summary, const QString& detail, int severity)
+{
+	m_liveSummary->setText(summary);
+	m_liveSummary->setToolTip(detail);
+	emit preflightStatusChanged(summary, detail, severity);
+}
+
+void CheckDocument::scheduleLiveCheck()
+{
+	if (m_checkRunning)
+		return; // The synchronous checker must not schedule itself through layout signals.
+	m_liveTimer->stop();
+	const bool epub = m_checkTarget->currentIndex() == 1;
+	textLabel1->setVisible(!epub || isIgnoreEnabled());
+	curCheckProfile->setVisible(!epub || isIgnoreEnabled());
+	m_scopeHint->setText(epub
+		? tr("EPUB content checks use saved style mappings and reading order. Export-only settings, destination and publication metadata are checked in Export EPUB. This is not EPUBCheck or accessibility certification.")
+		: tr("Document checks use the selected print profile. EPUB restrictions are checked separately. Final export verification still runs for the selected output format."));
+	if (!m_Doc)
+	{
+		publishStatus(tr("Preflight: no document"), tr("Open a document to check its content."), 2);
+		return;
+	}
+	if (isIgnoreEnabled() || checkMode != checkNULL)
+		return; // Never replace a report awaiting an explicit export/print decision.
+	reportDisplay->setEnabled(false); // Do not navigate a stale report while edits are pending.
+	if (!m_liveEnabled->isChecked())
+	{
+		publishStatus(tr("Preflight paused"), tr("Results may be out of date. Enable Live preflight or choose Check again."), 2);
+		return;
+	}
+	publishStatus(tr("Preflight pending…"), tr("Content changed. Checks run after editing pauses."), 2);
+	if (m_Doc->hasGUI())
+		m_liveTimer->start();
+}
+
+void CheckDocument::refreshChecks()
+{
+	runChecks(true);
+}
+
+void CheckDocument::runChecks(bool manual)
+{
+	m_liveTimer->stop();
+	if (!m_Doc || m_checkRunning || (!manual && !m_liveEnabled->isChecked()))
+		return;
+	if (m_Doc->isLoading() || m_Doc->isUndoRedoOngoing() || QApplication::mouseButtons() != Qt::NoButton ||
+		QApplication::activeModalWidget() || (ScCore->primaryMainWindow() && ScCore->primaryMainWindow()->scriptIsRunning()))
+	{
+		if (m_liveEnabled->isChecked())
+			m_liveTimer->start();
+		return;
+	}
+	if (!manual && (isIgnoreEnabled() || checkMode != checkNULL))
+		return;
+	QScopedValueRollback<bool> running(m_checkRunning, true);
+	QElapsedTimer elapsed;
+	elapsed.start();
+	const bool epub = m_checkTarget->currentIndex() == 1 && !isIgnoreEnabled();
+	if (epub)
+	{
+		const auto result = EpubDocument::preflightMixedSavedOrder(*m_Doc);
+		clearErrorList();
+		reportDisplay->setColumnHidden(COLUMN_LAYER, true);
+		reportDisplay->setWordWrap(true);
+		reportDisplay->header()->setStretchLastSection(false);
+		reportDisplay->header()->setSectionResizeMode(COLUMN_PROBLEM, QHeaderView::Stretch);
+		QMap<int, QTreeWidgetItem*> groups;
+		QHash<int, QHash<PageItem*, QTreeWidgetItem*>> objects;
+		QTreeWidgetItem* firstIssue = nullptr;
+		int errors = 0, warnings = 0;
+		for (const auto& issue : result.issues)
+		{
+			const bool error = issue.severity == EpubDocument::PreflightSeverity::Error;
+			error ? ++errors : ++warnings;
+			auto* source = const_cast<PageItem*>(issue.location.item.data());
+			int position = issue.location.textPosition;
+			// Resolve a shared story offset to its actual linked frame/page.
+			if (source && source->isTextFrame() && position >= 0)
+			{
+				QSet<PageItem*> seen;
+				for (auto* frame = source; frame && !seen.contains(frame); frame = frame->nextInChain())
+				{
+					seen.insert(frame);
+					if (frame->invalid)
+						frame->layout();
+					source = frame;
+					if (position >= frame->firstInFrame() && position <= frame->lastInFrame())
+						break;
+				}
+			}
+			const int page = source ? source->OwnPage : -1;
+			const int key = source ? (page >= 0 && page < m_Doc->DocPages.size() ? page : m_Doc->DocPages.size())
+				: m_Doc->DocPages.size() + 1;
+			if (!groups.contains(key))
+			{
+				auto* group = new QTreeWidgetItem;
+				group->setText(COLUMN_ITEM, !source ? tr("Document-wide") : page >= 0 && page < m_Doc->DocPages.size()
+					? tr("Page %1").arg(page + 1) : tr("Outside pages"));
+				if (source && page >= 0 && page < m_Doc->DocPages.size())
+					pageMap.insert(group, m_Doc->DocPages.at(page));
+				group->setExpanded(true);
+				group->setData(COLUMN_ITEM, Qt::UserRole, key);
+				int index = 0;
+				while (index < reportDisplay->topLevelItemCount() && reportDisplay->topLevelItem(index)->data(COLUMN_ITEM, Qt::UserRole).toInt() < key)
+					++index;
+				reportDisplay->insertTopLevelItem(index, group);
+				group->setExpanded(true);
+				groups.insert(key, group);
+			}
+			auto* parent = groups.value(key);
+			if (source)
+			{
+				if (!objects[key].contains(source))
+				{
+					auto* object = new QTreeWidgetItem(parent);
+					object->setText(COLUMN_ITEM, source->itemName());
+					object->setExpanded(true);
+					itemMap.insert(object, source);
+					posMap.insert(object, position >= 0 ? position : qMax(0, source->firstInFrame()));
+					objects[key].insert(source, object);
+				}
+				parent = objects[key].value(source);
+			}
+			auto* row = new QTreeWidgetItem(parent);
+			if (!firstIssue)
+				firstIssue = row;
+			row->setText(COLUMN_ITEM, (error ? tr("Error") : tr("Warning")) + QStringLiteral(" [%1]").arg(issue.code));
+			QString detail = issue.detail;
+			if (issue.location.storyWide)
+				detail += QLatin1Char('\n') + tr("Story-wide warning: navigation points to its first occurrence, not every affected page.");
+			row->setText(COLUMN_PROBLEM, detail);
+			row->setToolTip(COLUMN_PROBLEM, detail);
+			row->setIcon(COLUMN_ITEM, error ? graveError : onlyWarning);
+			if (source)
+			{
+				itemMap.insert(row, source);
+				posMap.insert(row, position >= 0 ? position : qMax(0, source->firstInFrame()));
+				row->setToolTip(COLUMN_ITEM, tr("Select %1").arg(source->itemName()));
+			}
+		}
+		if (result.ready() && result.issues.isEmpty())
+		{
+			auto* row = new QTreeWidgetItem(reportDisplay);
+			row->setText(COLUMN_ITEM, tr("EPUB content"));
+			row->setText(COLUMN_PROBLEM, tr("No content issues found"));
+			row->setIcon(COLUMN_ITEM, noErrors);
+		}
+		publishStatus(tr("EPUB: %1 errors, %2 warnings").arg(errors).arg(warnings), m_scopeHint->text(), errors ? 3 : warnings ? 1 : 0);
+		reportDisplay->resizeColumnToContents(COLUMN_ITEM);
+		if (firstIssue)
+			reportDisplay->setCurrentItem(firstIssue);
+		connect(reportDisplay, SIGNAL(itemClicked(QTreeWidgetItem*,int)), this, SLOT(slotSelect(QTreeWidgetItem*)), Qt::UniqueConnection);
+	}
+	else if (!m_Doc->checkerProfiles().contains(m_Doc->curCheckProfile()))
+	{
+		clearErrorList();
+		auto* row = new QTreeWidgetItem(reportDisplay);
+		row->setText(COLUMN_ITEM, tr("Error [profile]"));
+		row->setText(COLUMN_PROBLEM, tr("Select an existing document checker profile."));
+		row->setIcon(COLUMN_ITEM, graveError);
+		publishStatus(tr("Preflight: invalid profile"), tr("Select an existing document checker profile."), 3);
+	}
+	else
+	{
+		DocumentChecker::checkDocument(m_Doc, m_Doc->curCheckProfile(), manual);
+		buildErrorList(m_Doc, manual);
+		int errors = 0, warnings = 0;
+		auto countCodes = [&](const errorCodes& codes, const PageItem* item = nullptr) {
+			for (auto it = codes.cbegin(); it != codes.cend(); ++it)
+				nativeWarning(it.key(), item) ? ++warnings : ++errors;
+		};
+		for (auto it = m_Doc->pageErrors.cbegin(); it != m_Doc->pageErrors.cend(); ++it) countCodes(it.value());
+		for (auto it = m_Doc->docLayerErrors.cbegin(); it != m_Doc->docLayerErrors.cend(); ++it) countCodes(it.value());
+		for (auto it = m_Doc->docStyleErrors.cbegin(); it != m_Doc->docStyleErrors.cend(); ++it) countCodes(it.value());
+		for (auto it = m_Doc->docItemErrors.cbegin(); it != m_Doc->docItemErrors.cend(); ++it) countCodes(it.value(), it.key());
+		for (auto it = m_Doc->masterItemErrors.cbegin(); it != m_Doc->masterItemErrors.cend(); ++it) countCodes(it.value(), it.key());
+		publishStatus(tr("Document: %1 errors, %2 warnings").arg(errors).arg(warnings), tr("Profile: %1. %2").arg(m_Doc->curCheckProfile(), m_scopeHint->text()), errors ? 3 : warnings ? 1 : 0);
+	}
+	reportDisplay->setEnabled(true);
+	// Heavy profiles back off subsequent live checks; no worker touches the GUI document.
+	m_liveTimer->setInterval(qBound(750, static_cast<int>(qMin<qint64>(elapsed.elapsed() * 2, 5000)), 5000));
+	emit liveCheckFinished();
 }
 
 void CheckDocument::slotSelect(QTreeWidgetItem* ite)
 {
+	if (!m_Doc || !reportDisplay->isEnabled())
+		return;
 	if (itemMap.contains(ite))
 	{
 		// #10537 Check item has not been destroyed before requesting its selection
@@ -217,7 +508,12 @@ void CheckDocument::slotSelect(QTreeWidgetItem* ite)
 		m_Doc->setActiveLayer(itemMap[ite]->m_layerID);
 		ScCore->primaryMainWindow()->changeLayer(m_Doc->activeLayer());
 		if (itemMap[ite]->isTextFrame())
-			emit selectElement(itemMap[ite], true, posMap[ite]);
+		{
+			const auto* item = itemMap[ite].data();
+			const int position = ite->data(COLUMN_PROBLEM, Qt::UserRole).toInt() == static_cast<int>(PreflightError::TextOverflow)
+				? item->maxCharsInFrame() : posMap.value(ite, qMax(0, item->firstInFrame()));
+			emit selectElement(itemMap[ite], true, qBound(0, position, item->itemText.length()));
+		}
 		else
 			emit selectElementByItem(itemMap[ite], true);
 		return;
@@ -264,17 +560,15 @@ void CheckDocument::doReScan()
 {
 	showPagesWithoutErrors = PrefsManager::instance().appPrefs.verifierPrefs.showPagesWithoutErrors;
 	showNonPrintingLayerErrors = PrefsManager::instance().appPrefs.verifierPrefs.showNonPrintingLayerErrors;
-	newScan(curCheckProfile->currentText());
+	runChecks(true);
 }
 
 void CheckDocument::newScan(const QString& name)
 {
-	clearErrorList();
 	if (m_Doc == nullptr)
 		return;
 	m_Doc->setCurCheckProfile(name);
-	DocumentChecker::checkDocument(m_Doc);
-	buildErrorList(m_Doc);
+	runChecks(true);
 }
 
 void CheckDocument::clearErrorList()
@@ -293,6 +587,7 @@ void CheckDocument::buildItem(QTreeWidgetItem * item, PreflightError errorType, 
 {
 	Q_ASSERT_X(item != nullptr, "CheckDocument::buildItem", "No reference to QTreeWidgetItem item");
 	Q_ASSERT_X(pageItem != nullptr, "CheckDocument::buildItem", "No reference to PageItem pageItem");
+	item->setData(COLUMN_PROBLEM, Qt::UserRole, static_cast<int>(errorType));
 
 	switch (errorType)
 	{
@@ -306,7 +601,9 @@ void CheckDocument::buildItem(QTreeWidgetItem * item, PreflightError errorType, 
 		case PreflightError::TextOverflow:
 			item->setText(COLUMN_PROBLEM, warnMap[PV_TEXT_OVERFLOW].first);
 			item->setToolTip(COLUMN_PROBLEM, warnMap[PV_TEXT_OVERFLOW].second);
-			item->setIcon(COLUMN_ITEM, onlyWarning);
+			item->setIcon(COLUMN_ITEM, graveError);
+			pageGraveError = true;
+			itemError = true;
 			break;
 		case PreflightError::ObjectNotOnPage:
 			item->setText(COLUMN_PROBLEM, warnMap[PV_NON_ON_PAGE].first);
@@ -430,15 +727,23 @@ void CheckDocument::buildItem(QTreeWidgetItem * item, PreflightError errorType, 
 	}
 }
 
-void CheckDocument::buildErrorList(ScribusDoc *doc)
+void CheckDocument::buildErrorList(ScribusDoc *doc, bool consumeMarksNotice)
 {
-	m_Doc = doc;
+	reportDisplay->setColumnHidden(COLUMN_LAYER, false);
+	reportDisplay->setWordWrap(false);
+	reportDisplay->header()->setSectionResizeMode(COLUMN_PROBLEM, QHeaderView::Interactive);
+	reportDisplay->header()->setStretchLastSection(true);
+	if (m_Doc != doc)
+		setDoc(doc);
 	disconnect(curCheckProfile, SIGNAL(textActivated(QString)), this, SLOT(newScan(QString)));
 	curCheckProfile->clear();
 	clearErrorList();
 
 	if (m_Doc == nullptr)
+	{
+		connect(curCheckProfile, SIGNAL(textActivated(QString)), this, SLOT(newScan(QString)), Qt::UniqueConnection);
 		return;
+	}
 
 	minResDPI = qRound(doc->checkerProfiles()[doc->curCheckProfile()].minResolution);
 	maxResDPI = qRound(doc->checkerProfiles()[doc->curCheckProfile()].maxResolution);
@@ -449,7 +754,7 @@ void CheckDocument::buildErrorList(ScribusDoc *doc)
 	setCurrentComboItem(curCheckProfile, doc->curCheckProfile());
 	if (!doc->hasPreflightErrors()
 	    //this flag is used by documentchecker as indicator for marks change after updating
-		&& !doc->notesChanged())
+		&& (!consumeMarksNotice || !doc->notesChanged()))
 	{
 		QTreeWidgetItem * documentItem = new QTreeWidgetItem( reportDisplay );
 		documentItem->setText(COLUMN_ITEM, tr( "Document" ) );
@@ -464,7 +769,7 @@ void CheckDocument::buildErrorList(ScribusDoc *doc)
 		itemError = false;
 
 		// MARKS ***********************************************
-		if (doc->notesChanged())
+		if (consumeMarksNotice && doc->notesChanged())
 		{
 			QTreeWidgetItem * marksItem = new QTreeWidgetItem(reportDisplay);
 			marksItem->setText(0, tr("After Marks update document was changed"));
@@ -605,7 +910,7 @@ void CheckDocument::buildErrorList(ScribusDoc *doc)
 						QTreeWidgetItem* errorText = new QTreeWidgetItem(object, 0);
 						buildItem(errorText, it3.key(), masterItem);
 						masterPageItemMap.insert(errorText, masterItem);
-						posMap.insert(object, it3.value());
+						posMap.insert(errorText, it3.value());
 					}
 					object->setExpanded(true);
 				}
@@ -704,7 +1009,7 @@ void CheckDocument::buildErrorList(ScribusDoc *doc)
 						QTreeWidgetItem* errorText = new QTreeWidgetItem(object);
 						buildItem(errorText, it3.key(), pageItem);
 						itemMap.insert(errorText, pageItem);
-						posMap.insert(object, it3.value());
+						posMap.insert(errorText, it3.value());
 						++pageErrorCount;
 					}
 					object->setExpanded(true);
@@ -769,7 +1074,7 @@ void CheckDocument::buildErrorList(ScribusDoc *doc)
 							QTreeWidgetItem* errorText = new QTreeWidgetItem(object);
 							buildItem(errorText, it3.key(), freeItemsErrorsIt.key());
 							itemMap.insert(errorText, freeItemsErrorsIt.key());
-							posMap.insert(object, it3.value());
+							posMap.insert(errorText, it3.value());
 						}
 						object->setExpanded( true );
 					}
@@ -801,12 +1106,40 @@ void CheckDocument::buildErrorList(ScribusDoc *doc)
 	reportDisplay->resizeColumnToContents(COLUMN_LAYER);
 	connect(curCheckProfile, SIGNAL(textActivated(QString)), this, SLOT(newScan(QString)));
 	connect(reportDisplay, SIGNAL(itemClicked(QTreeWidgetItem*,int)), this, SLOT(slotSelect(QTreeWidgetItem*)));
+	reportDisplay->setEnabled(true);
 }
 
 void CheckDocument::setIgnoreEnabled(bool state)
 {
 	noButton = !state;
 	ignoreErrors->setVisible(state);
+	if (state)
+	{
+		m_liveTimer->stop();
+		if (m_outputPreviousTarget < 0)
+			m_outputPreviousTarget = m_checkTarget->currentIndex();
+		const QSignalBlocker blocker(m_checkTarget);
+		m_checkTarget->setCurrentIndex(0);
+		m_scopeHint->setText(tr("Output verification uses its document/print profile. Live content checks resume after this export or print decision."));
+		textLabel1->show();
+		curCheckProfile->show();
+		publishStatus(tr("Output verification"), m_scopeHint->text(), 2);
+	}
+	else if (m_outputPreviousTarget >= 0)
+	{
+		const QSignalBlocker blocker(m_checkTarget);
+		m_checkTarget->setCurrentIndex(m_outputPreviousTarget);
+		m_outputPreviousTarget = -1;
+	}
+	m_checkTarget->setEnabled(!state);
+	m_liveEnabled->setEnabled(!state);
+	curCheckProfile->setEnabled(!state && m_checkTarget->currentIndex() == 0);
+	if (!state)
+	{
+		scheduleLiveCheck();
+		// Existing export callers clear checkMode immediately after this method.
+		QTimer::singleShot(0, this, &CheckDocument::scheduleLiveCheck);
+	}
 }
 
 bool CheckDocument::isIgnoreEnabled() const

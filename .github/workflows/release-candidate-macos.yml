@@ -6,7 +6,7 @@ on:
       release_tag:
         description: Draft prerelease containing the unsigned Mac app ZIP
         required: true
-        default: v2.0.0-rc2
+        default: v2.0.1-rc1
 
 permissions:
   # Draft releases are only visible to callers with push-level access.
@@ -55,7 +55,7 @@ jobs:
             echo 'Bundled app still links to Homebrew' >&2
             exit 1
           fi
-          "$app/Contents/MacOS/Apscribe" --version | grep -F 'Apscribe Version 2.0.0'
+          "$app/Contents/MacOS/Apscribe" --version | grep -Fx "Apscribe Version ${RELEASE_VERSION%%-*}"
           marker="$(mktemp)"
           APSCRIBE_EXPECTED_PYTHON_PREFIX="$app/Contents/Frameworks/Python.framework/Versions/3.14" \
             APSCRIBE_SMOKE_RESULT="$marker" \

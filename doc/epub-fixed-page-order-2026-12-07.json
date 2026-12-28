@@ -1,0 +1,510 @@
+{
+  "schema": 1,
+  "id": "E112",
+  "date": "2026-12-07",
+  "status": "bounded-normal-page-root-order-verified",
+  "qaRoot": "/private/tmp/apscribe-fixed-order-2026-12-07-OE9nzr",
+  "scope": "Independent normal-page root ordering for fixed-layout EPUB. Groups,tables and anchored content remain whole;linked-story/master and internal-member ordering are separate uncompleted contexts.",
+  "implemented": [
+    "Add an explicit per-object scribus:epub-fixed-reading-order Integer attribute,independent of the existing reflowable EPUB order. Validate complete contiguous per-page rank permutations and retain unrelated attributes.",
+    "Add read-only page order planning and atomic undoable Save/Use Default assignment,with no-op preservation and native SLA object-attribute persistence. Clear only the page's reserved fixed ranks;never generic reflowable order.",
+    "Add a physical-page selector and Review Fixed-Layout Page Reading Order in Pages & Metadata. The modal editor offers Move Up/Down,explicit Save,Cancel and recovery Use Default,without exclusions/checkable rows. Save remains an explicit document edit even if export is later cancelled.",
+    "Sort emitted root content in explicit fixed order,leaving all native geometry,paint stamps,clips,transforms,resources and SVG stacking untouched. Without fixed ranks,retain prior complete unique legacy ranks or default y/x ordering;the review matches native layer tie ordering.",
+    "Reject incomplete,malformed,duplicate,out-of-range,non-printing-stale or unsupported custom contexts with located fixed-page-order preflight errors. Linked stories/master content require additional mapping instead of silently changing them.",
+    "Validate every target root's document/parent/embedded ownership before reset writes,preventing a corrupt source inventory from mutating another document's ranks. Bound review graphs to8192 nodes,16levels and65536 text units per node."
+  ],
+  "matrix": {
+    "positiveRows": 7,
+    "guardRows": 16,
+    "dialogTest": 1,
+    "qtestLifecycle": 2,
+    "focusedResults": 26,
+    "contexts": [
+      "ordinary independent text roots",
+      "mixed text/image root",
+      "table as a whole page root",
+      "group as a whole page root",
+      "text root with anchored image",
+      "coincident roots across different native layers",
+      "existing independent reflowable ranks left unchanged"
+    ],
+    "slaReopenPairs": 7,
+    "archiveProofs": 14,
+    "guards": [
+      "negative/out-of-range page",
+      "duplicate/subset assignment atomically rejected",
+      "duplicate,wrong-type,zero,excessive,nonnumeric,duplicated-attribute and partial ranks",
+      "ranks on a now non-printing root",
+      "linked text chain",
+      "non-finite coordinates",
+      "applied master content",
+      "foreign-owned object in corrupt inventory cannot be reset"
+    ],
+    "ui": [
+      "Cancel does not modify source",
+      "Move+Save persists despite outer export Cancel",
+      "reopen+Cancel preserves saved ranks",
+      "Use Default removes only fixed ranks",
+      "noncheckable rows prevent omission",
+      "current proposal uses actual default order including layer ties"
+    ]
+  },
+  "tests": {
+    "build": {
+      "status": "passed",
+      "logs": [
+        "build.log",
+        "test-build.log",
+        "oracle-build.log",
+        "final-build.log",
+        "verified-build.log"
+      ],
+      "scope": "Final all-target Mac build with unchanged Qt6.11.2;seven C++/header/test/CMake inputs frozen afterward."
+    },
+    "focused": {
+      "status": "passed",
+      "targets": 2,
+      "includesInstallFixture": true,
+      "results": 26,
+      "failed": 0,
+      "skipped": 0,
+      "milliseconds": 1435,
+      "seconds": 4.41,
+      "log": "verified-focused.log"
+    },
+    "regression": {
+      "status": "passed",
+      "targets": 32,
+      "failed": 0,
+      "seconds": 252.92,
+      "pageOrderResults": 26,
+      "pageOrderMilliseconds": 1411,
+      "writerResults": 477,
+      "writerMilliseconds": 3889,
+      "presetResults": 105,
+      "allcapsResults": 106,
+      "smallcapsResults": 126,
+      "log": "verified-regression.log"
+    },
+    "nativePaintOracle": "Before/custom/after complete SLA reopening,exact maps of every SVG object's full serialized payload by stable ID match the original. Native item inventory/positions,legacy ranks,unrelated attributes,undo/redo and no-op state are asserted;only DOM root order changes.",
+    "packages": {
+      "passed": true,
+      "packages": 14,
+      "resources": 88,
+      "exactSlaPairs": 7,
+      "earlierProofsCompared": 12,
+      "epubcheckVersion": "5.4.0",
+      "messages": 0,
+      "normalization": "OPF modification timestamps only",
+      "results": [
+        {
+          "file": "existing-reflowable-ranks-pass0.epub",
+          "sha256": "b70e510cc30f4ea6385e1b56956fa735256f6b7fbc3d3ee5964a6bc1c8c0fde8",
+          "messages": 0,
+          "svgObjects": 3,
+          "paintStackOrder": [
+            2,
+            0,
+            1
+          ],
+          "liveText": "Gamma bodyAlpha bodyBeta body"
+        },
+        {
+          "file": "existing-reflowable-ranks-pass1.epub",
+          "sha256": "b70e510cc30f4ea6385e1b56956fa735256f6b7fbc3d3ee5964a6bc1c8c0fde8",
+          "messages": 0,
+          "svgObjects": 3,
+          "paintStackOrder": [
+            2,
+            0,
+            1
+          ],
+          "liveText": "Gamma bodyAlpha bodyBeta body"
+        },
+        {
+          "file": "root-kind0-pass0.epub",
+          "sha256": "801c3e0bed7ef69dfac78e60a10ed01453a287e20248e0e32e4c38c4d0b36dc9",
+          "messages": 0,
+          "svgObjects": 3,
+          "paintStackOrder": [
+            2,
+            0,
+            1
+          ],
+          "liveText": "Gamma bodyAlpha bodyBeta body"
+        },
+        {
+          "file": "root-kind0-pass1.epub",
+          "sha256": "801c3e0bed7ef69dfac78e60a10ed01453a287e20248e0e32e4c38c4d0b36dc9",
+          "messages": 0,
+          "svgObjects": 3,
+          "paintStackOrder": [
+            2,
+            0,
+            1
+          ],
+          "liveText": "Gamma bodyAlpha bodyBeta body"
+        },
+        {
+          "file": "root-kind1-pass0.epub",
+          "sha256": "39842ce6a3c79219bc25eb2e5119c9658be73ce82753ade4f70ec5b2e206add4",
+          "messages": 0,
+          "svgObjects": 3,
+          "paintStackOrder": [
+            2,
+            0,
+            1
+          ],
+          "liveText": "Alpha bodyBeta body"
+        },
+        {
+          "file": "root-kind1-pass1.epub",
+          "sha256": "39842ce6a3c79219bc25eb2e5119c9658be73ce82753ade4f70ec5b2e206add4",
+          "messages": 0,
+          "svgObjects": 3,
+          "paintStackOrder": [
+            2,
+            0,
+            1
+          ],
+          "liveText": "Alpha bodyBeta body"
+        },
+        {
+          "file": "root-kind2-pass0.epub",
+          "sha256": "e7cb752c90dfbab60aca3c2127c9c28dd64cc765dfe9e40e793a94a601803b48",
+          "messages": 0,
+          "svgObjects": 7,
+          "paintStackOrder": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            0,
+            1
+          ],
+          "liveText": "Gamma cellAlpha bodyBeta body"
+        },
+        {
+          "file": "root-kind2-pass1.epub",
+          "sha256": "e7cb752c90dfbab60aca3c2127c9c28dd64cc765dfe9e40e793a94a601803b48",
+          "messages": 0,
+          "svgObjects": 7,
+          "paintStackOrder": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            0,
+            1
+          ],
+          "liveText": "Gamma cellAlpha bodyBeta body"
+        },
+        {
+          "file": "root-kind3-pass0.epub",
+          "sha256": "5ea094cdec79be757cf23dcbcf6cfbdf48bd73008875222edc8c3340113f95b6",
+          "messages": 0,
+          "svgObjects": 4,
+          "paintStackOrder": [
+            2,
+            3,
+            0,
+            1
+          ],
+          "liveText": "Gamma bodyAlpha bodyBeta body"
+        },
+        {
+          "file": "root-kind3-pass1.epub",
+          "sha256": "5ea094cdec79be757cf23dcbcf6cfbdf48bd73008875222edc8c3340113f95b6",
+          "messages": 0,
+          "svgObjects": 4,
+          "paintStackOrder": [
+            2,
+            3,
+            0,
+            1
+          ],
+          "liveText": "Gamma bodyAlpha bodyBeta body"
+        },
+        {
+          "file": "root-kind4-pass0.epub",
+          "sha256": "78e5060242abb33c00ff5327afc0527113002fe678a53d9676f4d3ee4f03897f",
+          "messages": 0,
+          "svgObjects": 5,
+          "paintStackOrder": [
+            2,
+            3,
+            4,
+            0,
+            1
+          ],
+          "liveText": "Gamma bodyAlpha bodyBeta body"
+        },
+        {
+          "file": "root-kind4-pass1.epub",
+          "sha256": "78e5060242abb33c00ff5327afc0527113002fe678a53d9676f4d3ee4f03897f",
+          "messages": 0,
+          "svgObjects": 5,
+          "paintStackOrder": [
+            2,
+            3,
+            4,
+            0,
+            1
+          ],
+          "liveText": "Gamma bodyAlpha bodyBeta body"
+        },
+        {
+          "file": "root-kind5-pass0.epub",
+          "sha256": "6ccd7344be580b8046b3d91ba5ccf10ca8d67ff45900b5466afb88dbad34c656",
+          "messages": 0,
+          "svgObjects": 3,
+          "paintStackOrder": [
+            1,
+            2,
+            0
+          ],
+          "liveText": "Gamma bodyAlpha bodyBeta body"
+        },
+        {
+          "file": "root-kind5-pass1.epub",
+          "sha256": "6ccd7344be580b8046b3d91ba5ccf10ca8d67ff45900b5466afb88dbad34c656",
+          "messages": 0,
+          "svgObjects": 3,
+          "paintStackOrder": [
+            1,
+            2,
+            0
+          ],
+          "liveText": "Gamma bodyAlpha bodyBeta body"
+        }
+      ]
+    },
+    "priorSmallcaps": {
+      "passed": true,
+      "packages": 144,
+      "resources": 1152,
+      "normalization": "OPF modification timestamps only",
+      "baseline": "E108 current reader/validator proofs",
+      "sha256": {
+        "smallcaps-otf-scope0-mode0-pass0.epub": "059ccc7ee1c90b8ebcd387a542f53963dfe1c02c6642eee3ae1fd5b7683ca0c4",
+        "smallcaps-otf-scope0-mode0-pass1.epub": "059ccc7ee1c90b8ebcd387a542f53963dfe1c02c6642eee3ae1fd5b7683ca0c4",
+        "smallcaps-otf-scope0-mode1-pass0.epub": "41ccfb6b39fc1488d5c8c8591026f7ea514408f1e1ce10168c1b1ada2e2fc18a",
+        "smallcaps-otf-scope0-mode1-pass1.epub": "41ccfb6b39fc1488d5c8c8591026f7ea514408f1e1ce10168c1b1ada2e2fc18a",
+        "smallcaps-otf-scope0-mode2-pass0.epub": "7638694873f483242b5f48ebfa846c2dc8cc4d7d9f0d965728f5063b4ef4eb2c",
+        "smallcaps-otf-scope0-mode2-pass1.epub": "7638694873f483242b5f48ebfa846c2dc8cc4d7d9f0d965728f5063b4ef4eb2c",
+        "smallcaps-otf-scope0-mode3-pass0.epub": "50834503668009bb938d29ff4ad6a72b9125b375d37a3b1d5110ec44e2006f9e",
+        "smallcaps-otf-scope0-mode3-pass1.epub": "50834503668009bb938d29ff4ad6a72b9125b375d37a3b1d5110ec44e2006f9e",
+        "smallcaps-otf-scope0-mode4-pass0.epub": "e0d4e0e8bc1539d5e7c07be10cfbd4fc1ded537dd5d7ae04c721998ed1631780",
+        "smallcaps-otf-scope0-mode4-pass1.epub": "e0d4e0e8bc1539d5e7c07be10cfbd4fc1ded537dd5d7ae04c721998ed1631780",
+        "smallcaps-otf-scope0-mode5-pass0.epub": "c52c43076750ccfd048464106150f5d6ba91b9d4dee405bd4de59ae6e2fc8806",
+        "smallcaps-otf-scope0-mode5-pass1.epub": "c52c43076750ccfd048464106150f5d6ba91b9d4dee405bd4de59ae6e2fc8806",
+        "smallcaps-otf-scope0-mode6-pass0.epub": "e8f4700bd0e91e73055827a31b2d3feb9097393a95a0afc437e6c3998e7a435c",
+        "smallcaps-otf-scope0-mode6-pass1.epub": "e8f4700bd0e91e73055827a31b2d3feb9097393a95a0afc437e6c3998e7a435c",
+        "smallcaps-otf-scope0-mode7-pass0.epub": "32799f99fa2d47ac1226c765751f451bdd367c476fa92d7a24eff61ed8b267a5",
+        "smallcaps-otf-scope0-mode7-pass1.epub": "32799f99fa2d47ac1226c765751f451bdd367c476fa92d7a24eff61ed8b267a5",
+        "smallcaps-otf-scope0-mode8-pass0.epub": "409528a1805c97566b37c2cb549e3be85d74dabbe73610f7dc18a03c9c61b336",
+        "smallcaps-otf-scope0-mode8-pass1.epub": "409528a1805c97566b37c2cb549e3be85d74dabbe73610f7dc18a03c9c61b336",
+        "smallcaps-otf-scope1-mode0-pass0.epub": "9e1754261ecac633842fb8e24e94f057affc737fe80fc338041438361aa1bd1f",
+        "smallcaps-otf-scope1-mode0-pass1.epub": "9e1754261ecac633842fb8e24e94f057affc737fe80fc338041438361aa1bd1f",
+        "smallcaps-otf-scope1-mode1-pass0.epub": "58f9ae7ae8c40bdef503e7d75d3c35e592c945324b2a0687fbba178ad959ad77",
+        "smallcaps-otf-scope1-mode1-pass1.epub": "58f9ae7ae8c40bdef503e7d75d3c35e592c945324b2a0687fbba178ad959ad77",
+        "smallcaps-otf-scope1-mode2-pass0.epub": "4ba2d65d2fd8c17a6cfc7404bfa619a4c97690948575c169bd2472e6ffca49cd",
+        "smallcaps-otf-scope1-mode2-pass1.epub": "4ba2d65d2fd8c17a6cfc7404bfa619a4c97690948575c169bd2472e6ffca49cd",
+        "smallcaps-otf-scope1-mode3-pass0.epub": "6cd52cbd62a3289d926507b89dec9c021ddbb74db8f81c49d94d20ebfc9cdae5",
+        "smallcaps-otf-scope1-mode3-pass1.epub": "03716607b0a44f25d876d63537a4d809e6bbacd6fcc4a9230894b729e862ab79",
+        "smallcaps-otf-scope1-mode4-pass0.epub": "bb5b91cd99a72455690c73a416391a660b0f1975a2f46f09c2ed76b9b710a9fa",
+        "smallcaps-otf-scope1-mode4-pass1.epub": "bb5b91cd99a72455690c73a416391a660b0f1975a2f46f09c2ed76b9b710a9fa",
+        "smallcaps-otf-scope1-mode5-pass0.epub": "1c38151524e84f7dd49e2fca7ca08f1d5a7d6e02c758963ffb5d5e8a9b08605b",
+        "smallcaps-otf-scope1-mode5-pass1.epub": "1c38151524e84f7dd49e2fca7ca08f1d5a7d6e02c758963ffb5d5e8a9b08605b",
+        "smallcaps-otf-scope1-mode6-pass0.epub": "e66f838a70e3e64721bb701a6c40507a4b660aa8a61a3bd16387b5a1c06a399e",
+        "smallcaps-otf-scope1-mode6-pass1.epub": "e66f838a70e3e64721bb701a6c40507a4b660aa8a61a3bd16387b5a1c06a399e",
+        "smallcaps-otf-scope1-mode7-pass0.epub": "294b0da531592be6f8c2cacb19c9b79aef43e9566ad10555748b52d0eaa07b03",
+        "smallcaps-otf-scope1-mode7-pass1.epub": "294b0da531592be6f8c2cacb19c9b79aef43e9566ad10555748b52d0eaa07b03",
+        "smallcaps-otf-scope1-mode8-pass0.epub": "9a8fe2046c41b59266fddb2c677cdf2efb092597eb96af0279d7ae0fd80ba8be",
+        "smallcaps-otf-scope1-mode8-pass1.epub": "9a8fe2046c41b59266fddb2c677cdf2efb092597eb96af0279d7ae0fd80ba8be",
+        "smallcaps-otf-scope2-mode0-pass0.epub": "5d204d56405b6c2b5b635dfff00f714211fe32b2c0af781909076cc25b9c4e31",
+        "smallcaps-otf-scope2-mode0-pass1.epub": "5d204d56405b6c2b5b635dfff00f714211fe32b2c0af781909076cc25b9c4e31",
+        "smallcaps-otf-scope2-mode1-pass0.epub": "cc117ecd0082711ab806c41628f8ab821da3de7803fd67070890fb297ee39f49",
+        "smallcaps-otf-scope2-mode1-pass1.epub": "cc117ecd0082711ab806c41628f8ab821da3de7803fd67070890fb297ee39f49",
+        "smallcaps-otf-scope2-mode2-pass0.epub": "3f33bfc59c66e3fde699ddd97ce9d48056da0f3f3516b19bbbf8ba48cbceb622",
+        "smallcaps-otf-scope2-mode2-pass1.epub": "64b4e31db1a936faa10d9dd86d64ab8f12912ad01a326df05ebd9f0aafdc050d",
+        "smallcaps-otf-scope2-mode3-pass0.epub": "0b597e4fa6d02396c78d55abdc4bdafeaabbc7f0f944d56554d1206aececaf40",
+        "smallcaps-otf-scope2-mode3-pass1.epub": "0b597e4fa6d02396c78d55abdc4bdafeaabbc7f0f944d56554d1206aececaf40",
+        "smallcaps-otf-scope2-mode4-pass0.epub": "2a22dfe873b12f3297a010ab4461af7c8ea8484932fd82acd76d11ad5e99b7eb",
+        "smallcaps-otf-scope2-mode4-pass1.epub": "2a22dfe873b12f3297a010ab4461af7c8ea8484932fd82acd76d11ad5e99b7eb",
+        "smallcaps-otf-scope2-mode5-pass0.epub": "be98dd92d4c8f66987278ffd55833ca1b09f910e809d9f364438ef929f087a0b",
+        "smallcaps-otf-scope2-mode5-pass1.epub": "be98dd92d4c8f66987278ffd55833ca1b09f910e809d9f364438ef929f087a0b",
+        "smallcaps-otf-scope2-mode6-pass0.epub": "d13a768d2283f6f83c8ee839c73a73f24ef858ffc0858d4b0fabad29969d77f5",
+        "smallcaps-otf-scope2-mode6-pass1.epub": "d13a768d2283f6f83c8ee839c73a73f24ef858ffc0858d4b0fabad29969d77f5",
+        "smallcaps-otf-scope2-mode7-pass0.epub": "844fb2ffda985ca257bdfb0271fc97d41232d71e77cbee1aceb415060805a567",
+        "smallcaps-otf-scope2-mode7-pass1.epub": "844fb2ffda985ca257bdfb0271fc97d41232d71e77cbee1aceb415060805a567",
+        "smallcaps-otf-scope2-mode8-pass0.epub": "f430f27fd3afa1b9089c1ed735a21275cc6e8cab0a1de488d40fe1686d41331b",
+        "smallcaps-otf-scope2-mode8-pass1.epub": "f430f27fd3afa1b9089c1ed735a21275cc6e8cab0a1de488d40fe1686d41331b",
+        "smallcaps-otf-scope3-mode0-pass0.epub": "1d0ae299dfe9a2551a8fea42bb33223e9380493919a5ea457c66d02865fb63e8",
+        "smallcaps-otf-scope3-mode0-pass1.epub": "cd05d068103b9890e988356f46fd9e1a0bb0749542678eb46516e3e16b2e3224",
+        "smallcaps-otf-scope3-mode1-pass0.epub": "b7edf970aecb2358c8f65900458618cb3dca59d4e7849511a77ba9c4431b66b9",
+        "smallcaps-otf-scope3-mode1-pass1.epub": "b7edf970aecb2358c8f65900458618cb3dca59d4e7849511a77ba9c4431b66b9",
+        "smallcaps-otf-scope3-mode2-pass0.epub": "ec3398fd0bffaae609bfbeb55e6e91ece4fe3f06f052a3094233abff271e272a",
+        "smallcaps-otf-scope3-mode2-pass1.epub": "ec3398fd0bffaae609bfbeb55e6e91ece4fe3f06f052a3094233abff271e272a",
+        "smallcaps-otf-scope3-mode3-pass0.epub": "163a9d807951e91ca3bbaa3c83025f1306061304b244553e9b2b5c788e2d8b03",
+        "smallcaps-otf-scope3-mode3-pass1.epub": "163a9d807951e91ca3bbaa3c83025f1306061304b244553e9b2b5c788e2d8b03",
+        "smallcaps-otf-scope3-mode4-pass0.epub": "c7db22747c74ff36dced43de9376c2ac6abac62e547198e3cec874df83c0253e",
+        "smallcaps-otf-scope3-mode4-pass1.epub": "c7db22747c74ff36dced43de9376c2ac6abac62e547198e3cec874df83c0253e",
+        "smallcaps-otf-scope3-mode5-pass0.epub": "cc307b78730c4974cdad13dc4b407b9613d35d326a9da0f1cb36fff6e9990103",
+        "smallcaps-otf-scope3-mode5-pass1.epub": "cc307b78730c4974cdad13dc4b407b9613d35d326a9da0f1cb36fff6e9990103",
+        "smallcaps-otf-scope3-mode6-pass0.epub": "2a68afdf53f1e929da1415a6aa1c6f5c20d3e18cb5672c66c76135a4131e942c",
+        "smallcaps-otf-scope3-mode6-pass1.epub": "2a68afdf53f1e929da1415a6aa1c6f5c20d3e18cb5672c66c76135a4131e942c",
+        "smallcaps-otf-scope3-mode7-pass0.epub": "1bef30f893cc05357c995b268d6e4159c1e53b3c1dded76d6741ceacfed4a39d",
+        "smallcaps-otf-scope3-mode7-pass1.epub": "1bef30f893cc05357c995b268d6e4159c1e53b3c1dded76d6741ceacfed4a39d",
+        "smallcaps-otf-scope3-mode8-pass0.epub": "696abee4d7e662f02aa41bae61528e2036142105fc8f8a656af9adec7bf5a5e9",
+        "smallcaps-otf-scope3-mode8-pass1.epub": "696abee4d7e662f02aa41bae61528e2036142105fc8f8a656af9adec7bf5a5e9",
+        "smallcaps-ttf-scope0-mode0-pass0.epub": "7b41abc993042ab28b8dd79a8aaba57b1fc1238cff779eff76a23aa972aa976b",
+        "smallcaps-ttf-scope0-mode0-pass1.epub": "7b41abc993042ab28b8dd79a8aaba57b1fc1238cff779eff76a23aa972aa976b",
+        "smallcaps-ttf-scope0-mode1-pass0.epub": "e390849fae96ac510fe327a6e0bec7f191fbdda3b2cbe11f5a0056b18d0c3571",
+        "smallcaps-ttf-scope0-mode1-pass1.epub": "e390849fae96ac510fe327a6e0bec7f191fbdda3b2cbe11f5a0056b18d0c3571",
+        "smallcaps-ttf-scope0-mode2-pass0.epub": "d4d20cca5280722a2e4537071af89effd0112e3601cf8ae2097070f8105a39c6",
+        "smallcaps-ttf-scope0-mode2-pass1.epub": "d4d20cca5280722a2e4537071af89effd0112e3601cf8ae2097070f8105a39c6",
+        "smallcaps-ttf-scope0-mode3-pass0.epub": "3625c3b3e5497dcddef478b2a2080a67a622b63357e47caa1d501265641067b7",
+        "smallcaps-ttf-scope0-mode3-pass1.epub": "3625c3b3e5497dcddef478b2a2080a67a622b63357e47caa1d501265641067b7",
+        "smallcaps-ttf-scope0-mode4-pass0.epub": "59aee3f770d4f92b4d8119cf26ec845c0af229341e0d6d068b6ae0c3e4ffd9b3",
+        "smallcaps-ttf-scope0-mode4-pass1.epub": "59aee3f770d4f92b4d8119cf26ec845c0af229341e0d6d068b6ae0c3e4ffd9b3",
+        "smallcaps-ttf-scope0-mode5-pass0.epub": "032931d90d65d48b3b3dd7c225708f772f6a1018f8f4becc28ebc9916776c636",
+        "smallcaps-ttf-scope0-mode5-pass1.epub": "032931d90d65d48b3b3dd7c225708f772f6a1018f8f4becc28ebc9916776c636",
+        "smallcaps-ttf-scope0-mode6-pass0.epub": "ae359d121e961e2ddf2a5bfd28da280b250f1ba52e52ba24f9878798d10f5f91",
+        "smallcaps-ttf-scope0-mode6-pass1.epub": "ae359d121e961e2ddf2a5bfd28da280b250f1ba52e52ba24f9878798d10f5f91",
+        "smallcaps-ttf-scope0-mode7-pass0.epub": "469adfab4915c68b7c63986624e42e5cdc73bff3f6b168a4158e3f4646a67120",
+        "smallcaps-ttf-scope0-mode7-pass1.epub": "469adfab4915c68b7c63986624e42e5cdc73bff3f6b168a4158e3f4646a67120",
+        "smallcaps-ttf-scope0-mode8-pass0.epub": "357bfb9201c1b87dda175bdf174a4b573b88838e5def085140c6bb363369d595",
+        "smallcaps-ttf-scope0-mode8-pass1.epub": "357bfb9201c1b87dda175bdf174a4b573b88838e5def085140c6bb363369d595",
+        "smallcaps-ttf-scope1-mode0-pass0.epub": "49af29c8d60265d9c65a460373b79f33876f73e0c9ca57a85699a79f9be37193",
+        "smallcaps-ttf-scope1-mode0-pass1.epub": "49af29c8d60265d9c65a460373b79f33876f73e0c9ca57a85699a79f9be37193",
+        "smallcaps-ttf-scope1-mode1-pass0.epub": "f7b4f9fbdbe748166a49daa00de1d68bb877398dd35aaacb3e6f03569c610f91",
+        "smallcaps-ttf-scope1-mode1-pass1.epub": "34fe4c39815119f8f44112edf756fba947afb289db723708cfb7fd7de1bdc3dc",
+        "smallcaps-ttf-scope1-mode2-pass0.epub": "ed0aa3de0971b6bb3b21e3733f6d641f60a71291028c4ab1b35eed87eb3ce438",
+        "smallcaps-ttf-scope1-mode2-pass1.epub": "ed0aa3de0971b6bb3b21e3733f6d641f60a71291028c4ab1b35eed87eb3ce438",
+        "smallcaps-ttf-scope1-mode3-pass0.epub": "9400f397e1e4be1f0133117f55e118e90842dd8c8b425241232394a5cfaa26a4",
+        "smallcaps-ttf-scope1-mode3-pass1.epub": "9400f397e1e4be1f0133117f55e118e90842dd8c8b425241232394a5cfaa26a4",
+        "smallcaps-ttf-scope1-mode4-pass0.epub": "340fc489dc60f2347cc1284b0fd45b61beda963bc5104e5d84f46a749971b314",
+        "smallcaps-ttf-scope1-mode4-pass1.epub": "340fc489dc60f2347cc1284b0fd45b61beda963bc5104e5d84f46a749971b314",
+        "smallcaps-ttf-scope1-mode5-pass0.epub": "6976b00d843f3d7908d2d1199fac1af7e634792b70f193a9f5456c60fd88ff8a",
+        "smallcaps-ttf-scope1-mode5-pass1.epub": "6976b00d843f3d7908d2d1199fac1af7e634792b70f193a9f5456c60fd88ff8a",
+        "smallcaps-ttf-scope1-mode6-pass0.epub": "2f5a3553b89ffb2ded5b77e0e973bffa90662fb4f38ab14877114ee106058df9",
+        "smallcaps-ttf-scope1-mode6-pass1.epub": "2f5a3553b89ffb2ded5b77e0e973bffa90662fb4f38ab14877114ee106058df9",
+        "smallcaps-ttf-scope1-mode7-pass0.epub": "7df7711f78261c499944dbc0af549477085d491ab03ff025a7802a330b632373",
+        "smallcaps-ttf-scope1-mode7-pass1.epub": "7df7711f78261c499944dbc0af549477085d491ab03ff025a7802a330b632373",
+        "smallcaps-ttf-scope1-mode8-pass0.epub": "17366f4624a90ff4307265e728092e8cf5060471e097f1ead6a6f80c96714e56",
+        "smallcaps-ttf-scope1-mode8-pass1.epub": "17366f4624a90ff4307265e728092e8cf5060471e097f1ead6a6f80c96714e56",
+        "smallcaps-ttf-scope2-mode0-pass0.epub": "669276e555a0f0653cb3305173475b1b19d371283f7a607ce72c2938b72819a3",
+        "smallcaps-ttf-scope2-mode0-pass1.epub": "669276e555a0f0653cb3305173475b1b19d371283f7a607ce72c2938b72819a3",
+        "smallcaps-ttf-scope2-mode1-pass0.epub": "960b71cf28f9b11b17eb242614ff5a551f38adceeedf375023a0a43fff559b90",
+        "smallcaps-ttf-scope2-mode1-pass1.epub": "960b71cf28f9b11b17eb242614ff5a551f38adceeedf375023a0a43fff559b90",
+        "smallcaps-ttf-scope2-mode2-pass0.epub": "59fa784ca36bc94e38d69b061915ad641d307d87611c5a7d47f8f9c6529a18c2",
+        "smallcaps-ttf-scope2-mode2-pass1.epub": "59fa784ca36bc94e38d69b061915ad641d307d87611c5a7d47f8f9c6529a18c2",
+        "smallcaps-ttf-scope2-mode3-pass0.epub": "ffb3239c3a9246834994ecc222d5d41c1b6a307deeb7ccf81be6fa6bd7a9b7ad",
+        "smallcaps-ttf-scope2-mode3-pass1.epub": "ffb3239c3a9246834994ecc222d5d41c1b6a307deeb7ccf81be6fa6bd7a9b7ad",
+        "smallcaps-ttf-scope2-mode4-pass0.epub": "03ef16f9c65f644dfc3268ebb44b118bfcd7cf1cf994b2992bbe8df370eda3cc",
+        "smallcaps-ttf-scope2-mode4-pass1.epub": "03ef16f9c65f644dfc3268ebb44b118bfcd7cf1cf994b2992bbe8df370eda3cc",
+        "smallcaps-ttf-scope2-mode5-pass0.epub": "1e6512f90872e46297b914d5f5417f4e6712ac66e554f700c93887baa3c1edc1",
+        "smallcaps-ttf-scope2-mode5-pass1.epub": "1e6512f90872e46297b914d5f5417f4e6712ac66e554f700c93887baa3c1edc1",
+        "smallcaps-ttf-scope2-mode6-pass0.epub": "cf49d3c9fe2bf3030515f285a06fadd4b8e4c56f658158bb2b2611aa76888b5e",
+        "smallcaps-ttf-scope2-mode6-pass1.epub": "cf49d3c9fe2bf3030515f285a06fadd4b8e4c56f658158bb2b2611aa76888b5e",
+        "smallcaps-ttf-scope2-mode7-pass0.epub": "97238fcec2ff64754a7814fc82bcd006e4369e1c8af33e7c95a06b4c48bf803e",
+        "smallcaps-ttf-scope2-mode7-pass1.epub": "97238fcec2ff64754a7814fc82bcd006e4369e1c8af33e7c95a06b4c48bf803e",
+        "smallcaps-ttf-scope2-mode8-pass0.epub": "26168a538fa1843f2b50b788d1ab50635ec7e26df71519e462a218ba0fb5d17a",
+        "smallcaps-ttf-scope2-mode8-pass1.epub": "26168a538fa1843f2b50b788d1ab50635ec7e26df71519e462a218ba0fb5d17a",
+        "smallcaps-ttf-scope3-mode0-pass0.epub": "f32a45b6bb9653ae034aa762bc7efa883e5fb70f954894fc76c73c1038b31c89",
+        "smallcaps-ttf-scope3-mode0-pass1.epub": "f32a45b6bb9653ae034aa762bc7efa883e5fb70f954894fc76c73c1038b31c89",
+        "smallcaps-ttf-scope3-mode1-pass0.epub": "ecdbcff12c0ab6f4346e4e1aaca0879a7f49058570b82172964b27a8bee25236",
+        "smallcaps-ttf-scope3-mode1-pass1.epub": "ecdbcff12c0ab6f4346e4e1aaca0879a7f49058570b82172964b27a8bee25236",
+        "smallcaps-ttf-scope3-mode2-pass0.epub": "da56edfece78449f01ec15b28f3a33418e106b8665d6d2d6916e68f56e7a31b3",
+        "smallcaps-ttf-scope3-mode2-pass1.epub": "da56edfece78449f01ec15b28f3a33418e106b8665d6d2d6916e68f56e7a31b3",
+        "smallcaps-ttf-scope3-mode3-pass0.epub": "14254e5d1a9cb4c5c66057401c84380c89e00f7d7e7b81760e448aaf8b336de6",
+        "smallcaps-ttf-scope3-mode3-pass1.epub": "14254e5d1a9cb4c5c66057401c84380c89e00f7d7e7b81760e448aaf8b336de6",
+        "smallcaps-ttf-scope3-mode4-pass0.epub": "b881ac94218e0b915736d437cf7cac8cb9ada9c0f92cd368730f36ee629074df",
+        "smallcaps-ttf-scope3-mode4-pass1.epub": "b881ac94218e0b915736d437cf7cac8cb9ada9c0f92cd368730f36ee629074df",
+        "smallcaps-ttf-scope3-mode5-pass0.epub": "50fad97cc08ef693e402c52842b6cb76586e68329b375980737cedf1d3b3d6f3",
+        "smallcaps-ttf-scope3-mode5-pass1.epub": "50fad97cc08ef693e402c52842b6cb76586e68329b375980737cedf1d3b3d6f3",
+        "smallcaps-ttf-scope3-mode6-pass0.epub": "d92fc63eadb911ecb1bcb4a6d5df83e56cb824253d7ec7fe2e8cdec3596f5d10",
+        "smallcaps-ttf-scope3-mode6-pass1.epub": "c02b5e28068f992264106dd2509eb2de46e94547b7a9d0d5380be677403fcc93",
+        "smallcaps-ttf-scope3-mode7-pass0.epub": "654044268a659d28764dd0472efee17c411213f9aabe5a114bc807fe0355a25f",
+        "smallcaps-ttf-scope3-mode7-pass1.epub": "654044268a659d28764dd0472efee17c411213f9aabe5a114bc807fe0355a25f",
+        "smallcaps-ttf-scope3-mode8-pass0.epub": "aa8f29538088fe210c0532fcdf3fdfdb639d7bb87ade7af97be01ee34816dbc6",
+        "smallcaps-ttf-scope3-mode8-pass1.epub": "aa8f29538088fe210c0532fcdf3fdfdb639d7bb87ade7af97be01ee34816dbc6"
+      }
+    },
+    "checklist": {
+      "status": "passed",
+      "results": 23,
+      "failed": 0,
+      "log": "checklist.log",
+      "render": "27/44 phase checkpoints; generated documents consistent"
+    }
+  },
+  "ui": {
+    "screenshot": "verified-order-dialog.png",
+    "size": [660, 520],
+    "sha256": "410143fd728b03c7da0fcaa8a1f3d03b243f4893a9de9fc5859652ba80cee161",
+    "review": "Actual Qt offscreen dialog captured and visually reviewed:readable scope/detail,list,Move controls,Save/Cancel/Default fit without clipped controls. Verified image matches the inspected final-order-dialog.png byte for byte.",
+    "nativeDesktopKeyboardOrReaderTest": false
+  },
+  "initialFindings": [
+    "Initial native/persistence guards passed,but the dialog test caught Qt default ItemIsUserCheckable flags. Explicitly remove that capability;retain the assertion,not merely hidden checkboxes.",
+    "Review found reset could reach a foreign-owned item through a corrupt source inventory. Validate all ownership before any write;the added second-document regression checks both documents,ranks,dirty flags and undo remain unchanged.",
+    "Coincident default y/x positions must preserve native layer ordering. Add the layer tie-break and an overlapping-layer SLA/paint regression.",
+    "The independent QA script initially overescaped a z-index numeric regex;correct the oracle,without changing production EPUB output."
+  ],
+  "inputs": {
+    "sourceSha256": {
+      "scribus/epubdocument.cpp": "00c7d682e3d96b75841b3f0a3b3853c1e959a034b6d8efbac015afee77faf885",
+      "scribus/epubdocument.h": "c1b629733ea903488451445a4375c157c7022878b32ab607b47a4f63073379fe",
+      "scribus/scribus.cpp": "3dec0295b865f4641d5549abd2d4c3e916806cab2ec465e063b6f986cba63801",
+      "scribus/ui/epubfixedorderdialog.h": "e76799274fcd9cbcf5e2cca75c24b6cdcfa1ad3583b139a6f2621b3e8c79b29f",
+      "scribus/tests/testWorkspaceVerification.cpp": "f94fd2246d1be0b96b2dd5a323f32056bb691d1a2f17820abbab1e3679c15f63",
+      "scribus/tests/testWorkspaceVerification.h": "35df42b6ab7bf7d0c95f1d45e5bf35f11be6adbd2c1b470488f7d938ebd7793c",
+      "scribus/tests/CMakeLists.txt": "e7771512883d63ee4302279db49de231178995602968aa3c97fd2791e68adf70"
+    },
+    "binarySha256": "96ed081924941a07b3ac849a78228d4d4a38dd7fc956140e5980ed879e9f62ff",
+    "qt": "6.11.2"
+  },
+  "limits": [
+    "This is page-root ordering,not internal group/table/anchor member reordering. Linked stories and pages with print-enabled master content are explicitly outside the supported custom-order subset;reset remains available for recovery.",
+    "Normal single-page synthetic proofs cover the declared contexts and SLA persistence. This does not certify cross-page linked flow,master ordering,RTL/Indic interpretation or actual screen-reader reading order.",
+    "Default behavior without fixed attributes remains unchanged,including reuse of complete existing EPUB ranks. Default y/x order is LTR;columns/RTL are never guessed.",
+    "The exporter continues to reject unrelated unsupported paint/typography. The new editor does not make an otherwise unsupported document exportable.",
+    "Native Windows/Linux,normal desktop keyboard,Books/Thorium and spoken accessibility checks were not newly performed. No VoiceOver/TTS or user preferences were used. Existing deployment-floor/deprecation/sandbox charpalette warnings remain separate.",
+    "X03-01 and P7-X03 remain partial;14/22 fixed cases,2/5 fixed gates,27/44 phase checkpoints remain verified. Phase7 is not complete."
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/ui/epubfixedorderdialog.h",
+    "scribus/scribus.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/tests/testWorkspaceVerification.h",
+    "scribus/tests/CMakeLists.txt",
+    "doc/epub-fixed-page-order-2026-12-07.json",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/phase7-epub.md"
+  ],
+  "suggestedCommits": [
+    "epub: add independent fixed-page reading-order metadata and preflight",
+    "ui: review and undoably save normal-page root reading order",
+    "test: verify paint invariance,persistence and order ownership guards",
+    "docs: record bounded E112 order evidence and remaining contexts"
+  ],
+  "review": {
+    "status": "passed",
+    "scope": "Reviewed helpers,controller,dialog and native test deltas against before-copies;scoped whitespace checks clean. Original GPL notices and unrelated dirty worktree changes preserved."
+  },
+  "noVoiceOver": true,
+  "noTts": true,
+  "noUserSettingsChanges": true,
+  "noRealDocumentEdits": true,
+  "noCommitsOrPushes": true,
+  "localOnly": true
+}

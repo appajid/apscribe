@@ -22,6 +22,7 @@ for which a new license (GPL+exception) is in place.
 ***************************************************************************/
 
 #include <QList>
+#include <QFileInfo>
 
 #include "commonstrings.h"
 #include "documentchecker.h"
@@ -74,6 +75,14 @@ bool isPartFilledImageFrame(PageItem * currItem)
 	return ((currItem->width() - imageRealWidth) > 0.05 || (currItem->height() - imageRealHeight) > 0.05);
 }
 
+static bool missingLinkedImageFile(const PageItem* item)
+{
+	if (item->isImageInline() || item->externalFile().isEmpty())
+		return false;
+	const QFileInfo file(item->externalFile());
+	return !file.isFile() || !file.isReadable();
+}
+
 int brokenCrossReferencePosition(ScribusDoc* doc, PageItem* item)
 {
 	if (!doc || !item || (!item->isTextFrame() && !item->isPathText()))
@@ -107,6 +116,13 @@ bool DocumentChecker::checkDocument(ScribusDoc *currDoc)
 
 bool DocumentChecker::checkDocument(ScribusDoc *currDoc, const QString& checkerProfile)
 {
+	return checkDocument(currDoc, checkerProfile, true);
+}
+
+bool DocumentChecker::checkDocument(ScribusDoc *currDoc, const QString& checkerProfile, bool updateDocumentMarks)
+{
+	if (!currDoc)
+		return false;
 	const auto& checkerProfiles = currDoc->checkerProfiles();
 	if (!checkerProfiles.contains(checkerProfile))
 		return false;
@@ -122,7 +138,8 @@ bool DocumentChecker::checkDocument(ScribusDoc *currDoc, const QString& checkerP
 	checkPages(currDoc, checkerSettings);
 	checkLayers(currDoc, checkerSettings);
 	//update all marks references and check if that changes anything in doc
-	currDoc->setNotesChanged(currDoc->updateMarks(true));
+	if (updateDocumentMarks)
+		currDoc->setNotesChanged(currDoc->updateMarks(true));
 
 	checkItems(currDoc, checkerSettings);
 	checkStyles(currDoc, checkerSettings);
@@ -312,7 +329,7 @@ void DocumentChecker::checkItems(ScribusDoc *currDoc, const CheckerPrefs& checke
 					itemError.insert(PreflightError::PartFilledImageFrame, 0);
 				}
 
-				if ((!currItem->imageIsAvailable) && (checkerSettings.checkPictures))
+				if (checkerSettings.checkPictures && (!currItem->imageIsAvailable || missingLinkedImageFile(currItem)))
 					itemError.insert(PreflightError::MissingImage, 0);
 				else
 				{
@@ -411,6 +428,10 @@ void DocumentChecker::checkItems(ScribusDoc *currDoc, const CheckerPrefs& checke
 			}
 			if ((currItem->isTextFrame()) || (currItem->isPathText()))
 			{
+				// Overflow/underflow checks must see the current layout even when
+				// this profile has disabled the separate missing-glyph check.
+				if (currItem->invalid && (checkerSettings.checkGlyphs || checkerSettings.checkOverflow || checkerSettings.checkEmptyTextFrames))
+					currItem->layout();
 				const int brokenReferencePosition = brokenCrossReferencePosition(currDoc, currItem);
 				if (brokenReferencePosition >= 0)
 					itemError.insert(PreflightError::BrokenCrossReference, brokenReferencePosition);
@@ -591,7 +612,7 @@ void DocumentChecker::checkItems(ScribusDoc *currDoc, const CheckerPrefs& checke
 					itemError.insert(PreflightError::PartFilledImageFrame, 0);
 				}
 
-				if ((!currItem->imageIsAvailable) && (checkerSettings.checkPictures))
+				if (checkerSettings.checkPictures && (!currItem->imageIsAvailable || missingLinkedImageFile(currItem)))
 					itemError.insert(PreflightError::MissingImage, 0);
 				else
 				{
@@ -692,6 +713,8 @@ void DocumentChecker::checkItems(ScribusDoc *currDoc, const CheckerPrefs& checke
 			}
 			if ((currItem->isTextFrame()) || (currItem->isPathText()))
 			{
+				if (currItem->invalid && (checkerSettings.checkGlyphs || checkerSettings.checkOverflow || checkerSettings.checkEmptyTextFrames))
+					currItem->layout();
 				const int brokenReferencePosition = brokenCrossReferencePosition(currDoc, currItem);
 				if (brokenReferencePosition >= 0)
 					itemError.insert(PreflightError::BrokenCrossReference, brokenReferencePosition);

@@ -589,7 +589,8 @@ bool Scribus170Format::loadElements(const QString& data, const QString& fileDir,
 				{
 					PageItem * Its = LinkID[lc.key()];
 					PageItem * Itn = LinkID[lc.value()];
-					if (!Its->canBeLinkedTo(Itn))
+					if(Its&&Its->isTableCell()&&(!Itn||!Its->canBeLinkedTo(Itn))){setDomParsingError(tr("Invalid linked table cell target"),0,0);return false;}
+					if (!Its || !Its->canBeLinkedTo(Itn))
 					{
 						qDebug() << "scribus170format: corruption in linked textframes detected";
 						continue;
@@ -1323,7 +1324,8 @@ bool Scribus170Format::loadPalette(const QString & fileName)
 				{
 					PageItem * Its = LinkID[lc.key()];
 					PageItem * Itn = LinkID[lc.value()];
-					if (!Its->canBeLinkedTo(Itn))
+					if(Its&&Its->isTableCell()&&(!Itn||!Its->canBeLinkedTo(Itn))){setDomParsingError(tr("Invalid linked table cell target"),0,0);return false;}
+					if (!Its || !Its->canBeLinkedTo(Itn))
 					{
 						qDebug() << "scribus170format: corruption in linked textframes detected";
 						continue;
@@ -1655,6 +1657,7 @@ bool Scribus170Format::loadFile(const QString & fileName, const FileFormat & /* 
 	m_Doc->Layers.clear();
 
 	ReadObjectParams readObjectParams;
+	readObjectParams.restoreInlineMaster=true;
 	readObjectParams.baseDir = fileDir;
 	readObjectParams.itemKind = PageItem::StandardItem;
 	readObjectParams.loadingPage = false;
@@ -2085,7 +2088,8 @@ bool Scribus170Format::loadFile(const QString & fileName, const FileFormat & /* 
 				{
 					PageItem * Its = LinkID[lc.key()];
 					PageItem * Itn = LinkID[lc.value()];
-					if (!Its->canBeLinkedTo(Itn))
+					if(Its&&Its->isTableCell()&&(!Itn||!Its->canBeLinkedTo(Itn))){setDomParsingError(tr("Invalid linked table cell target"),0,0);return false;}
+					if (!Its || !Its->canBeLinkedTo(Itn))
 					{
 						qDebug() << "scribus170format: corruption in linked textframes detected";
 						continue;
@@ -4191,6 +4195,12 @@ bool Scribus170Format::readPage(ScribusDoc* doc, ScXmlStreamReader& reader)
 	bool savedMasterPageMode = m_Doc->masterPageMode();
 	m_Doc->setMasterPageMode(!pageName.isEmpty());
 	ScPage* newPage = pageName.isEmpty() ? doc->addPage(pageNum) : doc->addMasterPage(pageNum, pageName);
+	if (pageName.isEmpty()) newPage->setEpubStoryOrder(attrs.valueAsString("EPUBSTORYORDER"));
+	if(pageName.isEmpty()&&attrs.hasAttribute("EPUBORDERID")&&!newPage->setEpubOrderId(attrs.valueAsString("EPUBORDERID")))
+	{
+		m_Doc->setMasterPageMode(savedMasterPageMode);
+		return false;
+	}
 
 	newPage->LeftPg   = attrs.valueAsInt("LEFT", 0);
 	QString mpName    = attrs.valueAsString("MNAM", "Normal");
@@ -4285,6 +4295,10 @@ bool Scribus170Format::readObject(ScribusDoc* doc, ScXmlStreamReader& reader, co
 	clipPath.clear();
 
 	PageItem* newItem = pasteItem(doc, attrs, readObjectParams.baseDir, itemKind, pageNr);
+	if(readObjectParams.restoreInlineMaster&&itemKind==PageItem::InlineItem&&!masterPageName.isEmpty()){
+		if(!doc->MasterNames.contains(masterPageName)){reader.raiseError("Missing inline master context");return false;}
+		newItem->setMasterPage(-1,masterPageName);
+	}
 	newItem->setRedrawBounding();
 	if (tagName == QLatin1String("MASTEROBJECT"))
 		newItem->setOwnerPage(doc->OnPage(newItem));
@@ -4552,6 +4566,7 @@ bool Scribus170Format::readObject(ScribusDoc* doc, ScXmlStreamReader& reader, co
 				// avoid the change of page mode and the doc item lists switch
 				// when loading groups in masterpages
 				ReadObjectParams readObjectParams2;
+				readObjectParams2.restoreInlineMaster=readObjectParams.restoreInlineMaster;
 				readObjectParams2.baseDir = readObjectParams.baseDir;
 				readObjectParams2.itemKind = (itemKind == PageItem::PatternItem) ? PageItem::PatternItem : PageItem::StandardItem;
 				readObjectParams2.loadingPage = true;
@@ -4562,8 +4577,7 @@ bool Scribus170Format::readObject(ScribusDoc* doc, ScXmlStreamReader& reader, co
 					newItem->groupItemList.append(currItem);
 					currItem->Parent = newItem;
 					currItem->m_layerID = newItem->m_layerID;
-					currItem->OwnPage = newItem->OwnPage;
-					currItem->OnMasterPage = newItem->OnMasterPage;
+					currItem->setMasterPage(newItem->OwnPage,newItem->OnMasterPage);
 				}
 				doc->Items = docItems;
 			}
@@ -6131,7 +6145,7 @@ PageItem* Scribus170Format::pasteItem(ScribusDoc *doc, const ScXmlStreamAttribut
 	bool mirrorX = attrs.valueAsBool("pMirrorXS", false);
 	bool mirrorY = attrs.valueAsBool("pMirrorYS", false);
 	bool atPath = attrs.valueAsBool("pAtPathS", false);
-	currItem->setPatternFlip(mirrorX, mirrorY);
+	currItem->setStrokePatternFlip(mirrorX, mirrorY);
 	currItem->setStrokePatternToPath(atPath);
 	currItem->GrTypeStroke = attrs.valueAsInt("GRTYPS", 0);
 	if (((currItem->GrTypeStroke != 0) && (currItem->GrTypeStroke != Gradient_Pattern)) && (currItem->strokeGradient().isEmpty()))
@@ -6204,7 +6218,7 @@ PageItem* Scribus170Format::pasteItem(ScribusDoc *doc, const ScXmlStreamAttribut
 	return currItem;
 }
 
-bool Scribus170Format::readItemTableData(PageItem_Table* item, ScXmlStreamReader& reader, ScribusDoc* doc) const
+bool Scribus170Format::readItemTableData(PageItem_Table* item, ScXmlStreamReader& reader, ScribusDoc* doc)
 {
 	ScXmlStreamAttributes attrs = reader.scAttributes();
 	QString fColor = attrs.valueAsString("FillColor");
@@ -6321,7 +6335,7 @@ bool Scribus170Format::readItemTableData(PageItem_Table* item, ScXmlStreamReader
 	return !reader.hasError();
 }
 
-bool Scribus170Format::readItemTableCell(PageItem_Table* item, ScXmlStreamReader& reader, ScribusDoc *doc) const
+bool Scribus170Format::readItemTableCell(PageItem_Table* item, ScXmlStreamReader& reader, ScribusDoc *doc)
 {
 	QString tagName(reader.nameAsString());
 	ScXmlStreamAttributes tAtt = reader.scAttributes();
@@ -6352,6 +6366,12 @@ bool Scribus170Format::readItemTableCell(PageItem_Table* item, ScXmlStreamReader
 			item->cellAt(row, col).setBottomPadding(tAtt.valueAsDouble("BottomPadding", 0.0));
 
 		PageItem* newItem = item->cellAt(row, col).textFrame();
+		if(tAtt.hasAttribute("NextItem")&&!tAtt.hasAttribute("TextFrameID")){reader.raiseError("Missing linked cell identity");return false;}
+		if(doc->isLoading()&&newItem&&tAtt.hasAttribute("TextFrameID")){
+			const int id=tAtt.valueAsInt("TextFrameID",-1);
+			if(id>=0&&!LinkID.contains(id))LinkID.insert(id,newItem);
+			if(tAtt.hasAttribute("NextItem")){const int next=tAtt.valueAsInt("NextItem",-2);if(id<0||LinkID.value(id)!=newItem||next<0||next==id){reader.raiseError("Invalid linked cell identity");return false;}itemNext[id]=next;}
+		}
 		newItem->m_columns   = tAtt.valueAsInt("TextColumns", 1);
 		newItem->m_columnGap = tAtt.valueAsDouble("TextColGap", 0.0);
 		newItem->setTextToFrameDist(tAtt.valueAsDouble("TextDistLeft", 0.0),
@@ -7009,7 +7029,8 @@ bool Scribus170Format::loadPage(const QString & fileName, int pageNumber, bool M
 				{
 					PageItem * Its = LinkID[lc.key()];
 					PageItem * Itn = LinkID[lc.value()];
-					if (!Its->canBeLinkedTo(Itn))
+					if(Its&&Its->isTableCell()&&(!Itn||!Its->canBeLinkedTo(Itn))){setDomParsingError(tr("Invalid linked table cell target"),0,0);return false;}
+					if (!Its || !Its->canBeLinkedTo(Itn))
 					{
 						qDebug() << "scribus170format: corruption in linked textframes detected";
 						continue;

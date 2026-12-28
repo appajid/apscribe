@@ -1,0 +1,261 @@
+{
+  "schema": 1,
+  "id": "E95",
+  "date": "2026-12-04",
+  "status": "master-wrap-subcheck-verified",
+  "qaRoot": "/private/tmp/apscribe-fxl-wrap-2026-12-03-c8tL8H",
+  "scope": "Native fixed-layout master wrap instances: printable/non-printing obstacles, non-printable layers with flow enabled, bounding boxes, frame shapes, contours, cached and real named image clipping paths, linked/reversed/grouped/nested stories and combined anchored-image wrap. This is not full fixed-layout typography/artwork/accessibility or native Windows/Linux certification.",
+  "implemented": [
+    "Retain all applied master flow roots, including non-printing obstacles. Stale applied-master validation includes non-printing wrapping roots instead of silently ignoring missing flow content.",
+    "An isolated complete page-flow instance materializes master clones as normal-page native flow items before layout, using the actual physical page pose. This reuses native sibling, stacking and layer-flow rules and avoids applying legacy template offsets twice to simultaneously posed linked frames. Other source page content and unrelated masters are not added to the instance.",
+    "Non-printing object/layer roots contribute copied interaction geometry only; do not resolve hidden text marks, inline resources or child paint graphs. Non-printing wrapping siblings inside a master group are omitted from paint intentionally while their geometry remains in native layout. Other nested visibility ambiguities retain their existing guards.",
+    "Preserve native bbox, shape, contour and image-clip interaction geometry, including group-local sibling flow and independent ancestor scale/rotation. Validated named-stroke geometry is available in the isolated document. Bound paths, clip polygons, transforms and line widths before native interaction-region calculation.",
+    "Existing isolated shared-story chain coverage/range validation and logical-versus-paint order remain in use. Restore clone master identity/positions for extraction; destroy all isolated DocItems/MasterItems while retaining source ownership and resources.",
+    "Update in-app fixed-layout help and add a serial bounded master-wrap integration suite. Existing non-printing/external-wrap rejection controls become positive cases only after explicit native comparison coverage."
+  ],
+  "nativeRulesInspected": [
+    "PageItem_TextFrame::calcAvailableRegion normal-page, master-template, group-sibling, stacking and layerFlow branches",
+    "PageItem::textInteractionRegion bbox/frame/contour/imageClip and named-stroke geometry",
+    "Canvas::DrawMasterItems temporary current-root pose versus shared-chain layout",
+    "ScribusDoc::applyMasterPage FromMaster ownership and source order",
+    "Native SLA ImageClip stores the selected named source path, not arbitrary imageClip cache geometry",
+    "ScImgDataLoader Photoshop path resources and native SLA named-path reconstruction"
+  ],
+  "modifiedFiles": {
+    "production": [
+      "scribus/epubdocument.cpp",
+      "scribus/scribus.cpp"
+    ],
+    "tests": [
+      "scribus/tests/testWorkspaceVerification.cpp",
+      "scribus/tests/testWorkspaceVerification.h",
+      "scribus/tests/CMakeLists.txt"
+    ],
+    "evidence": [
+      "doc/epub-fixed-master-wrap-2026-12-04.json",
+      "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.json",
+      "doc/PHASE_7_EPUB_CHECKLIST.html",
+      "doc/PHASE_7_EPUB_CHECKLIST.md",
+      "doc/phase7-epub.md"
+    ]
+  },
+  "testRuns": {
+    "build": {
+      "status": "passed",
+      "logs": [
+        "implementation-build.log",
+        "controls-build.log",
+        "path-build.log",
+        "guard-build.log"
+      ],
+      "scope": "Final all-target Mac guard rebuild followed by13 focused CTests,60 native wrap results and regenerated/validated payloads. Main installed app unchanged."
+    },
+    "nativeWrap": {
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 19.135,
+      "log": "guarded-focused-detail.log",
+      "scope": "46 positive rows (44 persisted contexts and two runtime-only cache rows),12 guard/control rows (10 rejections including incomplete contour/clip paths,and two unrelated-flow controls),plus Qt lifecycle."
+    },
+    "focused": {
+      "passed": 13,
+      "failed": 0,
+      "notRun": 0,
+      "seconds": 90.98,
+      "log": "guarded-focused.log",
+      "scope": "After the final all-target guard rebuild: native/workflow/images/static/dynamic/linked master/anchored-image/shaping/running-header regressions."
+    },
+    "priorContext": {
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 6.332,
+      "log": "guarded-focused-detail.log"
+    },
+    "writer": {
+      "passed": 415,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 4.512,
+      "log": "writer.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 3.33,
+      "log": "portable.log",
+      "scope": "Local portable checks on Mac only, not native Windows/Linux."
+    },
+    "fullMac": {
+      "status": "passed",
+      "passed": 156,
+      "failed": 0,
+      "notRun": 0,
+      "seconds": 1252.43,
+      "log": "full-ctest.log",
+      "detailLog": "full-detail.log",
+      "executableSha256": "304dd9162bfdf72e781200abea060afe3d7ba1749cdcdcb4e0a0d2a73971ced1",
+      "scope": "Complete Mac suite after the master-wrap implementation,named-path and combined-anchor fixtures. This precedes the final incomplete-cubic path guard and two added negative rows;those receive the final all-target rebuild,13 focused CTests,60 native results and all90 regenerated payload/validator checks afterward. Not claimed as a second final-guard full-suite run."
+    },
+    "epubcheck": {
+      "passed": true,
+      "packages": 90,
+      "failed": 0,
+      "fatal": 0,
+      "errors": 0,
+      "warnings": 0,
+      "info": 0,
+      "usage": 0,
+      "validator": "Official EPUBCheck5.4.0 API/default rules",
+      "logs": [
+        "epubcheck-guarded.json",
+        "epubcheck-guarded.log"
+      ]
+    },
+    "independent": {
+      "passed": true,
+      "packages": 90,
+      "physicalPages": 270,
+      "liveTextElements": 4494,
+      "decodedPngs": 24,
+      "exactPixelProbes": 1152,
+      "completeReopenPairs": 44,
+      "runtimeOnlyCacheProofs": 2,
+      "timestampOnlyExactPairs": 42,
+      "nativeGeometryRoundedPairs": 2,
+      "maxNumericDelta": 2.984279490192421e-13,
+      "logs": [
+        "inspect_wrap.py",
+        "independent-wrap.json"
+      ],
+      "checks": "Stored-first uncompressed mimetype, unique resources/XML IDs, spine/page count, exact complete literal story text including whitespace/current folios and no missing/duplicated characters, expected images/descriptions and all 8x6 canonical PNG pixels. Every archive resource is compared through complete native SLA reopening:42 pairs exact after timestamp normalization;two differ only in explicitly allowed numeric XHTML geometry attributes below3e-13,with identical text/styles/image resources. Two transient-cache proofs are runtime-only,not persistence pairs. All90 final archives also match the exact generation imported into readers,apart from modified timestamps.",
+      "readerGenerationEquivalentPackages": 90
+    },
+    "checklist": {
+      "passed": 12,
+      "failed": 0,
+      "scope": "Final generated HTML/Markdown consistency and Node invariants after completing X02-09; broad phase/gate counts remain unchanged."
+    }
+  },
+  "acceptanceControls": [
+    "Ordinary native normal-page frame/chain/group/obstacle graphs, built separately from snapshot extraction, provide the text-flow oracle. Every live output run matches exact text, full world baseline and native horizontal advance within1e-7, on three physical pages before/after native reopening.",
+    "Literal active-region assertions prove obstacles actually subtract from the first frame's native region. Higher-layer flow disabled, lower-layer flow and behind-frame controls retain the full region. Export matching an accidentally obstacle-free oracle is not enough.",
+    "Two/one/reversed linked frames, grouped and transformed nested groups, non-printing group roots and siblings, multiple overlapping obstacles, hidden reference marks, non-printable flow layers and combined frame/page-relative anchored-image wrapping are covered.",
+    "Real named Photoshop clipping-path fixture is encoded in an actual synthetic PSD, read by the native image loader, selected by its native name and reconstructed after SLA reopening. It is separate from the deliberately missing-source, cache-only runtime fixture.",
+    "Malformed/excessive/nonfinite contour/clip/named-stroke geometry, missing layers, stale omitted non-printing obstacles and overset reject export. Normal-page and unrelated-master full-cover obstacles do not leak into master flow."
+  ],
+  "sourceSafety": "Positive and negative fixtures compare source text, links, positions, master/page identities, first/maxChar, cursor/selection, layout-box identity, invalid/print flags, paths/contours/imageClip, applied lists on guard paths, current page/item count, undo/dirty state, fonts and file watches. No source layout refresh, relinking or file reload is performed by export.",
+  "failedControlsRetained": [
+    "Initial fixture compilation used a nonexistent setLayerLevel convenience API and omitted a required drawObjectDecoration override. Replaced with native lowerLayer operations and a no-op painter decoration implementation; subsequent all-target rebuilds pass.",
+    "An exploratory combined CTest run started before its build session had fully exited. Its80-proof result is not accepted as final fixture evidence. Final path-build completion was awaited before the accepted90-proof/13-CTest run.",
+    "Independent whole-resource comparison caught arbitrary cached imageClip geometry disappearing after SLA reopening, changing line fragments. That fixture is now explicitly runtime-only,not a false persistence pass. A real named PSD source-path fixture was added and passes complete reopening; the native SLA format was not silently changed.",
+    "Two grouped numeric XHTML geometry representations differ through native decimal serialization by at most2.9843e-13. Only geometry numeric attributes may vary; exact text,styles,font/language/IDs and image resources remain required.",
+    "Final review of native flattenPath showed that incomplete cubic segments can be ignored. Added explicit path-size divisibility validation and separate contour/image-clip negative rows;the final native suite passes60 results. The full156-test run's earlier timing is retained honestly."
+  ],
+  "readerChecks": [
+    {
+      "reader": "Thorium3.5.1",
+      "file": "proofs-verified/wrap5-facing1-pass1.epub",
+      "status": "passed-scoped-rendering-navigation-selection",
+      "observed": "Actual pages9/10/11 show native two-sided wrap around the printed black rectangle,correct current folios and full linked continuation through WRAP END. Exact continuation 'underlying text. A complete wrapped master story keeps ' selected by triple click without copying."
+    },
+    {
+      "reader": "Thorium3.5.1",
+      "file": "proofs-verified/wrap14-facing1-pass1.epub",
+      "status": "passed-scoped-rendering-navigation",
+      "observed": "All three actual pages show scaled/rotated nested master text retaining its hidden sibling's wrap gap and complete linked continuation/current folios."
+    },
+    {
+      "reader": "Thorium3.5.1",
+      "file": "proofs-verified/wrap21-facing1-pass1.epub",
+      "status": "passed-scoped-rendering-navigation",
+      "observed": "All three actual pages show the page-right green anchored image plus external hidden-obstacle and anchored-image text-wrap geometry,correct folios and complete continuation. Returned to library."
+    },
+    {
+      "reader": "Apple Books",
+      "file": "proofs-verified/wrap5-facing1-pass1.epub",
+      "status": "passed-scoped-rendering-navigation",
+      "observed": "After generated-cover/loading,actual pages9/10/11 show printed rectangle/two-sided wrap,current folios and complete linked story. No Books selection or speech claim."
+    },
+    {
+      "reader": "Apple Books",
+      "file": "proofs-verified/wrap22-facing1-pass1.epub",
+      "status": "passed-scoped-rendering-navigation",
+      "observed": "Actual pages9/10/11 show the named clipping path's hidden wrap gap with matching folios and complete continuation. This is the real native-reopened source-path proof,not the discarded cache-only round-trip claim."
+    },
+    {
+      "reader": "Apple Books",
+      "file": "proofs-verified/wrap21-facing1-pass1.epub",
+      "status": "passed-scoped-rendering-navigation",
+      "observed": "Actual pages9/10/11 show the green page-right anchored image and combined wrap geometry/current folios/full story. Returned to library. No reader or OS settings,VoiceOver/TTS,clipboard,annotations or bookmarks changed."
+    }
+  ],
+  "reproduce": [
+    "cmake --build /private/tmp/apscribe-epub-2026-11-20-build -j6",
+    "Wait for the complete build to exit successfully before installing/running tests.",
+    "ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build -R '^epub_fixed_master_wrap$' --output-on-failure",
+    "Set APSCRIBE_EPUB_FIXED_WRAP_PROOFS to a fresh existing empty absolute directory for focused proof generation.44 persisted contexts yield88 packages;two context3 cache-only runtime rows yield two more,not reopen pairs.",
+    "Run inspect_wrap.py and official EPUBCheck API/default rules on all90 packages,comparing every archive resource through native reopening.",
+    "ctest --test-dir /private/tmp/apscribe-epub-2026-11-20-build -j6 --output-on-failure"
+  ],
+  "review": {
+    "status": "passed",
+    "hashes": {
+      "scribus/epubdocument.cpp": "fc6446d116d7ac3dc5081846a4a7125e9909408c75e1ccb508ba39b983a05a73",
+      "scribus/scribus.cpp": "08753b3618278c7aed92954d48c9b8dd8e2e90f3848e6498e72dc341f3e4c44a",
+      "scribus/tests/testWorkspaceVerification.cpp": "cfbd2bd9bb66a67609a756f88481de331dff203d373a78c591320f287e0b5c70",
+      "scribus/tests/testWorkspaceVerification.h": "4af7ad9dd3e5bbd2a29f97e4555055aa5609449554cecf8dfff738dbb133ced3",
+      "scribus/tests/CMakeLists.txt": "aeb9c97442a52a8aa96c990295138232d9562d075d58aff0a708be15fcec034a",
+      "/private/tmp/apscribe-epub-2026-11-20-stage/Apscribe.app/Contents/MacOS/Apscribe": "9708ab9f3aa5d6e8271abe5430b0401c0575f50909263a0e4f6dbb242fc6c282",
+      "/private/tmp/apscribe-fxl-wrap-2026-12-03-c8tL8H/proofs-verified/wrap5-facing1-pass1.epub": "6bdd8a0c4b1b870baf48faf30167a1cb74f74be3fe74fd21e0373b66cc3ce69d",
+      "/private/tmp/apscribe-fxl-wrap-2026-12-03-c8tL8H/proofs-verified/wrap14-facing1-pass1.epub": "cfb554ccf4c019a319c5c13520a3104193bf824ea13cf8e4e68b311c6f6722df",
+      "/private/tmp/apscribe-fxl-wrap-2026-12-03-c8tL8H/proofs-verified/wrap21-facing1-pass1.epub": "9b05c2575fa80f08d5ba4964713dffff4d6099ef6e2458a5dbdae1a84726eb33",
+      "/private/tmp/apscribe-fxl-wrap-2026-12-03-c8tL8H/proofs-verified/wrap22-facing1-pass1.epub": "e972221fdf33e9cb2cb437ed625c65e8868041e4e9640eefe9ff79b9364bd96f"
+    },
+    "suggestedCommitsOnly": [
+      "epub: materialize complete isolated master flow including non-printing obstacles",
+      "test: verify master wrap regions,linked/grouped runs and actual named-path persistence",
+      "ui: describe supported master flow and geometry validation",
+      "docs: record master-wrap reader evidence and X02-09 acceptance"
+    ],
+    "fullRunHashes": {
+      "scribus/epubdocument.cpp": "54f58f5b7c8a8c078a988ec74bcae05a8f69d56dd5e722e30f4271cdcf478a37",
+      "scribus/scribus.cpp": "08753b3618278c7aed92954d48c9b8dd8e2e90f3848e6498e72dc341f3e4c44a",
+      "scribus/tests/testWorkspaceVerification.cpp": "3f3d9f515470002d2ebf947ebc0189948f85329327b4521e828fee87de31dd3a",
+      "scribus/tests/testWorkspaceVerification.h": "4af7ad9dd3e5bbd2a29f97e4555055aa5609449554cecf8dfff738dbb133ced3",
+      "scribus/tests/CMakeLists.txt": "aeb9c97442a52a8aa96c990295138232d9562d075d58aff0a708be15fcec034a",
+      "/private/tmp/apscribe-epub-2026-11-20-stage/Apscribe.app/Contents/MacOS/Apscribe": "304dd9162bfdf72e781200abea060afe3d7ba1749cdcdcb4e0a0d2a73971ced1",
+      "/private/tmp/apscribe-fxl-wrap-2026-12-03-c8tL8H/proofs-verified/wrap5-facing1-pass1.epub": "6bdd8a0c4b1b870baf48faf30167a1cb74f74be3fe74fd21e0373b66cc3ce69d",
+      "/private/tmp/apscribe-fxl-wrap-2026-12-03-c8tL8H/proofs-verified/wrap14-facing1-pass1.epub": "cfb554ccf4c019a319c5c13520a3104193bf824ea13cf8e4e68b311c6f6722df",
+      "/private/tmp/apscribe-fxl-wrap-2026-12-03-c8tL8H/proofs-verified/wrap21-facing1-pass1.epub": "9b05c2575fa80f08d5ba4964713dffff4d6099ef6e2458a5dbdae1a84726eb33",
+      "/private/tmp/apscribe-fxl-wrap-2026-12-03-c8tL8H/proofs-verified/wrap22-facing1-pass1.epub": "e972221fdf33e9cb2cb437ed625c65e8868041e4e9640eefe9ff79b9364bd96f"
+    },
+    "scopedDiffCheck": "Current-turn changes reviewed against QA backups; scoped CR-at-EOL-aware git diff check passes without normalizing unrelated dirty work.",
+    "finalHashChecks": {
+      "passed": 10,
+      "failed": 0,
+      "scope": "Five source/test/build files,final staged executable and four exact reader packages unchanged through documentation generation."
+    }
+  },
+  "stillPending": [
+    "Arbitrary imageClip caches are not saved by native SLA;cache-only checks remain runtime cases. This slice does not add a new SLA cache format or certify every image-format clipping-path importer.",
+    "Unsupported painted nonrectangular/advanced-effect objects,nested visibility ambiguities,nested master text/table layouts,unsupported marks/lists/drop caps,cross-master chains and authoritative native font/complex-script fidelity remain explicit blockers or broader fixed-layout requirements.",
+    "Wider logical-order/reader/zoom/search/keyboard/accessibility and native Windows/Linux/production packaging/phase-wide review remain open. Phase7 is not complete."
+  ],
+  "preserved": "GPL notices,unrelated dirty work,source documents and main installed app. All work local;no Git commit/push,CI,release/version/dependency change. Only previously authorized synthetic reader imports;no VoiceOver,TTS,settings,clipboard,annotations or bookmarks.",
+  "checklist": {
+    "acceptance": "X02-09",
+    "status": "complete",
+    "fixedCases": "10/19",
+    "fixedGates": "1/5",
+    "overall": "26/44",
+    "phaseComplete": false
+  },
+  "warnings": [
+    "Existing Homebrew deployment-target,Qt mirrored() deprecation and unused-variable/capture warnings remain; no older-macOS qualification is inferred.",
+    "Offscreen charpalette.ucp writes outside the sandbox remain denied;no source preferences or permissions were expanded.",
+    "The analyzer's Pillow getdata deprecation warning is retained;pixel assertions and all package comparisons pass."
+  ]
+}

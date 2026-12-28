@@ -62,9 +62,9 @@ QString ParaStyleComboBox::firstItemString() const
 {
 	QString itemString;
 	if (m_defaultStyle.isEmpty() || m_defaultStyle == CommonStrings::DefaultParagraphStyle)
-		itemString = "[" + CommonStrings::trDefaultParagraphStyle + "]";
+		itemString = tr("Inherit frame style");
 	else
-		itemString = "[" + m_defaultStyle + "]";
+		itemString = tr("Inherit: %1").arg(m_defaultStyle);
 	return itemString;
 }
 

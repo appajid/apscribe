@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "id": "E122",
+  "date": "2026-12-09",
+  "status": "books-focus-unresolved-exact-fragment-versus-focus-qualified",
+  "readerTaskComplete": false,
+  "qaRoot": "/private/tmp/apscribe-books-focus-2026-12-09-cp75BM",
+  "priorEvidence": [
+    "doc/epub-fixed-link-keyboard-checks-2026-12-09.json",
+    "doc/epub-fixed-link-reader-checks-2026-12-09.json",
+    "doc/epub-fixed-native-links-2026-12-08.json"
+  ],
+  "summary": "E122 investigates the remaining Books keyboard-focus and exact-return checks without VoiceOver. The unchanged native basic proof still has no observable focused link or Return activation through Control-F6/Option-Tab, Return and reverse entry, including a fresh Keyboard Navigation On retry. Rich-link pointer activation reaches page2/TARGET, but Books Controls > Back remains disabled. A separate diagnostic-only fixed-layout EPUB compares plain XHTML, baseline SVG xlink, explicit tabindex=0, dual href and dual href plus tabindex links, with unique authored return fragments. With Keyboard Navigation both Off and On, the bounded Books traversal/Return routes expose no usable focus or blue focus outline; six Tab presses and reverse traversal do not establish activation. This narrows but does not diagnose reader/configuration/automation causality: there is no proven exporter-specific fix. Pointer activation of the diagnostic fifth SVG link and its authored return restores page1, but exact source fragment/focus is not observed. The identical control works by keyboard in Thorium3.5.1. Two fifth-link round trips reach page2#dest5 and return to page1#call5 with the orange target outline. Each return focuses the page container; next Tab reaches link1, not link5. Exact fragment navigation is therefore verified for this diagnostic only, not automatic exact source-link focus. Static inspection confirms the native basic proof has two page-top links and no authored backlink; reader history and authored returns are distinct. No production EPUB was patched and no app markup was changed from these inconclusive Books tests. Keyboard Navigation was restored Off after each of two temporary On intervals and Settings returned to General; no reader preferences changed. The diagnostic passes26 structural assertions; it and the unchanged native basic proof pass fresh EPUBCheck5.4.0 with zero findings. All four E121 native source hashes and E119 source/binary pins remain unchanged. X03-02/P7-X03 remain partial, with27/44 phase checkpoints,112/133 technical entries,14/22 fixed cases and2/5 fixed gates unchanged. Existing IDs and personal-review storage are preserved. No VoiceOver/TTS, external targets, real user documents, GitHub, commits, releases or installed-main-app changes.",
+  "scope": "Bounded no-VoiceOver Books keyboard-entry retries and independent exact-return diagnostics. These checks do not close Books focus, automatic focus restoration or the broader fixed-layout acceptance gate.",
+  "readers": [
+    {
+      "name": "Apple Books",
+      "version": "9.0",
+      "platform": "macOS"
+    },
+    {
+      "name": "Thorium",
+      "version": "3.5.1",
+      "platform": "macOS",
+      "path": "/private/tmp/apscribe-fxl-keyboard-2026-12-09-FrUXuv/Thorium.app"
+    }
+  ],
+  "fixtures": {
+    "native": {
+      "file": "link3-context0-master0-format0-pass0.epub",
+      "sha256": "e0111828a98cd5e96a184215eaa67999398fcd77e5e1001e7123ca0104336306",
+      "source": "Unmodified Apscribe native fixed-layout output from E119",
+      "links": 2,
+      "target": "page-2.xhtml#page",
+      "authoredBacklink": false
+    },
+    "diagnostic": {
+      "file": "controls.epub",
+      "title": "Apscribe Books Focus Controls cp75BM",
+      "sha256": "0f8119c5fbe8e7249fadd194190692a36ae44d5e924f027a34a78b89ca634a70",
+      "generator": "make_controls.py",
+      "generatorSha256": "9e086a725ccb68b65e8c066401387ebde6d5fb1d448095f083bb9a072db9c365",
+      "appOutput": false,
+      "variants": [
+        "Plain XHTML href anchor",
+        "SVG xlink baseline",
+        "SVG xlink with tabindex=0",
+        "SVG dual href and xlink:href",
+        "SVG dual href and xlink:href with tabindex=0"
+      ],
+      "sourceIds": [
+        "call1",
+        "call2",
+        "call3",
+        "call4",
+        "call5"
+      ],
+      "destinationIds": [
+        "dest1",
+        "dest2",
+        "dest3",
+        "dest4",
+        "dest5"
+      ],
+      "focusIndicator": "Blue solid CSS outline; reader may override it",
+      "fragmentIndicator": "Orange dashed :target outline; explicitly NOT keyboard focus",
+      "note": "Generated only for diagnostics. No production or native proof archive modified. Its behavior cannot certify the Apscribe exporter or a markup fix."
+    }
+  },
+  "observations": {
+    "booksNative": {
+      "status": "not-verified",
+      "attempts": [
+        "Cancel menus through their exposed Cancel action, then Control-F6/Option-Tab/Return: source page remains; no reported focused link or visible outline.",
+        "With Keyboard Navigation On, raise window, return to rich source page, Option-Tab, Return and Shift-Option-Tab: no observed activation/focus.",
+        "Right/Left visibly reach page2/TARGET and source page1 as keyboard delivery controls.",
+        "Rich native second-link pointer activation reaches page2/TARGET. Controls > Back is still disabled, both before and after successful activation."
+      ],
+      "retainedNoEffect": "An initial flattened-link click only changed exposed state and briefly displayed a blank view; not counted as navigation. Menu-targeted key attempts before explicit menu cancellation are not counted as valid content-focus attempts.",
+      "conclusion": "No keyboard-focus pass; no exact reader-history return route was available from the observed Back command. The cause is not established."
+    },
+    "booksDiagnostic": {
+      "status": "no-usable-keyboard-focus-observed",
+      "offSetting": "After opening, Option-Tab and Tab/Return do not navigate or display focus. Right reaches the return page and Left restores source; Control-F6/Tab still produces no usable focus.",
+      "onSetting": "Raise diagnostic window after fresh On confirmation; Right/Left/Option-Tab, six Tab presses, Return and Shift-Tab produce no observed focused link, visible blue focus or link navigation. This is a bounded route test, not exhaustive proof about all Books configurations.",
+      "pointerReturn": "Coordinate activation of fifth SVG dual-href/tabindex link reaches page2. Its matching authored #call5 return link reaches page1. No orange fragment outline or focused source link is observed; Return does not reactivate it.",
+      "conclusion": "Plain XHTML and explicit SVG focus attributes did not supply a usable route in this session. Do not claim an exporter-specific defect or apply a speculative production rewrite."
+    },
+    "thoriumDiagnostic": {
+      "status": "exact-fragment-navigation-verified-focus-restoration-not-verified",
+      "positiveControl": "Tab/Skip to content reaches the plain XHTML link and baseline SVG link. After a reported external focus change, state was refreshed and window raised; interrupted traversal is not counted as an uninterrupted sequence.",
+      "roundTrips": 2,
+      "sequence": [
+        "Keyboard focus explicitly observed on link5 with visible outline.",
+        "Return reaches page-2.xhtml#dest5; its orange fragment outline is visible; focus is the page container.",
+        "Tab traverses return links to the matching fifth return; focused link5 return has page-1.xhtml#call5 href.",
+        "Return reaches page-1.xhtml#call5 with orange :target outline; focused element is still the page container.",
+        "Next Tab focuses link1 rather than link5. The same round trip and post-return result repeat."
+      ],
+      "limits": "Authored diagnostic fragment resolution only. No native-exporter exact-backlink feature pass, automatic source-link focus pass or reliability claim beyond these observed cycles."
+    },
+    "distinction": "The native basic proof targets physical page tops and has no authored return links. Reader history, authored fragment navigation and keyboard focus restoration are three separate outcomes; none may substitute for another.",
+    "settings": {
+      "originalKeyboardNavigation": "Off",
+      "temporaryOnIntervals": 2,
+      "eachRestored": "Off",
+      "finalVerified": "Off",
+      "originalAndRestoredSettingsView": "General",
+      "readerPreferencesChanged": false
+    },
+    "method": "Native CUA AX states, screenshots and resource/page/focus transitions; no DOM mutation, hidden reader protocol or non-CUA UI scripting. Reader session query strings deliberately omitted."
+  },
+  "checks": {
+    "structuralAssertions": 26,
+    "diagnosticFindings": 0,
+    "nativeBasicFindings": 0,
+    "epubcheckVersion": "5.4.0",
+    "sourceNativeArchivesUnchanged": 4,
+    "sourceBinaryPinsUnchanged": true,
+    "checklist": {
+      "status": "passed",
+      "tests": 24,
+      "failed": 0,
+      "stableChecklistEntries": 143,
+      "stableFixedEntries": 27,
+      "personalBrowserStorageReadOrWritten": false,
+      "earlierEvidenceAndHistoryPreserved": true,
+      "report": "verified-checklist.json"
+    },
+    "build": "No app source changed; no rebuild or CTest rerun. E119 build/CTest evidence remains historical."
+  },
+  "remaining": [
+    "Books keyboard-only link entry and Return activation through a usable supported route.",
+    "Automatic keyboard-focus restoration to the exact original source link in Books/Thorium; fragment highlighting alone is not focus.",
+    "Native selected-text/linked/anchored/cell/hotspot link authoring and broader reader/platform/accessibility matrix.",
+    "Any exporter markup remedy must be supported by reproducible native-output reader evidence and regressions; diagnostic-only attributes are not shipped."
+  ],
+  "safety": {
+    "voiceOverUsed": false,
+    "ttsUsed": false,
+    "externalTargetsOpened": false,
+    "readerPreferencesChanged": false,
+    "keyboardNavigationRestored": true,
+    "productionArchivesPatched": false,
+    "appCodeChanged": false,
+    "realDocumentsOpened": false,
+    "gitHubUpdated": false,
+    "commitsCreated": false,
+    "readerData": "One new synthetic diagnostic book plus reading progress added to each existing Books/Thorium library. Books may sync test books under unchanged library settings; no sync or account settings changed.",
+    "leftOpen": "Both readers on diagnostic source page1; Thorium focus on link1 after the second return; Settings original General view."
+  },
+  "modifiedDocumentationFiles": [
+    "doc/epub-fixed-books-focus-return-2026-12-09.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.json",
+    "doc/PHASE_7_EPUB_CHECKLIST.html",
+    "doc/PHASE_7_EPUB_CHECKLIST.md",
+    "doc/EPUB_FIXED_LAYOUT_ACCEPTANCE.json",
+    "doc/phase7-epub.md"
+  ]
+}

@@ -76,6 +76,11 @@ bool CanvasMode_Normal::selectAnchoredObjectAt(const QPointF& canvasPoint)
 {
 	if (m_doc->drawAsPreview)
 		return false;
+	// Anchors are painted with their story, not above all page artwork. Keep
+	// ordinary objects above that story selectable (notably a released object
+	// overlapping the next inline occurrence after text reflow).
+	PageItem* topItem = m_canvas->itemUnderCursor(m_canvas->canvasToGlobalF(canvasPoint));
+	const int topIndex = m_doc->Items->indexOf(topItem);
 	for (int index = m_doc->Items->count() - 1; index >= 0; --index)
 	{
 		PageItem_TextFrame* frame = m_doc->Items->at(index)->asTextFrame();
@@ -86,6 +91,8 @@ bool CanvasMode_Normal::selectAnchoredObjectAt(const QPointF& canvasPoint)
 		const int itemId = frame->anchoredObjectAtCanvas(canvasPoint, &storyPosition);
 		if (itemId < 0)
 			continue;
+		if (topIndex > index)
+			return false;
 		m_view->deselectItems(true);
 		m_view->selectItem(frame, true);
 		m_view->requestMode(modeEdit);

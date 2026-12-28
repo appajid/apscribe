@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "date": "2026-12-02",
+  "status": "verified-bounded-component",
+  "scope": "Explicit non-text rectangular/patch mesh conversion within R02-02. Does not complete R02-02, R02 or Phase 7; pattern/shadow/blend and broader qualification remain separate.",
+  "implementation": [
+    "Copy mesh geometry and resolve authored colour/shade/alpha into an export-local value snapshot. Native ScPainter renders the shape only into sRGB PNG. No production PageItem::DrawObj call, source cache refresh or text/table/group rasterization.",
+    "Rectangular meshes require 2–128 consistent rows/columns, at most16384 points; patch meshes require1–4096 patches. Every geometry/control point, colour, shade and alpha is validated before raster allocation. Existing8192px/side,16million output pixels and64MiB encoded PNG bounds remain.",
+    "Retain authored fill opacity, path clipping, gradient masks, image description/language and explicit conversion choice. Page overlap/backdrop, monitor/proof transforms and print separations are not reproduced."
+  ],
+  "verification": {
+    "native": "20 focused results pass:18mesh contexts and2lifecycle, spanning rectangular/patch,opaque/alpha/gradient-mask and standalone/inline/grouped placement; each context exports appearance on/off before/after SLA reopen.108malformed point/resource/size assertions are retained.",
+    "packages": "72mesh packages pass fresh EPUBCheck5.4.0 with zero messages inside the132-package combined linked-frame/mesh corpus.36complete mesh reopenpairs match,normalizing only OPF modification time.",
+    "pixels": "Native geometry/compositing comparisons keep <=1premultiplied-channel/alpha tolerance. Independent Pillow decoding checks36native pixel pairs within that bound and72RGBA PNG package resources withRGB ICC,242x162 dimensions and opacity/mask extrema.",
+    "reader": "Actual Thorium3.5.1 patch1-effect2-place2-pass1-css1 shows the masked patch mesh, image description and following real group prose across two pages; prose selection is observed but AX reports only a tail,so exact selection remains RFL-23/R06. patch0-effect1-place1-pass1-css0 shows alpha mesh between Before/after prose; actual drag returns exactly 'mesh, selectable text.'. Returned to bookshelf; default100%,neutral,paginated,preferences/TTS/VoiceOver unchanged.",
+    "sourceSafety": "Production extraction leaves mesh arrays/caches,path,conversion attributes and dirty state unchanged. Native oracle drawing occurs only on disposable fixtures after these assertions. No-overwrite,semantic text and SLA output assertions remain."
+  },
+  "developmentFindings": [
+    "Initial test compilation caught ambiguous insertChars overloads; fixed before test execution.",
+    "First native pixel comparisons differed by two green codes. Keeping floating corner precision did not alone resolve it: native mesh caches contain monitor/proof display colours. Export must not bake those into an sRGB PNG. The independent native geometry oracle now uses the fixture's analytically known sRGB inks after source-safety checks,restores its caches afterward,and retains the original strict tolerance. This is an explicit colour-policy comparison,not monitor/press proof certification.",
+    "Corrected the synthetic embedded-item oracle transform to avoid subtracting page coordinates from items whose native drawing already omits that translation."
+  ],
+  "evidenceRoot": "/private/tmp/apscribe-reflowable-closure-2026-12-02-NQ2sVM",
+  "proofs": "r02-mesh-srgb-proofs",
+  "validation": "r02-linked-and-mesh-packages.json",
+  "independentPixels": "r02-mesh-independent-pixels.json",
+  "localOnly": "No commit/push/GitHub/CI/release/version/dependency/installed-main-app/user-document change. GPL notices and unrelated dirty work preserved."
+}

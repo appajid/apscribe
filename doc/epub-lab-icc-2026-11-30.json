@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "applicationVersion": "2.0.1",
+  "evidence": "E71",
+  "slice": "RFL-49",
+  "parent": "P7-R04",
+  "scope": "Bounded profile-aware flattened three-channel8bit Lab PSD v1 raw/RLE EPUB conversion, ICCv2/v4 Lab data and transformable input/display/output/colour-space classes with Lab/XYZ PCS and integer AToB pipeline. Not general ICC conformance, floating DToB, measured colour/press, broader PSD/readers/platforms or phase completion.",
+  "implementation": [
+    "Retain embedded Lab ICC bytes separately from original interleaved Lab samples. Reuse existing1MiB profile/4096tag directory,PSD/resources/pixel/raw-RLE bounds; do not attach Lab ICC to RGB-expanded pixels. Reject conflicting untagged flags,duplicates,truncation,wrong signature/data space/version,oversized profiles and floating DToB tags.",
+    "In an isolated native LittleCMS context, use actual embedded source profile instead of standard Lab4. Check Lab data,Lab/XYZ PCS,embeddable input/display/output/colour-space class,readable finite positive media white point and selected three-input/three-output forward pipeline. Validate AToB1 if present; otherwise ICC-defined AToB0 fallback. A malformed selected AToB1 cannot be hidden by valid AToB0. Require actual Lab8→sRGB RGB8 transform creation; relative intent,noBPC/noOptimization. Untagged Lab path unchanged.",
+    "Abstract and DeviceLink profiles cannot be embedded per ICC; named-colour/unknown classes are not Lab image profiles. Keep rejection rather than silently assign standard Lab. Refine format/preflight/crop wording and located Lab notice; retain captions/descriptions/anchor/group/crop/source/cache/text/attributes/geometry/dirty/no-overwrite invariants.",
+    "Author runtime bidirectional Lab colour-space models via existing CMM APIs with identity shapers and9-point-per-axis CLUTs. Common description,distinct identity/brightness/hue/chroma tables,ICCv2 lut16 andv4 mAB. AToB0 identity with AToB1 adjustment proves intent precedence; nonidentity AToB0-only models prove permitted fallback. Inverse models are diagnostic approximations,not measured/conformance certificates. Header-only device-class derivatives test forward plumbing,not full device-profile conformance. No new binary fixture,third-party implementation or dependency copied.",
+    "Split the growing combined EPUB workspace test into discovery-based disjoint epub-a/epub-b partitions. Retain old unpartitioned epub mode,all functions/data/lifecycle,independent prefs,serial scheduling,fixtures and180second per-partition limits. Portable set-union/disjoint tests and actual QtTest metadata versus executed CTest method sets prove complete coverage. No dropped test or timeout/assertion weakening."
+  ],
+  "bounds": {
+    "maxInputBytes": 134217728,
+    "maxPixels": 16000000,
+    "maxSide": 30000,
+    "totalResourceBytes": 4194304,
+    "labIccBytes": 1048576,
+    "profileTags": 4096,
+    "source": "PSD v1,mode9,three channels,8bit,empty colour-mode/layer data under existing policy,raw or bounded PackBits only",
+    "native": "Matching Lab data,Lab/XYZ PCS,embeddable four classes,finite media white,selected3→3 AToB1/A2B0 pipeline;no floating DToB override or default-profile substitution",
+    "otherBounds": "Previous RGB/indexed/Gray1MiB andCMYK2MiB bounds unchanged"
+  },
+  "verification": {
+    "build": {
+      "status": "passed",
+      "scope": "Final all-target Mac build and temporary stage install; ten source/test files changed,eleven-file tested snapshot,main installed app untouched.",
+      "log": "/private/tmp/apscribe-epub-lab-icc-2026-11-30-f3vORc/app-build.log"
+    },
+    "decoder": {
+      "passed": 858,
+      "failed": 0,
+      "milliseconds": 535,
+      "scope": "Prior833 results plus24Lab profile width/raw-RLE/v2-v4 rows and one storage-policy method. Exact source samples/profile bytes; selected raw/RLE/profile prefixes,15structural/conflict/floating faults,exact1MiB/above-cap guards. Structural scaffold is deliberately NOT a valid Lab CMM transform.60000deterministic source/policy mutations total.",
+      "log": "/private/tmp/apscribe-epub-lab-icc-2026-11-30-f3vORc/decoder-tests.log"
+    },
+    "sanitizers": {
+      "passed": 858,
+      "failed": 0,
+      "milliseconds": 1977,
+      "scope": "Standalone Clang ASan/UBSan decoder/policy suite,60000deterministic mutations,no diagnostics. Qt/CMM internals uninstrumented,leaks off;not exhaustive fuzzing/security certification.",
+      "log": "/private/tmp/apscribe-epub-lab-icc-2026-11-30-f3vORc/sanitized-tests.log"
+    },
+    "native": {
+      "passed": 391,
+      "failed": 0,
+      "milliseconds": 54595,
+      "contexts": 384,
+      "newTaggedLabContexts": 24,
+      "priorContexts": 360,
+      "scope": "24new nonidentity v4 taggedLab raw/RLE x linked/embedded x standalone/inline/group x full/crop before/after SLA reopen.80direct identity/nonidentity/relative-fallback/v2-v4/raw-RLE/four-class combinations and18bad-profile assertions inside existing guard,not extra QtTest rows. Source profile replacement with same name/path changes output without refreshing preview. Profiles remain byte-for-byte intact;located warnings/errors and source/cache/text/geometry/attributes/dirty/no-overwrite safety pass.",
+      "oracle": "Original physical Lab doubles using the declared source ICC toRGB16 compare within1code/channel with production Lab8→RGB8. Same CMM,so encoding/precision/plumbing evidence,not independent measured colour science. Identity models also match untagged standard Lab within1code/channel;nonidentity models differ visibly/numerically from untagged output. Main and direct profiles use Lab PCS;broader/real/PCSXYZ corpus remains pending.",
+      "log": "/private/tmp/apscribe-epub-lab-icc-2026-11-30-f3vORc/native-verified.log"
+    },
+    "portable": {
+      "passed": 27,
+      "failed": 0,
+      "seconds": 0.59,
+      "scope": "Existing Qt-only portable targets rebuilt/run on Mac,including expanded workspace-partition union/disjoint checks. No new dependency;not native Windows/Linux or other Qt/OS runtime certification.",
+      "log": "/private/tmp/apscribe-epub-lab-icc-2026-11-30-f3vORc/portable-tests.log"
+    },
+    "fullMac": {
+      "passed": 139,
+      "failed": 0,
+      "seconds": 662.44,
+      "scope": "Prior138targets retained;one new EPUB partition added. Original combined coverage preserved across two partitions,each180second limit;all other limits/assertions/fixtures retained. Java validation finished first.",
+      "shardTimes": {
+        "workspace_verification_epub": 117.39,
+        "workspace_verification_epub_b": 42.32
+      },
+      "coverage": "/private/tmp/apscribe-epub-lab-icc-2026-11-30-f3vORc/shard-coverage.json",
+      "log": "/private/tmp/apscribe-epub-lab-icc-2026-11-30-f3vORc/full-mac.log"
+    },
+    "packages": {
+      "checked": 768,
+      "failed": 0,
+      "currentEpubcheckRuns": 48,
+      "unchangedPreviouslyValidatedPayloads": 720,
+      "validator": "EPUBCheck5.4.0",
+      "jarSha256": "2146665a124998dc6c908010ffe0d09dc4f4c8014f2c8fd6a1aa11f64c40ac93",
+      "completePayloadReopenPairs": 384,
+      "scope": "48new tagged-Lab EPUBs pass current validator without messages.720previous complete normalized payloads unchanged,with recursive baseline archive/report/provenance checks. NOT768fresh validator executions. All current archives check unique names,physical-first stored mimetype,XML,valid current UTC time;normalize OPF modification timestamp only.",
+      "ledger": "/private/tmp/apscribe-epub-lab-icc-2026-11-30-f3vORc/proofs/validation.json",
+      "baselineLedger": "/private/tmp/apscribe-epub-lab-mode-2026-11-30-yAR1lm/proofs/validation.json"
+    },
+    "checklist": {
+      "passed": 10,
+      "failed": 0,
+      "generatedDocumentsConsistent": true,
+      "implementationSlices": "48/49",
+      "phase": "19/44",
+      "books": "7/10",
+      "scope": "Tick RFL-49 only;earlier evidence/gates/slices/readers preserved. All six P7-R01–R06/RFL-23 remain partial;declaredComplete=false.",
+      "log": "/private/tmp/apscribe-epub-lab-icc-2026-11-30-f3vORc/checklist-final.log"
+    }
+  },
+  "reader": {
+    "name": "Thorium3.5.1 temporary official app",
+    "proofRoot": "/private/tmp/apscribe-epub-lab-icc-2026-11-30-f3vORc/proofs",
+    "settings": "DEFAULT font100%,neutral paginated unchanged. No VoiceOver/TTS/preferences/clipboard/annotations/user books used or changed. Returned to bookshelf.",
+    "samples": [
+      {
+        "file": "lab-mode-rle0-embedded0-scope0-profile1-crop0-pass1.epub",
+        "observed": "Linked raw tagged nonidentity Lab full colour pattern,caption and Before/image/After order render;exact After selection verified."
+      },
+      {
+        "file": "lab-mode-rle1-embedded1-scope1-profile1-crop1-pass1.epub",
+        "observed": "Embedded RLE tagged Lab crop/caption/inline order render;exact After selection verified."
+      },
+      {
+        "file": "lab-mode-rle1-embedded1-scope2-profile1-crop0-pass1.epub",
+        "observed": "Embedded RLE tagged Lab group image/caption/group text/After render;exact selectable and next-page After selections verified."
+      }
+    ],
+    "limits": "Three synthetic v4 nonidentity Lab PCS19x11/full and10x7/crop structural proofs,not calibrated/measured colour or full profile/PCS/reader corpus. No Books/AT/older-macOS/native Windows/Linux acceptance."
+  },
+  "sourceUse": {
+    "icc": "https://archive.color.org/specifications/ICC.1-2022-05.pdf",
+    "iccSections": "8.7/8.8 embeddability and8.10.2 AToB1/AToB0 precedence;facts only,no copied implementation.",
+    "cmm": "https://raw.githubusercontent.com/mm2/Little-CMS/master/src/cmsio1.c",
+    "cmmScope": "Confirmed intent-query API reports native tag availability,not defined fallback. Existing installed LittleCMS retained;fixture generator uses its public APIs,not copied source."
+  },
+  "profiles": [
+    {
+      "file": "resources/profiles/ISOcoated_v2_300_bas.icc",
+      "bytes": 1052612,
+      "sha256": "b424c77f40c3423c925536f8ae08634985ccd0fe80eb253d5d229197ded7e886",
+      "notice": "resources/profiles/ISOcoated_v2_300_bas.txt",
+      "noticeSha256": "5fb00845e419b9a456d8febbb3977a369e01959f56e62004b3b95307384e2452",
+      "credit": "Copyright 2007–2010 basICColor GmbH; bundled zlib/libpng notice preserved."
+    },
+    {
+      "file": "resources/profiles/GenericCMYK.icm",
+      "bytes": 225824,
+      "sha256": "110f20b80a4b04614a1f340c2134770bfe9e70dc5287d8d8195c4308850c023d",
+      "notice": "resources/profiles/GenericCMYK.txt",
+      "noticeSha256": "d2bdd1cbe5ae4d83e0b7461fdac0e7486a137f71212a69ac7aec45550f70a7ab",
+      "credit": "Graeme Gill/Argyll CMS; repository documents public domain and generic/not exacting colour precision."
+    }
+  ],
+  "modifiedFiles": [
+    "scribus/epubdocument.cpp",
+    "scribus/epubdocument.h",
+    "scribus/epubpsd.h",
+    "scribus/tests/epubpsdfixture.h",
+    "scribus/tests/epubpsdtests.cpp",
+    "scribus/tests/testWorkspaceVerification.cpp",
+    "scribus/tests/CMakeLists.txt",
+    "scribus/tests/workspacepartition.h",
+    "scribus/tests/workspacepartitiontests.cpp",
+    "scribus/tests/runtests.cpp"
+  ],
+  "sourceHashes": {
+    "scribus/epubdocument.cpp": "8cbd679a99ef617d63c5dab6ae5bcc34dddb602024d640f6596b72a1a58e24ff",
+    "scribus/epubdocument.h": "076e8d1d1d64eee6993d56d087be027cf2fce04aca3be413995f847f0f4c6f13",
+    "scribus/epubpsd.h": "063475a5b771ca554176f5e66dd5873fba374c59006096d7054c17c34783e333",
+    "scribus/tests/epubpsdfixture.h": "b9c174c8e47a8d8889db452b230da3e6a7588957547b0f41347b0f6f331c0f1e",
+    "scribus/tests/epubpsdtests.cpp": "95b5832b3eaf4c1402c6eb3bc44f379590c0a9f8d7cc5cf90a6a4a248562c552",
+    "scribus/tests/testWorkspaceVerification.cpp": "bcd6ada40ff4969b70ee9b6afa93b36ec3ac3b0ef33f39671bcf94e90c50d091",
+    "scribus/tests/testWorkspaceVerification.h": "a295f6e89155536eca44824f0672accbe34997bd0f723d7180c76622b618c0de",
+    "scribus/tests/CMakeLists.txt": "5a407a6fb3044be560bc3290a4d0f62aa098765cb87629885416a068db0e603a",
+    "scribus/tests/workspacepartition.h": "e8d18bdfa9566182d6eff39e9b19b208dd240506ebf5838ce1a35e62c7d93938",
+    "scribus/tests/workspacepartitiontests.cpp": "a3a50baa84d2bb8281b9d603dfe1f162f506a1e331371cff50107952e3f49cdb",
+    "scribus/tests/runtests.cpp": "bc22b043bdd2b7da918eb965be84e4ec742a34a35698e92da29fbae5c9e6fc14"
+  },
+  "sourceSnapshot": "/private/tmp/apscribe-epub-lab-icc-2026-11-30-f3vORc/verified-source",
+  "warnings": "Existing Qt deprecation/deployment,offscreen/font and denied character-palette cache writes remain. Initial development corrected a mixed-auto fixture declaration,an unserializable CLUT-onlyv4 diagnostic (added identity shapers),and an over-strict intent query that rejected valid AToB0 fallback. All corrected before final builds/matrix/packages/full run. No hidden final timeout/assertion retry;no permission expansion or preferences changed.",
+  "remaining": "Floating DToB/above1MiB/other unverified Lab profiles,broader real/measured/PCSXYZ/colour/press/monitor and reader/platform corpus;other Gray LUT/intent/floating/reachability paths;untagged/oversized/other CMYK;duotone/bitmap/multichannel/extra-alpha/high-depth/ZIP/PSB/layered PSD,vector/multipage and codec deployment remain open. Non-embeddable classes intentionally rejected,not promised as future image-profile support.",
+  "localOnly": "GPL/unrelated dirty work preserved; no commit/push/GitHub/CI/release/version/dependency/system-font or installed-main-app replacement.",
+  "suggestedCommitsOnly": [
+    "EPUB: honor bounded embeddable Lab ICC instead of assigning standard Lab",
+    "Tests: verify profile precedence,fallback,pixels,persistence and malformed-profile rejection",
+    "Tests: split EPUB workspace coverage into proven-disjoint bounded partitions",
+    "Docs: record E71 and tick RFL-49 locally"
+  ]
+}
