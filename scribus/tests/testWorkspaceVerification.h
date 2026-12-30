@@ -297,6 +297,10 @@ private slots:
 	void epubFixedMasterTables();
 	void epubFixedMasterTableGuards_data();
 	void epubFixedMasterTableGuards();
+	void epubFixedShapes_data();
+	void epubFixedShapes();
+	void epubFixedShapeGuards_data();
+	void epubFixedShapeGuards();
 	void cleanup();
 
 private:

@@ -2783,6 +2783,107 @@ QHash<int, int> fixedPaintCounts(const FixedPage& page)
 	return counts;
 }
 
+QString fixedPathData(const FixedPath& path)
+{
+	const auto point = [](const QPointF& value) { return fixedNumber(value.x()) + QLatin1Char(' ') + fixedNumber(value.y()); };
+	QStringList data;
+	for (const auto& segment : path.segments)
+	{
+		switch (segment.command)
+		{
+			case FixedPathCommand::Move: data.append(QLatin1Char('M') + point(segment.end)); break;
+			case FixedPathCommand::Line: data.append(QLatin1Char('L') + point(segment.end)); break;
+			case FixedPathCommand::Cubic: data.append(QLatin1Char('C') + point(segment.control1) + QLatin1Char(' ') + point(segment.control2) + QLatin1Char(' ') + point(segment.end)); break;
+			case FixedPathCommand::Close: data.append(QStringLiteral("Z")); break;
+		}
+	}
+	return data.join(QLatin1Char(' '));
+}
+
+// The control polygon encloses the curve, so this never cuts into the shape.
+QRectF fixedPathBounds(const FixedPath& path)
+{
+	double left = 0, top = 0, right = 0, bottom = 0;
+	bool first = true;
+	const auto include = [&](const QPointF& value) {
+		left = first ? value.x() : std::min(left, value.x()); right = first ? value.x() : std::max(right, value.x());
+		top = first ? value.y() : std::min(top, value.y()); bottom = first ? value.y() : std::max(bottom, value.y());
+		first = false;
+	};
+	for (const auto& segment : path.segments)
+	{
+		if (segment.command == FixedPathCommand::Close) continue;
+		if (segment.command == FixedPathCommand::Cubic) { include(segment.control1); include(segment.control2); }
+		include(segment.end);
+	}
+	return QRectF(left, top, right - left, bottom - top);
+}
+
+bool validFixedPath(const FixedPath& path)
+{
+	static const QRegularExpression color(QStringLiteral("^#[0-9a-fA-F]{6}$"));
+	const auto opacity = [](double value) { return std::isfinite(value) && value >= 0 && value <= 1; };
+	const auto point = [](const QPointF& value) { return fixedCoordinate(value.x()) && fixedCoordinate(value.y()); };
+	const bool filled = path.fill != QLatin1String("none");
+	if (path.segments.isEmpty() || path.segments.size() > 16384 || path.strokes.size() > 32 || (!filled && path.strokes.isEmpty()) ||
+		(filled && !color.match(path.fill).hasMatch()) || !opacity(path.fillOpacity) || !opacity(path.strokeOpacity)) return false;
+	bool open = false, drawn = false;
+	for (const auto& segment : path.segments)
+	{
+		if (segment.command == FixedPathCommand::Move) open = true;
+		else if (!open) return false; // Every contour needs its own start.
+		else if (segment.command == FixedPathCommand::Close) open = false;
+		else if (segment.command == FixedPathCommand::Line || segment.command == FixedPathCommand::Cubic) drawn = true;
+		else return false;
+		if (segment.command != FixedPathCommand::Close && !point(segment.end)) return false;
+		if (segment.command == FixedPathCommand::Cubic && (!point(segment.control1) || !point(segment.control2))) return false;
+	}
+	for (const auto& stroke : path.strokes)
+	{
+		if (!color.match(stroke.color).hasMatch() || !fixedDimension(stroke.width) || stroke.cap < 0 || stroke.cap > 2 ||
+			stroke.join < 0 || stroke.join > 2 || stroke.dashes.size() > 64 || !fixedCoordinate(stroke.dashOffset)) return false;
+		double total = 0;
+		for (double dash : stroke.dashes) { if (!fixedCoordinate(dash) || dash < 0) return false; total += dash; }
+		if (!stroke.dashes.isEmpty() && total <= 0) return false;
+	}
+	return drawn;
+}
+
+void writeFixedPath(QXmlStreamWriter& xml, const FixedPath& path)
+{
+	const auto data = fixedPathData(path);
+	// SVG paints one fill and one stroke per path. Compound native borders
+	// repeat only the outline, above the single fill and in native order.
+	for (qsizetype index = 0; index < std::max<qsizetype>(1, path.strokes.size()); ++index)
+	{
+		xml.writeEmptyElement(QStringLiteral("path"));
+		xml.writeAttribute(QStringLiteral("d"), data);
+		xml.writeAttribute(QStringLiteral("fill"), index ? QStringLiteral("none") : path.fill);
+		if (!index && path.fill != QLatin1String("none"))
+		{
+			xml.writeAttribute(QStringLiteral("fill-rule"), path.evenOdd ? QStringLiteral("evenodd") : QStringLiteral("nonzero"));
+			xml.writeAttribute(QStringLiteral("fill-opacity"), fixedNumber(path.fillOpacity));
+		}
+		if (index >= path.strokes.size()) { xml.writeAttribute(QStringLiteral("stroke"), QStringLiteral("none")); continue; }
+		const auto& stroke = path.strokes[index];
+		xml.writeAttribute(QStringLiteral("stroke"), stroke.color);
+		xml.writeAttribute(QStringLiteral("stroke-width"), fixedNumber(stroke.width));
+		xml.writeAttribute(QStringLiteral("stroke-opacity"), fixedNumber(path.strokeOpacity));
+		xml.writeAttribute(QStringLiteral("stroke-linecap"), stroke.cap == 1 ? QStringLiteral("round") : stroke.cap == 2 ? QStringLiteral("square") : QStringLiteral("butt"));
+		xml.writeAttribute(QStringLiteral("stroke-linejoin"), stroke.join == 1 ? QStringLiteral("round") : stroke.join == 2 ? QStringLiteral("bevel") : QStringLiteral("miter"));
+		// The native painter limits miters at 10; the SVG default of 4 would
+		// flatten sharp corners that the page shows as points.
+		xml.writeAttribute(QStringLiteral("stroke-miterlimit"), QStringLiteral("10"));
+		if (!stroke.dashes.isEmpty())
+		{
+			QStringList dashes;
+			for (double dash : stroke.dashes) dashes.append(fixedNumber(dash));
+			xml.writeAttribute(QStringLiteral("stroke-dasharray"), dashes.join(QLatin1Char(' ')));
+			xml.writeAttribute(QStringLiteral("stroke-dashoffset"), fixedNumber(stroke.dashOffset));
+		}
+	}
+}
+
 qsizetype fixedTextEnd(const FixedPage& page, const QHash<int, int>& paintCounts, qsizetype start)
 {
 	auto end = start + 1;
@@ -2896,17 +2997,19 @@ QByteArray fixedPageXml(const FixedLayoutBook& book, qsizetype index, const Fixe
 		xml.writeAttribute(QStringLiteral("style"), QStringLiteral("z-index:%1;").arg(element.zOrder));
 		const auto* image = std::get_if<FixedImage>(&element.content);
 		const auto* rectangle = std::get_if<FixedRectangle>(&element.content);
-		const bool decorative = (image && image->decorative) || (rectangle && rectangle->decorative);
+		const auto* path = std::get_if<FixedPath>(&element.content);
+		const bool decorative = (image && image->decorative) || (rectangle && rectangle->decorative) || (path && path->decorative);
 		if (decorative) xml.writeAttribute(QStringLiteral("aria-hidden"), QStringLiteral("true"));
-		if (image || rectangle)
+		if (image || rectangle || path)
 		{
 			xml.writeAttribute(QStringLiteral("role"), decorative ? QStringLiteral("presentation") : QStringLiteral("img"));
-			if (image && !image->language.isEmpty())
+			const auto language = image ? image->language : path ? path->language : QString();
+			if (!language.isEmpty())
 			{
-				xml.writeAttribute(QStringLiteral("lang"), image->language);
-				xml.writeAttribute(QLatin1String(xmlNamespace), QStringLiteral("lang"), image->language);
+				xml.writeAttribute(QStringLiteral("lang"), language);
+				xml.writeAttribute(QLatin1String(xmlNamespace), QStringLiteral("lang"), language);
 			}
-			const auto description = image ? image->description : rectangle->description;
+			const auto description = image ? image->description : path ? path->description : rectangle->description;
 			if (!description.isEmpty())
 			{
 				xml.writeAttribute(QStringLiteral("aria-labelledby"), QStringLiteral("title-fxl-") + element.key);
@@ -3008,6 +3111,8 @@ QByteArray fixedPageXml(const FixedLayoutBook& book, qsizetype index, const Fixe
 			xml.writeAttribute(QStringLiteral("preserveAspectRatio"), QStringLiteral("none"));
 			xml.writeAttribute(QLatin1String(fixedXlinkNamespace), QStringLiteral("href"), QStringLiteral("images/") + imageFileName(image->asset, book.images[image->asset]));
 		}
+		else if (path)
+			writeFixedPath(xml, *path);
 		else
 		{
 			const auto& box = rectangle->appearance;
@@ -3023,9 +3128,9 @@ QByteArray fixedPageXml(const FixedLayoutBook& book, qsizetype index, const Fixe
 		}
 		// Keep linked artwork's focus cue separate from its paint and hit area.
 		// Text links use the focus underline in fixed.css instead.
-		if (!href.isEmpty() && (image || rectangle))
+		if (!href.isEmpty() && (image || rectangle || path))
 		{
-			const QRectF bounds = image ? image->bounds : QRectF(0, 0, rectangle->appearance.width, rectangle->appearance.height);
+			const QRectF bounds = image ? image->bounds : path ? fixedPathBounds(*path) : QRectF(0, 0, rectangle->appearance.width, rectangle->appearance.height);
 			xml.writeStartElement(QStringLiteral("g"));
 			xml.writeAttribute(QStringLiteral("class"), QStringLiteral("fxl-focus-ring"));
 			xml.writeAttribute(QStringLiteral("visibility"), QStringLiteral("hidden"));
@@ -3185,7 +3290,7 @@ QString fixedLayoutValidationError(const FixedLayoutBook& book)
 	QVector<QSet<QString>> keys(book.pages.size());
 	QSet<QString> usedFonts, availableFonts;
 	QSet<int> usedImages;
-	qint64 elements = 0, characters = 0, bytes = 0, clips = 0, leaderGlyphs = 0;
+	qint64 elements = 0, characters = 0, bytes = 0, clips = 0, leaderGlyphs = 0, pathSegments = 0;
 	for (qsizetype pageIndex = 0; pageIndex < book.pages.size(); ++pageIndex)
 	{
 		const auto& page = book.pages[pageIndex];
@@ -3251,6 +3356,13 @@ QString fixedLayoutValidationError(const FixedLayoutBook& book)
 					(image->decorative && (!image->description.isEmpty() || !image->language.isEmpty() || !fixedHref(link).isEmpty())))
 					return located(QStringLiteral("The image needs an existing asset, finite positive bounds and consistent description/decorative metadata."));
 				usedImages.insert(image->asset);
+			}
+			else if (const auto* path = std::get_if<FixedPath>(&element.content))
+			{
+				pathSegments += path->segments.size();
+				if (!validFixedPath(*path) || pathSegments > 1000000 || !metadata(path->description, false) || !validTextLanguage(path->language) ||
+					(path->decorative && (!path->description.isEmpty() || !path->language.isEmpty() || !fixedHref(link).isEmpty())))
+					return located(QStringLiteral("Vector artwork needs bounded contours that each start with a move, visible #RRGGBB paint, opacity 0–1, positive stroke widths, valid dashes and consistent description/decorative metadata."));
 			}
 			else
 			{

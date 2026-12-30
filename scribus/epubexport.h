@@ -1304,6 +1304,37 @@ struct FixedRectangle
 	bool decorative {true};
 };
 
+// One native shape as live vector paint, never a picture of it. Coordinates are
+// element-local; curves stay curves and one shape stays one logical object.
+enum class FixedPathCommand { Move, Line, Cubic, Close };
+struct FixedPathSegment
+{
+	FixedPathCommand command {FixedPathCommand::Move};
+	QPointF end, control1, control2; // Controls are used only by Cubic.
+};
+
+struct FixedStroke
+{
+	QString color;
+	double width {0}; // Positive; hairlines have no portable reader width.
+	int cap {0}; // 0 butt, 1 round, 2 square.
+	int join {0}; // 0 miter, 1 round, 2 bevel.
+	QVector<double> dashes; // Empty is solid; absolute lengths, not width multiples.
+	double dashOffset {0};
+};
+
+struct FixedPath
+{
+	QVector<FixedPathSegment> segments;
+	QString fill {QStringLiteral("none")};
+	bool evenOdd {false};
+	double fillOpacity {1}, strokeOpacity {1};
+	QVector<FixedStroke> strokes; // Painted in order above the fill.
+	QString description;
+	QString language;
+	bool decorative {true};
+};
+
 struct FixedLink
 {
 	QString external; // Only the same safe schemes as reflowable links.
@@ -1345,7 +1376,7 @@ struct FixedElement
 	FixedTransform transform; // Finite, invertible affine transform only.
 	int zOrder {0}; // Painting order; vector order remains logical reading order.
 	double opacity {1};
-	std::variant<FixedText, FixedImage, FixedRectangle> content;
+	std::variant<FixedText, FixedImage, FixedRectangle, FixedPath> content;
 	FixedLink link;
 	QVector<FixedClip> clips; // Intersected ancestor clips, never arbitrary SVG.
 };

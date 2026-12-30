@@ -38,6 +38,7 @@ class SCRIBUS_API PageItem_Line : public PageItem
 public:
 	PageItem_Line(ScribusDoc *pa, double x, double y, double w, double h, double w2, const QString& fill, const QString& outline);
 	PageItem_Line(const PageItem & p) : PageItem(p) {}
+	PageItem_Line(const PageItem& p, ScribusDoc* snapshotDocument) : PageItem(p,snapshotDocument) {}
 	~PageItem_Line() {};
 	
 	PageItem_Line * asLine() override { return this; }

@@ -9128,3 +9128,24 @@ counts remain27/44, with112/133 technical entries,14/22 fixed cases and2/5 fixed
 gates verified.
 
 Evidence: [epub-source-anchor-fix-2026-12-13.json](epub-source-anchor-fix-2026-12-13.json).
+
+### Fixed-layout vector shapes — progress note (2026-12-30)
+
+Fixed-layout export now writes native ellipses, rounded boxes, polygons,
+regular polygons, arcs, lines, polylines and spirals as SVG paths. Curves stay
+curves; shapes are never turned into pictures. Fill rule, plain fill/line
+opacity, caps, joins, the native miter limit, preset and custom dashes, named
+compound line styles and arrowheads are kept. Text and image frames may also
+have nonrectangular outlines and the same line styles.
+
+The rows in `epub_fixed_shapes` compare the exported drawing with the native
+page before and after an SLA save/reopen, for page, rotated, scaled-group,
+inline and applied-master placement. A saved EPUB artwork description becomes
+the accessible name; an undescribed closed shape stays decorative and gives a
+warning.
+
+Still blocked with a located message: gradients, patterns, hatches, masks,
+shadows, blend modes, layer transparency, opacity on text/image frames,
+zero-width hairlines and nonrectangular group/table clips. X02-02 and P7-X02
+therefore remain open, and no checklist status or count changes. Apple Books
+and Safari have not been checked for these shapes.

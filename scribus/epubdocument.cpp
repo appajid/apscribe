@@ -37,6 +37,8 @@ to the COPYING file provided with the program.
 #include "pageitem_imageframe.h"
 #include "pageitem_group.h"
 #include "pageitem_polygon.h"
+#include "pageitem_line.h"
+#include "pageitem_polyline.h"
 #include "dynamicvariable.h"
 #include "scpage.h"
 
@@ -6015,6 +6017,170 @@ bool fixedNativeRectangle(const PageItem* item, QRectF* clipBounds=nullptr)
 	return rectangular;
 }
 
+// Native items whose page paint is one path plus its strokes and arrowheads.
+bool fixedNativeOpenShape(const PageItem* item) { return item->isLine() || item->isPolyLine() || item->isSpiral(); }
+bool fixedNativeShape(const PageItem* item)
+{
+	return item->isPolygon() || item->isRegularPolygon() || item->isArc() || fixedNativeOpenShape(item);
+}
+
+// Mirror ScPainter::setupPolygon, including its skipped zero-length steps and
+// which contours it closes: caps, joins and dash origins depend on both.
+bool fixedNativeContours(const FPointArray& points, bool closed, QVector<EpubExport::FixedPathSegment>& output)
+{
+	using Command = EpubExport::FixedPathCommand;
+	if (points.size() < 4 || points.size() > 8192 || points.size() % 4 != 0) return false;
+	const auto place = [](const FPoint& point) { return QPointF(point.x(), point.y()); };
+	bool start = true, first = true, drawn = false;
+	FPoint contour, last;
+	for (int index = 0; index < points.size(); index += 4)
+	{
+		if (points.isMarker(index)) { start = true; continue; }
+		for (int offset = 0; offset < 4; ++offset)
+			if (!artworkNumber(points.point(index + offset).x()) || !artworkNumber(points.point(index + offset).y())) return false;
+		const FPoint from = points.point(index), control1 = points.point(index + 1), to = points.point(index + 2), control2 = points.point(index + 3);
+		if (start)
+		{
+			if (!first && closed && last == contour) output.append({Command::Close, {}, {}, {}});
+			output.append({Command::Move, place(from), {}, {}});
+			contour = last = from; first = start = false;
+		}
+		if (last == to) continue;
+		if (from == control1 && control2 == to) output.append({Command::Line, place(to), {}, {}});
+		else output.append({Command::Cubic, place(to), place(control1), place(control2)});
+		last = to; drawn = true;
+	}
+	if (closed && !first) output.append({Command::Close, {}, {}, {}});
+	return drawn;
+}
+
+// The first result is the shape itself; arrowheads follow as filled paths in
+// native paint order. Values are read, never refreshed or written back.
+bool fixedNativePaths(const ScribusDoc& document, const PageItem* item, QVector<EpubExport::FixedPath>& output, QString& problem)
+{
+	const auto fail = [&](const QString& detail) { problem = detail; return false; };
+	const bool open = fixedNativeOpenShape(item);
+	EpubExport::FixedPath shape;
+	if (item->isLine())
+	{
+		if (!artworkNumber(item->width()) || item->width() <= 0) return fail(QStringLiteral("The line has no finite positive length."));
+		shape.segments = {{EpubExport::FixedPathCommand::Move, QPointF(0, 0), {}, {}}, {EpubExport::FixedPathCommand::Line, QPointF(item->width(), 0), {}, {}}};
+	}
+	else if (!fixedNativeContours(item->PoLine, !open, shape.segments))
+		return fail(QStringLiteral("The shape path is empty, incomplete, non-finite or exceeds 8192 points."));
+	shape.evenOdd = item->fillRule;
+	shape.fillOpacity = 1 - item->fillTransparency(); shape.strokeOpacity = 1 - item->lineTransparency();
+	for (double opacity : {shape.fillOpacity, shape.strokeOpacity})
+		if (!std::isfinite(opacity) || opacity < 0 || opacity > 1) return fail(QStringLiteral("The shape opacity must be 0–100 percent."));
+	if (!item->isLine() && !fixedNativeColor(document, item->fillColor(), item->fillShade(), shape.fill))
+		return fail(QStringLiteral("The shape fill colour cannot be resolved safely."));
+	if (item->isLine() || item->fillColor() == CommonStrings::None) shape.fill = QStringLiteral("none");
+
+	const auto stroke = [&](const QString& name, double shade, double width, int style, int cap, int join, const QVector<double>& custom, double offset, QVector<EpubExport::FixedStroke>& strokes) {
+		if (name == CommonStrings::None) return true;
+		if (!artworkNumber(width, 1000) || width < 0) return fail(QStringLiteral("A shape border needs a finite width of 0–1000 points."));
+		if (width == 0)
+			// EPUB export already treats zero-width closed borders as no border.
+			// An open line has no other paint, so do not lose it silently.
+			return open ? fail(QStringLiteral("A zero-width hairline depends on the output device. Give this line a positive width before fixed-layout export.")) : true;
+		EpubExport::FixedStroke pen;
+		if (!fixedNativeColor(document, name, shade, pen.color)) return fail(QStringLiteral("A shape border colour cannot be resolved safely."));
+		pen.width = width;
+		pen.cap = cap == Qt::RoundCap ? 1 : cap == Qt::SquareCap ? 2 : 0;
+		pen.join = join == Qt::RoundJoin ? 1 : join == Qt::BevelJoin ? 2 : 0;
+		if (custom.isEmpty())
+		{
+			if (style <= Qt::NoPen) return fail(QStringLiteral("A shape border has an invalid line style."));
+			getDashArray(style, width, pen.dashes);
+		}
+		else { pen.dashes = custom; pen.dashOffset = offset; }
+		double total = 0;
+		for (double dash : std::as_const(pen.dashes)) { if (!artworkNumber(dash, 100000) || dash < 0) return fail(QStringLiteral("A shape border has invalid dash lengths.")); total += dash; }
+		if (pen.dashes.size() > 64 || (!pen.dashes.isEmpty() && total <= 0) || !artworkNumber(pen.dashOffset)) return fail(QStringLiteral("A shape border has invalid or more than 64 dash lengths."));
+		strokes.append(pen);
+		return true;
+	};
+	const MultiLine* compound = nullptr;
+	if (!item->customLineStyle().isEmpty())
+	{
+		const auto found = document.docLineStyles.constFind(item->customLineStyle());
+		if (found == document.docLineStyles.cend() || found->isEmpty() || found->size() > 32) return fail(QStringLiteral("The named line style is missing, empty or has more than 32 lines."));
+		compound = &found.value();
+		for (int index = compound->size() - 1; index >= 0; --index)
+		{
+			const auto& line = compound->at(index);
+			if (!stroke(line.Color, line.Shade, line.Width, line.Dash, line.LineEnd, line.LineJoin, {}, 0, shape.strokes)) return false;
+		}
+	}
+	else if (!stroke(item->lineColor(), item->lineShade(), item->lineWidth(), item->lineStyle(), item->lineEnd(), item->lineJoin(), item->dashes(), item->dashOffset(), shape.strokes)) return false;
+	output.append(shape);
+
+	if (!item->isLine() && !item->isPolyLine()) return true;
+	const auto arrow = [&](int index, double scale, QTransform placed) {
+		if (index == 0) return true;
+		// The accessor is not const, but this only reads the value.
+		const auto& styles = const_cast<ScribusDoc&>(document).arrowStyles();
+		if (index < 0 || index > styles.size() || !artworkNumber(scale, 100000) || scale <= 0) return fail(QStringLiteral("An arrowhead is missing or has an invalid scale."));
+		double width = compound ? compound->last().Width : item->lineWidth();
+		if (!artworkNumber(width, 1000) || width < 0) return fail(QStringLiteral("An arrowhead has an invalid line width."));
+		if (width == 0) width = 1;
+		placed.scale(scale / 100 * width, scale / 100 * width);
+		FPointArray points = styles.at(index - 1).points.copy();
+		for (int point = 0; point < points.size(); ++point) if (!points.isMarker(point))
+		{
+			const auto mapped = placed.map(QPointF(points.point(point).x(), points.point(point).y()));
+			points.setPoint(point, mapped.x(), mapped.y());
+		}
+		EpubExport::FixedPath head;
+		if (!fixedNativeContours(points, true, head.segments)) return fail(QStringLiteral("An arrowhead path is empty or invalid."));
+		head.evenOdd = item->fillRule; head.strokeOpacity = shape.strokeOpacity;
+		// Compound arrowheads keep the painter's item fill opacity natively.
+		head.fillOpacity = compound ? shape.fillOpacity : shape.strokeOpacity;
+		const auto& name = compound ? compound->first().Color : item->lineColor();
+		if (name != CommonStrings::None && !fixedNativeColor(document, name, compound ? compound->first().Shade : item->lineShade(), head.fill)) return fail(QStringLiteral("An arrowhead colour cannot be resolved safely."));
+		if (compound)
+			for (int line = compound->size() - 1; line > 0; --line)
+				if (!stroke(compound->at(line).Color, compound->at(line).Shade, compound->at(line).Width, Qt::SolidLine, Qt::FlatCap, Qt::MiterJoin, {}, 0, head.strokes)) return false;
+		if (head.fill != QLatin1String("none") || !head.strokes.isEmpty()) output.append(head);
+		return true;
+	};
+	const auto at = [](const QPointF& origin, double angle) { QTransform value; value.translate(origin.x(), origin.y()); value.rotate(angle); return value; };
+	if (item->isLine())
+	{
+		auto mirrored = QTransform(); mirrored.scale(-1, 1);
+		return arrow(item->startArrowIndex(), item->startArrowScale(), mirrored) && arrow(item->endArrowIndex(), item->endArrowScale(), at(QPointF(item->width(), 0), 0));
+	}
+	// Point each head along the first differing control or end point, as the
+	// native painter does; a shape without direction has no arrowhead.
+	const auto& points = item->PoLine;
+	const auto direction = [](const FPoint& tip, const FPoint& other) { return std::atan2(tip.y() - other.y(), tip.x() - other.x()) * 180 / std::acos(-1.0); };
+	const FPoint begin = points.point(0), end = points.point(points.size() - 2);
+	for (int index = 1; index < points.size(); index += 2)
+		if (points.point(index).x() != begin.x() || points.point(index).y() != begin.y())
+		{ if (!arrow(item->startArrowIndex(), item->startArrowScale(), at(QPointF(begin.x(), begin.y()), direction(begin, points.point(index))))) return false; break; }
+	for (int index = points.size() - 1; index > 0; index -= 2)
+		if (points.point(index).x() != end.x() || points.point(index).y() != end.y())
+		{ if (!arrow(item->endArrowIndex(), item->endArrowScale(), at(QPointF(end.x(), end.y()), direction(end, points.point(index))))) return false; break; }
+	return true;
+}
+
+// Paint extent for page-crossing checks: control points enclose every curve.
+QRectF fixedNativePathExtent(const QVector<EpubExport::FixedPath>& paths)
+{
+	QPolygonF points; double reach = 0.01;
+	for (const auto& path : paths)
+	{
+		for (const auto& stroke : path.strokes) reach = std::max(reach, stroke.width / 2);
+		for (const auto& segment : path.segments)
+		{
+			if (segment.command == EpubExport::FixedPathCommand::Close) continue;
+			points.append(segment.end);
+			if (segment.command == EpubExport::FixedPathCommand::Cubic) { points.append(segment.control1); points.append(segment.control2); }
+		}
+	}
+	return points.boundingRect().adjusted(-reach, -reach, reach, reach);
+}
+
 // A frame-wide PDF annotation is not a selected-text link or an EPUB script.
 // Map only visible standalone text and the already-supported safe destinations.
 // Never invent a hotspot, execute an action or contact an external target.
@@ -6097,8 +6263,10 @@ public:
 		if(!item||depth>16||++nodes>100000||visiting.contains(item)){problem=QStringLiteral("A master snapshot has missing,cyclic or excessive objects.");return nullptr;}
 		if(copies.contains(item))return copies.value(item);
 		EpubExport::FixedLink link;problem=fixedNativeTextLink(source,item,link);if(!problem.isEmpty())return nullptr;
-		if((!item->isTable()&&!item->isTextFrame()&&!item->isGroup()&&!item->isImageFrame()&&!item->isPolygon())||item->isNoteFrame()||
-			item->PoLine.size()>8192||item->itemText.length()>1024*1024||!artworkNumber(item->width())||!artworkNumber(item->height())||item->width()<=0||item->height()<=0||!artworkNumber(item->rotation())||!artworkNumber(item->gXpos,10000000)||!artworkNumber(item->gYpos,10000000)||
+		// A straight line or horizontal polyline legitimately has no height.
+		const bool openShape=fixedNativeOpenShape(item);
+		if((!item->isTable()&&!item->isTextFrame()&&!item->isGroup()&&!item->isImageFrame()&&!fixedNativeShape(item))||item->isNoteFrame()||
+			item->PoLine.size()>8192||item->itemText.length()>1024*1024||!artworkNumber(item->width())||!artworkNumber(item->height())||item->width()<0||item->height()<0||(!openShape&&(item->width()<=0||item->height()<=0))||!artworkNumber(item->rotation())||!artworkNumber(item->gXpos,10000000)||!artworkNumber(item->gYpos,10000000)||
 			(item->isGroup()&&(!artworkNumber(item->groupWidth)||!artworkNumber(item->groupHeight)||item->groupWidth<=0||item->groupHeight<=0)))
 		{problem=QStringLiteral("A master snapshot contains unsupported or excessive native geometry/text.");return nullptr;}
 		if (!flowOnly && item->isTextFrame()) { problem = fixedNativeDropCapError(*item); if (!problem.isEmpty()) return nullptr; }
@@ -6109,7 +6277,11 @@ public:
 			item->isTable()&&!flowOnly?static_cast<PageItem*>(PageItem_Table::createExportSnapshot(*item->asTable(),&document,true)):
 			item->isTextFrame()?static_cast<PageItem*>(new PageItem_TextFrame(*item,&document)):
 			item->isGroup()?static_cast<PageItem*>(new PageItem_Group(*item,&document)):
-			item->isImageFrame()?static_cast<PageItem*>(new PageItem_ImageFrame(*item,&document)):static_cast<PageItem*>(new PageItem_Polygon(*item,&document));
+			item->isImageFrame()?static_cast<PageItem*>(new PageItem_ImageFrame(*item,&document)):
+			item->isLine()?static_cast<PageItem*>(new PageItem_Line(*item,&document)):
+			// Spirals share polyline wrap bounds. Other closed shapes keep their
+			// exact stored path as a polygon instead of recalculating it.
+			openShape?static_cast<PageItem*>(new PageItem_PolyLine(*item,&document)):static_cast<PageItem*>(new PageItem_Polygon(*item,&document));
 		if(!copy){problem=QStringLiteral("A master table has invalid,shared,linked or excessive cells/grid/text.");return nullptr;}
 		copies.insert(item,copy);originals.insert(copy,item);
 		owningRoots.insert(item,problemRoot);
@@ -6885,13 +7057,17 @@ FixedLayoutResult extractFixedLayout(const ScribusDoc& document, EpubExport::Fix
 			if (layer && !layer->isPrintable) { if(depth) issue(QStringLiteral("fixed-nested-print"),QStringLiteral("A nested object uses a non-printable layer; resolve its group/anchor visibility before export."),item); return depth==0; }
 			EpubExport::FixedLink nativeLink;const auto linkProblem=fixedNativeTextLink(document,item,nativeLink);
 			if(!linkProblem.isEmpty()){issue(QStringLiteral("fixed-native-link"),linkProblem,item);return false;}
+			const bool shape = fixedNativeShape(item);
+			// These items are painted by one native path, so their line styles
+			// and shapes have an exact vector equivalent.
+			const bool pathPainted = shape || item->isImageFrame() || item->isTextFrame();
 			if (!layer || layer->transparency != 1 || layer->blendMode != 0 ||
-				(!item->isTable() && !item->isGroup() && !item->isImageFrame() && !item->isTextFrame() && !(item->isPolygon() && fixedNativeRectangle(item))) || item->isNoteFrame() ||
+				(!item->isTable() && !item->isGroup() && !pathPainted) || item->isNoteFrame() ||
 				item->gradientType() != 0 || item->GrTypeStroke != 0 || item->maskType() != 0 || item->hasSoftShadow() ||
-				item->fillBlendmode() != 0 || item->lineBlendmode() != 0 || item->fillTransparency() != 0 || item->lineTransparency() != 0 ||
-				!item->NamedLStyle.isEmpty() || !item->strokePattern().isEmpty() || (!item->isGroup() && item->lineStyle() != Qt::SolidLine))
+				item->fillBlendmode() != 0 || item->lineBlendmode() != 0 || (!shape && (item->fillTransparency() != 0 || item->lineTransparency() != 0)) ||
+				!item->strokePattern().isEmpty() || (!pathPainted && (!item->NamedLStyle.isEmpty() || (!item->isGroup() && item->lineStyle() != Qt::SolidLine))))
 			{
-				issue(QStringLiteral("fixed-object-unsupported"), QStringLiteral("Page %1, '%2': this native object/effect needs additional fixed-layout mapping. Supported content includes ordinary laid-out text, cropped native images and solid rectangle paint; no text, image, group or table is flattened or dropped.").arg(pageIndex + 1).arg(item->itemName()), item);
+				issue(QStringLiteral("fixed-object-unsupported"), QStringLiteral("Page %1, '%2': this native object/effect needs additional fixed-layout mapping. Supported content includes ordinary laid-out text, cropped native images and shapes, lines and frames with solid colours, plain opacity and line styles; gradients, patterns, masks, shadows and blend modes are not mapped yet. No text, image, group or table is flattened or dropped.").arg(pageIndex + 1).arg(item->itemName()), item);
 				return false;
 			}
 			if (item->PoLine.size() > 8192 || item->itemText.length() > 16 * 1024 * 1024) { issue(QStringLiteral("fixed-native-budget"), QStringLiteral("The native path/text exceeds the fixed-layout extraction budget."), item); return false; }
@@ -6943,11 +7119,34 @@ FixedLayoutResult extractFixedLayout(const ScribusDoc& document, EpubExport::Fix
 				for(const auto& member:memberContent){output+=member.elements;if(crossOrder)reading+=itemReading.value(member.source);}
 				return true;
 			}
+			// Decide between the established plain rectangle and exact vector
+			// paths before any page-bound check needs the real paint extent.
+			const bool solidLine = item->lineStyle() == Qt::SolidLine && item->NamedLStyle.isEmpty() && item->dashes().isEmpty();
+			const bool visiblePaint = shape || item->fillColor() != CommonStrings::None || !item->NamedLStyle.isEmpty() || (item->lineColor() != CommonStrings::None && item->lineWidth() > 0);
+			QVector<EpubExport::FixedPath> vectors;
+			if (pathPainted && visiblePaint)
+			{
+				std::optional<ArtworkOptions> artwork = ArtworkOptions();
+				if (shape && !fixedNativeOpenShape(item)) artwork = savedArtworkOptions(item);
+				if (!artwork) { issue(QStringLiteral("fixed-image-metadata"), QStringLiteral("The native shape has invalid EPUB artwork description settings."), item); return false; }
+				const bool plain = (item->isPolygon() || !shape) && solidLine && item->fillTransparency() == 0 && item->lineTransparency() == 0 &&
+					artwork->description.isEmpty() && fixedNativeRectangle(item);
+				if (!plain)
+				{
+					QString problem;
+					if (!fixedNativePaths(document, item, vectors, problem)) { issue(QStringLiteral("fixed-artwork"), QStringLiteral("Page %1, '%2': %3").arg(pageIndex + 1).arg(item->itemName(), problem), item); return false; }
+					if (!artwork->description.isEmpty())
+					{ vectors.first().description = artwork->description; vectors.first().language = artwork->language; vectors.first().decorative = false; }
+					else if (shape && !fixedNativeOpenShape(item) && !artwork->decorative && (vectors.first().fill != QLatin1String("none") || !vectors.first().strokes.isEmpty()))
+						result.issues.append({PreflightSeverity::Warning, QStringLiteral("fixed-artwork-description"), QStringLiteral("This shape has no description, so readers treat it as decoration. If it carries meaning, add a description in its EPUB artwork settings."), {item}});
+				}
+			}
 			// Anchors can lie outside their owning text frame. Do not silently
 			// lose a portion that is actually painted on another physical page.
 			if(depth && !extractingMaster && document.DocPages.size()>1)
 			{
-				QPainterPath bounds;bounds.addRect(QRectF(0,0,item->width(),item->height()));bounds=transform.map(bounds);
+				QRectF painted(0,0,item->width(),item->height());if(shape&&!vectors.isEmpty())painted=fixedNativePathExtent(vectors);
+				QPainterPath bounds;bounds.addRect(painted);bounds=transform.map(bounds);
 				for(const auto& clip:clips){QPainterPath path;path.addRect(clip.bounds);const auto& m=clip.transform;bounds=bounds.intersected(QTransform(m.a,m.b,m.c,m.d,m.tx,m.ty).map(path));}
 				for(int other=0;other<document.DocPages.size();++other)if(other!=pageIndex){const auto* adjacent=document.DocPages[other];
 					const QRectF area((adjacent->xOffset()-nativePage->xOffset())*96/72,(adjacent->yOffset()-nativePage->yOffset())*96/72,adjacent->width()*96/72,adjacent->height()*96/72);
@@ -7036,7 +7235,22 @@ FixedLayoutResult extractFixedLayout(const ScribusDoc& document, EpubExport::Fix
 				tablesExtracted=true;output+=elements;return true;
 			}
 			std::optional<EpubExport::FixedRectangle> imageBorder;
-			if (item->fillColor() != CommonStrings::None || (item->lineColor() != CommonStrings::None && item->lineWidth() > 0))
+			std::optional<EpubExport::FixedPath> imageOutline;
+			const auto addVector = [&](const EpubExport::FixedPath& path) {
+				if (path.fill == QLatin1String("none") && path.strokes.isEmpty()) return;
+				EpubExport::FixedElement element; element.key = QStringLiteral("shape-%1").arg(z); element.zOrder = z++;
+				element.transform = fixedNativeTransform(transform); element.content = path; elements.append(element);
+			};
+			if (!vectors.isEmpty())
+			{
+				for (auto path : std::as_const(vectors))
+				{
+					// Native image paint is fill, clipped image, then outline.
+					if (item->isImageFrame()) { imageOutline = path; imageOutline->fill = QStringLiteral("none"); path.strokes.clear(); }
+					addVector(path);
+				}
+			}
+			else if (item->fillColor() != CommonStrings::None || (item->lineColor() != CommonStrings::None && item->lineWidth() > 0))
 			{
 				if (!fixedNativeRectangle(item)) { issue(QStringLiteral("fixed-frame-paint"), QStringLiteral("Nonrectangular native frame paint needs an explicit fixed-layout vector mapping."), item); return false; }
 				EpubExport::FixedRectangle paint;
@@ -7080,6 +7294,7 @@ FixedLayoutResult extractFixedLayout(const ScribusDoc& document, EpubExport::Fix
 					EpubExport::FixedElement border; border.key = QStringLiteral("border-%1").arg(z); border.zOrder = z++;
 					border.transform = fixedNativeTransform(transform); border.content = *imageBorder; elements.append(border);
 				}
+				if (imageOutline) addVector(*imageOutline);
 				if (!placed.decorative && savedImageAltText(item).isEmpty())
 					result.issues.append({PreflightSeverity::Warning, QStringLiteral("fixed-image-description"),
 						placed.description.isEmpty() ? QStringLiteral("This image has no description. Export is allowed; add an authored description for accessibility.") : QStringLiteral("Using the linked basename as this image's description. Add an authored description for better accessibility."), {item}});
@@ -7150,7 +7365,10 @@ FixedLayoutResult extractFixedLayout(const ScribusDoc& document, EpubExport::Fix
 			extractingMaster=masterItems.contains(item);
 			bool crossesPage=false;
 			for(int other=0;!extractingMaster&&other<document.DocPages.size();++other)if(other!=pageIndex){
-				const auto* adjacent=document.DocPages[other];crossesPage|=item->getBoundingRect().intersects(QRectF(adjacent->xOffset(),adjacent->yOffset(),adjacent->width(),adjacent->height()));}
+				const auto* adjacent=document.DocPages[other];auto area=item->getBoundingRect();
+				// A flat polyline has no height, and an empty rectangle never intersects.
+				if(area.width()<=0||area.height()<=0)area.adjust(-0.01,-0.01,0.01,0.01);
+				crossesPage|=area.intersects(QRectF(adjacent->xOffset(),adjacent->yOffset(),adjacent->width(),adjacent->height()));}
 			if(crossesPage){issue(QStringLiteral("fixed-cross-page"),QStringLiteral("A native object crosses physical pages and needs per-page clipping/reading-order mapping."),item);continue;}
 			const auto* origin=extractingMaster&&!item->ChangedMasterItem?masterPage:nativePage;
 			const QPointF position(item->xPos()-origin->xOffset(),item->yPos()-origin->yOffset());

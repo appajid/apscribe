@@ -108,6 +108,8 @@ private slots:
 	void fixedLayoutContinuity();
 	void fixedLayoutLinkAnchors_data();
 	void fixedLayoutLinkAnchors();
+	void fixedLayoutPaths_data();
+	void fixedLayoutPaths();
 	void fixedLayoutTextSpacing_data();
 	void fixedLayoutTextSpacing();
 	void fixedLayoutTabs_data();
@@ -5077,6 +5079,73 @@ void EpubExportTests::fixedLayoutFontFeatures_data()
 {
 	QTest::addColumn<int>("scenario");
 	for (int i = 0; i < 10; ++i) QTest::newRow(qPrintable(QStringLiteral("feature-%1").arg(i))) << i;
+}
+
+void EpubExportTests::fixedLayoutPaths_data()
+{
+	QTest::addColumn<int>("fault");
+	for (int fault = 0; fault < 22; ++fault) QTest::newRow(qPrintable(QStringLiteral("path-%1").arg(fault))) << fault;
+}
+
+void EpubExportTests::fixedLayoutPaths()
+{
+	using namespace EpubExport;
+	QFETCH(int, fault);
+	const double nan = std::numeric_limits<double>::quiet_NaN();
+	auto book = fixedSampleBook();
+	FixedPath path;
+	path.segments = {{FixedPathCommand::Move, QPointF(1, 2), {}, {}}, {FixedPathCommand::Line, QPointF(30, 2), {}, {}},
+		{FixedPathCommand::Cubic, QPointF(1, 40), QPointF(30, 20), QPointF(20.5, 40)}, {FixedPathCommand::Close, {}, {}, {}}};
+	path.fill = QStringLiteral("#112233"); path.evenOdd = true; path.fillOpacity = 0.5; path.strokeOpacity = 0.25;
+	path.strokes = {{QStringLiteral("#445566"), 8, 1, 2, {4, 2}, 1}, {QStringLiteral("#778899"), 3, 2, 1, {}, 0}};
+	if (fault == 1) { path.description = QStringLiteral("Leaf <mark>"); path.language = QStringLiteral("te"); path.decorative = false; }
+	if (fault == 2) { path.strokes.clear(); path.evenOdd = false; }
+	if (fault == 3) path.fill = QStringLiteral("none");
+	if (fault == 4) { path.decorative = false; }
+	if (fault == 5) path.segments.clear();
+	if (fault == 6) path.segments.removeFirst();
+	if (fault == 7) path.segments[1].end.setX(nan);
+	if (fault == 8) path.segments[2].control1.setY(std::numeric_limits<double>::infinity());
+	if (fault == 9) path.fill = QStringLiteral("url(#x)");
+	if (fault == 10) path.strokes[0].color = QStringLiteral("red\" onload=\"x");
+	if (fault == 11) path.fillOpacity = 1.1;
+	if (fault == 12) path.strokes[1].width = 0;
+	if (fault == 13) path.strokes[0].dashes = {0, 0};
+	if (fault == 14) path.strokes[0].dashes = {3, -1};
+	if (fault == 15) { path.fill = QStringLiteral("none"); path.strokes.clear(); }
+	if (fault == 16) path.description = QStringLiteral("Described yet decorative");
+	if (fault == 17) path.segments.append({FixedPathCommand::Line, QPointF(5, 5), {}, {}}); // No new contour start.
+	if (fault == 18) path.segments = {path.segments[0]};
+	if (fault == 19) path.strokes[0].cap = 3;
+	if (fault == 20) path.segments = QVector<FixedPathSegment>(16385, path.segments[0]);
+	if (fault == 21) path.strokes[0].dashOffset = nan;
+	FixedElement element; element.key = QStringLiteral("leaf"); element.zOrder = 40; element.content = path;
+	if (fault == 4) element.link.page = 1;
+	book.pages[0].elements.append(element);
+	QTemporaryDir directory; QVERIFY(directory.isValid());
+	const auto output = directory.filePath("paths.epub");
+	const auto result = writeFixedLayoutBook(book, output);
+	QCOMPARE(result.exported(), fault < 5); QCOMPARE(QFileInfo::exists(output), fault < 5);
+	if (fault >= 5) { QVERIFY(result.detail.contains(QStringLiteral("leaf"))); return; }
+	UnZip zip; QCOMPARE(zip.openArchive(output), UnZip::Ok);
+	const auto page = QString::fromUtf8(archiveEntry(zip, "OEBPS/page-1.xhtml"));
+	const auto start = page.indexOf(QStringLiteral("fxl-leaf")); QVERIFY(start > 0);
+	const auto svg = page.mid(page.lastIndexOf(QStringLiteral("<svg"), start), page.indexOf(QStringLiteral("</svg>"), start) - page.lastIndexOf(QStringLiteral("<svg"), start));
+	QCOMPARE(svg.count(QStringLiteral("<path ")), fault == 2 ? 1 : 2);
+	QVERIFY(svg.contains(QStringLiteral("d=\"M1 2 L30 2 C30 20 20.5 40 1 40 Z\"")));
+	QCOMPARE(svg.count(QStringLiteral("fill=\"#112233\"")), fault == 3 ? 0 : 1); // One fill below every border.
+	if (fault != 3) QVERIFY(svg.contains(fault == 2 ? QStringLiteral("fill-rule=\"nonzero\" fill-opacity=\"0.5\"") : QStringLiteral("fill-rule=\"evenodd\" fill-opacity=\"0.5\"")));
+	if (fault != 2)
+	{
+		QVERIFY(svg.indexOf(QStringLiteral("#445566")) < svg.indexOf(QStringLiteral("#778899")));
+		QVERIFY(svg.contains(QStringLiteral("stroke-width=\"8\" stroke-opacity=\"0.25\" stroke-linecap=\"round\" stroke-linejoin=\"bevel\" stroke-miterlimit=\"10\" stroke-dasharray=\"4 2\" stroke-dashoffset=\"1\"")));
+		QVERIFY(svg.contains(QStringLiteral("stroke-width=\"3\" stroke-opacity=\"0.25\" stroke-linecap=\"square\" stroke-linejoin=\"round\" stroke-miterlimit=\"10\"")));
+	}
+	QCOMPARE(svg.contains(QStringLiteral("aria-hidden=\"true\"")), fault != 1); // Decorative, or the hidden focus ring.
+	QCOMPARE(svg.contains(QStringLiteral("role=\"img\"")), fault == 1 || fault == 4);
+	if (fault == 1) { QVERIFY(svg.contains(QStringLiteral("Leaf &lt;mark&gt;"))); QVERIFY(svg.contains(QStringLiteral("xml:lang=\"te\""))); }
+	QCOMPARE(svg.contains(QStringLiteral("fxl-focus-ring")), fault == 4);
+	if (fault == 4) QVERIFY(svg.contains(QStringLiteral("x=\"1\" y=\"2\" width=\"29\" height=\"38\"")));
 }
 
 void EpubExportTests::fixedLayoutTextSpacing_data()

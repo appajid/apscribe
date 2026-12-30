@@ -45,6 +45,7 @@ to the COPYING file provided with the program.
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QStackedWidget>
+#include <QSvgRenderer>
 #include <QStandardItemModel>
 #include <QTabBar>
 #include <QTableWidget>
@@ -15637,4 +15638,281 @@ void TestWorkspaceVerification::anchoredPdfImageFailure()
 	QFile exportedFile(output);
 	QVERIFY(exportedFile.open(QIODevice::ReadOnly));
 	QVERIFY(exportedFile.readAll().contains("/Subtype /Image"));
+}
+
+namespace
+{
+const QStringList fixedShapeKinds {"ellipse","rounded","hole-evenodd","hole-nonzero","star","arc","line","polyline","filled-polyline","spiral",
+	"dash-style","custom-dash","compound","opacity","arrow-line","arrow-polyline","compound-arrow","image-ellipse","text-ellipse","dashed-rectangle"};
+
+// Qt strokes a curve much more coarsely than browsers do. Give this reference
+// drawing finely divided curves; the exported file itself keeps real curves.
+QString dividedCurves(const QString& svg)
+{
+	static const QRegularExpression data(" d=\"([^\"]*)\"");
+	QString output; qsizetype done = 0; auto match = data.globalMatch(svg);
+	while (match.hasNext())
+	{
+		const auto found = match.next(); output += svg.mid(done, found.capturedStart(1) - done); done = found.capturedEnd(1);
+		QVector<double> numbers; QPointF last; QChar command; QStringList path;
+		const auto flush = [&] {
+			if (command == 'Z') path.append("Z");
+			else if (!command.isNull())
+			{
+				const QPointF end(numbers[numbers.size() - 2], numbers.last());
+				if (command == 'C') for (int step = 1; step < 64; ++step)
+				{
+					const double u = step / 64.0, v = 1 - u; const QPointF a(numbers[0],numbers[1]), b(numbers[2],numbers[3]);
+					const auto p = last * v*v*v + a * 3*v*v*u + b * 3*v*u*u + end * u*u*u; path.append(QString("L%1 %2").arg(p.x(),0,'g',15).arg(p.y(),0,'g',15));
+				}
+				path.append(QString("%1%2 %3").arg(command == 'M' ? "M" : "L").arg(end.x(),0,'g',15).arg(end.y(),0,'g',15)); last = end;
+			}
+			numbers.clear();
+		};
+		for (const auto& word : found.captured(1).split(' '))
+			if (word[0].isLetter()) { flush(); command = word[0]; if (word.size() > 1) numbers.append(word.mid(1).toDouble()); }
+			else numbers.append(word.toDouble());
+		flush(); output += path.join(' ');
+	}
+	return output + svg.mid(done);
+}
+
+// Draw exported elements from their own written SVG, in their written stacking
+// order. Qt SVG has no clip-path support, so apply the exported clips here;
+// their markup has separate writer coverage. Area and scale are in points.
+QImage renderFixedVectors(const EpubExport::FixedPage& page, const QByteArray& xhtml, const QRectF& area, int scale, QString& problem)
+{
+	QImage image((area.size() * scale).toSize(), QImage::Format_ARGB32_Premultiplied); image.fill(Qt::white);
+	const auto text = QString::fromUtf8(xhtml);
+	auto elements = page.elements; std::sort(elements.begin(), elements.end(), [](const auto& a, const auto& b){return a.zOrder < b.zOrder;});
+	QPainter painter(&image); painter.setRenderHint(QPainter::Antialiasing);
+	painter.scale(scale * 72.0 / 96, scale * 72.0 / 96); painter.translate(-area.topLeft() * 96 / 72);
+	const auto base = painter.transform();
+	for (const auto& element : std::as_const(elements))
+	{
+		if (std::holds_alternative<EpubExport::FixedText>(element.content)) continue;
+		const auto id = text.indexOf("id=\"fxl-" + element.key + "\""); const auto start = text.lastIndexOf("<svg", id), end = text.indexOf("</svg>", id);
+		if (id < 0 || start < 0 || end < 0) { problem = "missing element " + element.key; return {}; }
+		const auto svg = text.mid(start, end + 6 - start);
+		if (!svg.contains(QString("z-index:%1;").arg(element.zOrder)) || svg.contains("clip-path=") == element.clips.isEmpty()) { problem = "wrong stacking or clips " + element.key; return {}; }
+		QSvgRenderer renderer; if (!renderer.load(dividedCurves(svg).toUtf8())) { problem = "unreadable SVG " + element.key; return {}; }
+		painter.save();
+		for (const auto& clip : element.clips)
+		{
+			const auto& m = clip.transform; painter.setTransform(QTransform(m.a,m.b,m.c,m.d,m.tx,m.ty) * base);
+			QPainterPath path; path.addRect(clip.bounds); painter.setClipPath(path, Qt::IntersectClip);
+		}
+		painter.setTransform(base); renderer.render(&painter, renderer.viewBoxF());
+		painter.restore();
+	}
+	return image;
+}
+}
+
+void TestWorkspaceVerification::epubFixedShapes_data()
+{
+	QTest::addColumn<int>("kind"); QTest::addColumn<int>("scope");
+	const QStringList scopes {"page","rotated","scaled-group","inline","master"};
+	for (int kind = 0; kind < fixedShapeKinds.size(); ++kind) for (int scope = 0; scope < scopes.size(); ++scope)
+		if (scope < 3 || kind < 17) QTest::newRow(qPrintable(fixedShapeKinds[kind] + "-" + scopes[scope])) << kind << scope;
+}
+
+void TestWorkspaceVerification::epubFixedShapes()
+{
+	QFETCH(int, kind); QFETCH(int, scope);
+	const auto name = fixedShapeKinds[kind];
+	auto* window = ScCore->primaryMainWindow(); auto* doc = newDocument(); QVERIFY(doc);
+	QTemporaryDir directory; QVERIFY(directory.isValid());
+	doc->HasCMS = false;
+	doc->PageColors.insert("Shape red", ScColor(210,40,60)); doc->PageColors.insert("Shape blue", ScColor(30,100,220));
+	if (scope == 4) { doc->setMasterPageMode(true); doc->setCurrentPage(doc->MasterPages[0]); }
+	auto* page = scope == 4 ? doc->MasterPages[0] : doc->DocPages[0];
+	const double x = page->xOffset() + 120, y = page->yOffset() + 140, w = 140, h = 90;
+	const bool line = name == "line" || name == "arrow-line" || name == "compound-arrow";
+	const bool open = line || name.endsWith("polyline") || name == "spiral";
+	const auto type = line ? PageItem::Line : name.endsWith("polyline") ? PageItem::PolyLine : name == "spiral" ? PageItem::Spiral :
+		name == "star" ? PageItem::RegularPolygon : name == "arc" ? PageItem::Arc : name == "image-ellipse" ? PageItem::ImageFrame :
+		name == "text-ellipse" ? PageItem::TextFrame : PageItem::Polygon;
+	const bool oval = name == "ellipse" || name == "dash-style" || name == "custom-dash" || name == "compound" || name == "opacity";
+	QVERIFY(doc->itemAdd(type, oval ? PageItem::Ellipse : type == PageItem::Polygon ? PageItem::Rectangle : PageItem::Unspecified, x, y, w, line ? 0 : h, 5, "Shape red", "Shape blue") >= 0);
+	auto* item = doc->Items->last(); item->setItemName("Fixed shape");
+	item->setFillColor(line || name == "polyline" || name == "arrow-polyline" ? CommonStrings::None : QStringLiteral("Shape red"));
+	item->setLineColor("Shape blue"); item->setLineWidth(5); item->setLineEnd(Qt::FlatCap); item->setLineJoin(Qt::MiterJoin);
+	QPainterPath path;
+	if (name == "rounded") { item->setCornerRadius(18); item->SetFrameRound(); }
+	if (name.startsWith("hole")) { path.addRect(0,0,w,h); path.addRect(30,20,80,50); item->fillRule = name == "hole-evenodd"; }
+	if (name.endsWith("polyline"))
+	{
+		// One sharp corner exceeds the SVG default miter limit but not the native one.
+		path.moveTo(10,80); path.lineTo(60,10); path.lineTo(80,80); path.cubicTo(95,20,120,20,130,70);
+		item->setLineEnd(Qt::RoundCap);
+	}
+	if (name.endsWith("ellipse") && !oval) path.addEllipse(QRectF(0,0,w,h));
+	if (!path.isEmpty()) { item->PoLine.fromQPainterPath(path, !open); item->setFrameType(3); item->setHasDefaultShape(false); item->ClipEdited = true; }
+	if (name == "line") { item->setLineEnd(Qt::SquareCap); item->setLineStyle(Qt::DashDotLine); }
+	if (name == "dash-style") item->setLineStyle(Qt::DashLine);
+	// Start in a gap and end no dash exactly on a corner: renderers may round those ties either way.
+	if (name == "dashed-rectangle") { item->setDashes({11,7}); item->setDashOffset(14); }
+	if (name == "custom-dash") { item->setDashes({14,5,3,5}); item->setDashOffset(6); }
+	if (name.startsWith("compound"))
+	{
+		MultiLine lines; SingleLine inner, outer; inner.Color = "Shape red"; inner.Width = 3; outer.Color = "Shape blue"; outer.Width = 8;
+		inner.Shade = outer.Shade = 100; inner.Dash = outer.Dash = 1; inner.LineEnd = outer.LineEnd = 0; inner.LineJoin = outer.LineJoin = 0;
+		lines << inner << outer; doc->docLineStyles.insert("Shape double", lines); item->setCustomLineStyle("Shape double");
+	}
+	if (name == "opacity") { item->setFillTransparency(0.6); item->setLineTransparency(0.35); }
+	if (name.contains("arrow"))
+	{
+		QVERIFY(doc->arrowStyles().size() >= 2);
+		item->setLineWidth(3); item->setStartArrowIndex(1); item->setEndArrowIndex(2); item->setStartArrowScale(80); item->setEndArrowScale(120);
+	}
+	if (name == "image-ellipse")
+	{
+		QImage pixels(280,180,QImage::Format_RGB32); pixels.fill(QColor(240,200,40)); const auto source = directory.filePath("shape.png"); QVERIFY(pixels.save(source));
+		item->pixm.imgInfo.lowResType = 0; QVERIFY(doc->loadPict(source,item)); item->setImageXYScale(0.5,0.5); item->setImageXYOffset(0,0);
+		QVERIFY(EpubDocument::setSavedImageAltText(item,"Yellow oval"));
+	}
+	if (name == "text-ellipse") { item->itemText.insertChars(0,QStringLiteral("Oval")); item->asTextFrame()->layout(); }
+	if (oval && scope == 0) QVERIFY(EpubDocument::setSavedArtworkOptions(item,{false,"Described shape",false,"en",144,0}));
+	const bool described = oval && scope == 0;
+	if (scope == 1 || scope == 4) item->setRotation(23);
+	if (scope == 2)
+	{
+		QVERIFY(doc->itemAdd(PageItem::Polygon,PageItem::Rectangle,x+20,y+110,60,30,0,"Shape red",CommonStrings::None) >= 0);
+		QList<PageItem*> members {item,doc->Items->last()}; auto* group = doc->groupObjectsList(members); QVERIFY(group);
+		group->setWidthHeight(group->width()*1.2,group->height()*0.9); group->updateClip(); group->setRotation(9); group->setItemName("Shape group");
+	}
+	if (scope == 3)
+	{
+		QVERIFY(doc->itemAdd(PageItem::TextFrame,PageItem::Rectangle,x-60,y-60,400,300,0,CommonStrings::None,CommonStrings::None) >= 0);
+		auto* owner = doc->Items->last(); owner->setItemName("Shape owner"); owner->itemText.insertChars(0,QStringLiteral("Before  after"));
+		item->isEmbedded = true; item->gWidth = item->width(); item->gHeight = std::max(item->height(),1.0);
+		const int id = doc->addToInlineFrames(item); doc->Items->removeOne(item); owner->itemText.insertObject(7,id); owner->asTextFrame()->layout();
+		QVERIFY(!owner->frameOverflows());
+	}
+	if (scope == 4) { doc->setMasterPageMode(false); doc->setCurrentPage(doc->DocPages[0]); QVERIFY(doc->applyMasterPage(doc->MasterPages[0]->pageName(),0)); }
+	doc->view()->deselectItems();
+	const auto saved = directory.filePath("shapes.sla"); QVERIFY(window->DoFileSave(saved));
+	const auto proofs = qEnvironmentVariable("APSCRIBE_EPUB_FIXED_SHAPE_PROOFS");
+	QByteArray firstPage;
+	for (int pass = 0; pass < 2; ++pass)
+	{
+		if (pass) { doc->setModified(false); QVERIFY(window->slotFileClose()); QVERIFY(window->loadDoc(saved)); doc = window->doc; doc->HasCMS = false; }
+		for (PageItemIterator it(doc,PageItemIterator::IterateInDocItems|PageItemIterator::IterateInFrameItems|PageItemIterator::IterateInGroups); *it; ++it) if ((*it)->isTextFrame()) (*it)->asTextFrame()->layout();
+		item = nullptr;
+		for (PageItemIterator it(doc,PageItemIterator::IterateInDocItems|PageItemIterator::IterateInMasterItems|PageItemIterator::IterateInFrameItems|PageItemIterator::IterateInGroups); *it; ++it) if ((*it)->itemName() == "Fixed shape") item = *it;
+		QVERIFY(item);
+		const auto before = item->PoLine.svgPath(!open); const auto position = QPointF(item->xPos(),item->yPos()); const auto* undo = UndoManager::instance()->getLastUndo(); const int total = doc->TotalItems;
+		doc->setModified(false);
+		EpubExport::FixedLayoutBook metadata; metadata.identifier = "urn:apscribe:fixed-shape:" + QString::fromLatin1(QTest::currentDataTag()); metadata.title = "Fixed shape " + QString::fromLatin1(QTest::currentDataTag()); metadata.language = "en"; metadata.allowReaderFonts = true;
+		const auto result = EpubDocument::extractFixedLayout(*doc,metadata);
+		QStringList errors; for (const auto& issue : result.issues) if (issue.severity == EpubDocument::PreflightSeverity::Error) errors.append(issue.code + ": " + issue.detail);
+		QVERIFY2(result.ready(),qPrintable(errors.join('\n')));
+		QCOMPARE(item->PoLine.svgPath(!open),before); QCOMPARE(QPointF(item->xPos(),item->yPos()),position); QCOMPARE(UndoManager::instance()->getLastUndo(),undo); QCOMPARE(doc->TotalItems,total); QVERIFY(!doc->isModified());
+		int vectors = 0, curves = 0, named = 0;
+		for (const auto& element : result.book.pages[0].elements) if (const auto* vector = std::get_if<EpubExport::FixedPath>(&element.content))
+		{
+			++vectors; for (const auto& segment : vector->segments) curves += segment.command == EpubExport::FixedPathCommand::Cubic;
+			if (!vector->decorative) { ++named; QCOMPARE(vector->description,QStringLiteral("Described shape")); QCOMPARE(vector->language,QStringLiteral("en")); }
+		}
+		QCOMPARE(vectors,name.contains("arrow") ? 3 : name == "image-ellipse" ? 2 : 1); QCOMPARE(named,described ? 1 : 0);
+		if (oval || name == "rounded" || name == "arc" || name == "spiral" || name.endsWith("polyline") || name.endsWith("ellipse")) QVERIFY(curves > 0); // Never flattened.
+		QCOMPARE(result.book.images.size(),name == "image-ellipse" ? 1 : 0); // Shapes never become pictures.
+		QCOMPARE(std::any_of(result.issues.cbegin(),result.issues.cend(),[](const auto& issue){return issue.code == "fixed-artwork-description";}),
+			!described && !open && !name.endsWith("ellipse-") && type != PageItem::ImageFrame && type != PageItem::TextFrame);
+		const auto output = directory.filePath(QString("shape-%1.epub").arg(pass)); QVERIFY(EpubExport::writeFixedLayoutBook(result.book,output).exported());
+		if (!proofs.isEmpty()) QVERIFY(QFile::copy(output,QDir(proofs).filePath(QString::fromLatin1(QTest::currentDataTag()) + QString("-pass%1.epub").arg(pass))));
+		UnZip zip; QCOMPARE(zip.openArchive(output),UnZip::Ok); QBuffer buffer; QVERIFY(buffer.open(QIODevice::WriteOnly)); QCOMPARE(zip.extractFile("OEBPS/page-1.xhtml",&buffer),UnZip::Ok);
+		const auto xhtml = buffer.data();
+		if (pass) QCOMPARE(xhtml.count("<path"),firstPage.count("<path")); else firstPage = xhtml;
+		// Text and pictures have their own exact oracles; compare painted shapes.
+		if (type == PageItem::ImageFrame || type == PageItem::TextFrame) continue;
+		// Native curves are flattened to half a device pixel. At this scale two stroke
+		// edges can therefore differ by up to 2 * 0.5 / 12 * 225, about 19 levels.
+		const int scale = 12; const QRectF area(50,60,340,300); QString problem;
+		const auto reader = renderFixedVectors(result.book.pages[0],xhtml,area,scale,problem); QVERIFY2(!reader.isNull(),qPrintable(problem));
+		QImage native(reader.size(),QImage::Format_ARGB32_Premultiplied); native.fill(Qt::white);
+		const bool frames = doc->guidesPrefs().framesShown; doc->guidesPrefs().framesShown = false; const auto restore = qScopeGuard([&]{doc->guidesPrefs().framesShown = frames;});
+		{
+			auto* origin = scope == 4 ? doc->MasterPages[0] : doc->DocPages[0];
+			ScPainter painter(&native,native.width(),native.height()); painter.setZoomFactor(scale); painter.translate(-origin->xOffset()-area.x(),-origin->yOffset()-area.y());
+			for (auto* root : scope == 4 ? doc->MasterItems : doc->DocItems)
+			{
+				// Hide only the owner's words; its inline shape is still placed by native layout.
+				if (scope == 3 && root->isTextFrame()) { CharStyle hidden; hidden.setFillColor(CommonStrings::None); hidden.setStrokeColor(CommonStrings::None); root->itemText.applyCharStyle(0,root->itemText.length(),hidden); root->invalidateLayout(); root->asTextFrame()->layout(); }
+				root->DrawObj(&painter,QRectF());
+			}
+			painter.end();
+		}
+		const QSize small = area.size().toSize();
+		const auto a = native.scaled(small,Qt::IgnoreAspectRatio,Qt::SmoothTransformation).convertToFormat(QImage::Format_RGB32), b = reader.scaled(small,Qt::IgnoreAspectRatio,Qt::SmoothTransformation).convertToFormat(QImage::Format_RGB32);
+		int worst = 0, ink = 0; QPoint where;
+		for (int row = 0; row < small.height(); ++row) for (int column = 0; column < small.width(); ++column)
+		{
+			const auto p = a.pixel(column,row), q = b.pixel(column,row); if (p != qRgb(255,255,255)) ++ink;
+			const int difference = std::max({qAbs(qRed(p)-qRed(q)),qAbs(qGreen(p)-qGreen(q)),qAbs(qBlue(p)-qBlue(q))}); if (difference > worst) { worst = difference; where = {column,row}; }
+		}
+		if (!proofs.isEmpty()) { QVERIFY(a.save(QDir(proofs).filePath(QString::fromLatin1(QTest::currentDataTag()) + "-native.png"))); QVERIFY(b.save(QDir(proofs).filePath(QString::fromLatin1(QTest::currentDataTag()) + "-reader.png"))); }
+		QVERIFY(ink > 300);
+		QVERIFY2(worst <= 20,qPrintable(QString("native/reader difference %1 at %2,%3").arg(worst).arg(where.x()).arg(where.y())));
+	}
+}
+
+void TestWorkspaceVerification::epubFixedShapeGuards_data()
+{
+	QTest::addColumn<int>("fault");
+	const QStringList faults {"gradient","stroke-gradient","mask","shadow","fill-blend","stroke-blend","pattern","hairline","opacity-nan","width-nan",
+		"path-nan","missing-colour","missing-style","dash-negative","dash-zero","missing-arrow","bad-description","cross-page-line","cross-page-polyline","cross-page-inline","layer-opacity"};
+	for (int fault = 0; fault < faults.size(); ++fault) QTest::newRow(qPrintable(faults[fault])) << fault;
+}
+
+void TestWorkspaceVerification::epubFixedShapeGuards()
+{
+	QFETCH(int, fault); auto* doc = newDocument(); QVERIFY(doc);
+	const auto tag = QString::fromLatin1(QTest::currentDataTag()); auto* page = doc->DocPages[0];
+	const bool line = tag == "hairline" || tag == "missing-arrow" || tag == "cross-page-line" || tag == "cross-page-inline";
+	const bool crossing = tag.startsWith("cross-page"), flat = tag == "cross-page-polyline";
+	if (crossing) QVERIFY(doc->addPage(1,page->masterPageName()));
+	QVERIFY(doc->itemAdd(line ? PageItem::Line : flat ? PageItem::PolyLine : PageItem::Polygon,line || flat ? PageItem::Unspecified : PageItem::Ellipse,page->xOffset()+60,page->yOffset()+80,120,line ? 0 : 80,2,"Black","Black") >= 0);
+	auto* item = doc->Items->last(); item->setItemName("Guard shape"); item->setLineColor("Black"); item->setLineWidth(2);
+	const double nan = std::numeric_limits<double>::quiet_NaN();
+	if (tag == "gradient") item->GrType = Gradient_Linear;
+	if (tag == "stroke-gradient") item->setStrokeGradientType(Gradient_Linear);
+	if (tag == "mask") item->setMaskType(GradMask_Linear);
+	if (tag == "shadow") item->setHasSoftShadow(true);
+	if (tag == "fill-blend") item->setFillBlendmode(3);
+	if (tag == "stroke-blend") item->setLineBlendmode(3);
+	if (tag == "pattern") item->GrType = Gradient_Pattern;
+	if (tag == "hairline") item->setLineWidth(0);
+	if (tag == "opacity-nan") item->setFillTransparency(nan);
+	if (tag == "width-nan") item->setLineWidth(nan);
+	if (tag == "path-nan") item->PoLine.setPoint(4,nan,0);
+	if (tag == "missing-colour") { doc->PageColors.insert("Lost colour", ScColor(1,2,3)); item->setFillColor("Lost colour"); doc->PageColors.remove("Lost colour"); }
+	if (tag == "missing-style") item->setCustomLineStyle("No such style");
+	if (tag == "dash-negative") item->setDashes({4,-2});
+	if (tag == "dash-zero") item->setDashes({0,0});
+	if (tag == "missing-arrow") item->setEndArrowIndex(doc->arrowStyles().size()+1);
+	if (tag == "bad-description") { ObjectAttribute broken; broken.name = "scribus:epub-artwork-image"; broken.type = "String"; broken.value = "{broken"; ObjAttrVector values; values.append(broken); item->setObjectAttributes(&values); }
+	if (crossing) { item->setRotation(90); item->setWidth(page->height()+200); }
+	if (flat)
+	{
+		QPainterPath path; path.moveTo(0,0); path.lineTo(item->width(),0); item->PoLine.fromQPainterPath(path,false); item->setHeight(0); item->setFillColor(CommonStrings::None);
+	}
+	if (tag == "cross-page-inline")
+	{
+		// The owner stays on its page; only its long inline rule leaves it.
+		QVERIFY(doc->itemAdd(PageItem::TextFrame,PageItem::Rectangle,page->xOffset()+60,page->yOffset()+80,200,100,0,CommonStrings::None,CommonStrings::None) >= 0);
+		auto* owner = doc->Items->last(); owner->itemText.insertChars(0,QStringLiteral("Rule ")); item->isEmbedded = true; item->setRotation(0); item->setWidth(20); item->gWidth = 20; item->gHeight = 1;
+		const int id = doc->addToInlineFrames(item); doc->Items->removeOne(item); owner->itemText.insertObject(5,id); owner->asTextFrame()->layout(); QVERIFY(!owner->frameOverflows());
+		item->setRotation(90); item->setWidth(page->height()+200);
+		item = owner; // Report the page object that the user can select.
+	}
+	if (tag == "layer-opacity") for (auto& layer : doc->Layers) if (layer.ID == item->m_layerID) layer.transparency = 0.5;
+	doc->setModified(false);
+	EpubExport::FixedLayoutBook metadata; metadata.identifier = "urn:apscribe:shape-guard"; metadata.title = "Shape guard"; metadata.language = "en"; metadata.allowReaderFonts = true;
+	const auto result = EpubDocument::extractFixedLayout(*doc,metadata);
+	QVERIFY(!result.ready());
+	if (crossing) QVERIFY(std::any_of(result.issues.cbegin(),result.issues.cend(),[](const auto& issue){return issue.code == "fixed-cross-page";}));
+	QVERIFY(std::any_of(result.issues.cbegin(),result.issues.cend(),[item](const auto& issue){return issue.severity == EpubDocument::PreflightSeverity::Error && issue.location.item == item && !issue.detail.isEmpty();}));
+	QVERIFY(!doc->isModified());
 }

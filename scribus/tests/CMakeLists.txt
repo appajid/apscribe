@@ -120,7 +120,7 @@ target_link_libraries(epubexporttests Qt6::Test Qt6::Core Qt6::Gui scribus_zip_l
 add_test(NAME epubexporttests COMMAND epubexporttests)
 set_tests_properties(epubexporttests PROPERTIES LABELS "phase-7;epub-export")
 add_test(NAME epub_fixed_layout
-	COMMAND epubexporttests fixedLayoutPackage fixedLayoutGuards fixedLayoutFontFeatures fixedLayoutTextSpacing fixedLayoutTabs fixedLayoutTabLeaders fixedLayoutOutputSafety fixedLayoutFontConsent fixedLayoutIdentifierNamespaces fixedLayoutAffineMath fixedLayoutClips fixedLayoutContinuity fixedLayoutLinkAnchors)
+	COMMAND epubexporttests fixedLayoutPackage fixedLayoutGuards fixedLayoutFontFeatures fixedLayoutPaths fixedLayoutTextSpacing fixedLayoutTabs fixedLayoutTabLeaders fixedLayoutOutputSafety fixedLayoutFontConsent fixedLayoutIdentifierNamespaces fixedLayoutAffineMath fixedLayoutClips fixedLayoutContinuity fixedLayoutLinkAnchors)
 set_tests_properties(epub_fixed_layout PROPERTIES LABELS "phase-7;epub-export;fixed-layout" TIMEOUT 120)
 
 # Explicit, opt-in real-font acceptance. No download, font installation or
@@ -601,6 +601,12 @@ add_test(NAME epub_fixed_native
 		--document-tests --suite=workspace epubFixedNative epubFixedNativeGuards epubFixedNativePages)
 set_tests_properties(epub_fixed_native PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
 	FIXTURES_REQUIRED runningheader_test_app LABELS "integration;epub-export;fixed-layout;persistence;phase-7" RUN_SERIAL TRUE TIMEOUT 120)
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/prefs-epub_fixed_shapes")
+add_test(NAME epub_fixed_shapes
+	COMMAND "${SCRIBUS_SCRIPT_TEST_EXECUTABLE}" --no-splash --prefs "${CMAKE_CURRENT_BINARY_DIR}/prefs-epub_fixed_shapes"
+		--document-tests --suite=workspace epubFixedShapes epubFixedShapeGuards)
+set_tests_properties(epub_fixed_shapes PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+	FIXTURES_REQUIRED runningheader_test_app LABELS "integration;epub-export;fixed-layout;artwork;persistence;phase-7" RUN_SERIAL TRUE TIMEOUT 180)
 add_test(NAME epub_fixed_workflow
 	COMMAND "${SCRIBUS_SCRIPT_TEST_EXECUTABLE}" --no-splash --prefs "${CMAKE_CURRENT_BINARY_DIR}/prefs-epub_fixed_native"
 		--document-tests --suite=workspace epubFixedWorkflow epubFixedSession epubFixedPresets)
